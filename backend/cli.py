@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import argparse
+import json
 import asyncio
 import os
 import sys
 from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal
+from pathlib import Path
 from typing import TextIO
 
 import httpx
 
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
+from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
 from backend.fetcher import EtherscanFetcher, TraceResult, summarize
+from backend.heuristics import AnalysisReport, analyze
 
 
 def _fmt_ts(ts: int | None) -> str:
@@ -58,6 +62,39 @@ def render_summary(result: TraceResult) -> str:
     return "\n".join(lines)
 
 
+def render_analysis(report: AnalysisReport) -> str:
+    lines = [f"RISK SCORE            : {report.risk_score}/100",
+             f"Findings              : {len(report.findings)}"]
+    for f in report.findings:
+        lines.append(f"  [{f.severity.upper():<8}] {f.heuristic_id:<13} hop {f.hop_depth} "
+                     f"conf {f.confidence:.2f} :: {f.description}")
+        for ev in f.evidence[:5]:
+            lines.append(f"      {_fmt_ts(ev['timestamp'])}  {ev['tx_hash']}  {ev['value']} {ev['asset']}  ({ev['role']})")
+        if len(f.evidence) > 5:
+            lines.append(f"      ... {len(f.evidence) - 5} more evidence transfer(s)")
+    lines.append("Entity hits           :" + ("" if report.entity_hits else " none"))
+    for h in report.entity_hits:
+        t = f"{h['time_from_seed_s']}s from seed" if h["time_from_seed_s"] is not None else "timing n/a"
+        lines.append(f"  - {h['category']:<8} {h['label']} ({h['address']}) hop {h['hop_depth']}, {t}")
+    lines.append("=" * 64)
+    return "\n".join(lines)
+
+
+def build_case_report(result: TraceResult, report: AnalysisReport) -> dict[str, object]:
+    s = summarize(result.root, result.transfers)
+    return {
+        "case": {"tool": "ChainTrace DFIR", "root": result.root, "max_hops": result.max_hops},
+        "summary": {"total_transactions": s.total_transactions,
+                    "unique_counterparties": s.unique_counterparties,
+                    "eth_outflow": str(s.eth_outflow), "eth_inflow": str(s.eth_inflow),
+                    "token_outflow": {k: str(v) for k, v in s.token_outflow.items()},
+                    "first_activity": s.first_activity, "last_activity": s.last_activity},
+        "graph": {"nodes": result.graph.number_of_nodes(), "edges": result.graph.number_of_edges(),
+                  "hop_of": dict(sorted(result.hop_of.items()))},
+        **report.to_dict(),
+    }
+
+
 async def run_trace(
     address: str,
     hops: int,
@@ -89,13 +126,21 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     t.add_argument("address")
     t.add_argument("--hops", type=int, default=2, choices=[1, 2, 3])
     t.add_argument("--cache", default=str(DEFAULT_CACHE_PATH))
+    t.add_argument("--entities", default=str(DEFAULT_ENTITY_DIR), help="entity label directory")
+    t.add_argument("--out", default=None, help="write full JSON forensic case report here")
     args = parser.parse_args(argv)
 
     api_key = os.getenv("ETHERSCAN_API_KEY", "")
     if not api_key and transport is None:
         print("warning: ETHERSCAN_API_KEY not set; only cached data will succeed", file=sys.stderr)
     result = asyncio.run(run_trace(args.address, args.hops, args.cache, api_key, transport))
+    registry = load_default_registry(args.entities)
+    report = analyze(result.graph, result.root, registry)
     print(render_summary(result), file=out)
+    print(render_analysis(report), file=out)
+    if args.out:
+        Path(args.out).write_text(json.dumps(build_case_report(result, report), indent=2, sort_keys=True) + "\n")
+        print(f"Case report written to {args.out}", file=out)
     return 0
 
 

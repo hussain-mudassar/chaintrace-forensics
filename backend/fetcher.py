@@ -226,7 +226,7 @@ class EtherscanFetcher:
                     result.graph.add_edge(
                         t.from_addr, t.to_addr, key=f"{t.tx_hash}:{t.kind}:{t.asset}",
                         tx_hash=t.tx_hash, timestamp=t.timestamp, value=str(t.value),
-                        asset=t.asset, hop=hop,
+                        asset=t.asset, hop=hop, is_error=t.is_error,
                     )
                     if t.from_addr == addr and t.to_addr and not t.is_error and t.value > 0:
                         outgoing[t.to_addr] = outgoing.get(t.to_addr, Decimal(0)) + 1

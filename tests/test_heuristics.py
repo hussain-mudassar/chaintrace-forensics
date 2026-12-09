@@ -1,0 +1,158 @@
+"""Unit tests for the Phase 2 laundering detectors on synthetic trace graphs."""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+from decimal import Decimal
+from pathlib import Path
+
+import httpx
+import networkx as nx
+import pytest
+
+from backend import cli
+from backend.entities import EntityRegistry, load_default_registry
+from backend.heuristics import analyze
+
+SEED = "0x" + "a" * 40
+T0 = 1_700_000_000
+TORNADO_10 = "0x910cbd523d972eb0a6f4cae4618ad62622b39dbf"
+
+
+def addr(n: int) -> str:
+    return "0x" + f"{n:040x}"
+
+
+def g_add(g: nx.MultiDiGraph, h: str, ts: int, frm: str, to: str, value: str, hop: int = 0,
+          asset: str = "ETH") -> None:
+    g.add_edge(frm, to, key=f"{h}:{asset}", tx_hash=h, timestamp=ts, value=value, asset=asset, hop=hop)
+
+
+def only(report, hid: str):
+    return [f for f in report.findings if f.heuristic_id == hid]
+
+
+def test_fan_out_detected_within_window() -> None:
+    g = nx.MultiDiGraph()
+    for i in range(5):
+        g_add(g, f"0xf{i}", T0 + i * 120, SEED, addr(100 + i), "1")
+    g_add(g, "0xlate", T0 + 3600, SEED, addr(200), "1")
+    f = only(analyze(g, SEED), "FANOUT")
+    assert len(f) == 1
+    assert [e["tx_hash"] for e in f[0].evidence] == [f"0xf{i}" for i in range(5)]
+    assert f[0].hop_depth == 0 and "5 distinct" in f[0].description
+
+
+def test_fan_out_not_triggered_when_spread_out() -> None:
+    g = nx.MultiDiGraph()
+    for i in range(4):
+        g_add(g, f"0xf{i}", T0 + i * 600, SEED, addr(100 + i), "1")  # spans 30 min
+    assert only(analyze(g, SEED), "FANOUT") == []
+
+
+def test_peeling_chain() -> None:
+    g = nx.MultiDiGraph()
+    a, b, c, d = addr(1), addr(2), addr(3), addr(4)
+    g_add(g, "0x01", T0, SEED, a, "10")
+    g_add(g, "0x02", T0 + 3600, a, b, "9")          # 90% forwarded
+    g_add(g, "0x03", T0 + 3601, a, addr(50), "1")    # peel
+    g_add(g, "0x04", T0 + 7200, b, c, "8.5", hop=1)  # 94.4%
+    g_add(g, "0x05", T0 + 7201, b, addr(51), "0.5", hop=1)
+    g_add(g, "0x06", T0 + 9000, c, d, "8.5", hop=2)  # 100% -> stops chain
+    f = only(analyze(g, SEED), "PEELING_CHAIN")
+    assert len(f) == 1
+    roles = [(e["tx_hash"], e["role"]) for e in f[0].evidence]
+    assert ("0x02", "forward") in roles and ("0x03", "peel") in roles
+    assert ("0x04", "forward") in roles and ("0x05", "peel") in roles
+    assert "2-step" in f[0].description and "1.5 ETH peeled" in f[0].description
+
+
+def test_no_peel_when_forward_ratio_out_of_band() -> None:
+    g = nx.MultiDiGraph()
+    a, b = addr(1), addr(2)
+    g_add(g, "0x01", T0, SEED, a, "10")
+    g_add(g, "0x02", T0 + 10, a, b, "5")
+    g_add(g, "0x03", T0 + 20, a, addr(9), "5")
+    g_add(g, "0x04", T0 + 30, b, addr(3), "4.5")
+    g_add(g, "0x05", T0 + 40, b, addr(4), "0.5")
+    assert only(analyze(g, SEED), "PEELING_CHAIN") == []
+
+
+def test_rapid_exit() -> None:
+    g = nx.MultiDiGraph()
+    fast, slow = addr(1), addr(2)
+    g_add(g, "0x01", T0, SEED, fast, "3")
+    g_add(g, "0x02", T0 + 90, fast, addr(3), "3", hop=1)
+    g_add(g, "0x03", T0, SEED, slow, "3")
+    g_add(g, "0x04", T0 + 3600, slow, addr(4), "3", hop=1)
+    f = only(analyze(g, SEED), "RAPID_EXIT")
+    assert len(f) == 1 and f[0].subject == fast
+    assert f[0].severity == "high" and "90s later" in f[0].description
+    assert [e["tx_hash"] for e in f[0].evidence] == ["0x01", "0x02"]
+    assert f[0].hop_depth == 1
+
+
+def test_known_entity_match_and_timing() -> None:
+    g = nx.MultiDiGraph()
+    mid = addr(1)
+    g_add(g, "0x01", T0, SEED, mid, "10")
+    g_add(g, "0x02", T0 + 4000, mid, TORNADO_10, "10", hop=1)
+    g.add_node(TORNADO_10, hop=2)
+    reg = load_default_registry(Path(__file__).resolve().parent.parent / "data" / "entities")
+    rep = analyze(g, SEED, reg)
+    f = only(rep, "ENTITY_MATCH")
+    assert len(f) == 1 and f[0].severity == "critical" and f[0].hop_depth == 2
+    hit = rep.entity_hits[0]
+    assert hit["category"] == "mixer" and hit["first_exit_tx"] == "0x02"
+    assert hit["time_from_seed_s"] == 4000 and hit["total_in"] == {"ETH": "10"}
+    assert rep.risk_score > 0
+    assert [e["tx_hash"] for e in rep.timeline] == ["0x02"]
+
+
+def test_entity_loaders(tmp_path: Path) -> None:
+    (tmp_path / "darklist.json").write_text(json.dumps(
+        [{"address": addr(7), "comment": "Fake MEW phishing", "date": "2018"}, {"address": "bad"}]))
+    with (tmp_path / "forta.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["banned_address", "wallet_tag", "data_source"])
+        w.writerow([addr(8).upper().replace("0X", "0x"), "Inferno Drainer", "forta"])
+    reg = EntityRegistry()
+    assert reg.load_dir(tmp_path) == 2
+    assert reg.lookup(addr(7)).category == "darklist"
+    assert reg.lookup(addr(8)).label == "Inferno Drainer"
+    with pytest.raises(ValueError):
+        reg.add(addr(9), "x", "casino", "t")
+
+
+def test_timeline_sorted_and_risk_capped() -> None:
+    g = nx.MultiDiGraph()
+    for i in range(12):
+        g_add(g, f"0x{i:02x}", T0 + 600 - i * 10, SEED, addr(100 + i), "1")
+        g_add(g, f"0xb{i:02x}", T0 + 650 - i * 10, addr(100 + i), addr(300 + i), "1", hop=1)
+    rep = analyze(g, SEED)
+    ts = [e["timestamp"] for e in rep.timeline]
+    assert ts == sorted(ts)
+    assert 0 <= rep.risk_score <= 100 and rep.risk_score == 100
+
+
+def test_cli_json_report_export(tmp_path: Path) -> None:
+    from tests.test_fetcher import VICTIM, MockEtherscan
+
+    out_path = tmp_path / "report.json"
+    out = io.StringIO()
+    rc = cli.main(["trace", VICTIM, "--hops", "2", "--cache", str(tmp_path / "c.db"),
+                   "--entities", str(tmp_path / "none"), "--out", str(out_path)],
+                  out=out, transport=httpx.MockTransport(MockEtherscan()))
+    assert rc == 0
+    text = out.getvalue()
+    assert "RISK SCORE" in text and f"Case report written to {out_path}" in text
+    report = json.loads(out_path.read_text())
+    assert report["root"] == VICTIM
+    assert report["summary"]["eth_outflow"] == "3"
+    assert {"findings", "entity_hits", "timeline", "risk_score", "graph"} <= report.keys()
+    # victim -> drainer at T+100, drainer -> mixer at T+300: rapid exit within 10 min
+    rapid = [f for f in report["findings"] if f["heuristic_id"] == "RAPID_EXIT"]
+    assert rapid and rapid[0]["evidence"][0]["tx_hash"] == "0x02"
+    assert Decimal(rapid[0]["evidence"][0]["value"]) == 3

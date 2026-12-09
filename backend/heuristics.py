@@ -1,0 +1,277 @@
+"""Explainable laundering detectors over the trace graph built by ``backend.fetcher``.
+
+The graph is a ``networkx.MultiDiGraph`` whose edges carry ``tx_hash``,
+``timestamp``, ``value`` (decimal string, human units), ``asset`` and ``hop``;
+nodes may carry ``hop``. Every finding cites exact transfers as evidence.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import asdict, dataclass, field
+from decimal import Decimal
+from typing import Any
+
+import networkx as nx
+
+from backend.entities import EntityRegistry
+
+FANOUT_WINDOW_S = 15 * 60
+FANOUT_MIN_COUNTERPARTIES = 4
+PEEL_MIN_RATIO = Decimal("0.80")
+PEEL_MAX_RATIO = Decimal("0.98")
+PEEL_MIN_STEPS = 2
+RAPID_EXIT_WINDOW_S = 10 * 60
+
+SEVERITY_WEIGHT: dict[str, int] = {"critical": 40, "high": 25, "medium": 12, "low": 5}
+ENTITY_SEVERITY: dict[str, str] = {"darklist": "critical", "mixer": "critical", "bridge": "high", "cex": "medium"}
+
+
+@dataclass(frozen=True)
+class Edge:
+    tx_hash: str
+    timestamp: int
+    from_addr: str
+    to_addr: str
+    value: Decimal
+    asset: str
+    hop: int
+
+    def evidence(self, role: str = "transfer") -> dict[str, Any]:
+        return {"role": role, "tx_hash": self.tx_hash, "timestamp": self.timestamp,
+                "from": self.from_addr, "to": self.to_addr, "value": str(self.value),
+                "asset": self.asset, "hop": self.hop}
+
+
+@dataclass
+class Finding:
+    heuristic_id: str
+    severity: str
+    confidence: float
+    description: str
+    hop_depth: int
+    evidence: list[dict[str, Any]] = field(default_factory=list)
+    subject: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class AnalysisReport:
+    root: str
+    findings: list[Finding]
+    entity_hits: list[dict[str, Any]]
+    risk_score: int
+    timeline: list[dict[str, Any]]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"root": self.root, "risk_score": self.risk_score,
+                "findings": [f.to_dict() for f in self.findings],
+                "entity_hits": self.entity_hits, "timeline": self.timeline}
+
+
+def edges_of(graph: nx.MultiDiGraph) -> list[Edge]:
+    out = [
+        Edge(str(d["tx_hash"]), int(d["timestamp"]), str(u), str(v), Decimal(str(d["value"])),
+             str(d.get("asset", "ETH")), int(d.get("hop", 0)))
+        for u, v, d in graph.edges(data=True)
+        if not d.get("is_error", False)  # reverted txs moved no value
+    ]
+    return sorted(out, key=lambda e: (e.timestamp, e.tx_hash, e.from_addr, e.to_addr, e.asset))
+
+
+def _node_hop(graph: nx.MultiDiGraph, node: str, fallback: int) -> int:
+    h = graph.nodes[node].get("hop") if node in graph else None
+    return int(h) if h is not None else fallback
+
+
+def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Finding]:
+    """>= 4 distinct recipients from one sender within a 15-minute window."""
+    by_sender: dict[str, list[Edge]] = defaultdict(list)
+    for e in edges:
+        if e.value > 0:
+            by_sender[e.from_addr].append(e)
+    findings: list[Finding] = []
+    for sender in sorted(by_sender):
+        outs = by_sender[sender]
+        i = 0
+        while i < len(outs):
+            j = i
+            while j + 1 < len(outs) and outs[j + 1].timestamp - outs[i].timestamp <= FANOUT_WINDOW_S:
+                j += 1
+            window = outs[i:j + 1]
+            recipients = sorted({e.to_addr for e in window})
+            if len(recipients) >= FANOUT_MIN_COUNTERPARTIES:
+                totals: dict[str, Decimal] = defaultdict(Decimal)
+                for e in window:
+                    totals[e.asset] += e.value
+                span = window[-1].timestamp - window[0].timestamp
+                amounts = ", ".join(f"{v} {a}" for a, v in sorted(totals.items()))
+                n = len(recipients)
+                findings.append(Finding(
+                    "FANOUT", "high" if n >= 8 else "medium",
+                    round(min(0.95, 0.55 + 0.08 * (n - FANOUT_MIN_COUNTERPARTIES)), 2),
+                    f"{sender} split {amounts} to {n} distinct addresses within {span}s",
+                    _node_hop(graph, sender, window[0].hop),
+                    [e.evidence("split_out") for e in window], sender))
+                i = j + 1
+            else:
+                i += 1
+    return findings
+
+
+def _peel_step(node: str, edges: list[Edge], inbound: dict[str, list[Edge]],
+               outbound: dict[str, list[Edge]], first_seen: dict[str, int]) -> tuple[Edge, list[Edge], list[Edge]] | None:
+    """Return (forward, peels, inflows) if ``node`` forwards 80-98% of its inflow to a fresh address."""
+    outs = outbound.get(node, [])
+    for fwd in sorted(outs, key=lambda e: (-e.value, e.timestamp, e.tx_hash)):
+        inflows = [e for e in inbound.get(node, []) if e.asset == fwd.asset and e.timestamp <= fwd.timestamp]
+        total_in = sum((e.value for e in inflows), Decimal(0))
+        if total_in <= 0 or first_seen.get(fwd.to_addr, fwd.timestamp) < fwd.timestamp:
+            continue  # recipient not fresh
+        ratio = fwd.value / total_in
+        if not PEEL_MIN_RATIO <= ratio <= PEEL_MAX_RATIO:
+            continue
+        peels = [e for e in outs if e is not fwd and e.asset == fwd.asset
+                 and e.to_addr != fwd.to_addr and e.timestamp >= inflows[0].timestamp]
+        if peels:
+            return fwd, peels, inflows
+    return None
+
+
+def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Finding]:
+    inbound: dict[str, list[Edge]] = defaultdict(list)
+    outbound: dict[str, list[Edge]] = defaultdict(list)
+    first_seen: dict[str, int] = {}
+    for e in edges:
+        if e.value <= 0:
+            continue
+        inbound[e.to_addr].append(e)
+        outbound[e.from_addr].append(e)
+        first_seen.setdefault(e.to_addr, e.timestamp)
+    steps = {n: s for n in sorted(outbound) if (s := _peel_step(n, edges, inbound, outbound, first_seen))}
+    # chain heads: peel nodes not reached by another peel step's forward edge
+    targets = {s[0].to_addr for s in steps.values()}
+    findings: list[Finding] = []
+    for head in sorted(n for n in steps if n not in targets):
+        chain: list[str] = []
+        node = head
+        while node in steps and node not in chain:
+            chain.append(node)
+            node = steps[node][0].to_addr
+        if len(chain) < PEEL_MIN_STEPS:
+            continue
+        evidence: list[dict[str, Any]] = []
+        peeled = Decimal(0)
+        ratios: list[str] = []
+        for n in chain:
+            fwd, peels, inflows = steps[n]
+            total_in = sum((e.value for e in inflows), Decimal(0))
+            ratios.append(f"{(fwd.value / total_in * 100).quantize(Decimal('0.1'))}%")
+            evidence += [e.evidence("inflow") for e in inflows]
+            evidence.append(fwd.evidence("forward"))
+            evidence += [p.evidence("peel") for p in peels]
+            peeled += sum((p.value for p in peels), Decimal(0))
+        asset = steps[head][0].asset
+        path = " -> ".join(chain + [steps[chain[-1]][0].to_addr])
+        findings.append(Finding(
+            "PEELING_CHAIN", "high" if len(chain) >= 3 else "medium",
+            round(min(0.95, 0.6 + 0.1 * len(chain)), 2),
+            f"{len(chain)}-step peeling chain in {asset} ({', '.join(ratios)} forwarded; "
+            f"{peeled} {asset} peeled off): {path}",
+            _node_hop(graph, head, steps[head][0].hop), evidence, head))
+    return findings
+
+
+def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str) -> list[Finding]:
+    """Recipient of seed funds moving value out within 10 minutes."""
+    root = root.lower()
+    outbound: dict[str, list[Edge]] = defaultdict(list)
+    for e in edges:
+        if e.value > 0:
+            outbound[e.from_addr].append(e)
+    findings: list[Finding] = []
+    for inflow in outbound.get(root, []):
+        x = inflow.to_addr
+        quick = [e for e in outbound.get(x, [])
+                 if inflow.timestamp <= e.timestamp <= inflow.timestamp + RAPID_EXIT_WINDOW_S
+                 and e.tx_hash != inflow.tx_hash]
+        if not quick:
+            continue
+        delay = quick[0].timestamp - inflow.timestamp
+        findings.append(Finding(
+            "RAPID_EXIT", "high" if delay <= 120 else "medium",
+            round(0.9 if delay <= 120 else 0.75, 2),
+            f"{x} received {inflow.value} {inflow.asset} from seed and moved funds out "
+            f"{delay}s later ({len(quick)} transfer(s) within {RAPID_EXIT_WINDOW_S}s)",
+            _node_hop(graph, x, inflow.hop + 1),
+            [inflow.evidence("seed_inflow")] + [e.evidence("exit") for e in quick], x))
+    return findings
+
+
+def detect_entity_matches(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
+                          registry: EntityRegistry) -> tuple[list[Finding], list[dict[str, Any]]]:
+    root = root.lower()
+    seed_outs = [e.timestamp for e in edges if e.from_addr == root and e.value > 0]
+    seed_time = min(seed_outs) if seed_outs else None
+    findings: list[Finding] = []
+    hits: list[dict[str, Any]] = []
+    for node in sorted(graph.nodes):
+        if node == root:
+            continue
+        ent = registry.lookup(node)
+        if ent is None:
+            continue
+        into = [e for e in edges if e.to_addr == node and e.value > 0
+                and (seed_time is None or e.timestamp >= seed_time)]
+        first = into[0] if into else None
+        hop = _node_hop(graph, node, first.hop + 1 if first else 0)
+        delta = first.timestamp - seed_time if first and seed_time is not None else None
+        hit = {**ent.to_dict(), "hop_depth": hop,
+               "first_exit_tx": first.tx_hash if first else None,
+               "first_exit_timestamp": first.timestamp if first else None,
+               "time_from_seed_s": delta,
+               "total_in": {a: str(sum((e.value for e in into if e.asset == a), Decimal(0)))
+                            for a in sorted({e.asset for e in into})}}
+        hits.append(hit)
+        timing = f", {delta}s after first seed outflow" if delta is not None else ""
+        findings.append(Finding(
+            "ENTITY_MATCH", ENTITY_SEVERITY[ent.category], 0.99 if into else 0.7,
+            f"Funds reached {ent.category} '{ent.label}' ({node}) at hop {hop}{timing}",
+            hop, [e.evidence("entity_inflow") for e in into], node))
+    return findings, hits
+
+
+def compute_risk_score(findings: list[Finding]) -> int:
+    score = sum(SEVERITY_WEIGHT[f.severity] * f.confidence for f in findings)
+    return min(100, int(round(score)))
+
+
+def build_timeline(findings: list[Finding]) -> list[dict[str, Any]]:
+    events: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    for f in findings:
+        for ev in f.evidence:
+            key = (ev["tx_hash"], ev["from"], ev["to"], ev["asset"])
+            entry = events.setdefault(key, {**{k: ev[k] for k in ("timestamp", "tx_hash", "from", "to",
+                                                                   "value", "asset", "hop")},
+                                            "flags": []})
+            flag = f"{f.heuristic_id}:{ev['role']}"
+            if flag not in entry["flags"]:
+                entry["flags"].append(flag)
+    return sorted(events.values(), key=lambda e: (e["timestamp"], e["tx_hash"], e["from"], e["to"]))
+
+
+def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None = None) -> AnalysisReport:
+    root = root.lower()
+    edges = edges_of(graph)
+    findings = detect_fan_out(graph, edges)
+    findings += detect_peeling_chain(graph, edges)
+    findings += detect_rapid_exit(graph, edges, root)
+    hits: list[dict[str, Any]] = []
+    if registry is not None:
+        ent_findings, hits = detect_entity_matches(graph, edges, root, registry)
+        findings += ent_findings
+    order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    findings.sort(key=lambda f: (order[f.severity], f.heuristic_id, f.hop_depth, f.subject))
+    return AnalysisReport(root, findings, hits, compute_risk_score(findings), build_timeline(findings))
