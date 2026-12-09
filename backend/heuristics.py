@@ -185,29 +185,51 @@ def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Find
 
 
 def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str) -> list[Finding]:
-    """Recipient of seed funds moving value out within 10 minutes."""
+    """Recipient of seed funds moving value out within 10 minutes.
+
+    One finding per ``(address, hop_depth)``: an address that receives ETH and
+    tokens from the seed and dumps both is reported once, with every seed
+    inflow and every quick exit transfer in the evidence.
+    """
     root = root.lower()
     outbound: dict[str, list[Edge]] = defaultdict(list)
     for e in edges:
         if e.value > 0:
             outbound[e.from_addr].append(e)
-    findings: list[Finding] = []
+    groups: dict[tuple[str, int], tuple[list[Edge], dict[tuple[str, str, str], Edge], list[int]]] = {}
     for inflow in outbound.get(root, []):
         x = inflow.to_addr
         quick = [e for e in outbound.get(x, [])
                  if inflow.timestamp <= e.timestamp <= inflow.timestamp + RAPID_EXIT_WINDOW_S
-                 and e.tx_hash != inflow.tx_hash]
+                 and e.tx_hash != inflow.tx_hash and e.to_addr != root]  # returns (e.g. swaps) are not exits
         if not quick:
             continue
-        delay = quick[0].timestamp - inflow.timestamp
+        key = (x, _node_hop(graph, x, inflow.hop + 1))
+        inflows, exits, delays = groups.setdefault(key, ([], {}, []))
+        inflows.append(inflow)
+        for e in quick:
+            exits[(e.tx_hash, e.to_addr, e.asset)] = e
+        delays.append(quick[0].timestamp - inflow.timestamp)
+    findings: list[Finding] = []
+    for (x, hop), (inflows, exits, delays) in sorted(groups.items()):
+        delay = min(delays)
+        exit_list = sorted(exits.values(), key=lambda e: (e.timestamp, e.tx_hash, e.to_addr, e.asset))
+        received = ", ".join(f"{v} {a}" for a, v in sorted(_totals(inflows).items()))
         findings.append(Finding(
             "RAPID_EXIT", "high" if delay <= 120 else "medium",
-            round(0.9 if delay <= 120 else 0.75, 2),
-            f"{x} received {inflow.value} {inflow.asset} from seed and moved funds out "
-            f"{delay}s later ({len(quick)} transfer(s) within {RAPID_EXIT_WINDOW_S}s)",
-            _node_hop(graph, x, inflow.hop + 1),
-            [inflow.evidence("seed_inflow")] + [e.evidence("exit") for e in quick], x))
+            0.9 if delay <= 120 else 0.75,
+            f"{x} received {received} from seed and moved funds out {delay}s later "
+            f"({len(exit_list)} transfer(s) within {RAPID_EXIT_WINDOW_S}s)",
+            hop,
+            [e.evidence("seed_inflow") for e in inflows] + [e.evidence("exit") for e in exit_list], x))
     return findings
+
+
+def _totals(edges: list[Edge]) -> dict[str, Decimal]:
+    out: dict[str, Decimal] = defaultdict(Decimal)
+    for e in edges:
+        out[e.asset] += e.value
+    return dict(out)
 
 
 def detect_entity_matches(graph: nx.MultiDiGraph, edges: list[Edge], root: str,

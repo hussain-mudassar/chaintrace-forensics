@@ -1,0 +1,124 @@
+import { useCallback, useMemo, useState } from "react";
+import Graph from "./Graph.jsx";
+import Panel from "./Panel.jsx";
+import { BUNDLED_SAMPLES, loadSample, runTrace } from "./api.js";
+import { exportJson, exportMarkdown } from "./exportReport.js";
+
+const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
+
+export default function App() {
+  const [address, setAddress] = useState("");
+  const [hops, setHops] = useState(2);
+  const [report, setReport] = useState(null);
+  const [status, setStatus] = useState({ kind: "idle", text: "Enter a wallet address or load a sample case." });
+  const [openFinding, setOpenFinding] = useState(null);
+  const [hoverTx, setHoverTx] = useState(null);
+  const [selectedNode, setSelectedNode] = useState(null);
+  const busy = status.kind === "busy";
+
+  const show = useCallback((data, text) => {
+    setReport(data);
+    setOpenFinding(null);
+    setSelectedNode(null);
+    setAddress(data.root);
+    setHops(data.case?.max_hops ?? 2);
+    setStatus({ kind: "ok", text });
+  }, []);
+
+  async function onTrace(e) {
+    e.preventDefault();
+    if (!ADDR_RE.test(address.trim())) {
+      setStatus({ kind: "error", text: "Address must be 0x followed by 40 hex characters." });
+      return;
+    }
+    setStatus({ kind: "busy", text: `Tracing ${address.trim()} to ${hops} hop(s)…` });
+    try {
+      const data = await runTrace(address, hops);
+      show(data, `Live trace complete · ${data.graph.nodes.length} addresses · ${data.graph.edges.length} transfers`);
+    } catch (err) {
+      setStatus({ kind: "error", text: `Trace failed — ${err.message}` });
+    }
+  }
+
+  async function onSample(id) {
+    setStatus({ kind: "busy", text: "Loading sample case…" });
+    try {
+      const { data, source } = await loadSample(id);
+      show(data, `${data.case?.title ?? id} · synthetic sample${source === "bundled" ? " (offline copy)" : ""}`);
+    } catch (err) {
+      setStatus({ kind: "error", text: err.message });
+    }
+  }
+
+  const highlight = useMemo(() => {
+    const txs = new Set();
+    const nodes = new Set();
+    if (report && openFinding !== null && report.findings[openFinding]) {
+      const f = report.findings[openFinding];
+      f.evidence.forEach((e) => txs.add(e.tx_hash));
+      if (f.subject) nodes.add(f.subject);
+    }
+    if (hoverTx) txs.add(hoverTx);
+    return { txs, nodes };
+  }, [report, openFinding, hoverTx]);
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark">■</span> CHAINTRACE<span className="dim-text">/DFIR</span>
+        </div>
+        <form className="trace-form" onSubmit={onTrace}>
+          <input
+            className="addr-input"
+            placeholder="0x… wallet address"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            spellCheck={false}
+            aria-label="Wallet address"
+          />
+          <select value={hops} onChange={(e) => setHops(Number(e.target.value))} aria-label="Hops">
+            {[1, 2, 3].map((h) => <option key={h} value={h}>{h} HOP{h > 1 ? "S" : ""}</option>)}
+          </select>
+          <button className="primary" type="submit" disabled={busy}>{busy ? "TRACING…" : "RUN TRACE"}</button>
+        </form>
+        <div className="samples">
+          <span className="label">SAMPLES</span>
+          {BUNDLED_SAMPLES.map((s) => (
+            <button key={s.id} onClick={() => onSample(s.id)} disabled={busy}>{s.short}</button>
+          ))}
+        </div>
+        <div className="export">
+          <button disabled={!report} onClick={() => exportJson(report)}>⤓ .JSON</button>
+          <button disabled={!report} onClick={() => exportMarkdown(report)}>⤓ .MD</button>
+        </div>
+      </header>
+
+      <div className={`statusbar ${status.kind}`}>
+        <span className="dot" /> {status.text}
+      </div>
+
+      <main className="split">
+        {report ? (
+          <>
+            <Graph report={report} highlight={highlight} onSelectNode={setSelectedNode} />
+            <Panel
+              report={report}
+              openFinding={openFinding}
+              setOpenFinding={setOpenFinding}
+              onHoverTx={setHoverTx}
+              selectedNode={selectedNode}
+            />
+          </>
+        ) : (
+          <div className="splash">
+            <pre>{`> chaintrace trace <address> --hops 2
+  fund-flow graph · laundering heuristics · entity attribution
+
+  no case loaded — run a trace or load a sample case above`}</pre>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

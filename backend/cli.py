@@ -19,6 +19,7 @@ from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
 from backend.fetcher import EtherscanFetcher, TraceResult, summarize
 from backend.heuristics import AnalysisReport, analyze
+from backend.report import build_case
 
 
 def _fmt_ts(ts: int | None) -> str:
@@ -80,21 +81,6 @@ def render_analysis(report: AnalysisReport) -> str:
     return "\n".join(lines)
 
 
-def build_case_report(result: TraceResult, report: AnalysisReport) -> dict[str, object]:
-    s = summarize(result.root, result.transfers)
-    return {
-        "case": {"tool": "ChainTrace DFIR", "root": result.root, "max_hops": result.max_hops},
-        "summary": {"total_transactions": s.total_transactions,
-                    "unique_counterparties": s.unique_counterparties,
-                    "eth_outflow": str(s.eth_outflow), "eth_inflow": str(s.eth_inflow),
-                    "token_outflow": {k: str(v) for k, v in s.token_outflow.items()},
-                    "first_activity": s.first_activity, "last_activity": s.last_activity},
-        "graph": {"nodes": result.graph.number_of_nodes(), "edges": result.graph.number_of_edges(),
-                  "hop_of": dict(sorted(result.hop_of.items()))},
-        **report.to_dict(),
-    }
-
-
 async def run_trace(
     address: str,
     hops: int,
@@ -139,7 +125,7 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     print(render_summary(result), file=out)
     print(render_analysis(report), file=out)
     if args.out:
-        Path(args.out).write_text(json.dumps(build_case_report(result, report), indent=2, sort_keys=True) + "\n")
+        Path(args.out).write_text(json.dumps(build_case(result.graph, result.root, result.max_hops, registry, analysis=report), indent=2, sort_keys=True) + "\n")
         print(f"Case report written to {args.out}", file=out)
     return 0
 
