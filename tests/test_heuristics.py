@@ -150,9 +150,33 @@ def test_cli_json_report_export(tmp_path: Path) -> None:
     assert "RISK SCORE" in text and f"Case report written to {out_path}" in text
     report = json.loads(out_path.read_text())
     assert report["root"] == VICTIM
-    assert report["summary"]["eth_outflow"] == "3"
+    assert report["summary"]["outflow"]["ETH"] == "3"
     assert {"findings", "entity_hits", "timeline", "risk_score", "graph"} <= report.keys()
     # victim -> drainer at T+100, drainer -> mixer at T+300: rapid exit within 10 min
     rapid = [f for f in report["findings"] if f["heuristic_id"] == "RAPID_EXIT"]
     assert rapid and rapid[0]["evidence"][0]["tx_hash"] == "0x02"
     assert Decimal(rapid[0]["evidence"][0]["value"]) == 3
+
+
+def test_rapid_exit_consolidated_per_address_and_hop() -> None:
+    g = nx.MultiDiGraph()
+    d = addr(1)
+    g_add(g, "0x01", T0, SEED, d, "6.1")
+    g_add(g, "0x02", T0 + 24, SEED, d, "12500", asset="USDT")
+    g_add(g, "0x03", T0 + 95, d, addr(2), "6", hop=1)
+    g_add(g, "0x04", T0 + 130, d, addr(3), "12500", hop=1, asset="USDT")
+    rep = analyze(g, SEED)
+    f = only(rep, "RAPID_EXIT")
+    assert len(f) == 1
+    assert [(e["tx_hash"], e["role"]) for e in f[0].evidence] == [
+        ("0x01", "seed_inflow"), ("0x02", "seed_inflow"), ("0x03", "exit"), ("0x04", "exit")]
+    assert "6.1 ETH, 12500 USDT" in f[0].description and "71s later" in f[0].description
+    assert rep.risk_score == round(25 * 0.9)  # counted once
+
+
+def test_rapid_exit_ignores_funds_returned_to_seed() -> None:
+    g = nx.MultiDiGraph()
+    dex = addr(1)
+    g_add(g, "0x01", T0, SEED, dex, "1")
+    g_add(g, "0x02", T0 + 12, dex, SEED, "3100", hop=1, asset="USDC")
+    assert only(analyze(g, SEED), "RAPID_EXIT") == []

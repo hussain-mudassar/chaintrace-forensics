@@ -1,0 +1,168 @@
+import { useState } from "react";
+import { fmtTs, fmtDuration, short, riskBand } from "./format.js";
+
+function Hash({ value, n = 8 }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <code
+      className="hash"
+      title={`${value} (click to copy)`}
+      onClick={(e) => {
+        e.stopPropagation();
+        navigator.clipboard?.writeText(value).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 900);
+        });
+      }}
+    >
+      {copied ? "copied" : short(value, n)}
+    </code>
+  );
+}
+
+export function RiskGauge({ score }) {
+  const band = riskBand(score);
+  const r = 52;
+  const half = Math.PI * r;
+  return (
+    <div className="gauge">
+      <svg viewBox="0 0 128 74" role="img" aria-label={`Risk score ${score} of 100`}>
+        <path d="M 12 66 A 52 52 0 0 1 116 66" className="gauge-track" />
+        <path
+          d="M 12 66 A 52 52 0 0 1 116 66"
+          className={`gauge-fill sev-stroke-${band}`}
+          strokeDasharray={`${(score / 100) * half} ${half}`}
+        />
+      </svg>
+      <div className="gauge-value">
+        <span className={`sev-text-${band}`}>{score}</span>
+        <small>/100</small>
+      </div>
+      <div className={`badge sev-${band}`}>{band.toUpperCase()} RISK</div>
+    </div>
+  );
+}
+
+function Finding({ f, active, onToggle }) {
+  return (
+    <div className={`finding ${active ? "open" : ""}`}>
+      <button className="finding-head" onClick={onToggle}>
+        <span className={`badge sev-${f.severity}`}>{f.severity.toUpperCase()}</span>
+        <span className="fid">{f.heuristic_id}</span>
+        <span className="meta">hop {f.hop_depth} · conf {f.confidence.toFixed(2)}</span>
+        <span className="chev">{active ? "−" : "+"}</span>
+      </button>
+      <p className="desc">{f.description}</p>
+      {active && (
+        <table className="evidence">
+          <thead>
+            <tr><th>role</th><th>time (UTC)</th><th>tx</th><th>from → to</th><th>value</th></tr>
+          </thead>
+          <tbody>
+            {f.evidence.map((e, i) => (
+              <tr key={`${e.tx_hash}-${e.role}-${i}`}>
+                <td className="muted">{e.role}</td>
+                <td className="mono">{fmtTs(e.timestamp)}</td>
+                <td><Hash value={e.tx_hash} n={6} /></td>
+                <td><Hash value={e.from} n={4} /> → <Hash value={e.to} n={4} /></td>
+                <td className="mono num">{e.value} {e.asset}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, selectedNode }) {
+  const [tab, setTab] = useState("findings");
+  const s = report.summary;
+  const amounts = (m) => Object.entries(m || {}).map(([a, v]) => `${v} ${a}`).join(" · ") || "—";
+  return (
+    <aside className="panel">
+      <section className="panel-top">
+        <RiskGauge score={report.risk_score} />
+        <dl className="stats">
+          <dt>target</dt><dd><Hash value={report.root} n={8} /></dd>
+          <dt>txs</dt><dd className="mono">{s.total_transactions}</dd>
+          <dt>counterparties</dt><dd className="mono">{s.unique_counterparties}</dd>
+          <dt>outflow</dt><dd className="mono">{amounts(s.outflow)}</dd>
+          <dt>active</dt><dd className="mono">{fmtTs(s.first_activity)}<br />{fmtTs(s.last_activity)}</dd>
+        </dl>
+      </section>
+
+      {selectedNode && (
+        <section className="node-card">
+          <div className="label">SELECTED NODE</div>
+          <code className="mono wrap">{selectedNode.id}</code>
+          <div className="muted">
+            role {selectedNode.role} · hop {selectedNode.hop}
+            {selectedNode.label ? ` · ${selectedNode.label}` : ""}
+            {selectedNode.flags?.length ? ` · ${selectedNode.flags.join(", ")}` : ""}
+          </div>
+        </section>
+      )}
+
+      <nav className="tabs">
+        {[["findings", `HEURISTICS (${report.findings.length})`],
+          ["entities", `ENTITIES (${report.entity_hits.length})`],
+          ["timeline", `TIMELINE (${report.timeline.length})`]].map(([k, label]) => (
+          <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{label}</button>
+        ))}
+      </nav>
+
+      <section className="tab-body">
+        {tab === "findings" && (
+          report.findings.length === 0
+            ? <p className="empty">No laundering patterns detected.</p>
+            : report.findings.map((f, i) => (
+              <Finding key={i} f={f} active={openFinding === i}
+                       onToggle={() => setOpenFinding(openFinding === i ? null : i)} />
+            ))
+        )}
+        {tab === "entities" && (
+          report.entity_hits.length === 0
+            ? <p className="empty">No known mixer, bridge, CEX or darklist address reached.</p>
+            : report.entity_hits.map((h) => (
+              <div className="entity" key={h.address}>
+                <div className="entity-head">
+                  <span className={`badge cat-${h.category}`}>{h.category.toUpperCase()}</span>
+                  <strong>{h.label}</strong>
+                </div>
+                <div className="kv"><span>address</span><Hash value={h.address} n={8} /></div>
+                <div className="kv"><span>hop</span><code>{h.hop_depth}</code></div>
+                <div className="kv"><span>first exit tx</span>{h.first_exit_tx ? <Hash value={h.first_exit_tx} n={8} /> : "—"}</div>
+                <div className="kv"><span>exit time</span><code>{fmtTs(h.first_exit_timestamp)}</code></div>
+                <div className="kv"><span>time from seed</span><code>{fmtDuration(h.time_from_seed_s)}</code></div>
+                <div className="kv"><span>received</span><code>{amounts(h.total_in)}</code></div>
+                <div className="kv"><span>source</span>
+                  {h.source?.startsWith("http") ? <a href={h.source} target="_blank" rel="noreferrer">link</a> : <code>{h.source}</code>}
+                </div>
+              </div>
+            ))
+        )}
+        {tab === "timeline" && (
+          report.timeline.length === 0
+            ? <p className="empty">No flagged transfers.</p>
+            : (
+              <ol className="timeline">
+                {report.timeline.map((e, i) => (
+                  <li key={`${e.tx_hash}-${i}`} onMouseEnter={() => onHoverTx(e.tx_hash)} onMouseLeave={() => onHoverTx(null)}>
+                    <div className="mono t">{fmtTs(e.timestamp)}</div>
+                    <div className="row">
+                      <Hash value={e.tx_hash} n={6} />
+                      <span className="mono num">{e.value} {e.asset}</span>
+                      <span className="muted">h{e.hop}</span>
+                    </div>
+                    <div className="row muted"><Hash value={e.from} n={4} /> → <Hash value={e.to} n={4} /></div>
+                    <div className="flags">{e.flags.map((fl) => <span key={fl} className="flag">{fl}</span>)}</div>
+                  </li>
+                ))}
+              </ol>
+            )
+        )}
+      </section>
+    </aside>
+  );
+}

@@ -1,16 +1,13 @@
 {
-  "_comment": "Starter seed of publicly documented Ethereum mainnet addresses. Verify against current sources (OFAC SDN list, Etherscan labels, protocol docs) before relying on them in a case report.",
+  "_comment": "Seed entity labels. Only addresses checked against the protocol's own published source are listed; each entry cites that URL. Add more with scripts/fetch_datasets.py or by appending entries in this schema.",
+  "_schema": {"address": "0x-prefixed 20-byte hex", "label": "human-readable name", "category": "mixer | bridge | cex | darklist", "source": "URL of the publication the address was verified against"},
   "entities": [
-    {"address": "0xd90e2f925DA726b50C4Ed8D0Fb90Ad053324F31b", "label": "Tornado Cash: Router", "category": "mixer", "source": "OFAC SDN 2022-08-08"},
-    {"address": "0x12D66f87A04A9E220743712cE6d9bB1B5616B8Fc", "label": "Tornado Cash: 0.1 ETH pool", "category": "mixer", "source": "OFAC SDN 2022-08-08"},
-    {"address": "0x47CE0C6eD5B0Ce3d3A51fdb1C52DC66a7c3c2936", "label": "Tornado Cash: 1 ETH pool", "category": "mixer", "source": "OFAC SDN 2022-08-08"},
-    {"address": "0x910Cbd523D972eb0a6f4cAe4618aD62622b39DbF", "label": "Tornado Cash: 10 ETH pool", "category": "mixer", "source": "OFAC SDN 2022-08-08"},
-    {"address": "0xA160cdAB225685dA1d56aa342Ad8841c3b53f291", "label": "Tornado Cash: 100 ETH pool", "category": "mixer", "source": "OFAC SDN 2022-08-08"},
-    {"address": "0xFA7093CDD9EE6932B4eb2c9e1cde7CE00B1FA4b9", "label": "Railgun: Relay (Ethereum)", "category": "mixer", "source": "Railgun docs / Etherscan label"},
-    {"address": "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5", "label": "Across Protocol: Ethereum SpokePool", "category": "bridge", "source": "Across docs"},
-    {"address": "0xb8901acB165ed027E32754E0FFe830802919727f", "label": "Hop Protocol: ETH L1 Bridge", "category": "bridge", "source": "Hop docs"},
-    {"address": "0x8731d54E9D02c286767d56ac03e8037C07e01e98", "label": "Stargate: Router", "category": "bridge", "source": "Stargate docs"},
-    {"address": "0x28C6c06298d514Db089934071355E5743bf21d60", "label": "Binance 14 (hot wallet)", "category": "cex", "source": "Etherscan label"},
-    {"address": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96", "label": "Ronin Bridge Exploiter (Lazarus Group)", "category": "darklist", "source": "OFAC SDN 2022-04-14"}
+    {"address": "0x12D66f87A04A9E220743712cE6d9bB1B5616B8Fc", "label": "Tornado Cash: 0.1 ETH pool", "category": "mixer", "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"},
+    {"address": "0x47CE0C6eD5B0Ce3d3A51fdb1C52DC66a7c3c2936", "label": "Tornado Cash: 1 ETH pool", "category": "mixer", "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"},
+    {"address": "0x910Cbd523D972eb0a6f4cAe4618aD62622b39DbF", "label": "Tornado Cash: 10 ETH pool", "category": "mixer", "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"},
+    {"address": "0xA160cdAB225685dA1d56aa342Ad8841c3b53f291", "label": "Tornado Cash: 100 ETH pool", "category": "mixer", "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"},
+    {"address": "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5", "label": "Across Protocol: Ethereum SpokePool", "category": "bridge", "source": "https://github.com/across-protocol/contracts/blob/master/deployments/legacy-addresses.json"},
+    {"address": "0xc186fA914353c44b2E33eBE05f21846F1048bEda", "label": "Across Protocol: HubPool", "category": "bridge", "source": "https://github.com/across-protocol/contracts/blob/master/deployments/legacy-addresses.json"},
+    {"address": "0xb8901acB165ed027E32754E0FFe830802919727f", "label": "Hop Protocol: ETH L1 Bridge", "category": "bridge", "source": "https://github.com/hop-protocol/hop/blob/develop/packages/sdk/src/addresses/mainnet.ts"}
   ]
 }

@@ -3,3 +3,7 @@ data/*.db
 __pycache__/
 .pytest_cache/
 *.pyc
+data/entities/mew_*
+data/entities/forta_*
+frontend/node_modules/
+frontend/dist/

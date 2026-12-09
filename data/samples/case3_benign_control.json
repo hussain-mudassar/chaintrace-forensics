@@ -1,0 +1,187 @@
+{
+  "case": {
+    "description": "Ordinary wallet: monthly exchange withdrawals, rent, shopping and one DEX swap, spread over two months. Expected to raise no findings.",
+    "max_hops": 2,
+    "root": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+    "synthetic": true,
+    "title": "Case 3: Benign wallet (control)",
+    "tool": "ChainTrace DFIR"
+  },
+  "entity_hits": [],
+  "findings": [],
+  "graph": {
+    "edges": [
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x35d3c586118b28687d173d93b889dfff4348416fec7307cc3303e3c719c5c2d8:0xe7020ccd99d8b9033c4f8924bc18233dc2f13e84:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:ETH:0",
+        "source": "0xe7020ccd99d8b9033c4f8924bc18233dc2f13e84",
+        "target": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "timestamp": 1704100000,
+        "tx_hash": "0x35d3c586118b28687d173d93b889dfff4348416fec7307cc3303e3c719c5c2d8",
+        "value": "2.5"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x8327a2ca5804d4064aaca44f637160288f797458614e451b6dea6a569596cc46:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:0x010ac52e59eb8279fd7475597e3be098a7562fd1:ETH:1",
+        "source": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "target": "0x010ac52e59eb8279fd7475597e3be098a7562fd1",
+        "timestamp": 1704359200,
+        "tx_hash": "0x8327a2ca5804d4064aaca44f637160288f797458614e451b6dea6a569596cc46",
+        "value": "0.8"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x8eeda3bed648ddb16563be3eabaab94881576f5adab2d3a67894bceaf641d871:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:0x36c507647210ea3e6cd750718d0112868c254801:ETH:2",
+        "source": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "target": "0x36c507647210ea3e6cd750718d0112868c254801",
+        "timestamp": 1704877600,
+        "tx_hash": "0x8eeda3bed648ddb16563be3eabaab94881576f5adab2d3a67894bceaf641d871",
+        "value": "0.05"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0xd73e71933847b45f1314a1f38957b351ca33ac28966ba348ecc33957f245aff1:0xe7020ccd99d8b9033c4f8924bc18233dc2f13e84:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:ETH:3",
+        "source": "0xe7020ccd99d8b9033c4f8924bc18233dc2f13e84",
+        "target": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "timestamp": 1706778400,
+        "tx_hash": "0xd73e71933847b45f1314a1f38957b351ca33ac28966ba348ecc33957f245aff1",
+        "value": "2.5"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x4c8336d6ea2ecab8b18732bd02b8b6427190f635611f59e05dc6dfda89fd85af:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:0x010ac52e59eb8279fd7475597e3be098a7562fd1:ETH:4",
+        "source": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "target": "0x010ac52e59eb8279fd7475597e3be098a7562fd1",
+        "timestamp": 1707037600,
+        "tx_hash": "0x4c8336d6ea2ecab8b18732bd02b8b6427190f635611f59e05dc6dfda89fd85af",
+        "value": "0.8"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0xa39a6a44b3acbe5f55375a1551441561eb7df972e38a822ad5db8eb321d7af13:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:0x43f6f86b071c877960bfb5326fed4f86e4354301:ETH:5",
+        "source": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "target": "0x43f6f86b071c877960bfb5326fed4f86e4354301",
+        "timestamp": 1707556000,
+        "tx_hash": "0xa39a6a44b3acbe5f55375a1551441561eb7df972e38a822ad5db8eb321d7af13",
+        "value": "0.3"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x89209624094fc0a851cc6e02d365049416914a95fcd8da0783eba6a194b48c55:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:0x6ead1a7db653dc921095e5e235e53fafd3da170e:ETH:6",
+        "source": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "target": "0x6ead1a7db653dc921095e5e235e53fafd3da170e",
+        "timestamp": 1707988000,
+        "tx_hash": "0x89209624094fc0a851cc6e02d365049416914a95fcd8da0783eba6a194b48c55",
+        "value": "1"
+      },
+      {
+        "asset": "USDC",
+        "hop": 1,
+        "id": "0x7c128b700450c5ed2b317cfd2b2ea247f53233949f59e7479976b890dec510b0:0x6ead1a7db653dc921095e5e235e53fafd3da170e:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:USDC:7",
+        "source": "0x6ead1a7db653dc921095e5e235e53fafd3da170e",
+        "target": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "timestamp": 1707988012,
+        "tx_hash": "0x7c128b700450c5ed2b317cfd2b2ea247f53233949f59e7479976b890dec510b0",
+        "value": "3100"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x3142139c8b2147ab27511b30a73bee863a1aec342e6499e63f87cfae1a061d1c:0xe7020ccd99d8b9033c4f8924bc18233dc2f13e84:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:ETH:8",
+        "source": "0xe7020ccd99d8b9033c4f8924bc18233dc2f13e84",
+        "target": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "timestamp": 1709456800,
+        "tx_hash": "0x3142139c8b2147ab27511b30a73bee863a1aec342e6499e63f87cfae1a061d1c",
+        "value": "2.5"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x83973dbadfc1cf60e0da8973baa8571d79c1de22c8b88cc6d6d9aa583966cfca:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:0x010ac52e59eb8279fd7475597e3be098a7562fd1:ETH:9",
+        "source": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "target": "0x010ac52e59eb8279fd7475597e3be098a7562fd1",
+        "timestamp": 1709716000,
+        "tx_hash": "0x83973dbadfc1cf60e0da8973baa8571d79c1de22c8b88cc6d6d9aa583966cfca",
+        "value": "0.8"
+      },
+      {
+        "asset": "ETH",
+        "hop": 1,
+        "id": "0x1794141ab95dbc6bb548650e583f9add24967005cc263027b8471b6ad6a499a8:0x43f6f86b071c877960bfb5326fed4f86e4354301:0x452e91ae83ad7f7d9186e62c6a500cb53986c053:ETH:10",
+        "source": "0x43f6f86b071c877960bfb5326fed4f86e4354301",
+        "target": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "timestamp": 1710148000,
+        "tx_hash": "0x1794141ab95dbc6bb548650e583f9add24967005cc263027b8471b6ad6a499a8",
+        "value": "0.3"
+      }
+    ],
+    "nodes": [
+      {
+        "flags": [],
+        "hop": 1,
+        "id": "0x010ac52e59eb8279fd7475597e3be098a7562fd1",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 1,
+        "id": "0x36c507647210ea3e6cd750718d0112868c254801",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 1,
+        "id": "0x43f6f86b071c877960bfb5326fed4f86e4354301",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
+        "id": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+        "label": null,
+        "role": "seed"
+      },
+      {
+        "flags": [],
+        "hop": 1,
+        "id": "0x6ead1a7db653dc921095e5e235e53fafd3da170e",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
+        "id": "0xe7020ccd99d8b9033c4f8924bc18233dc2f13e84",
+        "label": null,
+        "role": "hop"
+      }
+    ]
+  },
+  "report_version": 1,
+  "risk_score": 0,
+  "root": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
+  "summary": {
+    "first_activity": 1704100000,
+    "inflow": {
+      "ETH": "7.8",
+      "USDC": "3100"
+    },
+    "last_activity": 1710148000,
+    "outflow": {
+      "ETH": "3.75"
+    },
+    "total_transactions": 11,
+    "unique_counterparties": 5
+  },
+  "timeline": []
+}
