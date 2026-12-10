@@ -1,0 +1,116 @@
+{
+  "classification": {
+    "accuracy": 0.75,
+    "f1": 0.6939,
+    "fn": 13,
+    "fp": 2,
+    "precision": 0.8947,
+    "recall": 0.5667,
+    "tn": 28,
+    "tp": 17
+  },
+  "groups": {
+    "control": {
+      "detection_rate": 0.0667,
+      "entity_hit_type": {
+        "bridge": 2,
+        "cex": 7,
+        "darklist": 0,
+        "mixer": 0,
+        "none": 21
+      },
+      "exit_rate": 0.3,
+      "max_hop_depth": {
+        "max": 1,
+        "mean": 1.0,
+        "median": 1.0,
+        "min": 1,
+        "n": 30
+      },
+      "motif_wallet_rate": {
+        "Known Entity Hit": 0.3,
+        "Peeling Chain": 0.0,
+        "Rapid Exit": 0.0,
+        "Rapid Fan-Out": 0.0667
+      },
+      "n": 30,
+      "risk_score": {
+        "max": 25,
+        "mean": 5.5,
+        "median": 0.0,
+        "min": 0,
+        "n": 30
+      },
+      "time_to_first_exit_min": {
+        "max": 59398.317,
+        "mean": 25242.704,
+        "median": 27205.45,
+        "min": 0.0,
+        "n": 9
+      }
+    },
+    "drainer": {
+      "detection_rate": 0.5667,
+      "entity_hit_type": {
+        "bridge": 4,
+        "cex": 6,
+        "darklist": 4,
+        "mixer": 9,
+        "none": 7
+      },
+      "exit_rate": 0.6333,
+      "max_hop_depth": {
+        "max": 4,
+        "mean": 1.867,
+        "median": 2.0,
+        "min": 1,
+        "n": 30
+      },
+      "motif_wallet_rate": {
+        "Known Entity Hit": 0.7667,
+        "Peeling Chain": 0.1667,
+        "Rapid Exit": 0.2,
+        "Rapid Fan-Out": 0.3333
+      },
+      "n": 30,
+      "risk_score": {
+        "max": 89,
+        "mean": 37.433,
+        "median": 37.0,
+        "min": 0,
+        "n": 30
+      },
+      "time_to_first_exit_min": {
+        "max": 1112.4,
+        "mean": 101.182,
+        "median": 15.8,
+        "min": 0.0,
+        "n": 19
+      }
+    }
+  },
+  "meta": {
+    "archetypes": {
+      "control": {
+        "cex_user": 7,
+        "defi_bridge": 2,
+        "payroll": 2,
+        "retail": 19
+      },
+      "drainer": {
+        "darklist_handoff": 4,
+        "direct_cex": 6,
+        "peel_to_bridge": 5,
+        "slow_hold": 5,
+        "split_to_mixer": 10
+      }
+    },
+    "detection_threshold": 25,
+    "mode": "synthetic",
+    "n_wallets": 60,
+    "note": "Synthetic wallets from an assumed behaviour model; not measured on-chain data.",
+    "seed": 20261210,
+    "synthetic": true,
+    "trace_hops": 3
+  }
+}
