@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { fmtTs, fmtDuration, short, riskBand } from "./format.js";
+import { assetLabel, safeHttpUrl } from "./sanitize.js";
 
 function Hash({ value, n = 8 }) {
   const [copied, setCopied] = useState(false);
@@ -65,7 +66,7 @@ function Finding({ f, active, onToggle }) {
                 <td className="mono">{fmtTs(e.timestamp)}</td>
                 <td><Hash value={e.tx_hash} n={6} /></td>
                 <td><Hash value={e.from} n={4} /> → <Hash value={e.to} n={4} /></td>
-                <td className="mono num">{e.value} {e.asset}</td>
+                <td className="mono num">{e.value} {assetLabel(e.asset)}</td>
               </tr>
             ))}
           </tbody>
@@ -78,7 +79,7 @@ function Finding({ f, active, onToggle }) {
 export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, selectedNode }) {
   const [tab, setTab] = useState("findings");
   const s = report.summary;
-  const amounts = (m) => Object.entries(m || {}).map(([a, v]) => `${v} ${a}`).join(" · ") || "—";
+  const amounts = (m) => Object.entries(m || {}).map(([a, v]) => `${v} ${assetLabel(a)}`).join(" · ") || "—";
   return (
     <aside className="panel">
       <section className="panel-top">
@@ -137,7 +138,7 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
                 <div className="kv"><span>time from seed</span><code>{fmtDuration(h.time_from_seed_s)}</code></div>
                 <div className="kv"><span>received</span><code>{amounts(h.total_in)}</code></div>
                 <div className="kv"><span>source</span>
-                  {h.source?.startsWith("http") ? <a href={h.source} target="_blank" rel="noreferrer">link</a> : <code>{h.source}</code>}
+                  {safeHttpUrl(h.source) ? <a href={safeHttpUrl(h.source)} target="_blank" rel="noopener noreferrer">link</a> : <code>{h.source}</code>}
                 </div>
               </div>
             ))
@@ -152,7 +153,7 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
                     <div className="mono t">{fmtTs(e.timestamp)}</div>
                     <div className="row">
                       <Hash value={e.tx_hash} n={6} />
-                      <span className="mono num">{e.value} {e.asset}</span>
+                      <span className="mono num">{e.value} {assetLabel(e.asset)}</span>
                       <span className="muted">h{e.hop}</span>
                     </div>
                     <div className="row muted"><Hash value={e.from} n={4} /> → <Hash value={e.to} n={4} /></div>

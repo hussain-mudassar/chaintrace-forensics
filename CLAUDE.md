@@ -27,3 +27,12 @@ On-Chain Wallet Drainer & Fund-Flow Forensic Analyzer.
   ETH/token values and hop depth.
 - Tests use mocked Etherscan responses (`httpx.MockTransport`); the suite must
   pass without a live API key. Run `pytest` before finishing any change.
+
+## Security (see SECURITY_AUDIT.md)
+- Validate every address with `^0x[0-9a-fA-F]{40}$` (`fetcher.is_address`) before use; hops stay 1..3.
+- Treat Etherscan rows, token symbols and dataset labels as untrusted: validate, sanitize, cap lengths.
+  Tokens are keyed `SYMBOL:contract`, never by symbol alone.
+- Never put request URLs or API keys in errors, logs or reports; pass messages through `fetcher.redact`.
+- SQL uses `?` placeholders only. Frontend never renders raw HTML; Markdown export goes through `sanitize.js`.
+- Keep the API's budgets (node cap, timeout, concurrency, rate limit, body size) when adding endpoints.
+- Run `pip-audit`, `bandit`, `npm audit` and `pytest tests/test_security.py` before finishing a change.

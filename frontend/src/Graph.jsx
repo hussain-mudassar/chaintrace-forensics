@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import cytoscape from "cytoscape";
 import { short } from "./format.js";
+import { assetLabel } from "./sanitize.js";
 
 const ROLE_COLORS = {
   seed: "#ffffff",
@@ -88,7 +89,7 @@ export default function Graph({ report, highlight, onSelectNode }) {
             display: `${n.label ? n.label + "\n" : ""}${short(n.id, 4)}${n.role === "seed" ? "\nSEED" : ""}`,
           },
         })),
-        ...edges.map((e) => ({ data: { ...e, display: `${e.value} ${e.asset} · h${e.hop}` } })),
+        ...edges.map((e) => ({ data: { ...e, display: `${e.value} ${assetLabel(e.asset)} · h${e.hop}` } })),
       ],
       layout: {
         name: "breadthfirst",

@@ -153,7 +153,7 @@ async def test_summary_values(cache: ResponseCache) -> None:
     assert s.unique_counterparties == 2
     assert s.eth_outflow == Decimal(3)  # errored tx excluded
     assert s.eth_inflow == Decimal(5)
-    assert s.token_outflow == {"USDT": Decimal(2500)}
+    assert s.token_outflow == {f"USDT:{USDT}": Decimal(2500)}  # keyed by contract
     assert s.first_activity == 1_700_000_000
     assert s.last_activity == 1_700_000_200
 

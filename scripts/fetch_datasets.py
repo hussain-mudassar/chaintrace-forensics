@@ -23,16 +23,32 @@ DATASETS: dict[str, str] = {
 }
 
 
+MAX_DATASET_BYTES = 50 * 1024 * 1024
+
+
+def _download(client: httpx.Client, url: str) -> bytes:
+    """Stream a fixed, allowlisted URL with a size cap (no redirects to other hosts)."""
+    with client.stream("GET", url) as resp:
+        resp.raise_for_status()
+        chunks: list[bytes] = []
+        size = 0
+        for chunk in resp.iter_bytes():
+            size += len(chunk)
+            if size > MAX_DATASET_BYTES:
+                raise ValueError(f"{url} exceeds {MAX_DATASET_BYTES} bytes")
+            chunks.append(chunk)
+        return b"".join(chunks)
+
+
 def fetch(dest: Path, client: httpx.Client) -> dict[str, int]:
     dest.mkdir(parents=True, exist_ok=True)
     written: dict[str, int] = {}
     for name, url in DATASETS.items():
-        resp = client.get(url, follow_redirects=True)
-        resp.raise_for_status()
+        content = _download(client, url)
         tmp = dest / f".{name}.tmp"
-        tmp.write_bytes(resp.content)
+        tmp.write_bytes(content)
         tmp.replace(dest / name)  # atomic: never leave a half-written file for the loader
-        written[name] = len(resp.content)
+        written[name] = len(content)
     return written
 
 
@@ -43,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from backend.entities import load_default_registry
 
-    with httpx.Client(timeout=60.0) as client:
+    with httpx.Client(timeout=httpx.Timeout(60.0, connect=10.0), follow_redirects=False) as client:
         for name, size in fetch(Path(args.dest), client).items():
             print(f"downloaded {name} ({size} bytes)")
     print(f"registry now holds {len(load_default_registry(args.dest))} labelled addresses")

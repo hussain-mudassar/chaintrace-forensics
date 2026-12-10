@@ -1,50 +1,112 @@
-"""FastAPI service: ``uvicorn backend.api:app --reload``.
+"""FastAPI service: ``uvicorn backend.api:app``.
 
 Endpoints
 * ``POST /api/trace``  {"address": "0x...", "hops": 2} -> full case report
 * ``GET  /api/samples`` -> list of bundled sample cases
 * ``GET  /api/samples/{case_id}`` -> one sample case report
+* ``GET  /api/health``
+
+Security controls (see SECURITY_AUDIT.md): strict input validation, an explicit
+CORS allowlist, a request-body size cap, per-client rate limiting, a concurrency
+cap and time/node budgets on traces, generic upstream errors with redacted
+server-side logs, and defensive response headers.
 """
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import os
 import re
+import time
+from collections import defaultdict, deque
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, field_validator
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
-from backend.fetcher import EtherscanError, EtherscanFetcher
+from backend.fetcher import ADDRESS_RE, EtherscanError, EtherscanFetcher, redact
 from backend.report import build_case
+
+log = logging.getLogger("chaintrace.api")
 
 DEFAULT_SAMPLES_DIR = Path("data/samples")
 DEFAULT_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173"]
-_ADDR_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
+SAMPLE_ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
+MAX_BODY_BYTES = 2048
+TRACE_TIMEOUT_S = 120.0
+TRACE_MAX_NODES = 150
+MAX_CONCURRENT_TRACES = 2
+RATE_LIMIT = 10  # traces per client per window
+RATE_WINDOW_S = 60.0
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cross-Origin-Resource-Policy": "same-site",
+}
 
 
 class TraceRequest(BaseModel):
-    address: str
-    hops: int = Field(default=2, ge=1, le=3)
+    model_config = ConfigDict(extra="forbid")
+
+    address: str = Field(max_length=42)
+    hops: int = Field(default=2, ge=1, le=3, strict=True)
 
     @field_validator("address")
     @classmethod
     def _check_address(cls, v: str) -> str:
-        v = v.strip()
-        if not _ADDR_RE.match(v):
-            raise ValueError("address must be a 0x-prefixed 40-hex-character Ethereum address")
+        if not ADDRESS_RE.fullmatch(v):
+            raise ValueError("address must match ^0x[0-9a-fA-F]{40}$")
         return v.lower()
 
 
-def _cors_origins() -> list[str]:
-    extra = [o.strip() for o in os.getenv("CHAINTRACE_CORS_ORIGINS", "").split(",") if o.strip()]
-    return DEFAULT_ORIGINS + extra
+def parse_origins(raw: str) -> list[str]:
+    """Explicit http(s) origins only; wildcards and paths are rejected."""
+    out: list[str] = []
+    for item in (o.strip() for o in raw.split(",")):
+        if not item:
+            continue
+        parts = urlsplit(item)
+        if item == "*" or parts.scheme not in ("http", "https") or not parts.netloc \
+                or "*" in item or parts.path not in ("", "/") or parts.query or parts.fragment:
+            log.warning("ignoring invalid CORS origin %r", item)
+            continue
+        origin = f"{parts.scheme}://{parts.netloc}"
+        if origin not in out:
+            out.append(origin)
+    return out
+
+
+class RateLimiter:
+    """Sliding-window limiter keyed by client address (in-process)."""
+
+    def __init__(self, limit: int, window_s: float) -> None:
+        self.limit, self.window_s = limit, window_s
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def allow(self, key: str) -> bool:
+        now = time.monotonic()
+        q = self._hits[key]
+        while q and now - q[0] > self.window_s:
+            q.popleft()
+        if len(q) >= self.limit:
+            return False
+        q.append(now)
+        if len(self._hits) > 10_000:  # bound memory under address churn
+            for k in [k for k, v in self._hits.items() if not v][:5_000]:
+                del self._hits[k]
+        return True
 
 
 def create_app(
@@ -54,19 +116,48 @@ def create_app(
     api_key: str | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
     rate_per_sec: float = 4.0,
+    rate_limit: int = RATE_LIMIT,
+    trace_timeout_s: float = TRACE_TIMEOUT_S,
+    enable_docs: bool | None = None,
 ) -> FastAPI:
-    app = FastAPI(title="ChainTrace DFIR API", version="0.3.0")
+    if enable_docs is None:
+        enable_docs = os.getenv("CHAINTRACE_ENABLE_DOCS") == "1"
+    app = FastAPI(title="ChainTrace DFIR API", version="0.4.0",
+                  docs_url="/docs" if enable_docs else None,
+                  redoc_url=None, openapi_url="/openapi.json" if enable_docs else None)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=_cors_origins(),
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_origins=DEFAULT_ORIGINS + parse_origins(os.getenv("CHAINTRACE_CORS_ORIGINS", "")),
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
+        max_age=600,
     )
     registry = load_default_registry(entity_dir)
-    samples = Path(samples_dir)
+    samples = Path(samples_dir).resolve()
+    limiter = RateLimiter(rate_limit, RATE_WINDOW_S)
+    active = {"traces": 0}
 
-    def _sample_files() -> list[Path]:
-        return sorted(samples.glob("*.json")) if samples.is_dir() else []
+    @app.middleware("http")
+    async def guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        if request.method in ("POST", "PUT", "PATCH"):
+            length = request.headers.get("content-length")
+            if length is None or not length.isdigit():
+                return JSONResponse({"detail": "Content-Length required"}, status_code=411)
+            if int(length) > MAX_BODY_BYTES:
+                return JSONResponse({"detail": "request body too large"}, status_code=413)
+        response = await call_next(request)
+        for k, v in SECURITY_HEADERS.items():
+            response.headers.setdefault(k, v)
+        if request.url.path.startswith("/api/trace"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    def _sample_files() -> dict[str, Path]:
+        if not samples.is_dir():
+            return {}
+        return {p.stem: p for p in sorted(samples.glob("*.json"))
+                if p.is_file() and not p.is_symlink() and SAMPLE_ID_RE.fullmatch(p.stem)}
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
@@ -75,37 +166,52 @@ def create_app(
     @app.get("/api/samples")
     def list_samples() -> list[dict[str, Any]]:
         out = []
-        for p in _sample_files():
+        for case_id, p in _sample_files().items():
             case = json.loads(p.read_text(encoding="utf-8"))
             meta = case.get("case", {})
-            out.append({"id": p.stem, "title": meta.get("title", p.stem),
+            out.append({"id": case_id, "title": meta.get("title", case_id),
                         "description": meta.get("description", ""), "root": meta.get("root"),
                         "risk_score": case.get("risk_score")})
         return out
 
     @app.get("/api/samples/{case_id}")
     def get_sample(case_id: str) -> dict[str, Any]:
-        match = next((p for p in _sample_files() if p.stem == case_id), None)
+        # Allowlist lookup: the id is matched against known files, never joined into a path.
+        match = _sample_files().get(case_id) if SAMPLE_ID_RE.fullmatch(case_id) else None
         if match is None:
-            raise HTTPException(status_code=404, detail=f"unknown sample case: {case_id}")
+            raise HTTPException(status_code=404, detail="unknown sample case")
         return json.loads(match.read_text(encoding="utf-8"))
 
     @app.post("/api/trace")
-    async def trace(req: TraceRequest) -> dict[str, Any]:
+    async def trace(req: TraceRequest, request: Request) -> dict[str, Any]:
         key = api_key if api_key is not None else os.getenv("ETHERSCAN_API_KEY", "")
         if not key and transport is None:
-            raise HTTPException(status_code=503, detail="ETHERSCAN_API_KEY is not configured on the server")
-        cache = ResponseCache(cache_path)
+            raise HTTPException(status_code=503, detail="tracing is not configured on this server")
+        client = request.client.host if request.client else "unknown"
+        if not limiter.allow(client):
+            raise HTTPException(status_code=429, detail="rate limit exceeded; try again later")
+        if active["traces"] >= MAX_CONCURRENT_TRACES:
+            raise HTTPException(status_code=429, detail="server busy; try again shortly")
+        active["traces"] += 1
+        cache: ResponseCache | None = None
         try:
+            cache = ResponseCache(cache_path)
             async with EtherscanFetcher(api_key=key, cache=cache, transport=transport,
                                         rate_per_sec=rate_per_sec) as f:
-                result = await f.trace(req.address, max_hops=req.hops)
+                result = await asyncio.wait_for(
+                    f.trace(req.address, max_hops=req.hops, max_nodes=TRACE_MAX_NODES), trace_timeout_s)
+        except asyncio.TimeoutError as exc:
+            raise HTTPException(status_code=504, detail="trace exceeded the time budget") from exc
         except EtherscanError as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+            log.warning("upstream error for %s: %s", req.address, redact(str(exc), key))
+            raise HTTPException(status_code=502, detail="upstream Etherscan request failed") from exc
         finally:
-            cache.close()
+            active["traces"] -= 1
+            if cache is not None:
+                cache.close()
         return build_case(result.graph, result.root, result.max_hops, registry,
-                          meta={"title": "Live trace", "source": "etherscan-v2"})
+                          meta={"title": "Live trace", "source": "etherscan-v2",
+                                "truncated": result.truncated, "rows_rejected": result.rows_rejected})
 
     return app
 
