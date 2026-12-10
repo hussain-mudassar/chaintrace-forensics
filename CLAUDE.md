@@ -1,38 +1,119 @@
-# ChainTrace DFIR — Project Rules
+# ChainTrace DFIR — Project Memory
 
-On-Chain Wallet Drainer & Fund-Flow Forensic Analyzer.
+On-chain wallet-drainer and fund-flow forensic analyzer for Ethereum mainnet, plus a research
+benchmark and IEEE-style paper. Given one seed address, it traces ETH and ERC-20 outflows up to
+3 hops, runs 4 explainable laundering heuristics, attributes known entities, and produces a risk
+score, timeline and case report that cite exact transactions. Phases 1–6 are merged on `main`.
 
-## Backend
-- Python 3.11+, FastAPI, httpx (async), networkx, sqlite3.
-- Every Etherscan API V2 response is cached locally in `data/cache.db`
-  (`backend/cache.py`) so repeated runs never hit rate limits. Never call the
-  API without going through the cache layer.
-- Respect the rate limit: max 4 requests/second, with backoff on
-  "Max rate limit reached" responses.
+**Research results are SYNTHETIC.** `research/results/`, `paper/figures/` and the paper's
+Section IV come from `benchmark --synthetic` (an assumed behaviour model, seed 20261210), not
+measured data. Never present them as empirical. Replace them only with a `--live` run.
 
-## Chain API
-- Etherscan API V2: `https://api.etherscan.io/v2/api?chainid=1`.
-- API key is read from `ETHERSCAN_API_KEY` in `.env` (see `.env.example`).
-  Never commit `.env` or hardcode keys.
+## Directory map
+```
+backend/    cache.py      SQLite response cache, key (endpoint, address, page), optional TTL
+            fetcher.py    async Etherscan V2 client, BFS trace, validation, redact(), is_address()
+            entities.py   EntityRegistry: native JSON, MEW darklist JSON, forta CSV loaders
+            heuristics.py 4 detectors, risk score, timeline (analyze())
+            report.py     build_case(): the shared case-report JSON (CLI, API, samples, benchmark)
+            api.py        FastAPI app (create_app factory + module-level `app`)
+            cli.py        `python -m backend.cli trace <addr> --hops N --out report.json`
+            synthetic.py  deterministic trace-shaped graphs (sha256-derived addresses)
+frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Graph,Panel}.jsx,
+            api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
+research/   benchmark.py (--synthetic | --live), metrics.py, generate_figures.py,
+            results/{benchmark_metrics.csv, summary_stats.json}
+paper/      ChainTrace_Study.tex (+ compiled .pdf, 4 pages, IEEEtran), figures/fig1-3.png, README.md
+data/       entities/known_entities.json (7 verified entries), samples/case{1,2,3}_*.json
+            (synthetic); cache.db and downloaded darklists are git-ignored
+scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py
+tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security (96 tests)
+Dockerfile, requirements-api.txt, render.yaml (API on Render); frontend/vercel.json (Vercel)
+SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
+```
 
-## Frontend (later phase)
-- React + Cytoscape.js.
-- High-contrast dark command-center UI: monochrome / terminal aesthetic.
-  No purple gradients.
+## Ingestion (backend/fetcher.py, cache.py)
+- Etherscan API V2 `https://api.etherscan.io/v2/api?chainid=1`, actions `txlist` + `tokentx` only.
+  The key comes from `ETHERSCAN_API_KEY` in `.env`; never commit `.env` or hardcode keys.
+- Every response goes through the SQLite cache (`data/cache.db`); error responses are never cached.
+- At most 4 req/s (RateLimiter), with exponential back-off on 429/5xx/"rate limit" replies.
+- Trace: hops 1..3 (default 2), `max_fanout=25` per address (ranked by transfer count),
+  `max_nodes` budget (default 200; API 150) → `TraceResult.truncated`. Pages: 1000 rows, ≤10.
+- Graph: `networkx.MultiDiGraph`; edge attrs `tx_hash, timestamp, value (str, human units),
+  asset, hop, is_error`. Reverted txs stay in the graph but heuristics ignore them.
+- Rows are validated (uint ≤78 digits, address regex, hash, tokenDecimal ≤255); bad rows are
+  skipped and counted in `rows_rejected`. Responses are capped at 20 MB; redirects are off.
 
-## Discipline
-- Modules are typed (full type hints, dataclasses), modular and deterministic
-  (stable sort orders, no reliance on dict/set iteration order for output).
-- Every forensic heuristic must return exact tx hashes, timestamps,
-  ETH/token values and hop depth.
-- Tests use mocked Etherscan responses (`httpx.MockTransport`); the suite must
-  pass without a live API key. Run `pytest` before finishing any change.
+## Heuristics & scoring (backend/heuristics.py)
+Every finding has `heuristic_id, severity, confidence, description, hop_depth, evidence[]`
+(tx_hash, timestamp, from, to, value, asset, hop, role) and `subject`.
+- FANOUT: ≥4 distinct recipients from one sender within 900 s; high if ≥8 recipients.
+- PEELING_CHAIN: ≥2 consecutive steps that each forward 80–98% of inflow to a *fresh* address,
+  with a peel to someone else; high if ≥3 steps.
+- RAPID_EXIT: a recipient of seed funds sends out within 600 s; one finding per (address, hop);
+  transfers back to the seed (swaps) don't count; high if ≤120 s.
+- ENTITY_MATCH: traced address in the registry; severity darklist/mixer=critical, bridge=high,
+  cex=medium; reports first exit tx and `time_from_seed_s`.
+- Risk = min(100, round(Σ weight × confidence)), weights critical 40 / high 25 / medium 12 / low 5.
+  The timeline is the de-duplicated evidence sorted by (timestamp, hash).
+- Known gaps (in the paper): CEX-only exits score 12, below the 25 threshold; slow drainers score 0.
 
-## Security (see SECURITY_AUDIT.md)
-- Validate every address with `^0x[0-9a-fA-F]{40}$` (`fetcher.is_address`) before use; hops stay 1..3.
-- Treat Etherscan rows, token symbols and dataset labels as untrusted: validate, sanitize, cap lengths.
-  Tokens are keyed `SYMBOL:contract`, never by symbol alone.
-- Never put request URLs or API keys in errors, logs or reports; pass messages through `fetcher.redact`.
-- SQL uses `?` placeholders only. Frontend never renders raw HTML; Markdown export goes through `sanitize.js`.
-- Keep the API's budgets (node cap, timeout, concurrency, rate limit, body size) when adding endpoints.
-- Run `pip-audit`, `bandit`, `npm audit` and `pytest tests/test_security.py` before finishing a change.
+## API (backend/api.py) — `uvicorn backend.api:app --port 8000`
+- `POST /api/trace` `{"address","hops"}` → case report; `GET /api/samples`, `GET /api/samples/{id}`,
+  `GET /api/health`. 503 without a key, 502 generic upstream error, 504 timeout, 429 limits.
+- Samples are served by an allowlist lookup (`^[a-z0-9_]{1,64}$`, glob stems, no symlinks).
+- Case meta includes `truncated` and `rows_rejected`.
+- Env vars: `ETHERSCAN_API_KEY`, `CHAINTRACE_CORS_ORIGINS` (comma-separated explicit http(s)
+  origins; `*` is ignored), `CHAINTRACE_ENABLE_DOCS=1` (otherwise `/docs` and `/openapi.json` are off).
+
+## Frontend (frontend/)
+- Dark command-center UI: `#0a0a0a` background, monochrome borders, monospace hashes, colour
+  only for severity and node role. No purple gradients.
+- Top bar: address, hops 1–3, Run Trace, 3 sample buttons, export .json/.md. Graph on the left
+  (breadthfirst from the seed); right panel has the risk gauge, findings, entities and timeline.
+- Dev server proxies `/api` to :8000; production uses `VITE_API_BASE`. Samples are bundled from
+  `../data/samples`, so they work offline.
+- Token assets display via `assetLabel()` (`USDT·0xdac1…1ec7`).
+
+## Security invariants (SECURITY_AUDIT.md) — keep these when changing code
+- Validate addresses with `^0x[0-9a-fA-F]{40}$` (`fetcher.is_address`, use `fullmatch`) at every
+  entry point (API, CLI, fetcher). Hops stay 1..3 (strict int); the request schema forbids extra fields.
+- Tokens are keyed `SYMBOL:contract` (full address), never by symbol alone, so spoofed "ETH" or
+  "USDT" tokens can't merge with real ones. Symbols and labels are sanitized and length-capped.
+- Never put request URLs or API keys in errors, logs or reports: use `fetcher.redact()`.
+  Upstream errors reach clients only as generic messages.
+- SQL uses `?` placeholders only.
+- Frontend never renders raw HTML (no `dangerouslySetInnerHTML`/`innerHTML`). The Markdown
+  export escapes everything through `sanitize.js` (`mdText`, `mdCode`). Links must pass
+  `safeHttpUrl`. Filenames go through `safeFilename`.
+- API budgets: 2 KB body cap (411/413), 10 traces/min/client, 2 concurrent traces, 120 s
+  timeout, 150-node cap. Security headers on every response. CORS has no credentials.
+- `vercel.json` sets a CSP (`script-src 'self'`; `connect-src` assumes `*.onrender.com`).
+  `vite.config.js` `fs.allow` stays `[".", "../data/samples"]`.
+- Open limitations: no auth on `/api/trace`; in-memory rate limiting (global behind a proxy);
+  Python deps use `>=` lower bounds (not pinned).
+
+## Code discipline
+- Python 3.11+, full type hints, dataclasses, deterministic output (stable sorts; no reliance on
+  set or dict order). Tests mock Etherscan with `httpx.MockTransport`; no live key is needed.
+- Generated artifacts are committed and must regenerate byte-identical:
+  `data/samples/*.json`, `research/results/*`. `tests/test_benchmark.py` checks the CSV.
+- Changing heuristics or scoring changes samples, results, figures and the paper's numbers:
+  regenerate them all and update `paper/ChainTrace_Study.tex` and the README findings table.
+
+## Commands
+```bash
+pip install -r requirements.txt            # dev deps (API-only: requirements-api.txt)
+pytest                                     # full suite (96 tests)
+pytest tests/test_security.py -q           # security regressions
+cd frontend && npm install && npm run build
+python -m research.benchmark --synthetic   # writes research/results/
+python -m research.benchmark --live --controls FILE --hops 2   # needs key + fetched darklists
+python -m research.generate_figures        # writes paper/figures/fig1-3.png (300 DPI)
+python scripts/generate_samples.py         # regenerates data/samples/
+python scripts/fetch_datasets.py           # MEW + forta darklists into data/entities/
+python -m backend.cli trace 0x... --hops 2 --out report.json
+cd paper && pdflatex ChainTrace_Study.tex && pdflatex ChainTrace_Study.tex
+pip-audit -r requirements.txt && bandit -q -r backend research scripts && (cd frontend && npm audit)
+```
+Run `pytest` (and the security tools above when touching backend or frontend) before finishing a change.
