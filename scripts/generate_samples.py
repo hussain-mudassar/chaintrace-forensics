@@ -10,7 +10,6 @@ from data/entities/known_entities.json so entity attribution runs for real.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 from collections import deque
@@ -23,50 +22,12 @@ sys.path.insert(0, str(ROOT))
 
 from backend.entities import load_default_registry  # noqa: E402
 from backend.report import build_case  # noqa: E402
+from backend.synthetic import Transfer, addr, build_graph  # noqa: E402
 
 TORNADO_1 = "0x47ce0c6ed5b0ce3d3a51fdb1c52dc66a7c3c2936"
 TORNADO_01 = "0x12d66f87a04a9e220743712ce6d9bb1b5616b8fc"
 TORNADO_10 = "0x910cbd523d972eb0a6f4cae4618ad62622b39dbf"
 ACROSS_SPOKE = "0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5"
-
-
-def addr(name: str) -> str:
-    return "0x" + hashlib.sha256(f"chaintrace-sample-addr:{name}".encode()).hexdigest()[:40]
-
-
-def txh(name: str) -> str:
-    return "0x" + hashlib.sha256(f"chaintrace-sample-tx:{name}".encode()).hexdigest()
-
-
-Transfer = tuple[str, int, str, str, str, str]  # (tx name, ts, from, to, value, asset)
-
-
-def build_graph(root: str, transfers: list[Transfer], max_hops: int) -> nx.MultiDiGraph:
-    """Mimic fetcher.trace(): BFS hops over outgoing edges, edge hop = expanding node's hop."""
-    out: dict[str, list[str]] = {}
-    for _, _, f, t, _, _ in transfers:
-        out.setdefault(f, []).append(t)
-    hop_of = {root: 0}
-    q = deque([root])
-    while q:
-        n = q.popleft()
-        if hop_of[n] >= max_hops:
-            continue
-        for m in sorted(out.get(n, [])):
-            if m not in hop_of:
-                hop_of[m] = hop_of[n] + 1
-                q.append(m)
-    g = nx.MultiDiGraph()
-    for name, ts, f, t, value, asset in transfers:
-        hop = hop_of.get(f, hop_of.get(t, 0))
-        if f in hop_of and hop_of[f] > max_hops:
-            continue
-        g.add_edge(f, t, key=f"{txh(name)}:{asset}", tx_hash=txh(name), timestamp=ts, value=value,
-                   asset=asset, hop=hop, is_error=False)
-    for n, h in hop_of.items():
-        if n in g and h <= max_hops:
-            g.nodes[n]["hop"] = h
-    return g
 
 
 def case_drain() -> tuple[str, list[Transfer], int, dict[str, str]]:
