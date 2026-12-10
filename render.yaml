@@ -1,0 +1,14 @@
+# Render Blueprint: New → Blueprint → select this repo.
+services:
+  - type: web
+    name: chaintrace-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ETHERSCAN_API_KEY
+        sync: false   # set in the Render dashboard; never committed
+      - key: CHAINTRACE_CORS_ORIGINS
+        sync: false   # e.g. https://chaintrace.vercel.app

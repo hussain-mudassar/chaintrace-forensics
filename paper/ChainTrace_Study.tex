@@ -1,0 +1,330 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\newcommand{\val}{\mathrm{val}}
+\newcommand{\tm}{\mathrm{t}}
+
+\begin{document}
+
+\title{ChainTrace DFIR: Deterministic, Explainable Fund-Flow Forensics for Ethereum Wallet Drainers}
+
+% Replace the placeholders below with your own details.
+\author{\IEEEauthorblockN{Author Name}
+\IEEEauthorblockA{Department, University\\
+City, Country\\
+email@example.com}}
+
+\maketitle
+
+\begin{abstract}
+Wallet drainers---phishing kits that trick users into signing malicious approvals---move stolen
+funds within minutes through splitting, peeling chains, mixers, bridges and exchange deposits.
+Investigators need tooling that reconstructs these flows and explains \emph{why} an address is
+suspicious with exact, checkable evidence. We present ChainTrace DFIR, an open-source pipeline
+that ingests Ethereum transaction histories through a rate-limited, locally cached Etherscan API~V2
+client, builds a multi-hop directed transfer multigraph, and applies four deterministic
+heuristics---rapid fan-out, peeling chain, rapid exit and known-entity match---each of which emits
+transaction hashes, timestamps, amounts and hop depth as evidence. Findings are combined into a
+bounded risk score and a chronological timeline, served through a REST API and an interactive
+graph dashboard. We evaluate the pipeline on a deterministic \emph{synthetic} benchmark of 30
+drainer and 30 control wallets generated from an assumed behaviour model. At a risk threshold of
+25 the engine reaches a precision of 0.895, recall of 0.567 and F1 of 0.694; the median
+simulated drainer reaches a mixer, bridge or exchange 15.8 minutes after its first outflow. The
+misses expose concrete scoring gaps---exchange-only exits and slow, evasive drainers---that
+motivate future work. Because the benchmark is synthetic, these numbers characterise the
+implementation, not real-world prevalence.
+\end{abstract}
+
+\begin{IEEEkeywords}
+blockchain forensics, Ethereum, wallet drainers, money laundering, graph analysis, explainability
+\end{IEEEkeywords}
+
+\section{Introduction}
+Public blockchains make every transfer visible, yet following stolen funds remains laborious.
+Drainer operations exploit token approvals and deceptive signature requests to empty victim
+wallets, then disperse proceeds before victims or exchanges can react. Prior work on Bitcoin
+showed that heuristics over the transaction graph---address clustering and the identification of
+\emph{peeling chains}---can de-anonymise flows at scale~\cite{meiklejohn2013}, and that mixing
+services are a central laundering tool~\cite{moser2013}. On Ethereum, zero-knowledge mixers such
+as Tornado Cash provide strong unlinkability~\cite{wang2023}, while machine-learning approaches
+to anti-money-laundering can flag illicit activity but offer limited per-decision
+explanation~\cite{weber2019}.
+
+Forensic practice, however, demands \emph{explainable} and \emph{reproducible} output: every flag
+must point to transactions an analyst can verify independently. ChainTrace DFIR targets this
+need. Its contributions are:
+\begin{itemize}
+\item a cached, rate-limited ingestion engine that reconstructs native-ETH and ERC-20 flows up to
+three hops from a seed address into a directed multigraph;
+\item four formally specified, deterministic laundering heuristics whose findings carry exact
+transaction-level evidence, combined into a bounded risk score and timeline;
+\item an entity-attribution layer that loads public darklists~\cite{mewlists,forta} and a seed set
+of mixer and bridge contracts, each verified against its project's published sources;
+\item a reproducible benchmark and figure pipeline, evaluated here on a synthetic cohort, with all
+code, data and figures released.
+\end{itemize}
+
+\section{Threat Model \& System Architecture}
+\subsection{Threat model}
+The adversary controls one or more externally owned accounts that receive victims' assets via
+approved \texttt{transferFrom} calls or signed transfers. After the theft the adversary seeks to
+(i) break the visible link between victim and proceeds and (ii) convert proceeds through a
+service that will not freeze them. Typical tactics are splitting to mule wallets, walking funds
+through fresh addresses while peeling off small amounts, depositing into a mixer, bridging to
+another chain, or depositing to a centralised exchange (CEX). We assume the adversary operates on
+Ethereum mainnet and that the investigator knows one seed address: a drainer, a victim or a
+suspected mule. Privacy-preserving protocols are treated as exits, since tracing through them is
+out of scope.
+
+\subsection{Architecture}
+ChainTrace is a Python~3.11 system built from five modules.
+\textbf{Cache:} an SQLite store keyed by (endpoint, address, page) with optional time-to-live, so
+repeated investigations never re-query the API.
+\textbf{Fetcher:} an asynchronous \texttt{httpx} client for the Etherscan API~V2
+\texttt{txlist} and \texttt{tokentx} endpoints~\cite{etherscan}, limited to four requests per
+second with exponential back-off on rate-limit responses. A breadth-first trace expands the
+seed's outgoing counterparties up to $H\in\{1,2,3\}$ hops (default 2), keeping at most 25
+counterparties per address ranked by transfer count. Reverted transactions are recorded but
+excluded from analysis.
+\textbf{Graph:} transfers form a directed multigraph $G=(V,E)$ in NetworkX~\cite{networkx};
+each edge $e=(u,v)$ carries a hash $h(e)$, timestamp $\tm(e)$, value $\val(e)$ in human units,
+asset $a(e)$ and the hop $d(e)$ of the address whose history produced it.
+\textbf{Heuristics \& attribution:} the detectors of Section~III, plus an entity registry
+covering mixers, bridges, CEX deposits and darklists.
+\textbf{Interfaces:} a command-line tool that exports a JSON case report, a FastAPI service, and a
+React/Cytoscape.js dashboard that renders the flow graph, findings and timeline and exports
+JSON or Markdown reports.
+All outputs are deterministic: collections are sorted by stable keys, so identical inputs always
+yield identical reports.
+
+\section{Deterministic Forensic Heuristics}
+Let $s$ be the seed address and $E^{+}=\{e\in E:\val(e)>0\}$ the value-bearing transfers. For an
+address $u$, $\mathrm{Out}(u)$ and $\mathrm{In}(u)$ are its outgoing and incoming transfers in
+$E^{+}$, ordered by $(\tm,h)$. Every finding $f$ records a heuristic identifier, severity
+$\sigma_f\in\{\text{low},\text{medium},\text{high},\text{critical}\}$, confidence
+$c_f\in[0,1]$, hop depth, and the evidence set $\mathcal{E}_f\subseteq E^{+}$.
+
+\subsection{Rapid fan-out (splitting)}
+With window $\Delta_F=900$\,s and minimum breadth $k_F=4$, let
+\begin{equation}
+W(u,\tm_0)=\{e\in\mathrm{Out}(u):\tm_0\le\tm(e)\le\tm_0+\Delta_F\}.
+\end{equation}
+Address $u$ fans out at $\tm_0$ if $\bigl|\{v:(u,v)\in W(u,\tm_0)\}\bigr|\ge k_F$.
+Windows are scanned left to right and a matched window is consumed, so each burst is reported
+once. With $n$ distinct recipients, $c_f=\min(0.95,\,0.55+0.08(n-k_F))$, and severity is high
+if $n\ge 8$, otherwise medium; $\mathcal{E}_f=W$.
+
+\subsection{Peeling chain}
+An address $v$ is a \emph{peel step} with forward edge $e_f\in\mathrm{Out}(v)$ if its recipient
+is fresh---$e_f$ is its earliest inflow in $G$---and
+\begin{equation}
+\rho(v)=\frac{\val(e_f)}{\sum_{e\in I_v}\val(e)}\in[0.80,\,0.98],
+\end{equation}
+where $I_v=\{e\in\mathrm{In}(v):a(e)=a(e_f),\ \tm(e)\le\tm(e_f)\}$ is the matching-asset inflow
+received before forwarding,
+and at least one other outgoing transfer of the same asset to a different recipient (the
+\emph{peel}) exists. Candidates are tried in decreasing order of value. A peeling chain is a
+maximal sequence $v_1,\dots,v_k$ of peel steps in which the forward recipient of $v_i$ is
+$v_{i+1}$; it is reported when $k\ge 2$, with $c_f=\min(0.95,\,0.6+0.1k)$ and severity high if
+$k\ge3$, otherwise medium. The evidence comprises every inflow, forward and peel transfer along
+the chain.
+
+\subsection{Rapid exit}
+For each seed outflow $e_s=(s,x)$, the quick exits are
+\begin{multline}
+Q(e_s)=\{e\in\mathrm{Out}(x):\tm(e_s)\le\tm(e)\le\tm(e_s)+\Delta_R,\\
+e\ne e_s,\ \mathrm{dst}(e)\ne s\}
+\end{multline}
+with $\Delta_R=600$\,s. Excluding transfers back to $s$ suppresses swaps, where a router returns
+the counter-asset within seconds. All seed inflows into $x$ with $Q\neq\emptyset$ are merged into
+a single finding per (address, hop), so an account that receives and dumps both ETH and tokens is
+counted once. With $\delta=\min_{e_s}\bigl(\min_{e\in Q(e_s)}\tm(e)-\tm(e_s)\bigr)$, severity is
+high and $c_f=0.9$ if $\delta\le120$\,s, otherwise medium and $c_f=0.75$.
+
+\subsection{Known-entity match}
+For each traced address $v\ne s$ in the entity registry with category $\kappa(v)$, let
+$t_0=\min_{e\in\mathrm{Out}(s)}\tm(e)$ and let $e^{*}$ be the earliest inflow to $v$ with
+$\tm(e^{*})\ge t_0$. The finding records the time-to-exit $\tm(e^{*})-t_0$, the hop depth and
+the total received per asset. Severity is critical for darklist and mixer entities, high for
+bridges and medium for CEX deposits; $c_f=0.99$ when $e^{*}$ exists, else 0.7.
+
+\subsection{Risk score and timeline}
+With severity weights $w(\text{critical})=40$, $w(\text{high})=25$, $w(\text{medium})=12$ and
+$w(\text{low})=5$, the case risk is
+\begin{equation}
+R=\min\Bigl(100,\ \mathrm{round}\Bigl(\sum_{f}w(\sigma_f)\,c_f\Bigr)\Bigr).
+\end{equation}
+The timeline is the union of all evidence transfers, de-duplicated by
+(hash, sender, recipient, asset), annotated with every heuristic role that cites them and
+sorted by $(\tm,h)$.
+
+\section{Evaluation \& Findings (Synthetic Benchmark)}
+\subsection{Methodology}
+The benchmark has two modes that share one output schema. The \emph{live} mode traces darklisted
+addresses from the registry against an analyst-supplied control list. Because live labelled data
+was not available for this report, all results below come from the \emph{synthetic} mode: a
+seeded generator (seed 20261210) builds 30 drainer and 30 control wallets. Drainer archetypes are
+split-to-mixer (10), peel-to-bridge (5), direct or relayed CEX deposit (6), hand-off to another
+darklisted wallet (4) and slow evasive holding (5). Control archetypes are retail spending (19),
+CEX user (7), DeFi swap plus bridge (2) and payroll batch (2). Timing follows log-normal
+distributions with assumed medians---for example four minutes before a drainer splits funds.
+These parameters are modelling assumptions, not fitted to measured data. Each wallet's transfers
+are assembled into the same trace graph the fetcher produces ($H=3$) and analysed by the
+unmodified engine; a wallet is \emph{detected} when $R\ge25$. Mixer and bridge exits use verified
+contract addresses; CEX deposits and secondary darklist entries are synthetic labels.
+
+\subsection{Detection performance}
+Table~\ref{tab:results} summarises the cohorts. At $R\ge25$ the engine detects 17 of 30 drainers
+and 2 of 30 controls, giving a precision of 0.895, recall of 0.567, F1 of 0.694 and accuracy of
+0.75. Mean risk is 37.4 for drainers versus 5.5 for controls (medians 37 and 0). Both false
+positives come from controls that used a bridge, which on its own scores
+$\mathrm{round}(25\times0.99)=25$ and lands exactly on the threshold.
+
+\begin{table}[t]
+\caption{Synthetic benchmark results ($n=60$, threshold $R\ge25$).}
+\label{tab:results}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & Drainer & Control\\
+\midrule
+Wallets & 30 & 30\\
+Detected & 17 (56.7\%) & 2 (6.7\%)\\
+Mean / median risk score & 37.4 / 37 & 5.5 / 0\\
+Wallets reaching an exit & 19 (63.3\%) & 9 (30.0\%)\\
+Median time to first exit & 15.8 min & 27{,}205 min\\
+Mean / max hop depth & 1.87 / 4 & 1.00 / 1\\
+Rapid fan-out & 33.3\% & 6.7\%\\
+Peeling chain & 16.7\% & 0.0\%\\
+Rapid exit & 20.0\% & 0.0\%\\
+Known-entity hit & 76.7\% & 30.0\%\\
+\midrule
+Precision / Recall / F1 & \multicolumn{2}{c}{0.895 / 0.567 / 0.694}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Time to exit}
+Fig.~\ref{fig:tte} plots the cumulative share of each cohort reaching a mixer, bridge or CEX.
+Simulated drainers exit fast: the median among the 19 that exit is 15.8 minutes, and every exit
+occurs within 1{,}113 minutes. The nine controls that touch an exchange or bridge do so after a
+median of 27{,}205 minutes (about 19 days). This separation is a direct consequence of the
+generator's assumptions, but it illustrates the signal the rapid-exit and entity detectors are
+built to capture.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_time_to_exit.png}
+\caption{Cumulative share of wallets by time from first seed outflow to first CEX, bridge or
+mixer hit (log scale; exits at or under 0.5 min are clipped). Synthetic benchmark.}
+\label{fig:tte}
+\end{figure}
+
+\subsection{Hop depth}
+Fig.~\ref{fig:hop} shows the hop at which funds first exit, or the deepest hop reached when no
+exit occurs. All controls stay at hop~1, while drainers spread across hops 1--4 (mean 1.87,
+median 2). Hop~4 appears because the trace records the counterparties of hop-3 addresses. One
+peel-to-bridge drainer reaches its bridge beyond the three-hop horizon and is therefore not
+attributed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_hop_depth.png}
+\caption{Hop depth at first exit, or deepest outflow hop, per cohort. Synthetic benchmark.}
+\label{fig:hop}
+\end{figure}
+
+\subsection{Heuristic firing and failure analysis}
+Fig.~\ref{fig:motif} compares how often each heuristic fires. Known-entity matches are the most
+frequent signal in both cohorts (76.7\% vs.\ 30.0\%), so an entity hit alone separates the
+cohorts poorly. The structural heuristics are more specific: peeling chains and rapid exits
+never fire on controls, and fan-out fires on 6.7\% of controls, the payroll batches. The 13
+false negatives fall into four groups. (i) Six CEX-exit drainers: a CEX hit alone scores
+$\mathrm{round}(12\times0.99)=12$, and adding a medium rapid exit only lifts the score to 21, so
+the medium CEX weight under-rates a common cash-out path. (ii) All five slow, evasive drainers,
+which wait days and move funds to fresh wallets, trigger no heuristic at all. (iii) One
+peel-to-bridge drainer forms a two-step chain (score 22) but reaches its bridge beyond the
+three-hop horizon. (iv) One split-to-mixer drainer fans out to mules that never deposit into a
+mixer, leaving a single medium fan-out finding (score 7).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_motif_detection.png}
+\caption{(a) Share of wallets with at least one finding per heuristic; (b) precision, recall and
+F1 at $R\ge25$ with confusion counts. Synthetic benchmark.}
+\label{fig:motif}
+\end{figure*}
+
+\section{Limitations \& Future Work}
+\textbf{Synthetic evaluation.} The reported metrics describe the engine's behaviour on generated
+data whose archetype mix and timing are our assumptions; they do not estimate real-world
+detection rates. The next step is a live run over darklisted seeds~\cite{mewlists,forta} against
+an independently sourced control set.
+\textbf{Label coverage.} The verified entity seed covers Tornado Cash ETH pools and the Across
+and Hop bridges only; real CEX deposit attribution needs exchange-clustering
+heuristics or curated labels.
+\textbf{Trace horizon.} A fixed horizon of three hops and the 25-counterparty cap trade
+completeness for API budget; adaptive expansion that follows value-weighted edges first would
+reach deeper exits.
+\textbf{Scoring.} The weights are hand-set. Calibrating them on labelled data, adding a temporal
+dormancy heuristic for slow drainers, and treating approvals (\texttt{Approval} events) as
+first-class evidence would address the observed false negatives.
+\textbf{Scope.} The system covers Ethereum mainnet only; cross-chain continuation after a bridge,
+internal transactions and NFT transfers are not yet traced.
+
+\section{Conclusion}
+ChainTrace DFIR shows that a small set of deterministic, formally specified heuristics can turn
+raw Ethereum histories into evidence-backed case reports that an analyst can verify transaction by
+transaction. On a synthetic benchmark the engine separates drainer from control wallets with
+high precision (0.895) but moderate recall (0.567), and the failure analysis points to specific,
+fixable gaps in exit weighting and temporal coverage. The full pipeline---ingestion, heuristics,
+API, dashboard, benchmark and figures---is open source and reproducible from a single seed.
+
+\begin{thebibliography}{9}
+\bibitem{meiklejohn2013}
+S.~Meiklejohn, M.~Pomarole, G.~Jordan, K.~Levchenko, D.~McCoy, G.~M.~Voelker, and S.~Savage,
+``A fistful of bitcoins: Characterizing payments among men with no names,'' in \emph{Proc. ACM
+Internet Measurement Conf. (IMC)}, 2013, pp.~127--140.
+
+\bibitem{moser2013}
+M.~M\"oser, R.~B\"ohme, and D.~Breuker, ``An inquiry into money laundering tools in the Bitcoin
+ecosystem,'' in \emph{Proc. APWG eCrime Researchers Summit}, 2013.
+
+\bibitem{wang2023}
+Z.~Wang, S.~Chaliasos, K.~Qin, L.~Zhou, L.~Gao, P.~Berrang, B.~Livshits, and A.~Gervais, ``On how
+zero-knowledge proof blockchain mixers improve, and worsen user privacy,'' in \emph{Proc. ACM Web
+Conf. (WWW)}, 2023.
+
+\bibitem{weber2019}
+M.~Weber, G.~Domeniconi, J.~Chen, D.~K.~I.~Weidele, C.~Bellei, T.~Robinson, and C.~E.~Leiserson,
+``Anti-money laundering in Bitcoin: Experimenting with graph convolutional networks for financial
+forensics,'' in \emph{KDD Workshop on Anomaly Detection in Finance}, 2019, arXiv:1908.02591.
+
+\bibitem{wood2014}
+G.~Wood, ``Ethereum: A secure decentralised generalised transaction ledger,'' Ethereum Yellow
+Paper, 2014.
+
+\bibitem{networkx}
+A.~A.~Hagberg, D.~A.~Schult, and P.~J.~Swart, ``Exploring network structure, dynamics, and
+function using NetworkX,'' in \emph{Proc. 7th Python in Science Conf. (SciPy)}, 2008, pp.~11--15.
+
+\bibitem{etherscan}
+Etherscan, ``Etherscan API V2 documentation.'' [Online]. Available:
+\url{https://docs.etherscan.io/}
+
+\bibitem{mewlists}
+MyEtherWallet, ``ethereum-lists: addresses-darklist.json.'' [Online]. Available:
+\url{https://github.com/MyEtherWallet/ethereum-lists}
+
+\bibitem{forta}
+Forta Network, ``labelled-datasets.'' [Online]. Available:
+\url{https://github.com/forta-network/labelled-datasets}
+\end{thebibliography}
+
+\end{document}
