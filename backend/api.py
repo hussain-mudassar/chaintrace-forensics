@@ -35,7 +35,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
 from backend.fetcher import ADDRESS_RE, EtherscanError, EtherscanFetcher, redact
-from backend.report import build_case
+from backend.report import build_case, compact_case
 
 log = logging.getLogger("chaintrace.api")
 
@@ -209,9 +209,9 @@ def create_app(
             active["traces"] -= 1
             if cache is not None:
                 cache.close()
-        return build_case(result.graph, result.root, result.max_hops, registry,
+        return compact_case(build_case(result.graph, result.root, result.max_hops, registry,
                           meta={"title": "Live trace", "source": "etherscan-v2",
-                                "truncated": result.truncated, "rows_rejected": result.rows_rejected})
+                                "truncated": result.truncated, "rows_rejected": result.rows_rejected}))
 
     return app
 

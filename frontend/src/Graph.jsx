@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import cytoscape from "cytoscape";
-import { short } from "./format.js";
+import { fmtAmount, short } from "./format.js";
 import { assetLabel } from "./sanitize.js";
 
 const ROLE_COLORS = {
@@ -89,20 +89,33 @@ export default function Graph({ report, highlight, onSelectNode }) {
             display: `${n.label ? n.label + "\n" : ""}${short(n.id, 4)}${n.role === "seed" ? "\nSEED" : ""}`,
           },
         })),
-        ...edges.map((e) => ({ data: { ...e, display: `${e.value} ${assetLabel(e.asset)} · h${e.hop}` } })),
+        ...edges.map((e) => ({ data: { ...e, display: `${fmtAmount(e.value)} ${assetLabel(e.asset)} · h${e.hop}` } })),
       ],
-      layout: {
+      layout: { name: "preset" },
+    });
+    const runLayout = () => {
+      cy.resize();
+      cy.layout({
         name: "breadthfirst",
         directed: true,
-        roots: [report.root],
-        spacingFactor: 1.35,
-        padding: 50,
-      },
-    });
+        roots: cy.getElementById(report.root).nonempty() ? [report.root] : undefined,
+        spacingFactor: nodes.length > 40 ? 1.1 : 1.35,
+        avoidOverlap: true,
+        animate: false,
+        fit: true,
+        padding: 40,
+      }).run();
+    };
+    runLayout();
+    const ro = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => { cy.resize(); cy.fit(undefined, 40); })
+      : null;
+    ro?.observe(ref.current);
+    const raf = requestAnimationFrame(runLayout);
     cy.on("tap", "node", (evt) => onSelectNode?.(evt.target.data()));
     cy.on("tap", (evt) => { if (evt.target === cy) onSelectNode?.(null); });
     cyRef.current = cy;
-    return () => cy.destroy();
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); cy.destroy(); };
   }, [report, onSelectNode]);
 
   useEffect(() => {
@@ -126,7 +139,7 @@ export default function Graph({ report, highlight, onSelectNode }) {
         <span className="muted">edge: amount asset · hop</span>
       </div>
       <div className="graph-controls">
-        <button onClick={() => cyRef.current?.fit(undefined, 30)}>FIT</button>
+        <button onClick={() => cyRef.current?.fit(undefined, 40)}>FIT</button>
       </div>
     </div>
   );

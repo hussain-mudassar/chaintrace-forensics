@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import Graph from "./Graph.jsx";
 import Panel from "./Panel.jsx";
 import { BUNDLED_SAMPLES, loadSample, runTrace } from "./api.js";
+import { boundForDisplay } from "./format.js";
 import { exportJson, exportMarkdown } from "./exportReport.js";
 
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
@@ -16,7 +17,8 @@ export default function App() {
   const [selectedNode, setSelectedNode] = useState(null);
   const busy = status.kind === "busy";
 
-  const show = useCallback((data, text) => {
+  const show = useCallback((raw, text) => {
+    const data = boundForDisplay(raw);
     setReport(data);
     setOpenFinding(null);
     setSelectedNode(null);
@@ -34,7 +36,11 @@ export default function App() {
     setStatus({ kind: "busy", text: `Tracing ${address.trim()} to ${hops} hop(s)…` });
     try {
       const data = await runTrace(address, hops);
-      show(data, `Live trace complete · ${data.graph.nodes.length} addresses · ${data.graph.edges.length} transfers`);
+      const c = data.case || {};
+      const nodes = c.total_nodes_traced ?? data.graph.nodes.length;
+      const edges = c.total_edges_traced ?? data.graph.edges.length;
+      show(data, `Live trace complete · ${nodes.toLocaleString()} addresses · ${edges.toLocaleString()} transfers`
+        + (c.display_truncated ? " · showing the most relevant subset" : ""));
     } catch (err) {
       setStatus({ kind: "error", text: `Trace failed — ${err.message}` });
     }

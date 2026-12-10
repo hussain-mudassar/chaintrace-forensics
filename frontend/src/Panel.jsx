@@ -1,6 +1,36 @@
 import { useState } from "react";
-import { fmtTs, fmtDuration, short, riskBand } from "./format.js";
+import { fmtTs, fmtDuration, fmtAmount, rankAmounts, short, riskBand } from "./format.js";
 import { assetLabel, safeHttpUrl } from "./sanitize.js";
+
+const TOP_ASSETS = 8;
+
+export function Amount({ value, asset }) {
+  return (
+    <span className="amount mono num" title={`${value} ${asset}`}>
+      {fmtAmount(value)} <span className="asset">{assetLabel(asset)}</span>
+    </span>
+  );
+}
+
+function AssetList({ map, hidden = 0 }) {
+  const [all, setAll] = useState(false);
+  const rows = rankAmounts(map);
+  if (!rows.length && !hidden) return <span className="muted">—</span>;
+  const shown = all ? rows : rows.slice(0, TOP_ASSETS);
+  const more = rows.length - shown.length;
+  return (
+    <ul className="asset-list">
+      {shown.map(([a, v]) => <li key={a}><Amount value={v} asset={a} /></li>)}
+      {more > 0 && (
+        <li><button className="linkish" onClick={() => setAll(true)}>…and {more} more asset{more > 1 ? "s" : ""}</button></li>
+      )}
+      {all && rows.length > TOP_ASSETS && (
+        <li><button className="linkish" onClick={() => setAll(false)}>show top {TOP_ASSETS}</button></li>
+      )}
+      {hidden > 0 && <li className="muted small">{hidden} dust/spam asset{hidden > 1 ? "s" : ""} hidden</li>}
+    </ul>
+  );
+}
 
 function Hash({ value, n = 8 }) {
   const [copied, setCopied] = useState(false);
@@ -66,7 +96,7 @@ function Finding({ f, active, onToggle }) {
                 <td className="mono">{fmtTs(e.timestamp)}</td>
                 <td><Hash value={e.tx_hash} n={6} /></td>
                 <td><Hash value={e.from} n={4} /> → <Hash value={e.to} n={4} /></td>
-                <td className="mono num">{e.value} {assetLabel(e.asset)}</td>
+                <td><Amount value={e.value} asset={e.asset} /></td>
               </tr>
             ))}
           </tbody>
@@ -79,7 +109,9 @@ function Finding({ f, active, onToggle }) {
 export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, selectedNode }) {
   const [tab, setTab] = useState("findings");
   const s = report.summary;
-  const amounts = (m) => Object.entries(m || {}).map(([a, v]) => `${v} ${assetLabel(a)}`).join(" · ") || "—";
+  const c = report.case || {};
+  const dust = s.dust_assets_hidden || {};
+  const of = (shown, total) => (total !== undefined && total > shown ? `${shown}/${total.toLocaleString()}` : `${shown}`);
   return (
     <aside className="panel">
       <section className="panel-top">
@@ -88,7 +120,11 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
           <dt>target</dt><dd><Hash value={report.root} n={8} /></dd>
           <dt>txs</dt><dd className="mono">{s.total_transactions}</dd>
           <dt>counterparties</dt><dd className="mono">{s.unique_counterparties}</dd>
-          <dt>outflow</dt><dd className="mono">{amounts(s.outflow)}</dd>
+          <dt>outflow</dt><dd><AssetList map={s.outflow} hidden={dust.outflow} /></dd>
+          {c.total_nodes_traced !== undefined && (
+            <><dt>graph</dt><dd className="mono">{report.graph.nodes.length} of {c.total_nodes_traced.toLocaleString()} nodes<br />
+              {report.graph.edges.length} of {c.total_edges_traced.toLocaleString()} edges</dd></>
+          )}
           <dt>active</dt><dd className="mono">{fmtTs(s.first_activity)}<br />{fmtTs(s.last_activity)}</dd>
         </dl>
       </section>
@@ -106,14 +142,21 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
       )}
 
       <nav className="tabs">
-        {[["findings", `HEURISTICS (${report.findings.length})`],
+        {[["findings", `HEURISTICS (${of(report.findings.length, c.total_findings)})`],
           ["entities", `ENTITIES (${report.entity_hits.length})`],
-          ["timeline", `TIMELINE (${report.timeline.length})`]].map(([k, label]) => (
+          ["timeline", `TIMELINE (${of(report.timeline.length, c.total_timeline_events)})`]].map(([k, label]) => (
           <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{label}</button>
         ))}
       </nav>
 
       <section className="tab-body">
+        {c.display_truncated && tab !== "entities" && (
+          <p className="cap-note">
+            {tab === "findings"
+              ? `Showing the ${report.findings.length} highest-severity of ${(c.total_findings ?? report.findings.length).toLocaleString()} findings. Export .json for the API payload.`
+              : `Showing ${report.timeline.length} flagged / highest-value of ${(c.total_timeline_events ?? report.timeline.length).toLocaleString()} events.`}
+          </p>
+        )}
         {tab === "findings" && (
           report.findings.length === 0
             ? <p className="empty">No laundering patterns detected.</p>
@@ -136,7 +179,7 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
                 <div className="kv"><span>first exit tx</span>{h.first_exit_tx ? <Hash value={h.first_exit_tx} n={8} /> : "—"}</div>
                 <div className="kv"><span>exit time</span><code>{fmtTs(h.first_exit_timestamp)}</code></div>
                 <div className="kv"><span>time from seed</span><code>{fmtDuration(h.time_from_seed_s)}</code></div>
-                <div className="kv"><span>received</span><code>{amounts(h.total_in)}</code></div>
+                <div className="kv"><span>received</span><AssetList map={h.total_in} /></div>
                 <div className="kv"><span>source</span>
                   {safeHttpUrl(h.source) ? <a href={safeHttpUrl(h.source)} target="_blank" rel="noopener noreferrer">link</a> : <code>{h.source}</code>}
                 </div>
@@ -153,7 +196,7 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
                     <div className="mono t">{fmtTs(e.timestamp)}</div>
                     <div className="row">
                       <Hash value={e.tx_hash} n={6} />
-                      <span className="mono num">{e.value} {assetLabel(e.asset)}</span>
+                      <Amount value={e.value} asset={e.asset} />
                       <span className="muted">h{e.hop}</span>
                     </div>
                     <div className="row muted"><Hash value={e.from} n={4} /> → <Hash value={e.to} n={4} /></div>

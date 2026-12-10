@@ -27,7 +27,7 @@ paper/      ChainTrace_Study.tex (+ compiled .pdf, 4 pages, IEEEtran), figures/f
 data/       entities/known_entities.json (7 verified entries), samples/case{1,2,3}_*.json
             (synthetic); cache.db and downloaded darklists are git-ignored
 scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py
-tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security (96 tests)
+tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security (99 tests)
 Dockerfile, requirements-api.txt, render.yaml (API on Render); frontend/vercel.json (Vercel)
 SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
 ```
@@ -62,7 +62,10 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 - `POST /api/trace` `{"address","hops"}` → case report; `GET /api/samples`, `GET /api/samples/{id}`,
   `GET /api/health`. 503 without a key, 502 generic upstream error, 504 timeout, 429 limits.
 - Samples are served by an allowlist lookup (`^[a-z0-9_]{1,64}$`, glob stems, no symlinks).
-- Case meta includes `truncated` and `rows_rejected`.
+- Case meta includes `truncated` and `rows_rejected`. `/api/trace` returns `compact_case()` output:
+  ≤80 nodes, ≤160 edges, ≤50 findings, ≤100 timeline events, dust assets hidden from the summary;
+  totals in `total_nodes_traced`, `total_edges_traced`, `total_findings`, `total_timeline_events`,
+  `display_truncated`. The risk score is computed on all findings. CLI/samples stay uncapped.
 - Env vars: `ETHERSCAN_API_KEY`, `CHAINTRACE_CORS_ORIGINS` (comma-separated explicit http(s)
   origins; `*` is ignored), `CHAINTRACE_ENABLE_DOCS=1` (otherwise `/docs` and `/openapi.json` are off).
 
@@ -104,7 +107,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 ## Commands
 ```bash
 pip install -r requirements.txt            # dev deps (API-only: requirements-api.txt)
-pytest                                     # full suite (96 tests)
+pytest                                     # full suite (99 tests)
 pytest tests/test_security.py -q           # security regressions
 cd frontend && npm install && npm run build
 python -m research.benchmark --synthetic   # writes research/results/
