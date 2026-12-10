@@ -2,7 +2,8 @@ import { useCallback, useMemo, useState } from "react";
 import Graph from "./Graph.jsx";
 import Panel from "./Panel.jsx";
 import Landing from "./Landing.jsx";
-import Logo from "./Logo.jsx";
+import BrandBar from "./BrandBar.jsx";
+import { prefersReducedMotion, transitionView } from "./motion.js";
 import { BUNDLED_SAMPLES, loadSample, runTrace } from "./api.js";
 import { boundForDisplay } from "./format.js";
 import { exportJson, exportMarkdown } from "./exportReport.js";
@@ -17,7 +18,12 @@ export default function App() {
   const [openFinding, setOpenFinding] = useState(null);
   const [hoverTx, setHoverTx] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
-  const [view, setView] = useState("landing");
+  const [view, setViewRaw] = useState("landing");
+  const [loadSeq, setLoadSeq] = useState(0);
+  const setView = useCallback((v) => transitionView(() => {
+    setViewRaw(v);
+    window.scrollTo(0, 0);
+  }), []);
   const busy = status.kind === "busy";
 
   const show = useCallback((raw, text) => {
@@ -28,9 +34,9 @@ export default function App() {
     setAddress(data.root);
     setHops(data.case?.max_hops ?? 2);
     setStatus({ kind: "ok", text });
+    setLoadSeq((n) => n + 1);
     setView("workspace");
-    window.scrollTo(0, 0);
-  }, []);
+  }, [setView]);
 
   async function onTrace(e) {
     e.preventDefault();
@@ -76,10 +82,9 @@ export default function App() {
   if (view === "landing") {
     return (
       <div className="landing-shell">
-        <header className="landing-nav">
-          <div className="brand"><Logo size={22} /> ChainTrace</div>
-          {report && <button onClick={() => setView("workspace")}>OPEN CASE →</button>}
-        </header>
+        <BrandBar className="landing-nav" onHome={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" })}>
+          {report && <button className="nav-cta" onClick={() => setView("workspace")}>OPEN CASE →</button>}
+        </BrandBar>
         <Landing
           address={address} setAddress={setAddress} hops={hops} setHops={setHops}
           onTrace={onTrace} onSample={onSample} busy={busy} status={status}
@@ -91,10 +96,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="topbar">
-        <button className="brand brand-btn" onClick={() => setView("landing")} title="Back to overview">
-          <Logo size={20} /> ChainTrace
-        </button>
+      <BrandBar className="topbar" onHome={() => setView("landing")}>
         <button className="overview-btn" onClick={() => setView("landing")}>← OVERVIEW</button>
         <form className="trace-form" onSubmit={onTrace}>
           <input
@@ -120,7 +122,7 @@ export default function App() {
           <button disabled={!report} onClick={() => exportJson(report)}>⤓ .JSON</button>
           <button disabled={!report} onClick={() => exportMarkdown(report)}>⤓ .MD</button>
         </div>
-      </header>
+      </BrandBar>
 
       <div className={`statusbar ${status.kind}`}>
         <span className="dot" /> {status.text}
@@ -131,6 +133,7 @@ export default function App() {
           <>
             <Graph report={report} highlight={highlight} onSelectNode={setSelectedNode} />
             <Panel
+              key={loadSeq}
               report={report}
               openFinding={openFinding}
               setOpenFinding={setOpenFinding}

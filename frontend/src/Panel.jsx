@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { fmtTs, fmtDuration, fmtAmount, rankAmounts, short, riskBand } from "./format.js";
 import { assetLabel, safeHttpUrl } from "./sanitize.js";
 
@@ -55,6 +55,12 @@ export function RiskGauge({ score }) {
   const band = riskBand(score);
   const r = 52;
   const half = Math.PI * r;
+  // Mount at 0 and let the CSS stroke-dasharray transition sweep up to the score.
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(score));
+    return () => cancelAnimationFrame(id);
+  }, [score]);
   return (
     <div className="gauge">
       <svg viewBox="0 0 128 74" role="img" aria-label={`Risk score ${score} of 100`}>
@@ -62,7 +68,7 @@ export function RiskGauge({ score }) {
         <path
           d="M 12 66 A 52 52 0 0 1 116 66"
           className={`gauge-fill sev-stroke-${band}`}
-          strokeDasharray={`${(score / 100) * half} ${half}`}
+          strokeDasharray={`${(shown / 100) * half} ${half}`}
         />
       </svg>
       <div className="gauge-value">
