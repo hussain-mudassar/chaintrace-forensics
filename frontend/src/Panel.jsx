@@ -69,7 +69,7 @@ export function RiskGauge({ score }) {
         <span className={`sev-text-${band}`}>{score}</span>
         <small>/100</small>
       </div>
-      <div className={`badge sev-${band}`}>{band.toUpperCase()} RISK</div>
+      <div className={`badge sev-${band}`}>{band.toUpperCase()} EXIT RISK</div>
     </div>
   );
 }
@@ -111,6 +111,8 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
   const s = report.summary;
   const c = report.case || {};
   const dust = s.dust_assets_hidden || {};
+  const profile = report.seed_profile;
+  const indicators = profile?.indicators || [];
   const of = (shown, total) => (total !== undefined && total > shown ? `${shown}/${total.toLocaleString()}` : `${shown}`);
   return (
     <aside className="panel">
@@ -120,6 +122,8 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
           <dt>target</dt><dd><Hash value={report.root} n={8} /></dd>
           <dt>txs</dt><dd className="mono">{s.total_transactions}</dd>
           <dt>counterparties</dt><dd className="mono">{s.unique_counterparties}</dd>
+          <dt>senders</dt><dd className="mono">{s.unique_senders ?? "—"} in · {s.unique_recipients ?? "—"} out</dd>
+          <dt>inflow</dt><dd><AssetList map={s.inflow} hidden={dust.inflow} /></dd>
           <dt>outflow</dt><dd><AssetList map={s.outflow} hidden={dust.outflow} /></dd>
           {c.total_nodes_traced !== undefined && (
             <><dt>graph</dt><dd className="mono">{report.graph.nodes.length} of {c.total_nodes_traced.toLocaleString()} nodes<br />
@@ -128,6 +132,34 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
           <dt>active</dt><dd className="mono">{fmtTs(s.first_activity)}<br />{fmtTs(s.last_activity)}</dd>
         </dl>
       </section>
+
+      <section className="scope-note">
+        <strong>Score = outgoing laundering &amp; exit risk.</strong> It rates how funds left this
+        address (fan-out, peeling, rapid exits, known exits), not the address&apos;s overall reputation.
+        A low score is not a clean bill of health.
+      </section>
+
+      {(profile?.entity || indicators.length > 0) && (
+        <section className="seed-profile">
+          {profile?.entity && (
+            <div className="seed-entity">
+              <span className={`badge cat-${profile.entity.category}`}>SEED · {String(profile.entity.category).toUpperCase()}</span>
+              <strong className="wrap">{profile.entity.label}</strong>
+              {safeHttpUrl(profile.entity.source)
+                ? <a href={safeHttpUrl(profile.entity.source)} target="_blank" rel="noopener noreferrer">source</a>
+                : null}
+            </div>
+          )}
+          {indicators.map((ind) => (
+            <div className="indicator" key={ind.id}>
+              <span className={`badge sev-${ind.severity}`}>{ind.severity.toUpperCase()}</span>
+              <span className="fid">{ind.id}</span>
+              <span className="muted">· informational, not scored</span>
+              <p className="desc">{ind.description}</p>
+            </div>
+          ))}
+        </section>
+      )}
 
       {selectedNode && (
         <section className="node-card">
@@ -159,7 +191,7 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
         )}
         {tab === "findings" && (
           report.findings.length === 0
-            ? <p className="empty">No laundering patterns detected.</p>
+            ? <p className="empty">No outgoing laundering pattern observed. This is not evidence the address is safe{indicators.length ? " — see the seed indicators above" : ""}.</p>
             : report.findings.map((f, i) => (
               <Finding key={i} f={f} active={openFinding === i}
                        onToggle={() => setOpenFinding(openFinding === i ? null : i)} />

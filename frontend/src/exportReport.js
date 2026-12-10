@@ -40,9 +40,17 @@ export function toMarkdown(report) {
       `${num((report.graph?.nodes || []).length)} of ${num(c.total_nodes_traced)} nodes shown.`, "");
   }
   L.push(`## Summary`, "", `| Metric | Value |`, `|---|---|`,
-    `| Transactions | ${num(s.total_transactions)} |`, `| Unique counterparties | ${num(s.unique_counterparties)} |`,
+    `| Transactions | ${num(s.total_transactions)} |`, `| Unique senders / recipients | ${num(s.unique_senders)} / ${num(s.unique_recipients)} |`, `| Unique counterparties | ${num(s.unique_counterparties)} |`,
     `| Outflow | ${amounts(s.outflow)} |`, `| Inflow | ${amounts(s.inflow)} |`,
     `| First activity | ${fmtTs(s.first_activity)} |`, `| Last activity | ${fmtTs(s.last_activity)} |`, "");
+  const prof = report.seed_profile || {};
+  L.push(`**Risk score scope:** outgoing laundering & exit risk, not general reputation.`, "");
+  if (prof.entity || (prof.indicators || []).length) {
+    L.push(`## Seed attribution & indicators (not scored)`, "");
+    if (prof.entity) L.push(`- **Seed entity:** ${mdText(prof.entity.category)} ${mdText(prof.entity.label)} (source: ${mdText(prof.entity.source)})`);
+    (prof.indicators || []).forEach((i) => L.push(`- **[${mdText(String(i.severity).toUpperCase())}] ${mdText(i.id)}:** ${mdText(i.description)}`));
+    L.push("");
+  }
   L.push(`## Findings (${report.findings.length})`, "");
   if (!report.findings.length) L.push("No laundering patterns detected.", "");
   report.findings.forEach((f, i) => {

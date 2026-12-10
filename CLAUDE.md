@@ -27,7 +27,7 @@ paper/      ChainTrace_Study.tex (+ compiled .pdf, 4 pages, IEEEtran), figures/f
 data/       entities/known_entities.json (7 verified entries), samples/case{1,2,3}_*.json
             (synthetic); cache.db and downloaded darklists are git-ignored
 scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py
-tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security (99 tests)
+tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security (102 tests)
 Dockerfile, requirements-api.txt, render.yaml (API on Render); frontend/vercel.json (Vercel)
 SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
 ```
@@ -57,6 +57,9 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 - Risk = min(100, round(Σ weight × confidence)), weights critical 40 / high 25 / medium 12 / low 5.
   The timeline is the de-duplicated evidence sorted by (timestamp, hash).
 - Known gaps (in the paper): CEX-only exits score 12, below the 25 threshold; slow drainers score 0.
+- `seed_profile` (profile_seed, unscored): seed entity attribution, unique senders/recipients,
+  `indicators` SEED_ENTITY_MATCH and INBOUND_COLLECTOR (≥10 senders, out/in transfers ≤5%).
+  `risk_scope` states the score is outgoing laundering & exit risk, not general reputation.
 
 ## API (backend/api.py) — `uvicorn backend.api:app --port 8000`
 - `POST /api/trace` `{"address","hops"}` → case report; `GET /api/samples`, `GET /api/samples/{id}`,
@@ -107,7 +110,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 ## Commands
 ```bash
 pip install -r requirements.txt            # dev deps (API-only: requirements-api.txt)
-pytest                                     # full suite (99 tests)
+pytest                                     # full suite (102 tests)
 pytest tests/test_security.py -q           # security regressions
 cd frontend && npm install && npm run build
 python -m research.benchmark --synthetic   # writes research/results/

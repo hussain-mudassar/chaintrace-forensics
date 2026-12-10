@@ -169,3 +169,12 @@ button.primary:hover:not(:disabled) { background: #ffffff; }
 .linkish { border: none; background: none; padding: 0; color: var(--fg-dim); font-family: var(--mono); font-size: 10px; text-decoration: underline dotted; cursor: pointer; }
 .small { font-size: 10px; }
 .cap-note { margin: 0 0 8px; padding: 6px 8px; border: 1px dashed var(--line-strong); color: var(--fg-dim); font-family: var(--mono); font-size: 10px; }
+
+/* risk scope + seed attribution */
+.scope-note { padding: 8px 16px; border-bottom: 1px solid var(--line); color: var(--fg-dim); font-size: 11px; line-height: 1.4; }
+.scope-note strong { color: var(--fg); font-weight: 600; }
+.seed-profile { padding: 8px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; min-width: 0; }
+.seed-entity { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.indicator { border: 1px solid var(--line); background: var(--bg-1); padding: 6px 8px 0; min-width: 0; }
+.indicator .fid { margin: 0 6px; }
+.indicator .desc { padding: 4px 0 6px; }

@@ -25,6 +25,8 @@ def _summary(graph: nx.MultiDiGraph, root: str) -> dict[str, Any]:
     return {
         "total_transactions": len({e.tx_hash for e in edges}),
         "unique_counterparties": len(cps),
+        "unique_senders": len({e.from_addr for e in edges if e.to_addr == root} - {root}),
+        "unique_recipients": len({e.to_addr for e in edges if e.from_addr == root} - {root}),
         "outflow": {a: str(v) for a, v in sorted(outflow.items())},
         "inflow": {a: str(v) for a, v in sorted(inflow.items())},
         "first_activity": min(ts) if ts else None,
