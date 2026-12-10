@@ -7,3 +7,7 @@ data/entities/mew_*
 data/entities/forta_*
 frontend/node_modules/
 frontend/dist/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
