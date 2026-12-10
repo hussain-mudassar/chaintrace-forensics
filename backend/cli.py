@@ -17,7 +17,7 @@ import httpx
 
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
-from backend.fetcher import EtherscanFetcher, TraceResult, summarize
+from backend.fetcher import EtherscanFetcher, TraceResult, is_address, summarize
 from backend.heuristics import AnalysisReport, analyze
 from backend.report import build_case
 
@@ -99,6 +99,12 @@ async def run_trace(
         cache.close()
 
 
+def _address_arg(value: str) -> str:
+    if not is_address(value):
+        raise argparse.ArgumentTypeError("address must match ^0x[0-9a-fA-F]{40}$")
+    return value.lower()
+
+
 def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: httpx.AsyncBaseTransport | None = None) -> int:
     try:
         from dotenv import load_dotenv
@@ -109,7 +115,7 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     parser = argparse.ArgumentParser(prog="chaintrace", description="ChainTrace DFIR")
     sub = parser.add_subparsers(dest="command", required=True)
     t = sub.add_parser("trace", help="Trace fund flow from an address")
-    t.add_argument("address")
+    t.add_argument("address", type=_address_arg)
     t.add_argument("--hops", type=int, default=2, choices=[1, 2, 3])
     t.add_argument("--cache", default=str(DEFAULT_CACHE_PATH))
     t.add_argument("--entities", default=str(DEFAULT_ENTITY_DIR), help="entity label directory")

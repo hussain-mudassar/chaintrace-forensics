@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.api import create_app
-from tests.test_fetcher import DRAINER, VICTIM, MockEtherscan
+from tests.test_fetcher import DRAINER, USDT, VICTIM, MockEtherscan
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -65,7 +65,7 @@ def test_trace_mocked(client: TestClient, mock: MockEtherscan) -> None:
     assert any(e["tx_hash"] == "0x02" and e["value"] == "3" for e in case["graph"]["edges"])
     assert not any(e["tx_hash"] == "0x03" for e in case["graph"]["edges"])  # reverted tx dropped
     assert [f["heuristic_id"] for f in case["findings"]] == ["RAPID_EXIT"]
-    assert case["summary"]["outflow"] == {"ETH": "3", "USDT": "2500"}
+    assert case["summary"]["outflow"] == {"ETH": "3", f"USDT:{USDT}": "2500"}
     calls = len(mock.calls)
     assert client.post("/api/trace", json={"address": VICTIM, "hops": 2}).status_code == 200
     assert len(mock.calls) == calls  # second request served from the SQLite cache

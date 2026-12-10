@@ -34,7 +34,7 @@ from typing import Any, Callable
 
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, EntityRegistry, load_default_registry
-from backend.fetcher import EtherscanFetcher
+from backend.fetcher import EtherscanFetcher, redact
 from backend.report import build_case
 from backend.synthetic import Transfer, addr, build_graph
 from research.metrics import (DETECTION_THRESHOLD, WalletMetrics, metrics_from_case, summarize,
@@ -109,7 +109,8 @@ def _tornado_pool(amount: float) -> tuple[str, float]:
 
 
 def synth_drainer(i: int, seed: int) -> tuple[str, list[Transfer], str]:
-    rng = random.Random(f"{seed}-drainer-{i}")
+    # Seeded PRNG for reproducible synthetic data, not a security use.
+    rng = random.Random(f"{seed}-drainer-{i}")  # nosec B311
     d = addr(f"bench-drainer-{i}")
     b = _Builder(f"bd{i}", [])
     t = 1_672_531_200 + rng.randint(0, 700 * DAY)  # 2023-01-01 .. late 2024
@@ -174,7 +175,8 @@ def synth_drainer(i: int, seed: int) -> tuple[str, list[Transfer], str]:
 
 
 def synth_control(i: int, seed: int) -> tuple[str, list[Transfer], str]:
-    rng = random.Random(f"{seed}-control-{i}")
+    # Seeded PRNG for reproducible synthetic data, not a security use.
+    rng = random.Random(f"{seed}-control-{i}")  # nosec B311
     w = addr(f"bench-control-{i}")
     b = _Builder(f"bc{i}", [])
     t = 1_672_531_200 + rng.randint(0, 700 * DAY)
@@ -249,8 +251,8 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
                 for a in addrs:
                     try:
                         result = await f.trace(a, max_hops=hops)
-                    except Exception as exc:  # one bad wallet must not sink the run
-                        failures.append({"address": a, "group": group, "error": str(exc)[:200]})
+                    except Exception as exc:  # noqa: BLE001 - one bad wallet must not sink the run
+                        failures.append({"address": a, "group": group, "error": redact(str(exc), api_key)[:200]})
                         continue
                     case = build_case(result.graph, result.root, hops, registry)
                     rows.append(metrics_from_case(case, group))

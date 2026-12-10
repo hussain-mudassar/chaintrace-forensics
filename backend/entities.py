@@ -26,6 +26,15 @@ _ADDR_COLS = ("address", "banned_address", "contract_address")
 _LABEL_COLS = ("label", "wallet_tag", "contract_tag", "etherscan_labels", "comment")
 
 
+MAX_LABEL_LEN = 120
+
+
+def _clean_text(value: object) -> str:
+    """Labels come from third-party datasets: printable, single-line, length-capped."""
+    text = "".join(ch if ch.isprintable() else " " for ch in str(value or ""))
+    return " ".join(text.split())[:MAX_LABEL_LEN]
+
+
 @dataclass(frozen=True)
 class Entity:
     address: str
@@ -47,7 +56,7 @@ class EntityRegistry:
         return len(self._by_addr)
 
     def add(self, address: str, label: str, category: str, source: str) -> bool:
-        if not _ADDR_RE.match(address.strip()):
+        if not isinstance(address, str) or not _ADDR_RE.fullmatch(address.strip()):
             return False
         category = category.lower()
         if category not in CATEGORIES:
@@ -55,7 +64,7 @@ class EntityRegistry:
         addr = address.strip().lower()
         if addr in self._by_addr:
             return False
-        self._by_addr[addr] = Entity(addr, label or "unlabelled", category, source)
+        self._by_addr[addr] = Entity(addr, _clean_text(label) or "unlabelled", category, _clean_text(source))
         return True
 
     def lookup(self, address: str) -> Entity | None:

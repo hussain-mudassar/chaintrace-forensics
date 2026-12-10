@@ -15,7 +15,7 @@ hashes, timestamps, amounts and hop depth.
 - **Four formally specified heuristics:** rapid fan-out, peeling chain, rapid exit, and known-entity match, combined into a bounded 0–100 risk score and a chronological timeline.
 - **Attribution:** loads public darklists (MyEtherWallet, Forta; 6,500+ addresses) plus mixer and bridge contracts verified against each project's own published sources.
 - **Interfaces:** CLI with JSON case export, a FastAPI service, and a React + Cytoscape.js command-center dashboard with JSON / Markdown report export.
-- **Reproducible research:** benchmark runner, 300-DPI figures and the paper, all regenerable from one seed; 39 tests, no API key needed.
+- **Reproducible research:** benchmark runner, 300-DPI figures and the paper, all regenerable from one seed; 96 tests (including 57 security regression tests), no API key needed.
 
 ## Architecture
 
@@ -102,6 +102,10 @@ paper/      IEEE report (LaTeX + PDF) and figures
 scripts/    dataset download, sample generation
 tests/      pytest suite (mocked Etherscan, no API key needed)
 ```
+
+## Security
+
+See [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md) for the Phase 6 audit: checks performed, fixed findings, OWASP mapping and remaining limitations.
 
 ## Data and ethics
 
