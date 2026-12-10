@@ -19,7 +19,7 @@ backend/    cache.py      SQLite response cache, key (endpoint, address, page), 
             api.py        FastAPI app (create_app factory + module-level `app`)
             cli.py        `python -m backend.cli trace <addr> --hops N --out report.json`
             synthetic.py  deterministic trace-shaped graphs (sha256-derived addresses)
-frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,FlowCanvas,Logo,Graph,Panel}.jsx,
+frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Telemetry,BrandBar,FlowCanvas,Logo,Graph,Panel}.jsx, motion.js,
             api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
 research/   benchmark.py (--synthetic | --live), metrics.py, generate_figures.py,
             results/{benchmark_metrics.csv, summary_stats.json}
@@ -84,6 +84,10 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   prefers-reduced-motion, sample cards, architecture strip, benchmark strip labelled SYNTHETIC /
   live validation pending). A trace or sample switches to the workspace; logo / ← OVERVIEW returns.
 - Logo: `Logo.jsx` + `public/chaintrace-mark.svg`, favicon `public/favicon.svg` (+ `favicon-32.png`).
+- Two views only (Landing, Workspace). `BrandBar.jsx` is the shared 72px strip (42px animated mark).
+  Landing sections: hero + trace console, `Telemetry.jsx` (SVG flow, SMIL packets), 4-step pipeline,
+  architecture + synthetic benchmark. Motion lives in `motion.js` (useReducedMotion, View Transitions,
+  scroll reveals) and CSS; animate transform/opacity only, gate everything on prefers-reduced-motion.
 
 ## Security invariants (SECURITY_AUDIT.md) — keep these when changing code
 - Validate addresses with `^0x[0-9a-fA-F]{40}$` (`fetcher.is_address`, use `fullmatch`) at every
