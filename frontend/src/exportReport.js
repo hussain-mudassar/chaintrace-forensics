@@ -28,7 +28,7 @@ export function toMarkdown(report) {
   const num = (v) => mdText(v);
   const amounts = (m) => Object.entries(m || {}).map(([a, v]) => `${num(v)} ${mdText(a)}`).join(", ") || "none";
   const L = [];
-  L.push(`# ChainTrace DFIR Case Report`, "");
+  L.push(`# ChainTrace Case Report`, "");
   if (c.title) L.push(`**Case:** ${mdText(c.title)}  `);
   if (c.synthetic) L.push(`**Note:** synthetic sample case  `);
   L.push(`**Target:** ${mdCode(report.root)}  `, `**Max hops:** ${num(c.max_hops)}  `,

@@ -69,6 +69,8 @@ const STYLE = [
   { selector: "node:selected", style: { "border-width": 4, "border-color": "#ffffff" } },
 ];
 
+const FIT_MAX_ZOOM = 1.1;
+
 export default function Graph({ report, highlight, onSelectNode }) {
   const ref = useRef(null);
   const cyRef = useRef(null);
@@ -93,6 +95,13 @@ export default function Graph({ report, highlight, onSelectNode }) {
       ],
       layout: { name: "preset" },
     });
+    // fit() zooms small cases up to maxZoom; keep labels at a readable scale instead.
+    const capZoom = () => {
+      if (cy.zoom() > FIT_MAX_ZOOM) {
+        cy.zoom(FIT_MAX_ZOOM);
+        cy.center();
+      }
+    };
     const runLayout = () => {
       cy.resize();
       cy.layout({
@@ -105,10 +114,11 @@ export default function Graph({ report, highlight, onSelectNode }) {
         fit: true,
         padding: 40,
       }).run();
+      capZoom();
     };
     runLayout();
     const ro = typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(() => { cy.resize(); cy.fit(undefined, 40); })
+      ? new ResizeObserver(() => { cy.resize(); cy.fit(undefined, 40); capZoom(); })
       : null;
     ro?.observe(ref.current);
     const raf = requestAnimationFrame(runLayout);
@@ -139,7 +149,7 @@ export default function Graph({ report, highlight, onSelectNode }) {
         <span className="muted">edge: amount asset · hop</span>
       </div>
       <div className="graph-controls">
-        <button onClick={() => cyRef.current?.fit(undefined, 40)}>FIT</button>
+        <button onClick={() => { const cy = cyRef.current; if (!cy) return; cy.fit(undefined, 40); if (cy.zoom() > FIT_MAX_ZOOM) { cy.zoom(FIT_MAX_ZOOM); cy.center(); } }}>FIT</button>
       </div>
     </div>
   );

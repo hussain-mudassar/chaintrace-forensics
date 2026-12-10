@@ -77,7 +77,7 @@ def build_case(graph: nx.MultiDiGraph, root: str, max_hops: int,
         analysis = analyze(graph, root, registry)
     return {
         "report_version": REPORT_VERSION,
-        "case": {"tool": "ChainTrace DFIR", "root": root, "max_hops": max_hops, **(meta or {})},
+        "case": {"tool": "ChainTrace", "root": root, "max_hops": max_hops, **(meta or {})},
         "summary": _summary(graph, root),
         "graph": _graph_payload(graph, root, analysis),
         **analysis.to_dict(),

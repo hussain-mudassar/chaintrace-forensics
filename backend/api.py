@@ -122,7 +122,7 @@ def create_app(
 ) -> FastAPI:
     if enable_docs is None:
         enable_docs = os.getenv("CHAINTRACE_ENABLE_DOCS") == "1"
-    app = FastAPI(title="ChainTrace DFIR API", version="0.4.0",
+    app = FastAPI(title="ChainTrace API", version="0.4.0",
                   docs_url="/docs" if enable_docs else None,
                   redoc_url=None, openapi_url="/openapi.json" if enable_docs else None)
     app.add_middleware(
