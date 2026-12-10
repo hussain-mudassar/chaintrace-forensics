@@ -80,3 +80,97 @@ def build_case(graph: nx.MultiDiGraph, root: str, max_hops: int,
         "graph": _graph_payload(graph, root, analysis),
         **analysis.to_dict(),
     }
+
+
+# ---------------------------------------------------------------------------
+# Display bounding for the API / dashboard. build_case() stays complete (CLI,
+# samples, benchmark); compact_case() caps what the browser has to render.
+# ---------------------------------------------------------------------------
+
+UI_MAX_NODES = 80
+UI_MAX_EDGES = 160
+UI_MAX_FINDINGS = 50
+UI_MAX_TIMELINE = 100
+DUST_THRESHOLD = Decimal("0.000001")
+_SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+_ROLE_RANK = {"seed": 0, "mixer": 1, "darklist": 1, "bridge": 2, "cex": 3, "flagged": 4, "hop": 5}
+
+
+def _dec(v: Any) -> Decimal:
+    try:
+        d = Decimal(str(v))
+    except ArithmeticError:
+        return Decimal(0)
+    return d if d.is_finite() else Decimal(0)
+
+
+def _split_dust(amounts: dict[str, str]) -> tuple[dict[str, str], int]:
+    kept = {a: v for a, v in sorted(amounts.items()) if a == "ETH" or _dec(v) >= DUST_THRESHOLD}
+    return kept, len(amounts) - len(kept)
+
+
+def compact_case(case: dict[str, Any], max_nodes: int = UI_MAX_NODES, max_edges: int = UI_MAX_EDGES,
+                 max_findings: int = UI_MAX_FINDINGS, max_timeline: int = UI_MAX_TIMELINE) -> dict[str, Any]:
+    """Return a copy of ``case`` bounded for rendering; totals are kept in ``case.meta``.
+
+    The risk score is computed upstream on every finding and is not changed here.
+    """
+    root = case["root"]
+    graph = case["graph"]
+    findings = case["findings"]
+    timeline = case["timeline"]
+
+    cited_tx: set[str] = set()
+    node_hits: dict[str, int] = {}
+    for f in findings:
+        for ev in f["evidence"]:
+            cited_tx.add(ev["tx_hash"])
+            for a in (ev["from"], ev["to"]):
+                node_hits[a] = node_hits.get(a, 0) + 1
+        if f.get("subject"):
+            node_hits[f["subject"]] = node_hits.get(f["subject"], 0) + 1
+    max_val: dict[str, Decimal] = {}
+    for e in graph["edges"]:
+        v = _dec(e["value"]) if e["asset"] == "ETH" else Decimal(0)
+        for a in (e["source"], e["target"]):
+            if v > max_val.get(a, Decimal(-1)):
+                max_val[a] = v
+
+    def node_key(n: dict[str, Any]) -> tuple[Any, ...]:
+        return (_ROLE_RANK.get(n["role"], 9), -node_hits.get(n["id"], 0),
+                -max_val.get(n["id"], Decimal(0)), n["hop"], n["id"])
+
+    ranked = sorted(graph["nodes"], key=node_key)
+    keep = {n["id"] for n in ranked[:max_nodes]}
+    keep.add(root)
+    nodes = [n for n in graph["nodes"] if n["id"] in keep]
+
+    def edge_key(e: dict[str, Any]) -> tuple[Any, ...]:
+        return (e["tx_hash"] not in cited_tx, e["asset"] != "ETH", -_dec(e["value"]), e["hop"], e["id"])
+
+    inner = [e for e in graph["edges"] if e["source"] in keep and e["target"] in keep]
+    edge_ids = {e["id"] for e in sorted(inner, key=edge_key)[:max_edges]}
+    edges = [e for e in graph["edges"] if e["id"] in edge_ids]
+
+    top_findings = sorted(findings, key=lambda f: (_SEV_RANK.get(f["severity"], 9), -f["confidence"],
+                                                   f["hop_depth"], f["heuristic_id"], f.get("subject", "")))
+    top_findings = top_findings[:max_findings]
+
+    def tl_key(ev: dict[str, Any]) -> tuple[Any, ...]:
+        return (-len(ev["flags"]), ev["asset"] != "ETH", -_dec(ev["value"]), ev["timestamp"], ev["tx_hash"])
+
+    tl = sorted(sorted(timeline, key=tl_key)[:max_timeline],
+                key=lambda e: (e["timestamp"], e["tx_hash"], e["from"], e["to"]))
+
+    summary = dict(case["summary"])
+    summary["outflow"], dust_out = _split_dust(summary.get("outflow", {}))
+    summary["inflow"], dust_in = _split_dust(summary.get("inflow", {}))
+    summary["dust_assets_hidden"] = {"outflow": dust_out, "inflow": dust_in}
+
+    meta = {**case["case"],
+            "total_nodes_traced": len(graph["nodes"]), "total_edges_traced": len(graph["edges"]),
+            "total_findings": len(findings), "total_timeline_events": len(timeline),
+            "display_truncated": (len(nodes) < len(graph["nodes"]) or len(edges) < len(graph["edges"])
+                                  or len(top_findings) < len(findings) or len(tl) < len(timeline))}
+    return {**case, "case": meta, "summary": summary, "graph": {"nodes": nodes, "edges": edges},
+            "findings": top_findings, "timeline": tl}

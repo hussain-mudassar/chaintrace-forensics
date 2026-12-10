@@ -142,3 +142,30 @@ button.primary:hover:not(:disabled) { background: #ffffff; }
   .split { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
   .graph-wrap { border-right: none; border-bottom: 1px solid var(--line-strong); }
 }
+
+/* overflow containment for high-volume traces */
+.split > * { min-width: 0; }
+.panel { min-width: 0; overflow-x: hidden; }
+.panel-top { grid-template-columns: 150px minmax(0, 1fr); }
+.stats { grid-template-columns: auto minmax(0, 1fr); min-width: 0; }
+.stats dd { min-width: 0; overflow-wrap: anywhere; }
+.tab-body { overflow-x: hidden; min-width: 0; }
+.finding, .entity, .timeline li, .node-card { min-width: 0; overflow: hidden; }
+.finding-head { min-width: 0; }
+.finding-head .meta { white-space: nowrap; }
+.evidence { table-layout: fixed; }
+.evidence td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evidence th:nth-child(1) { width: 16%; } .evidence th:nth-child(2) { width: 24%; }
+.evidence th:nth-child(3) { width: 18%; } .evidence th:nth-child(5) { width: 20%; }
+.hash { white-space: nowrap; }
+.wrap { word-break: break-all; }
+.kv { min-width: 0; }
+.kv > :last-child { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.timeline .row { display: flex; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+.amount { display: inline-flex; gap: 4px; max-width: 100%; min-width: 0; white-space: nowrap; }
+.amount .asset { overflow: hidden; text-overflow: ellipsis; color: var(--fg-dim); min-width: 0; }
+.asset-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; min-width: 0; }
+.asset-list li { min-width: 0; overflow: hidden; }
+.linkish { border: none; background: none; padding: 0; color: var(--fg-dim); font-family: var(--mono); font-size: 10px; text-decoration: underline dotted; cursor: pointer; }
+.small { font-size: 10px; }
+.cap-note { margin: 0 0 8px; padding: 6px 8px; border: 1px dashed var(--line-strong); color: var(--fg-dim); font-family: var(--mono); font-size: 10px; }

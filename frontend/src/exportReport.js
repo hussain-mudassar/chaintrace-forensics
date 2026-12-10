@@ -34,6 +34,11 @@ export function toMarkdown(report) {
   L.push(`**Target:** ${mdCode(report.root)}  `, `**Max hops:** ${num(c.max_hops)}  `,
          `**Risk score:** ${num(report.risk_score)}/100  `, `**Generated:** ${new Date().toISOString()}`, "");
   if (c.description) L.push(mdText(c.description), "");
+  if (c.display_truncated) {
+    L.push(`**Display-bounded report:** ${num(report.findings.length)} of ${num(c.total_findings)} findings, ` +
+      `${num(report.timeline.length)} of ${num(c.total_timeline_events)} timeline events, ` +
+      `${num((report.graph?.nodes || []).length)} of ${num(c.total_nodes_traced)} nodes shown.`, "");
+  }
   L.push(`## Summary`, "", `| Metric | Value |`, `|---|---|`,
     `| Transactions | ${num(s.total_transactions)} |`, `| Unique counterparties | ${num(s.unique_counterparties)} |`,
     `| Outflow | ${amounts(s.outflow)} |`, `| Inflow | ${amounts(s.inflow)} |`,

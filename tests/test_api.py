@@ -66,6 +66,7 @@ def test_trace_mocked(client: TestClient, mock: MockEtherscan) -> None:
     assert not any(e["tx_hash"] == "0x03" for e in case["graph"]["edges"])  # reverted tx dropped
     assert [f["heuristic_id"] for f in case["findings"]] == ["RAPID_EXIT"]
     assert case["summary"]["outflow"] == {"ETH": "3", f"USDT:{USDT}": "2500"}
+    assert case["case"]["total_findings"] == 1 and case["case"]["display_truncated"] is False
     calls = len(mock.calls)
     assert client.post("/api/trace", json={"address": VICTIM, "hops": 2}).status_code == 200
     assert len(mock.calls) == calls  # second request served from the SQLite cache
