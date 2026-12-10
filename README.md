@@ -1,4 +1,4 @@
-# ChainTrace DFIR
+# ChainTrace
 
 **Deterministic, explainable fund-flow forensics for Ethereum wallet drainers.**
 

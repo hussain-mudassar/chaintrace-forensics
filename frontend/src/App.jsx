@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import Graph from "./Graph.jsx";
 import Panel from "./Panel.jsx";
+import Landing from "./Landing.jsx";
+import Logo from "./Logo.jsx";
 import { BUNDLED_SAMPLES, loadSample, runTrace } from "./api.js";
 import { boundForDisplay } from "./format.js";
 import { exportJson, exportMarkdown } from "./exportReport.js";
@@ -15,6 +17,7 @@ export default function App() {
   const [openFinding, setOpenFinding] = useState(null);
   const [hoverTx, setHoverTx] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
+  const [view, setView] = useState("landing");
   const busy = status.kind === "busy";
 
   const show = useCallback((raw, text) => {
@@ -25,6 +28,8 @@ export default function App() {
     setAddress(data.root);
     setHops(data.case?.max_hops ?? 2);
     setStatus({ kind: "ok", text });
+    setView("workspace");
+    window.scrollTo(0, 0);
   }, []);
 
   async function onTrace(e) {
@@ -68,12 +73,29 @@ export default function App() {
     return { txs, nodes };
   }, [report, openFinding, hoverTx]);
 
+  if (view === "landing") {
+    return (
+      <div className="landing-shell">
+        <header className="landing-nav">
+          <div className="brand"><Logo size={22} /> ChainTrace</div>
+          {report && <button onClick={() => setView("workspace")}>OPEN CASE →</button>}
+        </header>
+        <Landing
+          address={address} setAddress={setAddress} hops={hops} setHops={setHops}
+          onTrace={onTrace} onSample={onSample} busy={busy} status={status}
+          onResume={report ? () => setView("workspace") : null}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark">■</span> CHAINTRACE<span className="dim-text">/DFIR</span>
-        </div>
+        <button className="brand brand-btn" onClick={() => setView("landing")} title="Back to overview">
+          <Logo size={20} /> ChainTrace
+        </button>
+        <button className="overview-btn" onClick={() => setView("landing")}>← OVERVIEW</button>
         <form className="trace-form" onSubmit={onTrace}>
           <input
             className="addr-input"
@@ -104,7 +126,7 @@ export default function App() {
         <span className="dot" /> {status.text}
       </div>
 
-      <main className="split">
+      <main className="split workspace-enter">
         {report ? (
           <>
             <Graph report={report} highlight={highlight} onSelectNode={setSelectedNode} />

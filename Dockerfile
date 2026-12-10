@@ -1,4 +1,4 @@
-# ChainTrace DFIR API (FastAPI). Build: docker build -t chaintrace-api .
+# ChainTrace API (FastAPI). Build: docker build -t chaintrace-api .
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

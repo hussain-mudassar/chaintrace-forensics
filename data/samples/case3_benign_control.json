@@ -5,7 +5,7 @@
     "root": "0x452e91ae83ad7f7d9186e62c6a500cb53986c053",
     "synthetic": true,
     "title": "Case 3: Benign wallet (control)",
-    "tool": "ChainTrace DFIR"
+    "tool": "ChainTrace"
   },
   "entity_hits": [],
   "findings": [],

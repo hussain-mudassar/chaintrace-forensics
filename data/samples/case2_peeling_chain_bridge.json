@@ -5,7 +5,7 @@
     "root": "0xc9718e11d810e328bdd10b1a9b4f2bbda39eba4a",
     "synthetic": true,
     "title": "Case 2: Multi-hop peeling chain -> cross-chain bridge",
-    "tool": "ChainTrace DFIR"
+    "tool": "ChainTrace"
   },
   "entity_hits": [
     {

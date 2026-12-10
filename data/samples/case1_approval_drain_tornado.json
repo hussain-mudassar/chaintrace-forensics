@@ -5,7 +5,7 @@
     "root": "0x38beae3f68e834b8c831f87cbbc58418431a0d60",
     "synthetic": true,
     "title": "Case 1: Approval drain -> Tornado Cash exit",
-    "tool": "ChainTrace DFIR"
+    "tool": "ChainTrace"
   },
   "entity_hits": [
     {

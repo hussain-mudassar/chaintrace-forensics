@@ -38,7 +38,7 @@ def render_summary(result: TraceResult) -> str:
     hops = Counter(result.hop_of.values())
     lines = [
         "=" * 64,
-        "CHAINTRACE DFIR :: PHASE 1 TRACE",
+        "CHAINTRACE :: TRACE",
         "=" * 64,
         f"Target address        : {s.address}",
         f"Max hops              : {result.max_hops}",
@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
         load_dotenv()
     except ImportError:
         pass
-    parser = argparse.ArgumentParser(prog="chaintrace", description="ChainTrace DFIR")
+    parser = argparse.ArgumentParser(prog="chaintrace", description="ChainTrace")
     sub = parser.add_subparsers(dest="command", required=True)
     t = sub.add_parser("trace", help="Trace fund flow from an address")
     t.add_argument("address", type=_address_arg)
