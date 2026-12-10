@@ -180,3 +180,35 @@ def test_rapid_exit_ignores_funds_returned_to_seed() -> None:
     g_add(g, "0x01", T0, SEED, dex, "1")
     g_add(g, "0x02", T0 + 12, dex, SEED, "3100", hop=1, asset="USDC")
     assert only(analyze(g, SEED), "RAPID_EXIT") == []
+
+
+def test_collector_seed_flagged_without_changing_score() -> None:
+    g = nx.MultiDiGraph()
+    for i in range(12):
+        g_add(g, f"0xc{i}", T0 + i, addr(300 + i), SEED, "0.5")
+    rep = analyze(g, SEED, EntityRegistry())
+    prof = rep.seed_profile
+    assert (prof["unique_senders"], prof["outbound_transfers"]) == (12, 0)
+    assert [i["id"] for i in prof["indicators"]] == ["INBOUND_COLLECTOR"]
+    assert "No outgoing laundering path" in prof["indicators"][0]["description"]
+    assert rep.risk_score == 0 and rep.findings == []
+    assert "outgoing laundering" in rep.to_dict()["risk_scope"]
+
+
+def test_few_senders_or_real_outflow_is_not_collector() -> None:
+    g = nx.MultiDiGraph()
+    for i in range(12):
+        g_add(g, f"0xc{i}", T0 + i, addr(300 + i), SEED, "0.5")
+        g_add(g, f"0xd{i}", T0 + 5000 + i, SEED, addr(400 + i), "0.4")
+    assert analyze(g, SEED, EntityRegistry()).seed_profile["indicators"] == []
+
+
+def test_seed_entity_attributed() -> None:
+    reg = EntityRegistry()
+    reg.add(SEED, "Fake Phishing Collector", "darklist", "https://example.org/list")
+    g = nx.MultiDiGraph()
+    g_add(g, "0xa1", T0, addr(500), SEED, "1")
+    prof = analyze(g, SEED, reg).seed_profile
+    assert prof["entity"]["label"] == "Fake Phishing Collector"
+    assert prof["indicators"][0]["id"] == "SEED_ENTITY_MATCH"
+    assert prof["indicators"][0]["severity"] == "critical"

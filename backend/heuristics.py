@@ -64,11 +64,14 @@ class AnalysisReport:
     entity_hits: list[dict[str, Any]]
     risk_score: int
     timeline: list[dict[str, Any]]
+    seed_profile: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {"root": self.root, "risk_score": self.risk_score,
+                "risk_scope": RISK_SCOPE,
                 "findings": [f.to_dict() for f in self.findings],
-                "entity_hits": self.entity_hits, "timeline": self.timeline}
+                "entity_hits": self.entity_hits, "timeline": self.timeline,
+                "seed_profile": self.seed_profile}
 
 
 def edges_of(graph: nx.MultiDiGraph) -> list[Edge]:
@@ -265,6 +268,45 @@ def detect_entity_matches(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     return findings, hits
 
 
+# The risk score only measures outgoing laundering / exit behaviour from the seed. Indicators
+# below are informational: they never change the score (and so never change the benchmark).
+RISK_SCOPE = ("outgoing laundering & exit risk: how funds left the seed address; "
+              "not a general reputation score")
+COLLECTOR_MIN_SENDERS = 10
+COLLECTOR_MAX_OUT_RATIO = Decimal("0.05")
+
+
+def profile_seed(edges: list[Edge], root: str, registry: EntityRegistry | None) -> dict[str, Any]:
+    """Seed attribution plus unscored indicators (known entity, collector/sink pattern)."""
+    root = root.lower()
+    live = [e for e in edges if e.value > 0]
+    inbound = [e for e in live if e.to_addr == root and e.from_addr != root]
+    outbound = [e for e in live if e.from_addr == root and e.to_addr != root]
+    senders = sorted({e.from_addr for e in inbound})
+    recipients = sorted({e.to_addr for e in outbound})
+    ent = registry.lookup(root) if registry is not None else None
+    seed_entity = ent.to_dict() if ent is not None else None
+    indicators: list[dict[str, Any]] = []
+    if ent is not None:
+        sev = ENTITY_SEVERITY[ent.category]
+        indicators.append({
+            "id": "SEED_ENTITY_MATCH", "severity": sev,
+            "description": (f"The seed address itself is a known {ent.category}: '{ent.label}'. "
+                            "Treat it as attributed regardless of the exit-risk score.")})
+    ratio = (Decimal(len(outbound)) / Decimal(len(inbound))) if inbound else Decimal(0)
+    if len(senders) >= COLLECTOR_MIN_SENDERS and ratio <= COLLECTOR_MAX_OUT_RATIO:
+        indicators.append({
+            "id": "INBOUND_COLLECTOR", "severity": "medium" if not outbound else "low",
+            "description": (f"{len(senders)} unique senders sent {len(inbound)} transfers in, but "
+                            + ("none went out" if not outbound else f"only {len(outbound)} transfer(s) went out")
+                            + ". No outgoing laundering path was "
+                            "observed; this pattern fits a collector/sink (e.g. a phishing or drainer "
+                            "receiving address) and a low exit-risk score does not mean the address is safe.")})
+    return {"address": root, "entity": seed_entity, "unique_senders": len(senders),
+            "unique_recipients": len(recipients), "inbound_transfers": len(inbound),
+            "outbound_transfers": len(outbound), "indicators": indicators}
+
+
 def compute_risk_score(findings: list[Finding]) -> int:
     score = sum(SEVERITY_WEIGHT[f.severity] * f.confidence for f in findings)
     return min(100, int(round(score)))
@@ -296,4 +338,5 @@ def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None =
         findings += ent_findings
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
     findings.sort(key=lambda f: (order[f.severity], f.heuristic_id, f.hop_depth, f.subject))
-    return AnalysisReport(root, findings, hits, compute_risk_score(findings), build_timeline(findings))
+    return AnalysisReport(root, findings, hits, compute_risk_score(findings), build_timeline(findings),
+                          profile_seed(edges, root, registry))

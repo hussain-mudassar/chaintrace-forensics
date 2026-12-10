@@ -440,8 +440,18 @@
     ]
   },
   "report_version": 1,
+  "risk_scope": "outgoing laundering & exit risk: how funds left the seed address; not a general reputation score",
   "risk_score": 100,
   "root": "0x38beae3f68e834b8c831f87cbbc58418431a0d60",
+  "seed_profile": {
+    "address": "0x38beae3f68e834b8c831f87cbbc58418431a0d60",
+    "entity": null,
+    "inbound_transfers": 2,
+    "indicators": [],
+    "outbound_transfers": 2,
+    "unique_recipients": 1,
+    "unique_senders": 1
+  },
   "summary": {
     "first_activity": 1713944000,
     "inflow": {
@@ -454,7 +464,9 @@
       "USDT": "12500"
     },
     "total_transactions": 4,
-    "unique_counterparties": 2
+    "unique_counterparties": 2,
+    "unique_recipients": 1,
+    "unique_senders": 1
   },
   "timeline": [
     {
