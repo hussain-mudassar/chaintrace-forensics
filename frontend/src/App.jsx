@@ -10,6 +10,14 @@ import { exportJson, exportMarkdown } from "./exportReport.js";
 
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
 
+// In-page scroll on the overview (no routes); null scrolls to the top.
+function scrollToId(id) {
+  const behavior = prefersReducedMotion() ? "auto" : "smooth";
+  const el = id ? document.getElementById(id) : null;
+  if (el) el.scrollIntoView({ behavior, block: "start" });
+  else window.scrollTo({ top: 0, behavior });
+}
+
 export default function App() {
   const [address, setAddress] = useState("");
   const [hops, setHops] = useState(2);
@@ -82,8 +90,18 @@ export default function App() {
   if (view === "landing") {
     return (
       <div className="landing-shell">
-        <BrandBar className="landing-nav" onHome={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" })}>
-          {report && <button className="nav-cta" onClick={() => setView("workspace")}>OPEN CASE →</button>}
+        <div className="announce" role="note">
+          <span className="announce-tag">ChainTrace</span>
+          <span>Multi-hop Ethereum fund-flow tracing &amp; laundering motif detection</span>
+        </div>
+        <BrandBar className="landing-nav" onHome={() => scrollToId(null)}>
+          <nav className="nav-links" aria-label="Overview sections">
+            <button type="button" onClick={() => scrollToId("pipeline")}>Pipeline</button>
+            <button type="button" onClick={() => scrollToId("benchmark")}>Benchmark</button>
+          </nav>
+          {report
+            ? <button className="pill pill-ink" onClick={() => setView("workspace")}>Open case →</button>
+            : <button className="pill pill-ink" onClick={() => onSample(BUNDLED_SAMPLES[0].id)} disabled={busy}>Open a sample →</button>}
         </BrandBar>
         <Landing
           address={address} setAddress={setAddress} hops={hops} setHops={setHops}
@@ -128,7 +146,7 @@ export default function App() {
         <span className="dot" /> {status.text}
       </div>
 
-      <main className="split workspace-enter">
+      <main className="split">
         {report ? (
           <>
             <Graph report={report} highlight={highlight} onSelectNode={setSelectedNode} />

@@ -3,14 +3,16 @@ import cytoscape from "cytoscape";
 import { fmtAmount, short } from "./format.js";
 import { assetLabel } from "./sanitize.js";
 
+// Role colours on the cream canvas. Severity hues stay distinct from the burnt-orange UI accent
+// (#D9541E), which is reserved for highlights.
 const ROLE_COLORS = {
-  seed: "#ffffff",
-  hop: "#8a8a8a",
-  flagged: "#ff9f1c",
-  mixer: "#ff3b3b",
-  darklist: "#ff3b3b",
-  bridge: "#33c3ff",
-  cex: "#f5d742",
+  seed: "#111111",
+  hop: "#8C8478",
+  flagged: "#B7791F",
+  mixer: "#B42318",
+  darklist: "#B42318",
+  bridge: "#1D5FA8",
+  cex: "#7A6A00",
 };
 
 export const LEGEND = [
@@ -26,11 +28,11 @@ const STYLE = [
   {
     selector: "node",
     style: {
-      "background-color": "#0a0a0a",
+      "background-color": "#FBF8F2",
       "border-width": 2,
-      "border-color": (n) => ROLE_COLORS[n.data("role")] || "#8a8a8a",
+      "border-color": (n) => ROLE_COLORS[n.data("role")] || "#8C8478",
       label: "data(display)",
-      color: "#d0d0d0",
+      color: "#2B2824",
       "font-family": "JetBrains Mono, Menlo, Consolas, monospace",
       "font-size": 9,
       "text-valign": "bottom",
@@ -40,33 +42,33 @@ const STYLE = [
       height: 26,
     },
   },
-  { selector: "node[role = 'seed']", style: { "background-color": "#ffffff", width: 34, height: 34 } },
-  { selector: "node[role = 'flagged']", style: { "background-color": "#3a2400", shape: "diamond", width: 32, height: 32 } },
-  { selector: "node[role = 'mixer'], node[role = 'darklist']", style: { "background-color": "#3a0000", shape: "octagon", width: 34, height: 34 } },
-  { selector: "node[role = 'bridge']", style: { "background-color": "#00283a", shape: "round-rectangle", width: 34, height: 26 } },
-  { selector: "node[role = 'cex']", style: { "background-color": "#332c00", shape: "rectangle", width: 30, height: 30 } },
+  { selector: "node[role = 'seed']", style: { "background-color": "#111111", width: 34, height: 34 } },
+  { selector: "node[role = 'flagged']", style: { "background-color": "#F6E7C8", shape: "diamond", width: 32, height: 32 } },
+  { selector: "node[role = 'mixer'], node[role = 'darklist']", style: { "background-color": "#F7DCD7", shape: "octagon", width: 34, height: 34 } },
+  { selector: "node[role = 'bridge']", style: { "background-color": "#DCE7F3", shape: "round-rectangle", width: 34, height: 26 } },
+  { selector: "node[role = 'cex']", style: { "background-color": "#EFE9C9", shape: "rectangle", width: 30, height: 30 } },
   {
     selector: "edge",
     style: {
       width: 1.4,
-      "line-color": "#4a4a4a",
-      "target-arrow-color": "#4a4a4a",
+      "line-color": "#A79F93",
+      "target-arrow-color": "#A79F93",
       "target-arrow-shape": "triangle",
       "curve-style": "bezier",
       label: "data(display)",
       "font-family": "JetBrains Mono, Menlo, Consolas, monospace",
       "font-size": 8,
-      color: "#9a9a9a",
-      "text-background-color": "#0a0a0a",
+      color: "#5E584F",
+      "text-background-color": "#F3EEE3",
       "text-background-opacity": 1,
       "text-background-padding": 2,
       "text-rotation": "autorotate",
     },
   },
-  { selector: "edge.hl", style: { "line-color": "#ffffff", "target-arrow-color": "#ffffff", width: 3, color: "#ffffff", "z-index": 10 } },
-  { selector: "node.hl", style: { "border-width": 4, "border-color": "#ffffff" } },
+  { selector: "edge.hl", style: { "line-color": "#D9541E", "target-arrow-color": "#D9541E", width: 3, color: "#111111", "z-index": 10 } },
+  { selector: "node.hl", style: { "border-width": 4, "border-color": "#D9541E" } },
   { selector: ".dim", style: { opacity: 0.25 } },
-  { selector: "node:selected", style: { "border-width": 4, "border-color": "#ffffff" } },
+  { selector: "node:selected", style: { "border-width": 4, "border-color": "#D9541E" } },
 ];
 
 const FIT_MAX_ZOOM = 1.1;
@@ -144,7 +146,7 @@ export default function Graph({ report, highlight, onSelectNode }) {
       <div className="graph" ref={ref} />
       <div className="legend">
         {LEGEND.map(([role, label]) => (
-          <span key={role}><i style={{ borderColor: ROLE_COLORS[role] }} />{label}</span>
+          <span key={role}><i className={`swatch role-${role}`} />{label}</span>
         ))}
         <span className="muted">edge: amount asset · hop</span>
       </div>
