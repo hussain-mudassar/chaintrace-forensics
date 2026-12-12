@@ -70,29 +70,29 @@ export default function FlowCanvas() {
       ctx.clearRect(0, 0, w, h);
       const P = nodes.map((n) => pos(n, t));
       ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(161,161,170,0.16)";
+      ctx.strokeStyle = "rgba(17,17,17,0.16)";
       ctx.beginPath();
       edges.forEach((e) => {
         ctx.moveTo(P[e.a][0], P[e.a][1]);
         ctx.lineTo(P[e.b][0], P[e.b][1]);
       });
       ctx.stroke();
-      ctx.fillStyle = "rgba(250,250,250,0.55)";
-      edges.forEach((e) => {
+      edges.forEach((e, idx) => {
+        ctx.fillStyle = idx % 3 === 0 ? "#D9541E" : "#111111";
         const k = (t * e.speed + e.offset) % 1;
         const [ax, ay] = P[e.a];
         const [bx, by] = P[e.b];
         ctx.globalAlpha = Math.sin(k * Math.PI);
-        ctx.fillRect(ax + (bx - ax) * k - 1, ay + (by - ay) * k - 1, 2, 2);
+        ctx.fillRect(ax + (bx - ax) * k - 1.5, ay + (by - ay) * k - 1.5, 3, 3);
       });
       ctx.globalAlpha = 1;
       nodes.forEach((n, i) => {
         const [x, y] = P[i];
         ctx.beginPath();
-        ctx.arc(x, y, n.hot ? 3 : 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = "#09090B";
+        ctx.arc(x, y, n.hot ? 4 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = "#FBF8F2";
         ctx.fill();
-        ctx.strokeStyle = n.hot ? "rgba(255,59,59,0.45)" : "rgba(212,212,216,0.35)";
+        ctx.strokeStyle = n.hot ? "#D9541E" : "rgba(17,17,17,0.55)";
         ctx.stroke();
       });
     };
