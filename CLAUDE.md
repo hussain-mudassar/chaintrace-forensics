@@ -2,7 +2,7 @@
 
 On-chain wallet-drainer and fund-flow forensic analyzer for Ethereum mainnet, plus a research
 benchmark and IEEE-style paper. Given one seed address, it traces ETH and ERC-20 outflows up to
-3 hops, runs 4 explainable laundering heuristics, attributes known entities, and produces a risk
+2 hops, runs 4 explainable laundering heuristics, attributes known entities, and produces a risk
 score, timeline and case report that cite exact transactions. Phases 1–6 are merged on `main`.
 
 **Research results are SYNTHETIC.** `research/results/`, `paper/figures/` and the paper's
@@ -27,7 +27,7 @@ paper/      ChainTrace_Study.tex (+ compiled .pdf, 4 pages, IEEEtran), figures/f
 data/       entities/known_entities.json (7 verified entries), samples/case{1,2,3}_*.json
             (synthetic); cache.db and downloaded darklists are git-ignored
 scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py
-tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security (102 tests)
+tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security (105 tests)
 Dockerfile, requirements-api.txt, render.yaml (API on Render); frontend/vercel.json (Vercel)
 SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
 ```
@@ -37,7 +37,11 @@ SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
   The key comes from `ETHERSCAN_API_KEY` in `.env`; never commit `.env` or hardcode keys.
 - Every response goes through the SQLite cache (`data/cache.db`); error responses are never cached.
 - At most 4 req/s (RateLimiter), with exponential back-off on 429/5xx/"rate limit" replies.
-- Trace: hops 1..3 (default 2), `max_fanout=25` per address (ranked by transfer count),
+- Trace: hops 1..2 (default 2; `MAX_HOPS`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
+  (5/2/1), fan-out by hop `FANOUT_BY_HOP` (25/10) ranked by share of outflow then count; hop≥1
+  fetched from their entry `startblock` (cache key `chain:action@block`); page-cap-filling hubs are
+  not expanded; API passes `is_terminal` (registry entities are never fetched). The synthetic
+  benchmark still models 3 hops (`TRACE_HOPS`), unchanged.
   `max_nodes` budget (default 200; API 150) → `TraceResult.truncated`. Pages: 1000 rows, ≤10.
 - Graph: `networkx.MultiDiGraph`; edge attrs `tx_hash, timestamp, value (str, human units),
   asset, hop, is_error`. Reverted txs stay in the graph but heuristics ignore them.
@@ -77,7 +81,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   `#D9541E` for CTAs, highlights and accents only. Severity/role colours (crit `#B42318`, high `#B45309`,
   med `#7A6A00`, bridge `#1D5FA8`) stay distinct from the orange. Bold grotesk + italic serif accent,
   monospace for hashes. No inline styles in components.
-- Top bar: address, hops 1–3, Run Trace, 3 sample buttons, export .json/.md. Graph on the left
+- Top bar: address, hops 1–2, Run Trace, 3 sample buttons, export .json/.md. Graph on the left
   (breadthfirst from the seed); right panel has the risk gauge, findings, entities and timeline.
 - Dev server proxies `/api` to :8000; production uses `VITE_API_BASE`. Samples are bundled from
   `../data/samples`, so they work offline.
@@ -93,7 +97,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 
 ## Security invariants (SECURITY_AUDIT.md) — keep these when changing code
 - Validate addresses with `^0x[0-9a-fA-F]{40}$` (`fetcher.is_address`, use `fullmatch`) at every
-  entry point (API, CLI, fetcher). Hops stay 1..3 (strict int); the request schema forbids extra fields.
+  entry point (API, CLI, fetcher). Hops stay 1..2 (strict int); the request schema forbids extra fields.
 - Tokens are keyed `SYMBOL:contract` (full address), never by symbol alone, so spoofed "ETH" or
   "USDT" tokens can't merge with real ones. Symbols and labels are sanitized and length-capped.
 - Never put request URLs or API keys in errors, logs or reports: use `fetcher.redact()`.
@@ -120,7 +124,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 ## Commands
 ```bash
 pip install -r requirements.txt            # dev deps (API-only: requirements-api.txt)
-pytest                                     # full suite (102 tests)
+pytest                                     # full suite (105 tests)
 pytest tests/test_security.py -q           # security regressions
 cd frontend && npm install && npm run build
 python -m research.benchmark --synthetic   # writes research/results/

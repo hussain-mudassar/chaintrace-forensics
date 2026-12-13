@@ -22,7 +22,7 @@ hashes, timestamps, amounts and hop depth.
 ```mermaid
 flowchart LR
     subgraph Ingestion
-        ES[(Etherscan API V2<br/>txlist · tokentx)] -->|4 req/s + back-off| F[fetcher.py<br/>async BFS trace, 1–3 hops]
+        ES[(Etherscan API V2<br/>txlist · tokentx)] -->|4 req/s + back-off| F[fetcher.py<br/>async BFS trace, 1–2 hops]
         F <--> C[(cache.py<br/>SQLite response cache)]
     end
     F --> G[NetworkX<br/>directed multigraph]

@@ -40,7 +40,7 @@ export default function App() {
     setOpenFinding(null);
     setSelectedNode(null);
     setAddress(data.root);
-    setHops(data.case?.max_hops ?? 2);
+    setHops(Math.min(2, data.case?.max_hops ?? 2));
     setStatus({ kind: "ok", text });
     setLoadSeq((n) => n + 1);
     setView("workspace");
@@ -126,7 +126,7 @@ export default function App() {
             aria-label="Wallet address"
           />
           <select value={hops} onChange={(e) => setHops(Number(e.target.value))} aria-label="Hops">
-            {[1, 2, 3].map((h) => <option key={h} value={h}>{h} HOP{h > 1 ? "S" : ""}</option>)}
+            {[1, 2].map((h) => <option key={h} value={h}>{h} HOP{h > 1 ? "S" : ""}</option>)}
           </select>
           <button className="primary" type="submit" disabled={busy}>{busy ? "TRACING…" : "RUN TRACE"}</button>
         </form>

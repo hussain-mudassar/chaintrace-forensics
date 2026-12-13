@@ -61,7 +61,7 @@ class TraceRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     address: str = Field(max_length=42)
-    hops: int = Field(default=2, ge=1, le=3, strict=True)
+    hops: int = Field(default=2, ge=1, le=2, strict=True)
 
     @field_validator("address")
     @classmethod
@@ -199,7 +199,8 @@ def create_app(
             async with EtherscanFetcher(api_key=key, cache=cache, transport=transport,
                                         rate_per_sec=rate_per_sec) as f:
                 result = await asyncio.wait_for(
-                    f.trace(req.address, max_hops=req.hops, max_nodes=TRACE_MAX_NODES), trace_timeout_s)
+                    f.trace(req.address, max_hops=req.hops, max_nodes=TRACE_MAX_NODES,
+                            is_terminal=lambda a: registry.lookup(a) is not None), trace_timeout_s)
         except asyncio.TimeoutError as exc:
             raise HTTPException(status_code=504, detail="trace exceeded the time budget") from exc
         except EtherscanError as exc:

@@ -8,7 +8,7 @@ import os
 import re
 import unicodedata
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
@@ -57,6 +57,19 @@ class EtherscanError(RuntimeError):
     """Raised when Etherscan returns a non-recoverable error."""
 
 
+MAX_HOPS = 2  # live traces support 1 or 2 hops
+
+# Live fetch budget, indexed by hop depth (the last entry applies to deeper hops).
+# Each page is up to 1,000 rows per endpoint (txlist, tokentx).
+PAGES_BY_HOP: tuple[int, ...] = (5, 2, 1)
+# Counterparties expanded per address, indexed by the expanding address's hop.
+FANOUT_BY_HOP: tuple[int, ...] = (25, 10)
+
+
+def _budget(table: tuple[int, ...], hop: int) -> int:
+    return table[min(hop, len(table) - 1)]
+
+
 @dataclass(frozen=True)
 class Transfer:
     """A normalized value movement (native ETH or ERC-20)."""
@@ -83,6 +96,9 @@ class TraceResult:
     graph: nx.MultiDiGraph = field(default_factory=nx.MultiDiGraph)
     truncated: bool = False  # node budget reached before the hop limit
     rows_rejected: int = 0  # upstream rows that failed validation
+    hubs: list[str] = field(default_factory=list)  # filled their page cap; not expanded further
+    skipped: list[str] = field(default_factory=list)  # terminal (e.g. known entity); never fetched
+    api_calls: int = 0  # upstream requests made (cache hits excluded)
 
 
 class RateLimiter:
@@ -200,16 +216,17 @@ class EtherscanFetcher:
     async def aclose(self) -> None:
         await self._client.aclose()
 
-    def _cache_endpoint(self, action: str) -> str:
-        return f"{self.chain_id}:{action}"
+    def _cache_endpoint(self, action: str, startblock: int = 0) -> str:
+        base = f"{self.chain_id}:{action}"
+        return base if startblock <= 0 else f"{base}@{startblock}"
 
-    async def _request(self, action: str, address: str, page: int) -> list[dict[str, Any]]:
+    async def _request(self, action: str, address: str, page: int, startblock: int = 0) -> list[dict[str, Any]]:
         params = {
             "chainid": self.chain_id,
             "module": "account",
             "action": action,
             "address": address,
-            "startblock": 0,
+            "startblock": max(0, int(startblock)),
             "endblock": 99999999,
             "page": page,
             "offset": self.page_size,
@@ -268,32 +285,38 @@ class EtherscanFetcher:
                 chunks.append(chunk)
             return resp.status_code, b"".join(chunks)
 
-    async def fetch_page(self, action: str, address: str, page: int) -> list[dict[str, Any]]:
+    async def fetch_page(self, action: str, address: str, page: int, startblock: int = 0) -> list[dict[str, Any]]:
         if not is_address(address):
             raise ValueError("address must match ^0x[0-9a-fA-F]{40}$")
         if action not in ENDPOINTS:
             raise ValueError(f"unsupported action: {action}")
         address = address.lower()
-        endpoint = self._cache_endpoint(action)
+        endpoint = self._cache_endpoint(action, startblock)
         cached = self.cache.get(endpoint, address, page)
-        if cached is not None:
+        if cached is not None:  # cache hits never touch the rate limiter
             return list(cached)
-        result = await self._request(action, address, page)
+        result = await self._request(action, address, page, startblock)
         self.cache.set(endpoint, address, page, result)
         return result
 
-    async def fetch_all(self, action: str, address: str) -> list[dict[str, Any]]:
+    async def fetch_all(self, action: str, address: str, max_pages: int | None = None,
+                        startblock: int = 0) -> tuple[list[dict[str, Any]], bool]:
+        """Rows for one endpoint, and whether the page cap was hit (more rows exist)."""
+        cap = min(self.max_pages, max_pages) if max_pages else self.max_pages
         rows: list[dict[str, Any]] = []
-        for page in range(1, self.max_pages + 1):
-            batch = await self.fetch_page(action, address, page)
+        for page in range(1, cap + 1):
+            batch = await self.fetch_page(action, address, page, startblock)
             rows.extend(batch)
             if len(batch) < self.page_size:
-                break
-        return rows
+                return rows, False
+        return rows, True
 
-    async def fetch_transfers(self, address: str, hop: int = 0) -> list[Transfer]:
-        txs, tokens = await asyncio.gather(
-            self.fetch_all("txlist", address), self.fetch_all("tokentx", address)
+    async def fetch_history(self, address: str, hop: int = 0, max_pages: int | None = None,
+                            startblock: int = 0) -> tuple[list[Transfer], bool]:
+        """Parsed transfers for ``address`` and whether either endpoint hit its page cap."""
+        (txs, full_tx), (tokens, full_tok) = await asyncio.gather(
+            self.fetch_all("txlist", address, max_pages, startblock),
+            self.fetch_all("tokentx", address, max_pages, startblock),
         )
         out: list[Transfer] = []
         for kind, rows in (("txlist", txs), ("tokentx", tokens)):
@@ -302,35 +325,60 @@ class EtherscanFetcher:
                     out.append(_parse_transfer(r, kind, hop))
                 except MalformedRow:
                     self.rows_rejected += 1
-        return sorted(out, key=_transfer_key)
+        return sorted(out, key=_transfer_key), full_tx or full_tok
 
-    async def trace(self, root: str, max_hops: int = 2, max_fanout: int = 25,
-                    max_nodes: int = DEFAULT_MAX_NODES) -> TraceResult:
-        """Breadth-first outflow trace from ``root``.
+    async def fetch_transfers(self, address: str, hop: int = 0) -> list[Transfer]:
+        return (await self.fetch_history(address, hop))[0]
+
+    async def trace(self, root: str, max_hops: int = 2, max_fanout: int | None = None,
+                    max_nodes: int = DEFAULT_MAX_NODES,
+                    is_terminal: Callable[[str], bool] | None = None) -> TraceResult:
+        """Breadth-first outflow trace from ``root`` (1 or 2 hops).
 
         Hop 0 is the root's own history; addresses receiving funds from a hop-N
-        address become hop N+1 and are expanded while N+1 <= ``max_hops``.
-        At most ``max_nodes`` addresses are expanded in total (without a budget,
-        3 hops x 25 fan-out could mean 16,276 address histories).
+        address become hop N+1. Every address up to ``max_hops`` is fetched (so
+        the last hop's outflows, e.g. into a mixer, are in the graph), and
+        addresses below ``max_hops`` are expanded. Live budget, per hop:
+
+        * pages per endpoint follow ``PAGES_BY_HOP`` (5 / 2 / 1);
+        * hop >= 1 addresses are fetched from the block where traced funds
+          reached them (``startblock``), not their whole history;
+        * counterparties are ranked by their share of the sender's outflow
+          (per asset), then transfer count; at most ``FANOUT_BY_HOP`` each;
+        * an address that fills its page cap is a hub (router, exchange,
+          token contract) and is not expanded further;
+        * ``is_terminal`` addresses (known entities) are kept as nodes but
+          never fetched: they are exits, and their histories are huge.
+
+        At most ``max_nodes`` addresses enter the trace in total.
         """
-        if not 1 <= max_hops <= 3:
-            raise ValueError("max_hops must be between 1 and 3")
+        if isinstance(max_hops, bool) or not isinstance(max_hops, int) or not 1 <= max_hops <= MAX_HOPS:
+            raise ValueError(f"max_hops must be 1 or {MAX_HOPS}")
         if not is_address(root):
             raise ValueError("root must match ^0x[0-9a-fA-F]{40}$")
-        if max_nodes < 1 or max_fanout < 1:
+        if max_nodes < 1 or (max_fanout is not None and max_fanout < 1):
             raise ValueError("max_nodes and max_fanout must be positive")
         root = root.lower()
+        calls_before = self.api_calls
         result = TraceResult(root=root, max_hops=max_hops)
         result.hop_of[root] = 0
+        entry_block: dict[str, int] = {root: 0}
         frontier = [root]
         seen_tx: set[tuple[str, str, str, str, str]] = set()
         for hop in range(0, max_hops + 1):
-            if not frontier:
+            fetch = [a for a in frontier if a == root or not (is_terminal and is_terminal(a))]
+            result.skipped.extend(a for a in frontier if a not in fetch)
+            if not fetch:
                 break
-            histories = await asyncio.gather(*(self.fetch_transfers(a, hop) for a in frontier))
+            pages = _budget(PAGES_BY_HOP, hop)
+            histories = await asyncio.gather(*(
+                self.fetch_history(a, hop, pages, entry_block.get(a, 0)) for a in fetch))
             next_frontier: list[str] = []
-            for addr, transfers in zip(frontier, histories):
-                outgoing: dict[str, Decimal] = {}
+            for addr, (transfers, saturated) in zip(fetch, histories):
+                count: dict[str, int] = {}
+                sent: dict[tuple[str, str], Decimal] = {}
+                total: dict[str, Decimal] = {}
+                first_block: dict[str, int] = {}
                 for t in transfers:
                     key = (t.tx_hash, t.kind, t.from_addr, t.to_addr, str(t.value))
                     if key in seen_tx:
@@ -343,21 +391,37 @@ class EtherscanFetcher:
                         asset=t.asset, hop=hop, is_error=t.is_error,
                     )
                     if t.from_addr == addr and t.to_addr and not t.is_error and t.value > 0:
-                        outgoing[t.to_addr] = outgoing.get(t.to_addr, Decimal(0)) + 1
-                if hop < max_hops:
-                    ranked = sorted(outgoing, key=lambda a: (-outgoing[a], a))[:max_fanout]
-                    for cp in ranked:
-                        if len(result.hop_of) >= max_nodes:
-                            result.truncated = True
-                            break
-                        if cp not in result.hop_of:
-                            result.hop_of[cp] = hop + 1
-                            next_frontier.append(cp)
+                        count[t.to_addr] = count.get(t.to_addr, 0) + 1
+                        sent[(t.to_addr, t.asset)] = sent.get((t.to_addr, t.asset), Decimal(0)) + t.value
+                        total[t.asset] = total.get(t.asset, Decimal(0)) + t.value
+                        first_block[t.to_addr] = min(first_block.get(t.to_addr, t.block_number), t.block_number)
+                if saturated and addr != root:
+                    result.hubs.append(addr)
+                if hop >= max_hops or (saturated and addr != root):
+                    continue
+                share: dict[str, Decimal] = {}
+                for (cp, asset), v in sent.items():
+                    s_ = v / total[asset] if total[asset] > 0 else Decimal(0)
+                    if s_ > share.get(cp, Decimal(-1)):
+                        share[cp] = s_
+                fanout = max_fanout if max_fanout is not None else _budget(FANOUT_BY_HOP, hop)
+                ranked = sorted(count, key=lambda a: (-share.get(a, Decimal(0)), -count[a], a))[:fanout]
+                for cp in ranked:
+                    if len(result.hop_of) >= max_nodes:
+                        result.truncated = True
+                        break
+                    if cp not in result.hop_of:
+                        result.hop_of[cp] = hop + 1
+                        entry_block[cp] = first_block.get(cp, 0)
+                        next_frontier.append(cp)
             frontier = sorted(next_frontier)
             if hop >= max_hops:
                 break
         result.transfers.sort(key=_transfer_key)
         result.rows_rejected = self.rows_rejected
+        result.api_calls = self.api_calls - calls_before
+        result.hubs.sort()
+        result.skipped.sort()
         for node, h in result.hop_of.items():
             result.graph.add_node(node, hop=h)
         return result

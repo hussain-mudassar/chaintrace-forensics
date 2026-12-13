@@ -139,10 +139,29 @@ async def test_multi_hop_traversal(cache: ResponseCache) -> None:
 
 async def test_hops_bounds(cache: ResponseCache) -> None:
     async with make_fetcher(MockEtherscan(), cache) as f:
-        with pytest.raises(ValueError):
-            await f.trace(VICTIM, max_hops=4)
-        r = await f.trace(VICTIM, max_hops=3)
-    assert r.hop_of.get("0x" + "9" * 40) == 3
+        for bad in (0, 3, 4):
+            with pytest.raises(ValueError):
+                await f.trace(VICTIM, max_hops=bad)
+        r = await f.trace(VICTIM, max_hops=2)
+    assert r.max_hops == 2 and max(r.hop_of.values()) <= 2
+
+
+async def test_terminal_addresses_not_fetched(cache: ResponseCache) -> None:
+    mock = MockEtherscan()
+    async with make_fetcher(mock, cache) as f:
+        full = await f.trace(VICTIM, max_hops=2)
+    terminal = sorted(a for a, h in full.hop_of.items() if h >= 1)[0]
+    async with make_fetcher(MockEtherscan(), ResponseCache(":memory:")) as f:
+        r = await f.trace(VICTIM, max_hops=2, is_terminal=lambda a: a == terminal)
+    assert terminal in r.skipped and terminal in r.hop_of
+    assert r.api_calls < full.api_calls
+
+
+async def test_cache_hits_make_no_calls(cache: ResponseCache) -> None:
+    async with make_fetcher(MockEtherscan(), cache) as f:
+        first = await f.trace(VICTIM, max_hops=2)
+        again = await f.trace(VICTIM, max_hops=2)
+    assert first.api_calls > 0 and again.api_calls == 0
 
 
 async def test_summary_values(cache: ResponseCache) -> None:
