@@ -12,13 +12,15 @@
 
 \begin{document}
 
-\title{ChainTrace DFIR: Deterministic, Explainable Fund-Flow Forensics for Ethereum Wallet Drainers}
+\title{ChainTrace: Deterministic, Explainable Fund-Flow Forensics for Ethereum Wallet Drainers}
 
-% Replace the placeholders below with your own details.
-\author{\IEEEauthorblockN{Author Name}
-\IEEEauthorblockA{Department, University\\
-City, Country\\
-email@example.com}}
+\author{\IEEEauthorblockN{Mudassar Hussain}
+\IEEEauthorblockA{Department of Cybersecurity\\
+Pak-Austria Fachhochschule: Institute of Applied Sciences and Technology (PAF-IAST)\\
+Rawalpindi, Pakistan\\
+\href{mailto:mudassarhusssain4028@gmail.com}{mudassarhusssain4028@gmail.com}\\
+GitHub: \url{https://github.com/hussain-mudassar}\\
+LinkedIn: \url{https://www.linkedin.com/in/mudassar-hussain-500163394/}}}
 
 \maketitle
 
@@ -26,7 +28,7 @@ email@example.com}}
 Wallet drainers---phishing kits that trick users into signing malicious approvals---move stolen
 funds within minutes through splitting, peeling chains, mixers, bridges and exchange deposits.
 Investigators need tooling that reconstructs these flows and explains \emph{why} an address is
-suspicious with exact, checkable evidence. We present ChainTrace DFIR, an open-source pipeline
+suspicious with exact, checkable evidence. We present ChainTrace, an open-source pipeline
 that ingests Ethereum transaction histories through a rate-limited, locally cached Etherscan API~V2
 client, builds a multi-hop directed transfer multigraph, and applies four deterministic
 heuristics---rapid fan-out, peeling chain, rapid exit and known-entity match---each of which emits
@@ -34,7 +36,8 @@ transaction hashes, timestamps, amounts and hop depth as evidence. Findings are 
 bounded risk score and a chronological timeline, served through a REST API and an interactive
 graph dashboard. We evaluate the pipeline on a deterministic \emph{synthetic} benchmark of 30
 drainer and 30 control wallets generated from an assumed behaviour model. At a risk threshold of
-25 the engine reaches a precision of 0.895, recall of 0.567 and F1 of 0.694; the median
+25 the engine reaches a precision of 0.895, recall of 0.567 and F1 of 0.694 (0.89 / 0.57 / 0.69;
+live validation pending); the median
 simulated drainer reaches a mixer, bridge or exchange 15.8 minutes after its first outflow. The
 misses expose concrete scoring gaps---exchange-only exits and slow, evasive drainers---that
 motivate future work. Because the benchmark is synthetic, these numbers characterise the
@@ -57,11 +60,11 @@ to anti-money-laundering can flag illicit activity but offer limited per-decisio
 explanation~\cite{weber2019}.
 
 Forensic practice, however, demands \emph{explainable} and \emph{reproducible} output: every flag
-must point to transactions an analyst can verify independently. ChainTrace DFIR targets this
+must point to transactions an analyst can verify independently. ChainTrace targets this
 need. Its contributions are:
 \begin{itemize}
 \item a cached, rate-limited ingestion engine that reconstructs native-ETH and ERC-20 flows up to
-three hops from a seed address into a directed multigraph;
+two hops from a seed address into a directed multigraph;
 \item four formally specified, deterministic laundering heuristics whose findings carry exact
 transaction-level evidence, combined into a bounded risk score and timeline;
 \item an entity-attribution layer that loads public darklists~\cite{mewlists,forta} and a seed set
@@ -72,7 +75,7 @@ code, data and figures released.
 
 \section{Threat Model \& System Architecture}
 \subsection{Threat model}
-The adversary controls one or more externally owned accounts that receive victims' assets via
+The adversary controls one or more externally owned accounts~\cite{wood2014} that receive victims' assets via
 approved \texttt{transferFrom} calls or signed transfers. After the theft the adversary seeks to
 (i) break the visible link between victim and proceeds and (ii) convert proceeds through a
 service that will not freeze them. Typical tactics are splitting to mule wallets, walking funds
@@ -89,17 +92,19 @@ repeated investigations never re-query the API.
 \textbf{Fetcher:} an asynchronous \texttt{httpx} client for the Etherscan API~V2
 \texttt{txlist} and \texttt{tokentx} endpoints~\cite{etherscan}, limited to four requests per
 second with exponential back-off on rate-limit responses. A breadth-first trace expands the
-seed's outgoing counterparties up to $H\in\{1,2,3\}$ hops (default 2), keeping at most 25
-counterparties per address ranked by transfer count. Reverted transactions are recorded but
+seed's outgoing counterparties up to $H\in\{1,2\}$ hops (default 2). The seed keeps at most 25
+counterparties and each hop-1 address at most 10, ranked by their share of the sender's outflow and
+then by transfer count; page budgets per hop, an address cap (150 in the API) and a skip rule for saturated hubs
+and known entities bound the cost of a live trace. Reverted transactions are recorded but
 excluded from analysis.
 \textbf{Graph:} transfers form a directed multigraph $G=(V,E)$ in NetworkX~\cite{networkx};
 each edge $e=(u,v)$ carries a hash $h(e)$, timestamp $\tm(e)$, value $\val(e)$ in human units,
 asset $a(e)$ and the hop $d(e)$ of the address whose history produced it.
 \textbf{Heuristics \& attribution:} the detectors of Section~III, plus an entity registry
 covering mixers, bridges, CEX deposits and darklists.
-\textbf{Interfaces:} a command-line tool that exports a JSON case report, a FastAPI service, and a
-React/Cytoscape.js dashboard that renders the flow graph, findings and timeline and exports
-JSON or Markdown reports.
+\textbf{Interfaces:} a command-line tool that exports a JSON case report, a FastAPI service that
+returns the same report, and a React/Cytoscape.js dashboard that renders the flow graph, findings,
+entities and timeline.
 All outputs are deterministic: collections are sorted by stable keys, so identical inputs always
 yield identical reports.
 
@@ -162,7 +167,7 @@ R=\min\Bigl(100,\ \mathrm{round}\Bigl(\sum_{f}w(\sigma_f)\,c_f\Bigr)\Bigr).
 \end{equation}
 The timeline is the union of all evidence transfers, de-duplicated by
 (hash, sender, recipient, asset), annotated with every heuristic role that cites them and
-sorted by $(\tm,h)$.
+sorted by timestamp, then hash, sender and recipient.
 
 \section{Evaluation \& Findings (Synthetic Benchmark)}
 \subsection{Methodology}
@@ -175,8 +180,10 @@ darklisted wallet (4) and slow evasive holding (5). Control archetypes are retai
 CEX user (7), DeFi swap plus bridge (2) and payroll batch (2). Timing follows log-normal
 distributions with assumed medians---for example four minutes before a drainer splits funds.
 These parameters are modelling assumptions, not fitted to measured data. Each wallet's transfers
-are assembled into the same trace graph the fetcher produces ($H=3$) and analysed by the
-unmodified engine; a wallet is \emph{detected} when $R\ge25$. Mixer and bridge exits use verified
+are assembled into a trace-shaped graph with a three-hop horizon ($H=3$) and analysed by the
+unmodified heuristics. This horizon predates the current tracer, which is limited to $H\le2$ for
+live traces; the synthetic results therefore describe the engine at $H=3$ and have not been
+regenerated. A wallet is \emph{detected} when $R\ge25$. Mixer and bridge exits use verified
 contract addresses; CEX deposits and secondary darklist entries are synthetic labels.
 
 \subsection{Detection performance}
@@ -230,7 +237,7 @@ mixer hit (log scale; exits at or under 0.5 min are clipped). Synthetic benchmar
 Fig.~\ref{fig:hop} shows the hop at which funds first exit, or the deepest hop reached when no
 exit occurs. All controls stay at hop~1, while drainers spread across hops 1--4 (mean 1.87,
 median 2). Hop~4 appears because the trace records the counterparties of hop-3 addresses. One
-peel-to-bridge drainer reaches its bridge beyond the three-hop horizon and is therefore not
+peel-to-bridge drainer reaches its bridge beyond the benchmark's three-hop horizon and is therefore not
 attributed.
 
 \begin{figure}[t]
@@ -250,7 +257,7 @@ $\mathrm{round}(12\times0.99)=12$, and adding a medium rapid exit only lifts the
 the medium CEX weight under-rates a common cash-out path. (ii) All five slow, evasive drainers,
 which wait days and move funds to fresh wallets, trigger no heuristic at all. (iii) One
 peel-to-bridge drainer forms a two-step chain (score 22) but reaches its bridge beyond the
-three-hop horizon. (iv) One split-to-mixer drainer fans out to mules that never deposit into a
+benchmark's three-hop horizon. (iv) One split-to-mixer drainer fans out to mules that never deposit into a
 mixer, leaving a single medium fan-out finding (score 7).
 
 \begin{figure*}[t]
@@ -269,9 +276,10 @@ an independently sourced control set.
 \textbf{Label coverage.} The verified entity seed covers Tornado Cash ETH pools and the Across
 and Hop bridges only; real CEX deposit attribution needs exchange-clustering
 heuristics or curated labels.
-\textbf{Trace horizon.} A fixed horizon of three hops and the 25-counterparty cap trade
-completeness for API budget; adaptive expansion that follows value-weighted edges first would
-reach deeper exits.
+\textbf{Trace horizon.} Live traces stop at two hops, with 25/10 counterparties per hop and fixed
+page budgets, trading completeness for latency and API budget; exits deeper than the horizon, as in
+the missed peel-to-bridge case above, are not attributed. Adaptive expansion along value-weighted
+edges would reach deeper exits without a uniform third hop.
 \textbf{Scoring.} The weights are hand-set. Calibrating them on labelled data, adding a temporal
 dormancy heuristic for slow drainers, and treating approvals (\texttt{Approval} events) as
 first-class evidence would address the observed false negatives.
@@ -279,7 +287,7 @@ first-class evidence would address the observed false negatives.
 internal transactions and NFT transfers are not yet traced.
 
 \section{Conclusion}
-ChainTrace DFIR shows that a small set of deterministic, formally specified heuristics can turn
+ChainTrace shows that a small set of deterministic, formally specified heuristics can turn
 raw Ethereum histories into evidence-backed case reports that an analyst can verify transaction by
 transaction. On a synthetic benchmark the engine separates drainer from control wallets with
 high precision (0.895) but moderate recall (0.567), and the failure analysis points to specific,
