@@ -1,0 +1,8 @@
+# Not needed by the Vercel build or the /api function
+paper/
+research/
+tests/
+.claude/
+**/__pycache__/
+data/cache.db
+.env

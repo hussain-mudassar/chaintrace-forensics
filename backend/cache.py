@@ -7,13 +7,19 @@ payload together with the time it was written, so callers can apply a TTL.
 from __future__ import annotations
 
 import json
+import logging
 import sqlite3
+import tempfile
 import threading
 import time
 from pathlib import Path
 from typing import Any
 
 DEFAULT_CACHE_PATH = Path("data/cache.db")
+# Used when the configured location is read-only (e.g. a serverless bundle on Vercel).
+FALLBACK_CACHE_PATH = Path(tempfile.gettempdir()) / "cache.db"
+
+log = logging.getLogger(__name__)
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS responses (
@@ -31,14 +37,29 @@ class ResponseCache:
     """Persistent key/value cache for API responses with optional TTL."""
 
     def __init__(self, path: str | Path = DEFAULT_CACHE_PATH, ttl_seconds: float | None = None) -> None:
-        self.path = Path(path)
         self.ttl_seconds = ttl_seconds
-        if str(self.path) != ":memory:":
-            self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
-        self._conn = sqlite3.connect(str(self.path), check_same_thread=False)
-        self._conn.execute(_SCHEMA)
-        self._conn.commit()
+        try:
+            self.path, self._conn = self._open(Path(path))
+        except (OSError, sqlite3.Error):
+            if Path(path) == FALLBACK_CACHE_PATH:
+                raise
+            # Read-only filesystem: fall back to the temp dir (/tmp/cache.db on Linux).
+            log.warning("cache path not writable; using %s", FALLBACK_CACHE_PATH)
+            self.path, self._conn = self._open(FALLBACK_CACHE_PATH)
+
+    @staticmethod
+    def _open(path: Path) -> tuple[Path, sqlite3.Connection]:
+        if str(path) != ":memory:":
+            path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(path), check_same_thread=False)
+        try:
+            conn.execute(_SCHEMA)
+            conn.commit()
+        except sqlite3.Error:
+            conn.close()
+            raise
+        return path, conn
 
     @staticmethod
     def _norm(address: str) -> str:
