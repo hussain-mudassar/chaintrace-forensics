@@ -52,3 +52,71 @@ export function useReveal(rootRef) {
     return () => io.disconnect();
   }, [rootRef]);
 }
+
+// True once `ref` has scrolled into view (stays true). Immediately true without IO support.
+export function useInView(ref, threshold = 0.3) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return undefined;
+    if (typeof IntersectionObserver === "undefined") { setSeen(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setSeen(true); io.disconnect(); }
+    }, { threshold });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, seen, threshold]);
+  return seen;
+}
+
+// Counts 0 -> target (ease-out cubic) once `active`; jumps straight to target under reduced motion.
+export function useCountUp(target, active = true, duration = 1100) {
+  const reduce = useReducedMotion();
+  const [value, setValue] = useState(reduce ? target : 0);
+  useEffect(() => {
+    if (!active) return undefined;
+    if (reduce) { setValue(target); return undefined; }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now) => {
+      const k = Math.min(1, (now - start) / duration);
+      setValue(target * (1 - (1 - k) ** 3));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, active, duration, reduce]);
+  return value;
+}
+
+// Pointer-reactive tilt: writes --rx/--ry (deg) through the CSSOM (CSP-safe, no style attribute)
+// at most once per frame. Fine pointers only; off under reduced motion.
+export function useTilt(ref, max = 5) {
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduce || !window.matchMedia?.("(pointer: fine)").matches) return undefined;
+    let raf = 0;
+    let px = 0;
+    let py = 0;
+    const apply = () => {
+      raf = 0;
+      el.style.setProperty("--rx", `${(-py * max).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${(px * max).toFixed(2)}deg`);
+    };
+    const move = (e) => {
+      const r = el.getBoundingClientRect();
+      px = (e.clientX - r.left) / r.width - 0.5;
+      py = (e.clientY - r.top) / r.height - 0.5;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const leave = () => { px = 0; py = 0; if (!raf) raf = requestAnimationFrame(apply); };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, [ref, max, reduce]);
+}

@@ -78,13 +78,36 @@ export default function FlowCanvas() {
       });
       ctx.stroke();
       edges.forEach((e, idx) => {
-        ctx.fillStyle = idx % 3 === 0 ? "#D9541E" : "#111111";
+        const hot = idx % 3 === 0;
         const k = (t * e.speed + e.offset) % 1;
         const [ax, ay] = P[e.a];
         const [bx, by] = P[e.b];
-        ctx.globalAlpha = Math.sin(k * Math.PI);
-        ctx.fillRect(ax + (bx - ax) * k - 1.5, ay + (by - ay) * k - 1.5, 3, 3);
+        const fade = Math.sin(k * Math.PI);
+        if (hot) {
+          // Burnt-orange pulse with a short comet tail along the directed edge.
+          ctx.strokeStyle = "#D9541E";
+          ctx.lineWidth = 1.6;
+          for (let s = 0; s < 4; s += 1) {
+            const k0 = Math.max(0, k - 0.045 * (s + 1));
+            const k1 = Math.max(0, k - 0.045 * s);
+            ctx.globalAlpha = fade * (0.55 - s * 0.13);
+            ctx.beginPath();
+            ctx.moveTo(ax + (bx - ax) * k0, ay + (by - ay) * k0);
+            ctx.lineTo(ax + (bx - ax) * k1, ay + (by - ay) * k1);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = fade;
+          ctx.fillStyle = "#D9541E";
+          ctx.beginPath();
+          ctx.arc(ax + (bx - ax) * k, ay + (by - ay) * k, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.globalAlpha = fade * 0.8;
+          ctx.fillStyle = "#111111";
+          ctx.fillRect(ax + (bx - ax) * k - 1.25, ay + (by - ay) * k - 1.25, 2.5, 2.5);
+        }
       });
+      ctx.lineWidth = 1;
       ctx.globalAlpha = 1;
       nodes.forEach((n, i) => {
         const [x, y] = P[i];

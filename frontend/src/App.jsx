@@ -25,6 +25,7 @@ export default function App() {
   const [status, setStatus] = useState({ kind: "idle", text: "Enter a wallet address or load a sample case." });
   const [openFinding, setOpenFinding] = useState(null);
   const [hoverTx, setHoverTx] = useState(null);
+  const [hoverFinding, setHoverFinding] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
   const [view, setViewRaw] = useState("landing");
   const [loadSeq, setLoadSeq] = useState(0);
@@ -38,6 +39,7 @@ export default function App() {
     const data = boundForDisplay(raw);
     setReport(data);
     setOpenFinding(null);
+    setHoverFinding(null);
     setSelectedNode(null);
     setAddress(data.root);
     setHops(Math.min(2, data.case?.max_hops ?? 2));
@@ -83,9 +85,13 @@ export default function App() {
       f.evidence.forEach((e) => txs.add(e.tx_hash));
       if (f.subject) nodes.add(f.subject);
     }
+    if (hoverFinding) {
+      hoverFinding.evidence.forEach((e) => txs.add(e.tx_hash));
+      if (hoverFinding.subject) nodes.add(hoverFinding.subject);
+    }
     if (hoverTx) txs.add(hoverTx);
     return { txs, nodes };
-  }, [report, openFinding, hoverTx]);
+  }, [report, openFinding, hoverTx, hoverFinding]);
 
   if (view === "landing") {
     return (
@@ -128,7 +134,9 @@ export default function App() {
           <select value={hops} onChange={(e) => setHops(Number(e.target.value))} aria-label="Hops">
             {[1, 2].map((h) => <option key={h} value={h}>{h} HOP{h > 1 ? "S" : ""}</option>)}
           </select>
-          <button className="primary" type="submit" disabled={busy}>{busy ? "TRACING…" : "RUN TRACE"}</button>
+          <button className={`primary${busy ? " is-busy" : ""}`} type="submit" disabled={busy}>
+            {busy ? <><span className="spinner" aria-hidden="true" />TRACING…</> : "RUN TRACE"}
+          </button>
         </form>
         <div className="samples">
           <span className="label">SAMPLES</span>
@@ -137,16 +145,17 @@ export default function App() {
           ))}
         </div>
         <div className="export">
-          <button disabled={!report} onClick={() => exportJson(report)}>⤓ .JSON</button>
-          <button disabled={!report} onClick={() => exportMarkdown(report)}>⤓ .MD</button>
+          <button className="export-btn" disabled={!report} onClick={() => exportJson(report)}>⤓ .JSON</button>
+          <button className="export-btn" disabled={!report} onClick={() => exportMarkdown(report)}>⤓ .MD</button>
         </div>
       </BrandBar>
 
-      <div className={`statusbar ${status.kind}`}>
+      <div className={`statusbar ${status.kind}`} role="status">
         <span className="dot" /> {status.text}
+        {busy && <span className="progress" aria-hidden="true"><i /></span>}
       </div>
 
-      <main className="split">
+      <main className={`split${busy ? " is-busy" : ""}`} aria-busy={busy}>
         {report ? (
           <>
             <Graph report={report} highlight={highlight} onSelectNode={setSelectedNode} />
@@ -156,6 +165,7 @@ export default function App() {
               openFinding={openFinding}
               setOpenFinding={setOpenFinding}
               onHoverTx={setHoverTx}
+              onHoverFinding={setHoverFinding}
               selectedNode={selectedNode}
             />
           </>

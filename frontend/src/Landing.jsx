@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import FlowCanvas from "./FlowCanvas.jsx";
 import { BUNDLED_SAMPLES } from "./api.js";
-import { useReveal } from "./motion.js";
+import { useCountUp, useInView, useReveal, useTilt } from "./motion.js";
 
 const STACK = ["Etherscan V2", "Cytoscape.js", "FastAPI", "SQLite Cache", "MEW / Forta Darklists", "OWASP Top 10 Audit"];
 
@@ -18,7 +18,18 @@ const PIPELINE = [
 
 // From research/results/summary_stats.json (benchmark --synthetic, seed 20261210).
 // SYNTHETIC numbers from an assumed behaviour model, not measured on live data.
-const BENCH = [["0.89", "Precision"], ["0.57", "Recall"], ["0.69", "F1"], ["60", "Simulated wallets"]];
+const BENCH = [[0.89, 2, "Precision"], [0.57, 2, "Recall"], [0.69, 2, "F1"], [60, 0, "Simulated wallets"]];
+
+function BenchStat({ value, decimals, label, active }) {
+  const v = useCountUp(value, active, 1300);
+  return (
+    <div className="bench-stat">
+      <strong className="num" aria-label={value.toFixed(decimals)}>{v.toFixed(decimals)}</strong>
+      <span>{label}</span>
+      <i className="bench-bar" aria-hidden="true"><b className={`fill-${value <= 1 ? Math.round(value * 100) : 100}`} /></i>
+    </div>
+  );
+}
 
 // Steps of bundled sample case 1 (synthetic); offsets are from its findings.
 const CASE1_STEPS = [
@@ -30,7 +41,11 @@ const CASE1_STEPS = [
 
 export default function Landing({ address, setAddress, hops, setHops, onTrace, onSample, busy, status, onResume }) {
   const root = useRef(null);
+  const frame = useRef(null);
+  const bench = useRef(null);
   useReveal(root);
+  useTilt(frame);
+  const benchIn = useInView(bench);
   return (
     <div className="landing" ref={root}>
       <section className="hero">
@@ -59,7 +74,8 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
               autoComplete="off"
               aria-label="Wallet address"
             />
-            <div className="hop-seg" role="radiogroup" aria-label="Hops">
+            <div className={`hop-seg at-${hops}`} role="radiogroup" aria-label="Hops">
+              <span className="hop-pill" aria-hidden="true" />
               {[1, 2].map((h) => (
                 <button type="button" key={h} role="radio" aria-checked={hops === h}
                         className={hops === h ? "on" : ""} onClick={() => setHops(h)}>
@@ -68,7 +84,7 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
               ))}
               <span className="hop-label mono">HOPS</span>
             </div>
-            <button className="cta" type="submit" disabled={busy}>{busy ? "Tracing…" : <>Run trace <span className="arrow">→</span></>}</button>
+            <button className={`cta${busy ? " is-busy" : ""}`} type="submit" disabled={busy}>{busy ? <><span className="spinner" aria-hidden="true" />Tracing…</> : <>Run trace <span className="arrow">→</span></>}</button>
           </form>
           {status.kind !== "idle" && (
             <div className={`hero-status ${status.kind}`} role="status"><span className="dot" /> {status.text}</div>
@@ -86,7 +102,7 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
           {onResume && <button className="linkish resume" onClick={onResume}>Return to the open case →</button>}
         </div>
 
-        <div className="hero-visual hero-rise" aria-hidden="true">
+        <div className="hero-visual hero-rise" aria-hidden="true" ref={frame}>
           <div className="visual-frame">
             <FlowCanvas />
             <span className="visual-tag mono">● illustrative fund flow</span>
@@ -120,9 +136,14 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
 
       <section className="stack-strip" aria-label="Built with">
         <span className="stack-label mono">Built on</span>
-        <ul>
-          {STACK.map((s) => <li key={s}>{s}</li>)}
-        </ul>
+        <div className="marquee">
+          <ul className="marquee-track">
+            {STACK.map((s) => <li key={s}>{s}</li>)}
+          </ul>
+          <ul className="marquee-track marquee-dup" aria-hidden="true">
+            {STACK.map((s) => <li key={s}>{s}</li>)}
+          </ul>
+        </div>
       </section>
 
       <section className="band" id="pipeline">
@@ -145,15 +166,13 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
 
       <section className="band band-ink" id="benchmark">
         <div className="band-inner">
-          <div className="bench reveal">
+          <div className="bench reveal" ref={bench}>
             <div className="bench-head">
               <span className="eyebrow mono">Synthetic benchmark (60 simulated wallets)</span>
               <span className="badge bench-badge">Live validation pending</span>
             </div>
             <div className="bench-stats">
-              {BENCH.map(([v, k]) => (
-                <div key={k} className="bench-stat"><strong>{v}</strong><span>{k}</span></div>
-              ))}
+              {BENCH.map(([v, d, k]) => <BenchStat key={k} value={v} decimals={d} label={k} active={benchIn} />)}
             </div>
             <p className="bench-note">
               Precision 0.89 · Recall 0.57 · F1 0.69 — live validation pending. 30 drainer and 30 control wallets from an
