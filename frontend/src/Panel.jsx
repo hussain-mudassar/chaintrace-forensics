@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fmtTs, fmtDuration, fmtAmount, rankAmounts, short, riskBand } from "./format.js";
 import { assetLabel, safeHttpUrl } from "./sanitize.js";
+import { useCountUp } from "./motion.js";
 
 const TOP_ASSETS = 8;
 
@@ -61,6 +62,7 @@ export function RiskGauge({ score }) {
     const id = requestAnimationFrame(() => setShown(score));
     return () => cancelAnimationFrame(id);
   }, [score]);
+  const counted = Math.round(useCountUp(score, true, 900));
   return (
     <div className="gauge">
       <svg viewBox="0 0 128 74" role="img" aria-label={`Risk score ${score} of 100`}>
@@ -72,7 +74,7 @@ export function RiskGauge({ score }) {
         />
       </svg>
       <div className="gauge-value">
-        <span className={`sev-text-${band}`}>{score}</span>
+        <span className={`sev-text-${band} num`} aria-hidden="true">{counted}</span>
         <small>/100</small>
       </div>
       <div className={`badge sev-${band}`}>{band.toUpperCase()} EXIT RISK</div>
@@ -80,10 +82,12 @@ export function RiskGauge({ score }) {
   );
 }
 
-function Finding({ f, active, onToggle }) {
+function Finding({ f, active, onToggle, onHover }) {
   return (
-    <div className={`finding ${active ? "open" : ""}`}>
-      <button className="finding-head" onClick={onToggle}>
+    <div className={`finding ${active ? "open" : ""}`}
+         onMouseEnter={() => onHover(f)} onMouseLeave={() => onHover(null)}>
+      <button className="finding-head" onClick={onToggle} aria-expanded={active}
+              onFocus={() => onHover(f)} onBlur={() => onHover(null)}>
         <span className={`badge sev-${f.severity}`}>{f.severity.toUpperCase()}</span>
         <span className="fid">{f.heuristic_id}</span>
         <span className="meta">hop {f.hop_depth} · conf {f.confidence.toFixed(2)}</span>
@@ -112,7 +116,7 @@ function Finding({ f, active, onToggle }) {
   );
 }
 
-export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, selectedNode }) {
+export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, onHoverFinding, selectedNode }) {
   const [tab, setTab] = useState("findings");
   const s = report.summary;
   const c = report.case || {};
@@ -179,7 +183,8 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
         </section>
       )}
 
-      <nav className="tabs">
+      <nav className={`tabs at-${tab}`}>
+        <span className="tab-ink" aria-hidden="true" />
         {[["findings", `HEURISTICS (${of(report.findings.length, c.total_findings)})`],
           ["entities", `ENTITIES (${report.entity_hits.length})`],
           ["timeline", `TIMELINE (${of(report.timeline.length, c.total_timeline_events)})`]].map(([k, label]) => (
@@ -187,7 +192,7 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
         ))}
       </nav>
 
-      <section className="tab-body">
+      <section className="tab-body" key={tab}>
         {c.display_truncated && tab !== "entities" && (
           <p className="cap-note">
             {tab === "findings"
@@ -199,7 +204,7 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
           report.findings.length === 0
             ? <p className="empty">No outgoing laundering pattern observed. This is not evidence the address is safe{indicators.length ? " — see the seed indicators above" : ""}.</p>
             : report.findings.map((f, i) => (
-              <Finding key={i} f={f} active={openFinding === i}
+              <Finding key={i} f={f} active={openFinding === i} onHover={onHoverFinding}
                        onToggle={() => setOpenFinding(openFinding === i ? null : i)} />
             ))
         )}
