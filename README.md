@@ -85,11 +85,13 @@ pytest
 ## Deploy
 
 **Vercel (frontend + API together, Hobby plan).** Import the repository with the project root at the
-repository root; [`vercel.json`](vercel.json) does the rest:
+repository root; [`vercel.json`](vercel.json) does the rest (run both locally with `vercel dev`):
 
-- builds `frontend/` (`npm ci && npm run build`) and serves `frontend/dist`, with the SPA fallback;
-- routes `/api/(.*)` to the Python function [`api/index.py`](api/index.py), which serves `backend.api`'s
-  FastAPI app (dependencies from `requirements.txt`, Python from `.python-version`);
+- defines two Vercel **services**: `frontend` (Vite, root `frontend/`) and `api` (FastAPI, root `.`,
+  entrypoint [`api/index.py`](api/index.py), which serves `backend.api`'s app; dependencies from
+  `requirements.txt`, Python from `.python-version`);
+- routes `/api/(.*)` to `api` and everything else to `frontend`. The browser calls the API on the same
+  origin, so the services need no bindings;
 - sends the CSP and security headers; the frontend calls the API on the same origin, so leave `VITE_API_BASE` unset.
 
 Set `ETHERSCAN_API_KEY` in the project's environment variables. The function's filesystem is read-only,

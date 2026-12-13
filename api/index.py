@@ -1,6 +1,6 @@
 """Vercel Python entrypoint: serves the FastAPI app from ``backend.api``.
 
-vercel.json rewrites ``/api/(.*)`` here; the original path (``/api/trace``,
+It is the ``api`` service's entrypoint in vercel.json, which routes ``/api/(.*)`` to it; the original path (``/api/trace``,
 ``/api/samples``, ...) reaches FastAPI unchanged. Locally, keep using
 ``uvicorn backend.api:app --reload --port 8000``.
 """

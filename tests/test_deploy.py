@@ -42,11 +42,18 @@ def test_vercel_entrypoint_serves_api(monkeypatch: pytest.MonkeyPatch, tmp_path:
     assert mod._timeout < 60  # under the function's maxDuration
 
 
-def test_vercel_json_routes_api_and_spa() -> None:
+def test_vercel_json_services_and_routing() -> None:
     cfg = json.loads((ROOT / "vercel.json").read_text())
-    assert cfg["outputDirectory"] == "frontend/dist"
-    rewrites = {r["source"]: r["destination"] for r in cfg["rewrites"]}
-    assert rewrites["/api/(.*)"] == "/api/index"
-    assert cfg["functions"]["api/index.py"]["maxDuration"] == 60
+    # services mode: build/runtime keys live inside each service, not at the top level
+    for key in ("functions", "installCommand", "buildCommand", "devCommand", "outputDirectory", "framework"):
+        assert key not in cfg
+    api, web = cfg["services"]["api"], cfg["services"]["frontend"]
+    assert api["framework"] == "fastapi" and api["entrypoint"] == "api/index.py"
+    assert api["functions"]["api/index.py"]["maxDuration"] == 60
+    assert web["root"] == "frontend" and web["framework"] == "vite"
+    # /api first, catch-all last; the frontend calls the API same-origin, so no bindings
+    assert [(r["source"], r["destination"]["service"]) for r in cfg["rewrites"]] == [
+        ("/api/(.*)", "api"), ("/(.*)", "frontend")]
+    assert all("bindings" not in s for s in cfg["services"].values())
     csp = next(h["value"] for h in cfg["headers"][0]["headers"] if h["key"] == "Content-Security-Policy")
     assert "script-src 'self'" in csp and "connect-src 'self'" in csp

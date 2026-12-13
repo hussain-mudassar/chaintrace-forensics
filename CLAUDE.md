@@ -112,8 +112,9 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   `safeHttpUrl`. Filenames go through `safeFilename`.
 - API budgets: 2 KB body cap (411/413), 10 traces/min/client, 2 concurrent traces, 120 s
   timeout, 150-node cap. Security headers on every response. CORS has no credentials.
-- Root `vercel.json` sets a CSP (`script-src 'self'`; `connect-src 'self'`), rewrites `/api/(.*)` to
-  `api/index.py` (maxDuration 60; trace timeout 55 s when `VERCEL` is set) and serves `frontend/dist`.
+- Root `vercel.json` uses Vercel services: `api` (fastapi, root `.`, entrypoint `api/index.py`, maxDuration 60;
+  trace timeout 55 s when `VERCEL` is set) and `frontend` (vite, root `frontend`). Rewrites: `/api/(.*)` → api,
+  `/(.*)` → frontend; no bindings (browser calls `/api` same-origin). CSP `script-src 'self'`, `connect-src 'self'`.
   `ResponseCache` falls back to `<tempdir>/cache.db` (`/tmp/cache.db`) if its path isn't writable.
   `vite.config.js` `fs.allow` stays `[".", "../data/samples"]`.
 - Open limitations: no auth on `/api/trace`; in-memory rate limiting (global behind a proxy);
