@@ -19,7 +19,7 @@ backend/    cache.py      SQLite response cache, key (endpoint, address, page), 
             api.py        FastAPI app (create_app factory + module-level `app`)
             cli.py        `python -m backend.cli trace <addr> --hops N --out report.json`
             synthetic.py  deterministic trace-shaped graphs (sha256-derived addresses)
-frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,BrandBar,FlowCanvas,Logo,Graph,Panel}.jsx, motion.js,
+frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Methodology,Footer,BrandBar,FlowCanvas,Logo,Graph,Panel}.jsx, motion.js,
             api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
 research/   benchmark.py (--synthetic | --live), metrics.py, generate_figures.py,
             results/{benchmark_metrics.csv, summary_stats.json}
@@ -81,7 +81,8 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   `#D9541E` for CTAs, highlights and accents only. Severity/role colours (crit `#B42318`, high `#B45309`,
   med `#7A6A00`, bridge `#1D5FA8`) stay distinct from the orange. Bold grotesk + italic serif accent,
   monospace for hashes. No inline styles in components.
-- Top bar: address, hops 1–2, Run Trace, 3 sample buttons, export .json/.md. Graph on the left
+- Top bar: address, hops 1–2, Run Trace, 3 sample buttons, METHODOLOGY (no export buttons in the UI;
+  `exportReport.js` stays for the sanitization tests). Graph on the left
   (breadthfirst from the seed); right panel has the risk gauge, findings, entities and timeline.
 - Dev server proxies `/api` to :8000; production uses `VITE_API_BASE`. Samples are bundled from
   `../data/samples`, so they work offline.
@@ -91,7 +92,9 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   stack strip, 4-step pipeline, benchmark band labelled SYNTHETIC / live validation pending.
   A trace or sample switches to the workspace; logo / ← OVERVIEW returns.
 - Logo: `Logo.jsx` + `public/chaintrace-mark.svg`, favicon `public/favicon.svg` (+ `favicon-32.png`).
-- Two views only (Landing, Workspace). `BrandBar.jsx` is the shared 72px cream strip (38px animated mark).
+- Three views only, switched by `view` state: Overview (`landing`), `workspace`, `methodology`
+  (motifs, seed indicators, BFS bounds, cache, SYNTHETIC benchmark). `Footer.jsx` on every view:
+  "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`). `BrandBar.jsx` is the shared 72px cream strip (38px animated mark).
   Motion lives in `motion.js` (useReducedMotion, View Transitions,
   scroll reveals) and CSS; animate transform/opacity only, gate everything on prefers-reduced-motion.
 

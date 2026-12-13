@@ -196,7 +196,7 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
         {c.display_truncated && tab !== "entities" && (
           <p className="cap-note">
             {tab === "findings"
-              ? `Showing the ${report.findings.length} highest-severity of ${(c.total_findings ?? report.findings.length).toLocaleString()} findings. Export .json for the API payload.`
+              ? `Showing the ${report.findings.length} highest-severity of ${(c.total_findings ?? report.findings.length).toLocaleString()} findings. The full report is available from the CLI.`
               : `Showing ${report.timeline.length} flagged / highest-value of ${(c.total_timeline_events ?? report.timeline.length).toLocaleString()} events.`}
           </p>
         )}
