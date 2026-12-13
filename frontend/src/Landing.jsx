@@ -9,7 +9,7 @@ const PIPELINE = [
   ["01", "Ingest & Cache",
    "Etherscan V2 txlist + tokentx, up to 10 pages of 1,000 rows, every row validated. Responses land in a local SQLite cache; errors are never cached."],
   ["02", "Multi-Hop BFS",
-   "Breadth-first from the seed for 1–3 hops, top-25 counterparties per address by transfer count, bounded by a node budget."],
+   "Breadth-first from the seed for 1–2 hops; counterparties ranked by share of outflow, hubs and known entities not expanded, bounded page and node budgets."],
   ["03", "Laundering Motifs",
    "Fan-out, peeling chain and rapid exit run on the traced graph. Every finding carries severity, confidence and the tx hashes behind it."],
   ["04", "Attribute & Export",
@@ -60,7 +60,7 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
               aria-label="Wallet address"
             />
             <div className="hop-seg" role="radiogroup" aria-label="Hops">
-              {[1, 2, 3].map((h) => (
+              {[1, 2].map((h) => (
                 <button type="button" key={h} role="radio" aria-checked={hops === h}
                         className={hops === h ? "on" : ""} onClick={() => setHops(h)}>
                   {h}

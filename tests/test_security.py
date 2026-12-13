@@ -66,7 +66,7 @@ def test_trace_rejects_malicious_addresses(tmp_path: Path, address: str) -> None
     assert XSS not in r.text or r.headers["content-type"].startswith("application/json")
 
 
-@pytest.mark.parametrize("hops", [0, 4, -1, 99, "2", True, 2.5, None])
+@pytest.mark.parametrize("hops", [0, 3, 4, -1, 99, "2", True, 2.5, None])
 def test_trace_rejects_bad_hops(tmp_path: Path, hops: object) -> None:
     r = make_client(tmp_path).post("/api/trace", json={"address": GOOD, "hops": hops})
     assert r.status_code == 422
@@ -241,7 +241,7 @@ def _wide_transport(width: int = 30) -> httpx.MockTransport:
 def test_trace_node_budget() -> None:
     f = EtherscanFetcher(api_key="k", cache=ResponseCache(":memory:"), transport=_wide_transport(),
                          rate_per_sec=0)
-    result = run(f.trace(GOOD, max_hops=3, max_nodes=40))
+    result = run(f.trace(GOOD, max_hops=2, max_nodes=40))
     assert len(result.hop_of) <= 40 and result.truncated is True
     assert f.api_calls <= 2 * 40 + 2
 

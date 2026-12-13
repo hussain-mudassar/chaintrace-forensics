@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     sub = parser.add_subparsers(dest="command", required=True)
     t = sub.add_parser("trace", help="Trace fund flow from an address")
     t.add_argument("address", type=_address_arg)
-    t.add_argument("--hops", type=int, default=2, choices=[1, 2, 3])
+    t.add_argument("--hops", type=int, default=2, choices=[1, 2])
     t.add_argument("--cache", default=str(DEFAULT_CACHE_PATH))
     t.add_argument("--entities", default=str(DEFAULT_ENTITY_DIR), help="entity label directory")
     t.add_argument("--out", default=None, help="write full JSON forensic case report here")
