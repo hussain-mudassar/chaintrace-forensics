@@ -27,8 +27,9 @@ paper/      ChainTrace_Study.tex (+ compiled .pdf, 4 pages, IEEEtran), figures/f
 data/       entities/known_entities.json (7 verified entries), samples/case{1,2,3}_*.json
             (synthetic); cache.db and downloaded darklists are git-ignored
 scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py
-tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security (105 tests)
-Dockerfile, requirements-api.txt, render.yaml (API on Render); frontend/vercel.json (Vercel)
+tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security, test_deploy (109 tests)
+vercel.json + api/index.py (frontend + API on one Vercel project), .python-version, .vercelignore;
+requirements.txt = runtime deps, requirements-dev.txt = + pytest/matplotlib; Dockerfile, render.yaml (API-only alt)
 SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
 ```
 
@@ -84,7 +85,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 - Top bar: address, hops 1–2, Run Trace, 3 sample buttons, METHODOLOGY (no export buttons in the UI;
   `exportReport.js` stays for the sanitization tests). Graph on the left
   (breadthfirst from the seed); right panel has the risk gauge, findings, entities and timeline.
-- Dev server proxies `/api` to :8000; production uses `VITE_API_BASE`. Samples are bundled from
+- Dev server proxies `/api` to :8000; on Vercel the API is same-origin (`VITE_API_BASE` unset). Samples are bundled from
   `../data/samples`, so they work offline.
 - Token assets display via `assetLabel()` (`USDT·0xdac1…1ec7`).
 - Opens on `Landing.jsx`: ink announcement bar, two-column hero (headline with animated orange
@@ -111,7 +112,9 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   `safeHttpUrl`. Filenames go through `safeFilename`.
 - API budgets: 2 KB body cap (411/413), 10 traces/min/client, 2 concurrent traces, 120 s
   timeout, 150-node cap. Security headers on every response. CORS has no credentials.
-- `vercel.json` sets a CSP (`script-src 'self'`; `connect-src` assumes `*.onrender.com`).
+- Root `vercel.json` sets a CSP (`script-src 'self'`; `connect-src 'self'`), rewrites `/api/(.*)` to
+  `api/index.py` (maxDuration 60; trace timeout 55 s when `VERCEL` is set) and serves `frontend/dist`.
+  `ResponseCache` falls back to `<tempdir>/cache.db` (`/tmp/cache.db`) if its path isn't writable.
   `vite.config.js` `fs.allow` stays `[".", "../data/samples"]`.
 - Open limitations: no auth on `/api/trace`; in-memory rate limiting (global behind a proxy);
   Python deps use `>=` lower bounds (not pinned).
@@ -126,8 +129,8 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 
 ## Commands
 ```bash
-pip install -r requirements.txt            # dev deps (API-only: requirements-api.txt)
-pytest                                     # full suite (105 tests)
+pip install -r requirements-dev.txt        # dev deps (runtime only: requirements.txt)
+pytest                                     # full suite (109 tests)
 pytest tests/test_security.py -q           # security regressions
 cd frontend && npm install && npm run build
 python -m research.benchmark --synthetic   # writes research/results/
@@ -137,6 +140,6 @@ python scripts/generate_samples.py         # regenerates data/samples/
 python scripts/fetch_datasets.py           # MEW + forta darklists into data/entities/
 python -m backend.cli trace 0x... --hops 2 --out report.json
 cd paper && pdflatex ChainTrace_Study.tex && pdflatex ChainTrace_Study.tex
-pip-audit -r requirements.txt && bandit -q -r backend research scripts && (cd frontend && npm audit)
+pip-audit -r requirements.txt && bandit -q -r backend research scripts api && (cd frontend && npm audit)
 ```
 Run `pytest` (and the security tools above when touching backend or frontend) before finishing a change.

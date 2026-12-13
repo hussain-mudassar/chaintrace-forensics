@@ -57,7 +57,7 @@ no heuristic. Both are discussed as future work in the report.
 ## Quickstart
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env               # add ETHERSCAN_API_KEY
 python scripts/fetch_datasets.py   # optional: public darklists into data/entities/
 ```
@@ -84,12 +84,25 @@ pytest
 
 ## Deploy
 
-| Service | Platform | Config |
-|---|---|---|
-| API | Render (free web service, Docker) | [`render.yaml`](render.yaml), [`Dockerfile`](Dockerfile). Set `ETHERSCAN_API_KEY` and `CHAINTRACE_CORS_ORIGINS` (your Vercel URL) in the dashboard. |
-| Dashboard | Vercel | [`frontend/vercel.json`](frontend/vercel.json). Set the project root to `frontend/` and `VITE_API_BASE` to the Render URL. |
+**Vercel (frontend + API together, Hobby plan).** Import the repository with the project root at the
+repository root; [`vercel.json`](vercel.json) does the rest:
 
-The free Render tier sleeps when idle, and its disk is ephemeral, so the SQLite cache resets on each deploy.
+- builds `frontend/` (`npm ci && npm run build`) and serves `frontend/dist`, with the SPA fallback;
+- routes `/api/(.*)` to the Python function [`api/index.py`](api/index.py), which serves `backend.api`'s
+  FastAPI app (dependencies from `requirements.txt`, Python from `.python-version`);
+- sends the CSP and security headers; the frontend calls the API on the same origin, so leave `VITE_API_BASE` unset.
+
+Set `ETHERSCAN_API_KEY` in the project's environment variables. The function's filesystem is read-only,
+so the SQLite cache lives in `/tmp/cache.db` (per instance, cleared on cold start), and live traces are
+capped at 55 s to stay inside the function's 60 s `maxDuration`.
+
+Local development is unchanged: `uvicorn backend.api:app --reload --port 8000` plus `cd frontend && npm run dev`
+(Vite proxies `/api` to :8000).
+
+**Alternative: API on Render.** [`render.yaml`](render.yaml) + [`Dockerfile`](Dockerfile) still build the API alone.
+A frontend hosted elsewhere then needs `VITE_API_BASE` set to the Render URL, that origin added to the CSP
+`connect-src` in `vercel.json`, and `CHAINTRACE_CORS_ORIGINS` set on Render. The free Render tier sleeps when
+idle, and its disk is ephemeral, so the SQLite cache resets on each deploy.
 
 ## Repository layout
 
