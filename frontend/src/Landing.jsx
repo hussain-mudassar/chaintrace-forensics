@@ -12,8 +12,8 @@ const PIPELINE = [
    "Breadth-first from the seed for 1–2 hops; counterparties ranked by share of outflow, hubs and known entities not expanded, bounded page and node budgets."],
   ["03", "Laundering Motifs",
    "Fan-out, peeling chain and rapid exit run on the traced graph. Every finding carries severity, confidence and the tx hashes behind it."],
-  ["04", "Attribute & Export",
-   "Mixer, bridge, CEX and darklist matches with time-to-exit, a 0–100 exit-risk score, and a .json / .md case report."],
+  ["04", "Attribute & Report",
+   "Mixer, bridge, CEX and darklist matches with time-to-exit, a 0–100 exit-risk score, and a case report that cites every transaction."],
 ];
 
 // From research/results/summary_stats.json (benchmark --synthetic, seed 20261210).
@@ -182,7 +182,6 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
         </div>
       </section>
 
-      <footer className="landing-foot mono">ChainTrace · scores measure outgoing laundering &amp; exit risk</footer>
     </div>
   );
 }

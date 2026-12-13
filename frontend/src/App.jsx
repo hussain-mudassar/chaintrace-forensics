@@ -6,7 +6,8 @@ import BrandBar from "./BrandBar.jsx";
 import { prefersReducedMotion, transitionView } from "./motion.js";
 import { BUNDLED_SAMPLES, loadSample, runTrace } from "./api.js";
 import { boundForDisplay } from "./format.js";
-import { exportJson, exportMarkdown } from "./exportReport.js";
+import Methodology from "./Methodology.jsx";
+import Footer from "./Footer.jsx";
 
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
 
@@ -93,6 +94,37 @@ export default function App() {
     return { txs, nodes };
   }, [report, openFinding, hoverTx, hoverFinding]);
 
+  // Three views only, switched by state: "landing" (Overview), "workspace", "methodology".
+  const viewNav = (
+    <nav className="nav-links view-nav" aria-label="Views">
+      {[["landing", "Overview"], ["workspace", "Workspace"], ["methodology", "Methodology"]].map(([v, label]) => (
+        <button key={v} type="button" aria-current={view === v ? "page" : undefined}
+                className={view === v ? "current" : ""}
+                disabled={v === "workspace" && !report && view !== "workspace"}
+                title={v === "workspace" && !report ? "Run a trace or open a sample first" : undefined}
+                onClick={() => setView(v)}>
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+
+  if (view === "methodology") {
+    return (
+      <div className="landing-shell">
+        <BrandBar className="landing-nav" onHome={() => setView("landing")}>
+          {viewNav}
+        </BrandBar>
+        <Methodology
+          onOverview={() => setView("landing")}
+          onSample={() => onSample(BUNDLED_SAMPLES[0].id)}
+          busy={busy}
+        />
+        <Footer />
+      </div>
+    );
+  }
+
   if (view === "landing") {
     return (
       <div className="landing-shell">
@@ -101,10 +133,7 @@ export default function App() {
           <span>Multi-hop Ethereum fund-flow tracing &amp; laundering motif detection</span>
         </div>
         <BrandBar className="landing-nav" onHome={() => scrollToId(null)}>
-          <nav className="nav-links" aria-label="Overview sections">
-            <button type="button" onClick={() => scrollToId("pipeline")}>Pipeline</button>
-            <button type="button" onClick={() => scrollToId("benchmark")}>Benchmark</button>
-          </nav>
+          {viewNav}
           {report
             ? <button className="pill pill-ink" onClick={() => setView("workspace")}>Open case →</button>
             : <button className="pill pill-ink" onClick={() => onSample(BUNDLED_SAMPLES[0].id)} disabled={busy}>Open a sample →</button>}
@@ -114,6 +143,7 @@ export default function App() {
           onTrace={onTrace} onSample={onSample} busy={busy} status={status}
           onResume={report ? () => setView("workspace") : null}
         />
+        <Footer />
       </div>
     );
   }
@@ -144,10 +174,7 @@ export default function App() {
             <button key={s.id} onClick={() => onSample(s.id)} disabled={busy}>{s.short}</button>
           ))}
         </div>
-        <div className="export">
-          <button className="export-btn" disabled={!report} onClick={() => exportJson(report)}>⤓ .JSON</button>
-          <button className="export-btn" disabled={!report} onClick={() => exportMarkdown(report)}>⤓ .MD</button>
-        </div>
+        <button className="overview-btn" onClick={() => setView("methodology")}>METHODOLOGY</button>
       </BrandBar>
 
       <div className={`statusbar ${status.kind}`} role="status">
@@ -178,6 +205,7 @@ export default function App() {
           </div>
         )}
       </main>
+      <Footer compact />
     </div>
   );
 }

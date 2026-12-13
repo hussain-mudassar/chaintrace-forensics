@@ -14,7 +14,7 @@ hashes, timestamps, amounts and hop depth.
 - **Ingestion:** async Etherscan API V2 client (ETH + ERC-20), 4 req/s with back-off, and every response cached in SQLite, so repeat investigations cost no API calls.
 - **Four formally specified heuristics:** rapid fan-out, peeling chain, rapid exit, and known-entity match, combined into a bounded 0–100 risk score and a chronological timeline.
 - **Attribution:** loads public darklists (MyEtherWallet, Forta; 6,500+ addresses) plus mixer and bridge contracts verified against each project's own published sources.
-- **Interfaces:** CLI with JSON case export, a FastAPI service, and a React + Cytoscape.js command-center dashboard with JSON / Markdown report export.
+- **Interfaces:** CLI with JSON case export, a FastAPI service, and a React + Cytoscape.js command-center dashboard (Overview, Workspace and Methodology views).
 - **Reproducible research:** benchmark runner, 300-DPI figures and the paper, all regenerable from one seed; 96 tests (including 57 security regression tests), no API key needed.
 
 ## Architecture
