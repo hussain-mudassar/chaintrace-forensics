@@ -1,7 +1,7 @@
 # ChainTrace
 
 **Deterministic, explainable fund-flow forensics for Ethereum wallet drainers.**
-
+**Project URL:** https://chaintrace-forensics.vercel.app/
 Wallet drainers trick users into signing malicious approvals, then move the stolen funds through mule wallets,
 peeling chains, mixers, bridges and exchanges within minutes. ChainTrace reconstructs that flow from a single
 seed address and explains every flag with evidence an investigator can check on-chain: exact transaction
@@ -81,48 +81,3 @@ python -m research.benchmark --synthetic && python -m research.generate_figures
 ```bash
 pytest
 ```
-
-## Deploy
-
-**Vercel (frontend + API together, Hobby plan).** Import the repository with the project root at the
-repository root; [`vercel.json`](vercel.json) does the rest (run both locally with `vercel dev`):
-
-- defines two Vercel **services**: `frontend` (Vite, root `frontend/`) and `api` (FastAPI, root `.`,
-  entrypoint [`api/index.py`](api/index.py), which serves `backend.api`'s app; dependencies from
-  `requirements.txt`, Python from `.python-version`);
-- routes `/api/(.*)` to `api` and everything else to `frontend`. The browser calls the API on the same
-  origin, so the services need no bindings;
-- sends the CSP and security headers; the frontend calls the API on the same origin, so leave `VITE_API_BASE` unset.
-
-Set `ETHERSCAN_API_KEY` in the project's environment variables. The function's filesystem is read-only,
-so the SQLite cache lives in `/tmp/cache.db` (per instance, cleared on cold start), and live traces are
-capped at 55 s to stay inside the function's 60 s `maxDuration`.
-
-Local development is unchanged: `uvicorn backend.api:app --reload --port 8000` plus `cd frontend && npm run dev`
-(Vite proxies `/api` to :8000).
-
-**Alternative: API on Render.** [`render.yaml`](render.yaml) + [`Dockerfile`](Dockerfile) still build the API alone.
-A frontend hosted elsewhere then needs `VITE_API_BASE` set to the Render URL, that origin added to the CSP
-`connect-src` in `vercel.json`, and `CHAINTRACE_CORS_ORIGINS` set on Render. The free Render tier sleeps when
-idle, and its disk is ephemeral, so the SQLite cache resets on each deploy.
-
-## Repository layout
-
-```
-backend/    cache, fetcher, entities, heuristics, report, api, cli
-frontend/   React + Vite + Cytoscape.js dashboard
-data/       entity seed list, synthetic sample cases
-research/   benchmark runner, metrics, figure generation, results
-paper/      IEEE report (LaTeX + PDF) and figures
-scripts/    dataset download, sample generation
-tests/      pytest suite (mocked Etherscan, no API key needed)
-```
-
-## Security
-
-See [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md) for the Phase 6 audit: checks performed, fixed findings, OWASP mapping and remaining limitations.
-
-## Data and ethics
-
-The sample cases and benchmark wallets are synthetic: their addresses and transaction hashes are derived from hashes of
-names and belong to no one. Entity labels cite their sources. The tool reads public blockchain data only.
