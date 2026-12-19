@@ -129,6 +129,18 @@ export function partialSummary(meta) {
     + (hubs ? ` (${hubs} hub${hubs === 1 ? "" : "s"})` : "") + ` — ${why}. Findings cover only what was fetched.`;
 }
 
+// Addresses left unexpanded on purpose (not a gap): contracts and high-volume hubs. Null if none.
+export function scopeNote(meta) {
+  if (!meta) return null;
+  const c = Number(meta.contracts_not_expanded) || 0;
+  const b = Array.isArray(meta.busy_addresses) ? meta.busy_addresses.length : 0;
+  if (!c && !b) return null;
+  const parts = [];
+  if (c) parts.push(`${c} contract${c === 1 ? "" : "s"} (tokens, pools, routers)`);
+  if (b) parts.push(`${b} high-volume address${b === 1 ? "" : "es"}`);
+  return `Not expanded by design: ${parts.join(" and ")}. They are shown as endpoints; findings about high-volume addresses carry low weight.`;
+}
+
 export const HOP_TRADEOFF = "2 hops fits the hosted app's serverless time limit; deeper traces (up to 4 hops) run locally or with the CLI.";
 
 // Graph helpers ---------------------------------------------------------------------------------

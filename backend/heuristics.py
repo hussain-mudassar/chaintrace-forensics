@@ -156,7 +156,7 @@ def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge],
     contracts = {e.to_addr for e in edges if e.to_contract}
 
     def ignored(a: str) -> bool:
-        if a in contracts or is_hub(graph, a):
+        if a in contracts or is_hub(graph, a) or (a in graph and graph.nodes[a].get("contract")):
             return True
         ent = registry.lookup(a) if registry is not None else None
         return ent is not None and ent.category in FANOUT_IGNORED_CATEGORIES

@@ -564,6 +564,7 @@ select { background: var(--cream-hi); border: 1px solid var(--line-strong); padd
 
 /* Partial trace banner (amber: severity "high" colour, distinct from the orange accent) */
 .partial-banner { padding: 8px clamp(16px, 3.6vw, 48px); background: #fdf3e1; border-bottom: 1px solid #ecd3a6; color: var(--high); font-size: 13px; line-height: 1.4; }
+.scope-note { padding: 6px clamp(16px, 3.6vw, 48px); background: var(--cream-hi, #fbf8f2); border-bottom: 1px solid #e2dbd0; color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
 .partial-banner strong { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; margin-right: 8px; padding: 2px 6px; border: 1px solid var(--high); border-radius: 3px; }
 
 /* Synthetic vs real-incident labelling */

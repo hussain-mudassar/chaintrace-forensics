@@ -22,11 +22,21 @@ from backend.heuristics import HUB_MIN_OUT_TRANSFERS
 ETHERSCAN_V2_URL = "https://api.etherscan.io/v2/api"
 DEFAULT_CHAIN_ID = 1
 ENDPOINTS: tuple[str, ...] = ("txlist", "tokentx")
+# Hop >= 1 addresses are read from the block where traced funds reached them, up to this many
+# blocks later (~7 days at 12 s): what happens to the seed's funds, not the address's whole life.
+# Rows beyond the window are out of scope by design, so they do not make a trace partial.
+HOP_WINDOW_BLOCKS = 50_400
+# Never fetched: no one controls them, and their histories are millions of rows.
+BURN_ADDRESSES: frozenset[str] = frozenset({"0x0000000000000000000000000000000000000000",
+                                            "0x000000000000000000000000000000000000dead"})
+# EIP-7702: an EOA with a delegation designator keeps "0xef0100" + address as its code.
+_DELEGATION_PREFIX = "0xef0100"
 WEI_PER_ETH = Decimal(10) ** 18
 
 # Input validation and resource bounds (see SECURITY_AUDIT.md)
 ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 TX_HASH_RE = re.compile(r"^0x[0-9a-fA-F]{1,64}$")
+HEX_RE = re.compile(r"^0x[0-9a-fA-F]*$")
 UINT_RE = re.compile(r"^[0-9]{1,78}$")  # uint256 has at most 78 decimal digits
 MAX_RESPONSE_BYTES = 20 * 1024 * 1024
 MAX_SYMBOL_LEN = 24
@@ -118,6 +128,7 @@ class TraceResult:
     hubs: list[str] = field(default_factory=list)  # filled their page cap; not expanded further
     busy: list[str] = field(default_factory=list)  # >= HUB_MIN_OUT_TRANSFERS sent: hub by rule, not expanded
     skipped: list[str] = field(default_factory=list)  # terminal (e.g. known entity); never fetched
+    contracts: list[str] = field(default_factory=list)  # contracts / burn addresses at hop >= 1; not fetched
     api_calls: int = 0  # upstream requests made (cache hits excluded)
     time_exhausted: bool = False  # the time budget ran out before the hop limit
     root_saturated: bool = False  # the seed's own history filled its page cap
@@ -159,6 +170,7 @@ class TraceResult:
             "unexpanded_by_time": len(self.unexpanded),
             "dropped_by_node_budget": self.dropped,
             "terminal_not_fetched": len(self.skipped),
+            "contracts_not_expanded": len(self.contracts),
         }
 
 
@@ -271,6 +283,7 @@ class EtherscanFetcher:
         self._client = httpx.AsyncClient(timeout=HTTP_TIMEOUT, transport=transport, follow_redirects=False)
         self.rows_rejected = 0
         self.api_calls = 0
+        self.code_checks = 0  # eth_getCode lookups made (cache hits included)
 
     async def __aenter__(self) -> EtherscanFetcher:
         return self
@@ -281,21 +294,27 @@ class EtherscanFetcher:
     async def aclose(self) -> None:
         await self._client.aclose()
 
-    def _cache_endpoint(self, action: str, startblock: int = 0) -> str:
+    def _cache_endpoint(self, action: str, startblock: int = 0, endblock: int | None = None,
+                        desc: bool = False) -> str:
         base = f"{self.chain_id}:{action}"
-        return base if startblock <= 0 else f"{base}@{startblock}"
+        if startblock > 0:
+            base = f"{base}@{startblock}"
+        if endblock is not None:
+            base = f"{base}-{endblock}"
+        return f"{base}:desc" if desc else base
 
-    async def _request(self, action: str, address: str, page: int, startblock: int = 0) -> list[dict[str, Any]]:
+    async def _request(self, action: str, address: str, page: int, startblock: int = 0,
+                       endblock: int | None = None, desc: bool = False) -> list[dict[str, Any]]:
         params = {
             "chainid": self.chain_id,
             "module": "account",
             "action": action,
             "address": address,
             "startblock": max(0, int(startblock)),
-            "endblock": 99999999,
+            "endblock": 99999999 if endblock is None else max(0, int(endblock)),
             "page": page,
             "offset": self.page_size,
-            "sort": "asc",
+            "sort": "desc" if desc else "asc",
             "apikey": self.api_key,
         }
         last_error = "no attempt made"
@@ -350,38 +369,82 @@ class EtherscanFetcher:
                 chunks.append(chunk)
             return resp.status_code, b"".join(chunks)
 
-    async def fetch_page(self, action: str, address: str, page: int, startblock: int = 0) -> list[dict[str, Any]]:
+    async def is_contract(self, address: str) -> bool:
+        """True if ``address`` holds contract code (an EIP-7702 delegated EOA is not a contract)."""
+        if not is_address(address):
+            raise ValueError("address must match ^0x[0-9a-fA-F]{40}$")
+        address = address.lower()
+        self.code_checks += 1
+        endpoint = f"{self.chain_id}:getcode"
+        cached = self.cache.get(endpoint, address, 0)
+        if cached is None:
+            params = {"chainid": self.chain_id, "module": "proxy", "action": "eth_getCode",
+                      "address": address, "tag": "latest", "apikey": self.api_key}
+            code = None
+            for attempt in range(self.max_retries):
+                await self.limiter.acquire()
+                self.api_calls += 1
+                try:
+                    status, body = await self._get_capped(params)
+                except httpx.TransportError:
+                    status, body = 503, b""
+                if status == 429 or status >= 500:
+                    await asyncio.sleep(self.backoff_base * 2**attempt)
+                    continue
+                try:
+                    data = json.loads(body) if status == 200 else {}
+                except ValueError:
+                    data = {}
+                res = data.get("result") if isinstance(data, dict) else None
+                if isinstance(res, str) and HEX_RE.fullmatch(res):
+                    code = res.lower()
+                    break
+                if "rate limit" in str(res).lower():
+                    await asyncio.sleep(self.backoff_base * 2**attempt)
+                    continue
+                break  # a well-formed reply without code: unknown, do not retry
+            if code is None:
+                raise EtherscanError(f"eth_getCode {address}: no code in reply")
+            cached = [code[:20]]  # only the prefix is needed
+            self.cache.set(endpoint, address, 0, cached)
+        code = str(cached[0]) if cached else "0x"
+        return code not in ("0x", "0x0") and not code.startswith(_DELEGATION_PREFIX)
+
+    async def fetch_page(self, action: str, address: str, page: int, startblock: int = 0,
+                         endblock: int | None = None, desc: bool = False) -> list[dict[str, Any]]:
         if not is_address(address):
             raise ValueError("address must match ^0x[0-9a-fA-F]{40}$")
         if action not in ENDPOINTS:
             raise ValueError(f"unsupported action: {action}")
         address = address.lower()
-        endpoint = self._cache_endpoint(action, startblock)
+        endpoint = self._cache_endpoint(action, startblock, endblock, desc)
         cached = self.cache.get(endpoint, address, page)
         if cached is not None:  # cache hits never touch the rate limiter
             return list(cached)
-        result = await self._request(action, address, page, startblock)
+        result = await self._request(action, address, page, startblock, endblock, desc)
         self.cache.set(endpoint, address, page, result)
         return result
 
     async def fetch_all(self, action: str, address: str, max_pages: int | None = None,
-                        startblock: int = 0) -> tuple[list[dict[str, Any]], bool]:
+                        startblock: int = 0, endblock: int | None = None,
+                        desc: bool = False) -> tuple[list[dict[str, Any]], bool]:
         """Rows for one endpoint, and whether the page cap was hit (more rows exist)."""
         cap = min(self.max_pages, max_pages) if max_pages else self.max_pages
         rows: list[dict[str, Any]] = []
         for page in range(1, cap + 1):
-            batch = await self.fetch_page(action, address, page, startblock)
+            batch = await self.fetch_page(action, address, page, startblock, endblock, desc)
             rows.extend(batch)
             if len(batch) < self.page_size:
                 return rows, False
         return rows, True
 
     async def fetch_history(self, address: str, hop: int = 0, max_pages: int | None = None,
-                            startblock: int = 0) -> tuple[list[Transfer], bool]:
+                            startblock: int = 0, endblock: int | None = None,
+                            desc: bool = False) -> tuple[list[Transfer], bool]:
         """Parsed transfers for ``address`` and whether either endpoint hit its page cap."""
         (txs, full_tx), (tokens, full_tok) = await asyncio.gather(
-            self.fetch_all("txlist", address, max_pages, startblock),
-            self.fetch_all("tokentx", address, max_pages, startblock),
+            self.fetch_all("txlist", address, max_pages, startblock, endblock, desc),
+            self.fetch_all("tokentx", address, max_pages, startblock, endblock, desc),
         )
         out: list[Transfer] = []
         for kind, rows in (("txlist", txs), ("tokentx", tokens)):
@@ -398,7 +461,7 @@ class EtherscanFetcher:
     async def trace(self, root: str, max_hops: int = 2, max_fanout: int | None = None,
                     max_nodes: int = DEFAULT_MAX_NODES,
                     is_terminal: Callable[[str], bool] | None = None,
-                    time_budget_s: float | None = None) -> TraceResult:
+                    time_budget_s: float | None = None, check_contracts: bool = True) -> TraceResult:
         """Breadth-first outflow trace from ``root`` (1 to ``MAX_HOPS`` hops).
 
         Hop 0 is the root's own history; addresses receiving funds from a hop-N
@@ -412,6 +475,13 @@ class EtherscanFetcher:
           reached them (``startblock``), not their whole history;
         * counterparties are ranked by their share of the sender's outflow
           (per asset), then transfer count; at most ``FANOUT_BY_HOP`` each;
+        * the root is read most-recent-first; hop >= 1 addresses are read from
+          their entry block to ``HOP_WINDOW_BLOCKS`` later (rows beyond that
+          window are out of scope, not a gap);
+        * burn addresses are never fetched, and hop >= 1 addresses that hold
+          contract code (one cached ``eth_getCode`` each, if
+          ``check_contracts``) are kept as leaves: token contracts, pools and
+          routers are infrastructure, not wallets, and their histories are huge;
         * an address that fills its page cap is a hub (router, exchange,
           token contract) and is not expanded further;
         * ``is_terminal`` addresses (known entities) are kept as nodes but
@@ -444,6 +514,21 @@ class EtherscanFetcher:
         for hop in range(0, max_hops):
             fetch = [a for a in frontier if a == root or not (is_terminal and is_terminal(a))]
             result.skipped.extend(a for a in frontier if a not in fetch)
+            if hop > 0:
+                burns = [a for a in fetch if a in BURN_ADDRESSES]
+                fetch = [a for a in fetch if a not in BURN_ADDRESSES]
+                if check_contracts and fetch and deadline - time.monotonic() > 0:
+                    checks = {a: asyncio.ensure_future(self.is_contract(a)) for a in fetch}
+                    _d, pend = await asyncio.wait(checks.values(), timeout=max(0.0, deadline - time.monotonic()))
+                    for task in pend:
+                        task.cancel()
+                    if pend:
+                        await asyncio.gather(*pend, return_exceptions=True)
+                    code = {a: t.result() for a, t in checks.items()
+                            if t not in pend and not t.cancelled() and t.exception() is None}
+                    burns += [a for a in fetch if code.get(a)]
+                    fetch = [a for a in fetch if not code.get(a)]  # unknown -> fetched as a wallet
+                result.contracts.extend(burns)
             if not fetch:
                 break
             remaining = deadline - time.monotonic()
@@ -452,7 +537,13 @@ class EtherscanFetcher:
                 result.unexpanded.extend(fetch)
                 break
             pages = _budget(PAGES_BY_HOP, hop)
-            tasks = {a: asyncio.ensure_future(self.fetch_history(a, hop, pages, entry_block.get(a, 0)))
+            def _window(a: str) -> tuple[int, int | None, bool]:
+                if a == root:
+                    return 0, None, True  # most recent first
+                start = entry_block.get(a, 0)
+                return start, (start + HOP_WINDOW_BLOCKS if start > 0 else None), False
+
+            tasks = {a: asyncio.ensure_future(self.fetch_history(a, hop, pages, *_window(a)))
                      for a in fetch}
             _done, pending = await asyncio.wait(tasks.values(), timeout=remaining)
             for task in pending:
@@ -528,11 +619,13 @@ class EtherscanFetcher:
         result.hubs.sort()
         result.busy.sort()
         result.skipped.sort()
+        result.contracts = sorted(set(result.contracts))
         result.unexpanded = sorted(set(result.unexpanded))
         result.elapsed_s = time.monotonic() - started
         hub_set = set(result.hubs) | set(result.busy)
+        contract_set = set(result.contracts)
         for node, h in result.hop_of.items():
-            result.graph.add_node(node, hop=h, hub=node in hub_set)
+            result.graph.add_node(node, hop=h, hub=node in hub_set, contract=node in contract_set)
         return result
 
 
