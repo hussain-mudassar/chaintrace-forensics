@@ -614,3 +614,13 @@ a.hash-link { text-decoration: none; }
   .lede { margin: 12px 0 16px; font-size: 15px; }
   .sample-row { margin-top: 12px; }
 }
+
+/* Synthetic vs live results table (Landing + Methodology) */
+.results-wrap { margin-top: 24px; overflow-x: auto; }
+.results-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; color: #e9e2d6; }
+.results-table th, .results-table td { text-align: left; padding: 9px 12px; border-bottom: 1px solid rgba(251, 248, 242, 0.14); vertical-align: top; }
+.results-table thead th { font-weight: 700; font-size: 14px; color: #fbf8f2; }
+.results-table tbody th { font-weight: 400; color: #b9b0a2; }
+.results-table .is-current { color: #fbf8f2; background: rgba(217, 84, 30, 0.12); }
+.results-table thead th.is-current { border-bottom: 2px solid #d9541e; }
+.results-sub { display: block; margin-top: 3px; font-size: 10px; font-weight: 400; letter-spacing: 0.04em; color: #b9b0a2; }

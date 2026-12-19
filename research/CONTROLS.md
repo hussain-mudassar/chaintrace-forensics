@@ -18,7 +18,8 @@ file ships empty. Fill it with addresses chosen by these criteria, and keep a no
 
 Do not attach any claim about who owns a control address. The benchmark stores only addresses and metrics.
 
-Output: `research/results/live_metrics.json` (classification at risk ≥ 25, per-group trace time, partial-trace rate,
+Output: `research/results/live_metrics.json` for the first 30/30 run (classification at risk ≥ 25, the threshold at the
+time), and `live_tune_v2.json` / `live_metrics_v2.json` for the tune and test splits (risk ≥ 40; per-group trace time, partial-trace rate,
 stop reasons and per-heuristic firing rates, the controls excluded and any failures) and `live_metrics.csv`.
 The synthetic `summary_stats.json` and `benchmark_metrics.csv` are never overwritten by a live run.
 
