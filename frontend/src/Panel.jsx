@@ -116,6 +116,9 @@ function Finding({ f, active, onToggle, onHover }) {
           </tbody>
         </table>
       )}
+      {active && f.evidence_total > f.evidence.length && (
+        <p className="empty">Showing the first {f.evidence.length} of {f.evidence_total} cited transfers; the full list is in the CLI report.</p>
+      )}
     </div>
   );
 }

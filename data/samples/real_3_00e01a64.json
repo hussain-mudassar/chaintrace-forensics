@@ -12,6 +12,7 @@
       ]
     },
     "description": "Address flagged by MyEtherWallet ethereum-lists darklist. Traced live from Etherscan to 2 hop(s) and cached for offline use.",
+    "display_truncated": false,
     "dropped_by_node_budget": 0,
     "elapsed_s": 0.0,
     "hub_addresses": [],
@@ -29,6 +30,10 @@
     "time_budget_s": 35.0,
     "title": "Real incident (cached): darklisted",
     "tool": "ChainTrace",
+    "total_edges_traced": 133,
+    "total_findings": 11,
+    "total_nodes_traced": 77,
+    "total_timeline_events": 23,
     "truncated": false,
     "unexpanded_by_time": 0
   },
@@ -167,57 +172,6 @@
       "hop_depth": 0,
       "severity": "medium",
       "subject": "0x00e01a648ff41346cdeb873182383333d2184dd1"
-    },
-    {
-      "confidence": 0.55,
-      "continues_beyond_depth": false,
-      "description": "0x9662e657e7601baec964a60df7634c2f7783c206 split 20000 VGX:0x5af2be193a6abca9c8817001f45744777db30756 to 4 distinct addresses within 760s",
-      "evidence": [
-        {
-          "asset": "VGX:0x5af2be193a6abca9c8817001f45744777db30756",
-          "from": "0x9662e657e7601baec964a60df7634c2f7783c206",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1526346794,
-          "to": "0xe170fb298dd5a5f312a67ff1eb1686b9ffaa46e9",
-          "tx_hash": "0x64bd73b30a3c218e68df0014ca2adc23dd3f785182d0f231018f85e5d2dbce76",
-          "value": "5000"
-        },
-        {
-          "asset": "VGX:0x5af2be193a6abca9c8817001f45744777db30756",
-          "from": "0x9662e657e7601baec964a60df7634c2f7783c206",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1526347206,
-          "to": "0xe0f67fc6449a95b068a09a0efa4a200c47c7af36",
-          "tx_hash": "0x86a1c78eeef94708abc27eba9faa2d74aa2b4b205fbc18f5d0721bf63daad880",
-          "value": "5000"
-        },
-        {
-          "asset": "VGX:0x5af2be193a6abca9c8817001f45744777db30756",
-          "from": "0x9662e657e7601baec964a60df7634c2f7783c206",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1526347366,
-          "to": "0xe0d3b46c197e3b6d27b778c3224e3159cb447e09",
-          "tx_hash": "0x4e4808a7124f9fcca974d79be049fa2d9a4eeec4f426ab43d035ac16dd46463a",
-          "value": "5000"
-        },
-        {
-          "asset": "VGX:0x5af2be193a6abca9c8817001f45744777db30756",
-          "from": "0x9662e657e7601baec964a60df7634c2f7783c206",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1526347554,
-          "to": "0xe0e23e9c3f8884e0cc45ca68a3f2864826e2cb0e",
-          "tx_hash": "0x9b1ff214355cac108af40e428a2b2b95e723d974d54e7350d8e5f0104b6a26b2",
-          "value": "5000"
-        }
-      ],
-      "heuristic_id": "FANOUT",
-      "hop_depth": 1,
-      "severity": "medium",
-      "subject": "0x9662e657e7601baec964a60df7634c2f7783c206"
     },
     {
       "confidence": 0.75,
@@ -466,6 +420,57 @@
       "hop_depth": 1,
       "severity": "medium",
       "subject": "0xfaeef35b367d5a1ab7b316c53c35e0915312783a"
+    },
+    {
+      "confidence": 0.55,
+      "continues_beyond_depth": false,
+      "description": "0x9662e657e7601baec964a60df7634c2f7783c206 split 20000 VGX:0x5af2be193a6abca9c8817001f45744777db30756 to 4 distinct addresses within 760s",
+      "evidence": [
+        {
+          "asset": "VGX:0x5af2be193a6abca9c8817001f45744777db30756",
+          "from": "0x9662e657e7601baec964a60df7634c2f7783c206",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1526346794,
+          "to": "0xe170fb298dd5a5f312a67ff1eb1686b9ffaa46e9",
+          "tx_hash": "0x64bd73b30a3c218e68df0014ca2adc23dd3f785182d0f231018f85e5d2dbce76",
+          "value": "5000"
+        },
+        {
+          "asset": "VGX:0x5af2be193a6abca9c8817001f45744777db30756",
+          "from": "0x9662e657e7601baec964a60df7634c2f7783c206",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1526347206,
+          "to": "0xe0f67fc6449a95b068a09a0efa4a200c47c7af36",
+          "tx_hash": "0x86a1c78eeef94708abc27eba9faa2d74aa2b4b205fbc18f5d0721bf63daad880",
+          "value": "5000"
+        },
+        {
+          "asset": "VGX:0x5af2be193a6abca9c8817001f45744777db30756",
+          "from": "0x9662e657e7601baec964a60df7634c2f7783c206",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1526347366,
+          "to": "0xe0d3b46c197e3b6d27b778c3224e3159cb447e09",
+          "tx_hash": "0x4e4808a7124f9fcca974d79be049fa2d9a4eeec4f426ab43d035ac16dd46463a",
+          "value": "5000"
+        },
+        {
+          "asset": "VGX:0x5af2be193a6abca9c8817001f45744777db30756",
+          "from": "0x9662e657e7601baec964a60df7634c2f7783c206",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1526347554,
+          "to": "0xe0e23e9c3f8884e0cc45ca68a3f2864826e2cb0e",
+          "tx_hash": "0x9b1ff214355cac108af40e428a2b2b95e723d974d54e7350d8e5f0104b6a26b2",
+          "value": "5000"
+        }
+      ],
+      "heuristic_id": "FANOUT",
+      "hop_depth": 1,
+      "severity": "medium",
+      "subject": "0x9662e657e7601baec964a60df7634c2f7783c206"
     }
   ],
   "graph": {
@@ -2389,6 +2394,10 @@
     "unique_senders": 54
   },
   "summary": {
+    "dust_assets_hidden": {
+      "inflow": 0,
+      "outflow": 0
+    },
     "first_activity": 1500396779,
     "inflow": {
       "AMB:0x4dc3643dbc642b72c158e7f3d2ff232df61cb6ce": "1",

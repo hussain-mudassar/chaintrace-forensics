@@ -12,6 +12,7 @@
       ]
     },
     "description": "Address flagged by MyEtherWallet ethereum-lists darklist. Traced live from Etherscan to 2 hop(s) and cached for offline use.",
+    "display_truncated": false,
     "dropped_by_node_budget": 0,
     "elapsed_s": 0.0,
     "hub_addresses": [],
@@ -29,6 +30,10 @@
     "time_budget_s": 35.0,
     "title": "Real incident (cached): Fake Kyber crowdsale site kybernet.network",
     "tool": "ChainTrace",
+    "total_edges_traced": 22,
+    "total_findings": 9,
+    "total_nodes_traced": 22,
+    "total_timeline_events": 16,
     "truncated": false,
     "unexpanded_by_time": 0
   },
@@ -221,67 +226,6 @@
       "subject": "0xc08085fed44f52a26545fd3435bb14d6027dd1d2"
     },
     {
-      "confidence": 0.63,
-      "continues_beyond_depth": false,
-      "description": "0x008f3db10374099a11ec263415cb88c952abeedc split 75 ETH to 5 distinct addresses within 725s",
-      "evidence": [
-        {
-          "asset": "ETH",
-          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
-          "hop": 0,
-          "role": "split_out",
-          "timestamp": 1508705826,
-          "to": "0x865c6e97b711cf072cb79cabbe5a23b2519a6fd8",
-          "tx_hash": "0xc122e54c2be687303a5db43b53af7141e2260e7bb4092f26630f90a791d53398",
-          "value": "15"
-        },
-        {
-          "asset": "ETH",
-          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
-          "hop": 0,
-          "role": "split_out",
-          "timestamp": 1508706062,
-          "to": "0x9d2301164e7591f671c578369fe5d595e3378591",
-          "tx_hash": "0xef971bbc10762fef9d8ca6201fca06ca2d8823d9bd04eaa1986b78a2b08780ca",
-          "value": "15"
-        },
-        {
-          "asset": "ETH",
-          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
-          "hop": 0,
-          "role": "split_out",
-          "timestamp": 1508706226,
-          "to": "0xc08085fed44f52a26545fd3435bb14d6027dd1d2",
-          "tx_hash": "0x94afc3f91a458f211c585c3b9bbc75f9f40081fa78267d8b5b2bb1390aade929",
-          "value": "15"
-        },
-        {
-          "asset": "ETH",
-          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
-          "hop": 0,
-          "role": "split_out",
-          "timestamp": 1508706386,
-          "to": "0xb726b716a596235c704f318f51ba30a135c0debe",
-          "tx_hash": "0xc67ff0588f2d76ece921c9b626eb3c58cdf0a4eecbc730b3abf2915a53e66c75",
-          "value": "15"
-        },
-        {
-          "asset": "ETH",
-          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
-          "hop": 0,
-          "role": "split_out",
-          "timestamp": 1508706551,
-          "to": "0x7d96b2a4778165a52d9da9c3aed20de2477e6270",
-          "tx_hash": "0xbac500351fa7d4031f8bd965a6726f6745cc4dcd64b95b36b2a76cbfd4159b61",
-          "value": "15"
-        }
-      ],
-      "heuristic_id": "FANOUT",
-      "hop_depth": 0,
-      "severity": "medium",
-      "subject": "0x008f3db10374099a11ec263415cb88c952abeedc"
-    },
-    {
       "confidence": 0.75,
       "continues_beyond_depth": false,
       "description": "0x7d96b2a4778165a52d9da9c3aed20de2477e6270 received 15 ETH from seed and moved funds out 232s later (1 transfer(s) within 600s)",
@@ -342,6 +286,67 @@
       "hop_depth": 1,
       "severity": "medium",
       "subject": "0x96789a4c99a18c749d65d57a9c7c53b2456a596f"
+    },
+    {
+      "confidence": 0.63,
+      "continues_beyond_depth": false,
+      "description": "0x008f3db10374099a11ec263415cb88c952abeedc split 75 ETH to 5 distinct addresses within 725s",
+      "evidence": [
+        {
+          "asset": "ETH",
+          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
+          "hop": 0,
+          "role": "split_out",
+          "timestamp": 1508705826,
+          "to": "0x865c6e97b711cf072cb79cabbe5a23b2519a6fd8",
+          "tx_hash": "0xc122e54c2be687303a5db43b53af7141e2260e7bb4092f26630f90a791d53398",
+          "value": "15"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
+          "hop": 0,
+          "role": "split_out",
+          "timestamp": 1508706062,
+          "to": "0x9d2301164e7591f671c578369fe5d595e3378591",
+          "tx_hash": "0xef971bbc10762fef9d8ca6201fca06ca2d8823d9bd04eaa1986b78a2b08780ca",
+          "value": "15"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
+          "hop": 0,
+          "role": "split_out",
+          "timestamp": 1508706226,
+          "to": "0xc08085fed44f52a26545fd3435bb14d6027dd1d2",
+          "tx_hash": "0x94afc3f91a458f211c585c3b9bbc75f9f40081fa78267d8b5b2bb1390aade929",
+          "value": "15"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
+          "hop": 0,
+          "role": "split_out",
+          "timestamp": 1508706386,
+          "to": "0xb726b716a596235c704f318f51ba30a135c0debe",
+          "tx_hash": "0xc67ff0588f2d76ece921c9b626eb3c58cdf0a4eecbc730b3abf2915a53e66c75",
+          "value": "15"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
+          "hop": 0,
+          "role": "split_out",
+          "timestamp": 1508706551,
+          "to": "0x7d96b2a4778165a52d9da9c3aed20de2477e6270",
+          "tx_hash": "0xbac500351fa7d4031f8bd965a6726f6745cc4dcd64b95b36b2a76cbfd4159b61",
+          "value": "15"
+        }
+      ],
+      "heuristic_id": "FANOUT",
+      "hop_depth": 0,
+      "severity": "medium",
+      "subject": "0x008f3db10374099a11ec263415cb88c952abeedc"
     }
   ],
   "graph": {
@@ -767,6 +772,10 @@
     "unique_senders": 5
   },
   "summary": {
+    "dust_assets_hidden": {
+      "inflow": 0,
+      "outflow": 0
+    },
     "first_activity": 1505483707,
     "inflow": {
       "ETH": "117.0001",

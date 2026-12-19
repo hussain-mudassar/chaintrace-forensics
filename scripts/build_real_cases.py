@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT))
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache  # noqa: E402
 from backend.entities import _clean_text, load_default_registry  # noqa: E402
 from backend.fetcher import EtherscanFetcher, is_address  # noqa: E402
-from backend.report import build_case  # noqa: E402
+from backend.report import build_case, compact_case  # noqa: E402
 
 ENTITY_DIR = ROOT / "data" / "entities"
 SAMPLES_DIR = ROOT / "data" / "samples"
@@ -128,7 +128,7 @@ async def build(count: int, hops: int, max_attempts: int, cache_path: Path, out_
                     "kind": "real", "source": "etherscan-v2", "attribution": attribution(c),
                     **res.meta()})
                 path = out_dir / f"{case_id}.json"
-                path.write_text(json.dumps(case, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+                path.write_text(json.dumps(compact_case(case), indent=2, sort_keys=True) + "\n", encoding="utf-8")
                 written.append(path)
     finally:
         cache.close()
