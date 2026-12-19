@@ -63,9 +63,11 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   transfers back to the seed (swaps) don't count; high if ≤120 s.
 - ENTITY_MATCH: traced address in the registry; severity darklist/mixer=critical, bridge=high,
   cex=medium; reports first exit tx and `time_from_seed_s`.
-- Risk = min(100, round(Σ weight × confidence)), weights critical 40 / high 25 / medium 12 / low 5.
+- Risk = round(100·(1 − Π(1 − w·conf))) (diminishing returns, 0..100), `RISK_WEIGHTS` critical 0.40 /
+  high 0.25 / medium 0.12 / low 0.05 (one config, documented in README + Methodology). Threshold 25.
+  The synthetic benchmark also writes `research/results/sensitivity.json` (F1 at 15/25/35, weights ±20%).
   The timeline is the de-duplicated evidence sorted by (timestamp, hash).
-- Known gaps (in the paper): CEX-only exits score 12, below the 25 threshold; slow drainers score 0.
+- Known gaps (in the paper): CEX-only exits score 12 (20 with a rapid exit), below 25; slow drainers score 0.
 - `seed_profile` (profile_seed, unscored): seed entity attribution, unique senders/recipients,
   `indicators` SEED_ENTITY_MATCH and INBOUND_COLLECTOR (≥10 senders, out/in transfers ≤5%).
   `risk_scope` states the score is outgoing laundering & exit risk, not general reputation.

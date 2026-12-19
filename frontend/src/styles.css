@@ -628,3 +628,4 @@ a.hash-link { text-decoration: none; }
 .why-table td:nth-child(2) { font-weight: 600; }
 .why-note { margin: 14px 0 0; font-size: 13px; color: var(--ink-soft); max-width: 760px; }
 @media (max-width: 640px) { .why-table tbody th { white-space: normal; } .why-table th, .why-table td { padding: 10px 8px; } }
+.weights { margin: 10px 0 6px; padding-left: 18px; font-size: 13px; line-height: 1.55; }

@@ -160,11 +160,16 @@ the total received per asset. Severity is critical for darklist and mixer entiti
 bridges and medium for CEX deposits; $c_f=0.99$ when $e^{*}$ exists, else 0.7.
 
 \subsection{Risk score and timeline}
-With severity weights $w(\text{critical})=40$, $w(\text{high})=25$, $w(\text{medium})=12$ and
-$w(\text{low})=5$, the case risk is
+With severity weights $w(\text{critical})=0.40$, $w(\text{high})=0.25$, $w(\text{medium})=0.12$ and
+$w(\text{low})=0.05$, each finding contributes $p_f=w(\sigma_f)\,c_f$ and the case risk is
 \begin{equation}
-R=\min\Bigl(100,\ \mathrm{round}\Bigl(\sum_{f}w(\sigma_f)\,c_f\Bigr)\Bigr).
+R=\mathrm{round}\Bigl(100\Bigl(1-\prod_{f}\bigl(1-p_f\bigr)\Bigr)\Bigr)\in[0,100].
 \end{equation}
+Findings combine with diminishing returns: one confident mixer hit gives 40, two give 64 rather than
+saturating. The weights encode one decision each: a critical exit (mixer, darklist) is decisive on
+its own, a high signal (bridge, $\ge8$-way fan-out, $\ge3$-step peel, exit within 2\,min) just reaches
+the detection threshold of 25, a medium signal (CEX deposit) needs corroboration, and a low lead never
+decides. They are hand-set, not fitted; Section~\ref{sec:sens} reports their sensitivity.
 The timeline is the union of all evidence transfers, de-duplicated by
 (hash, sender, recipient, asset), annotated with every heuristic role that cites them and
 sorted by timestamp, then hash, sender and recipient.
@@ -188,7 +193,7 @@ contract addresses; CEX deposits and secondary darklist entries are synthetic la
 \subsection{Detection performance}
 Table~\ref{tab:results} summarises the cohorts. At $R\ge25$ the engine detects 13 of 30 drainers
 and 2 of 30 controls, giving a precision of 0.867, recall of 0.433, F1 of 0.578 and accuracy of
-0.683. Mean risk is 31.3 for drainers versus 5.5 for controls (medians 21 and 0). Both false
+0.683. Mean risk is 27.1 for drainers versus 5.5 for controls (medians 20 and 0). Both false
 positives come from controls that used a bridge, which on its own scores
 $\mathrm{round}(25\times0.99)=25$ and lands exactly on the threshold.
 
@@ -202,7 +207,7 @@ Metric & Drainer & Control\\
 \midrule
 Wallets & 30 & 30\\
 Detected & 13 (43.3\%) & 2 (6.7\%)\\
-Mean / median risk score & 31.3 / 21 & 5.5 / 0\\
+Mean / median risk score & 27.1 / 20 & 5.5 / 0\\
 Wallets reaching an exit & 15 (50.0\%) & 9 (30.0\%)\\
 Median time to first exit & 14.1 min & 27{,}205 min\\
 Mean / max hop depth & 1.60 / 2 & 1.00 / 1\\
@@ -254,7 +259,7 @@ shows only one peel step (its first sweep forwards 99\%, above the 98\% bound), 
 reports it at low severity as a chain that \emph{continues beyond the traced depth}: a lead for the
 analyst that does not cross the threshold alone. The 17
 false negatives fall into four groups (Table~\ref{tab:misses}). (i) Six CEX-exit drainers: a CEX hit alone scores
-$\mathrm{round}(12\times0.99)=12$, and adding a medium rapid exit only lifts the score to 21, so
+$\mathrm{round}(100\times0.12\times0.99)=12$, and adding a medium rapid exit only lifts the score to 20, so
 the medium CEX weight under-rates a common cash-out path. (ii) All five slow, evasive drainers,
 which wait days and move funds to fresh wallets, trigger no heuristic at all. (iii) All five
 peel-to-bridge drainers: only one peel step and no bridge fall inside two hops; each is flagged as
@@ -285,6 +290,31 @@ F1 at $R\ge25$ with confusion counts. Synthetic benchmark.}
 \label{fig:motif}
 \end{figure*}
 
+\subsection{Sensitivity of threshold and weights}\label{sec:sens}
+Rescoring the same findings (Table~\ref{tab:sens}) shows the result is not tuned to a knife edge
+but is not robust either. Recall is 0.433 at both $R\ge25$ and $R\ge35$; at 35 the two bridge-only
+controls drop out, so F1 rises to 0.605. Lowering the threshold to 15 admits three CEX-plus-exit
+drainers and one more control (F1 0.653). Scaling every weight by $\pm20\%$ moves F1 between 0.565
+and 0.605, again through the bridge-only controls; changing the critical, medium or low weight
+alone leaves F1 at 0.578.
+
+\begin{table}[t]
+\caption{Sensitivity on the synthetic benchmark (same findings, rescored).}
+\label{tab:sens}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Setting & Precision & Recall & F1\\
+\midrule
+$R\ge15$ & 0.842 & 0.533 & 0.653\\
+$R\ge25$ (default) & 0.867 & 0.433 & 0.578\\
+$R\ge35$ & 1.000 & 0.433 & 0.605\\
+All weights $\times0.8$, $R\ge25$ & 1.000 & 0.433 & 0.605\\
+All weights $\times1.2$, $R\ge25$ & 0.813 & 0.433 & 0.565\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Limitations \& Future Work}
 \textbf{Synthetic evaluation.} The reported metrics describe the engine's behaviour on generated
 data whose archetype mix and timing are our assumptions; they do not estimate real-world
@@ -303,7 +333,7 @@ heuristics or curated labels.
 page budgets, trading completeness for latency and API budget; exits deeper than the horizon, as in
 the missed peel-to-bridge case above, are not attributed. The CLI and a local API trace up to four hops under the same budgets;
 adaptive expansion along value-weighted edges would reach deeper exits without a uniform extra hop.
-\textbf{Scoring.} The weights are hand-set. Calibrating them on labelled data, adding a temporal
+\textbf{Scoring.} The weights are hand-set, and Table~\ref{tab:sens} shows F1 moves with them. Calibrating them on labelled data, adding a temporal
 dormancy heuristic for slow drainers, and treating approvals (\texttt{Approval} events) as
 first-class evidence would address the observed false negatives.
 \textbf{Scope.} The system covers Ethereum mainnet only; cross-chain continuation after a bridge,

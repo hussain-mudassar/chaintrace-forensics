@@ -57,10 +57,17 @@ export default function Methodology({ onOverview, onSample, busy }) {
           <div className="score-note reveal">
             <h3>Exit-risk score</h3>
             <p>
-              <code>min(100, Σ weight × confidence)</code> with weights critical 40 · high 25 · medium 12 · low 5.
-              It measures <strong>outgoing laundering &amp; exit risk</strong>, not overall reputation: a low score is
+              <code>round(100 × (1 − Π(1 − weight × confidence)))</code>: findings add up with diminishing returns
+              and the score stays within 0–100 (two confident mixer hits give 64, not 100). It measures <strong>outgoing laundering &amp; exit risk</strong>, not overall reputation: a low score is
               not a clean bill of health.
             </p>
+            <ul className="weights">
+              <li><strong>Critical 0.40</strong> (mixer, darklist exit): decisive alone, one confident hit scores 40, past the threshold of 25.</li>
+              <li><strong>High 0.25</strong> (bridge, ≥ 8-way fan-out, ≥ 3-step peel, exit within 2 min): one hit reaches the threshold by itself.</li>
+              <li><strong>Medium 0.12</strong> (CEX deposit, weaker structure): needs corroboration; one hit scores 12.</li>
+              <li><strong>Low 0.05</strong> (peel continuing beyond the traced depth): a lead, never decisive.</li>
+            </ul>
+            <p className="muted small">Hand-set, not fitted. On the synthetic benchmark, ±20% on all weights moves F1 between 0.57 and 0.61.</p>
           </div>
         </div>
       </section>

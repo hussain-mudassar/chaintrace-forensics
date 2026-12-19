@@ -39,6 +39,9 @@ from typing import Any, Callable
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, EntityRegistry, load_default_registry
 from backend.fetcher import EtherscanFetcher, redact
+from types import SimpleNamespace
+
+from backend.heuristics import RISK_WEIGHTS, compute_risk_score
 from backend.report import build_case
 from backend.synthetic import Transfer, addr, build_graph
 from research.metrics import (DETECTION_THRESHOLD, WalletMetrics, metrics_from_case, summarize,
@@ -221,6 +224,40 @@ MISS_REASONS: dict[str, str] = {
 }
 
 
+SENSITIVITY_FILE = "sensitivity.json"
+SENSITIVITY_THRESHOLDS: tuple[int, ...] = (15, 25, 35)
+
+
+def _f1_at(scored: list[tuple[str, int]], threshold: int) -> dict[str, Any]:
+    tp = sum(1 for g, r in scored if g == "drainer" and r >= threshold)
+    fp = sum(1 for g, r in scored if g == "control" and r >= threshold)
+    fn = sum(1 for g, r in scored if g == "drainer" and r < threshold)
+    prec = tp / (tp + fp) if tp + fp else 0.0
+    rec = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+    return {"threshold": threshold, "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4),
+            "tp": tp, "fp": fp, "fn": fn}
+
+
+def sensitivity(cases: list[tuple[str, list[dict[str, Any]]]]) -> dict[str, Any]:
+    """F1 at thresholds 15/25/35, and at threshold 25 with every weight (and each one) scaled by +-20%."""
+    def score_all(weights: dict[str, float]) -> list[tuple[str, int]]:
+        return [(g, compute_risk_score([SimpleNamespace(**f) for f in fs], weights)) for g, fs in cases]
+
+    base = score_all(RISK_WEIGHTS)
+    variants: list[dict[str, Any]] = []
+    for factor in (0.8, 1.2):
+        variants.append({"weights": f"all x{factor}",
+                         **_f1_at(score_all({k: v * factor for k, v in RISK_WEIGHTS.items()}), DETECTION_THRESHOLD)})
+        for sev in RISK_WEIGHTS:
+            w = {**RISK_WEIGHTS, sev: RISK_WEIGHTS[sev] * factor}
+            variants.append({"weights": f"{sev} x{factor}", **_f1_at(score_all(w), DETECTION_THRESHOLD)})
+    return {"note": "Synthetic benchmark only; rescored from the same findings.",
+            "weights": dict(RISK_WEIGHTS),
+            "thresholds": [_f1_at(base, t) for t in SENSITIVITY_THRESHOLDS],
+            "weight_variants_at_25": variants}
+
+
 def run_synthetic(seed: int = DEFAULT_SEED, n: int = N_PER_GROUP,
                   entity_dir: Path = DEFAULT_ENTITY_DIR) -> tuple[list[WalletMetrics], dict[str, Any]]:
     registry = synthetic_registry(entity_dir)
@@ -228,6 +265,7 @@ def run_synthetic(seed: int = DEFAULT_SEED, n: int = N_PER_GROUP,
     archetypes: dict[str, dict[str, int]] = {"drainer": {}, "control": {}}
     misses: dict[str, int] = {}
     false_pos: dict[str, int] = {}
+    scored: list[tuple[str, list[dict[str, Any]]]] = []
     gens: tuple[tuple[str, Callable[[int, int], tuple[str, list[Transfer], str]]], ...] = (
         ("drainer", synth_drainer), ("control", synth_control))
     for group, gen in gens:
@@ -237,6 +275,8 @@ def run_synthetic(seed: int = DEFAULT_SEED, n: int = N_PER_GROUP,
             case = build_case(build_graph(root, transfers, TRACE_HOPS), root, TRACE_HOPS, registry)
             row = metrics_from_case(case, group)
             rows.append(row)
+            scored.append((group, [{"severity": f["severity"], "confidence": f["confidence"]}
+                                   for f in case["findings"]]))
             if group == "drainer" and not row.detected:
                 misses[MISS_REASONS[kind]] = misses.get(MISS_REASONS[kind], 0) + 1
             elif group == "control" and row.detected:
@@ -245,6 +285,7 @@ def run_synthetic(seed: int = DEFAULT_SEED, n: int = N_PER_GROUP,
             "archetypes": {g: dict(sorted(a.items())) for g, a in archetypes.items()},
             "misses_by_reason": dict(sorted(misses.items(), key=lambda kv: (-kv[1], kv[0]))),
             "false_positives_by_archetype": dict(sorted(false_pos.items())),
+            "sensitivity": sensitivity(scored),
             "note": "Synthetic wallets from an assumed behaviour model; not measured on-chain data."}
     return rows, meta
 
@@ -412,7 +453,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {g}: n={x['n']} partial={x['partial_trace_rate']:.2f} median {x['elapsed_s']['median']}s "
                   f"firing {x['heuristic_firing_rate']}")
         return 0
+    sens = meta.pop("sensitivity", None)
     summary = save(rows, meta, args.out)
+    if sens is not None:
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / SENSITIVITY_FILE).write_text(json.dumps(sens, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print("sensitivity (F1): " + "  ".join(f"t={t['threshold']}: {t['f1']:.3f}" for t in sens["thresholds"])
+              + f"  weights +-20%: {min(v['f1'] for v in sens['weight_variants_at_25']):.3f}.."
+              + f"{max(v['f1'] for v in sens['weight_variants_at_25']):.3f}")
     c = summary["classification"]
     print(f"[{meta['mode']}] {len(rows)} wallets -> {args.out / METRICS_FILE}, {args.out / SUMMARY_FILE}")
     print(f"threshold risk>={DETECTION_THRESHOLD}: precision {c['precision']:.3f}  recall {c['recall']:.3f}  "

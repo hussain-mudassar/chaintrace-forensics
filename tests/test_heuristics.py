@@ -134,7 +134,8 @@ def test_timeline_sorted_and_risk_capped() -> None:
     rep = analyze(g, SEED)
     ts = [e["timestamp"] for e in rep.timeline]
     assert ts == sorted(ts)
-    assert 0 <= rep.risk_score <= 100 and rep.risk_score == 100
+    # 12 high-severity rapid exits plus a fan-out: diminishing returns, high but bounded
+    assert 90 <= rep.risk_score <= 100
 
 
 def test_cli_json_report_export(tmp_path: Path) -> None:
@@ -171,7 +172,7 @@ def test_rapid_exit_consolidated_per_address_and_hop() -> None:
     assert [(e["tx_hash"], e["role"]) for e in f[0].evidence] == [
         ("0x01", "seed_inflow"), ("0x02", "seed_inflow"), ("0x03", "exit"), ("0x04", "exit")]
     assert "6.1 ETH, 12500 USDT" in f[0].description and "71s later" in f[0].description
-    assert rep.risk_score == round(25 * 0.9)  # counted once
+    assert rep.risk_score == 23  # counted once: 100 * 0.25 * 0.9 = 22.5, rounded half up
 
 
 def test_rapid_exit_ignores_funds_returned_to_seed() -> None:
@@ -239,3 +240,23 @@ def test_peeling_chain_continues_beyond_depth() -> None:
     assert len(f1) == 1 and f1[0].severity == "low" and f1[0].continues_beyond_depth
     # without depth information nothing changes: one step is not a chain
     assert detect_peeling_chain(g1, edges_of(g1)) == []
+
+
+def test_risk_score_diminishing_returns() -> None:
+    from types import SimpleNamespace as F
+
+    from backend.heuristics import RISK_THRESHOLD, RISK_WEIGHTS, compute_risk_score
+
+    mixer = F(severity="critical", confidence=0.99)
+    assert compute_risk_score([]) == 0
+    assert compute_risk_score([mixer]) == 40
+    assert compute_risk_score([mixer, mixer]) == 64  # not 79 (old sum) and not 100
+    assert compute_risk_score([mixer] * 50) == 100  # bounded
+    bridge, cex = F(severity="high", confidence=0.99), F(severity="medium", confidence=0.99)
+    assert compute_risk_score([bridge]) == RISK_THRESHOLD == 25  # a bridge alone sits on the threshold
+    assert compute_risk_score([cex]) == 12 < RISK_THRESHOLD
+    # order-independent and monotone
+    assert compute_risk_score([cex, mixer, bridge]) == compute_risk_score([bridge, cex, mixer])
+    assert compute_risk_score([mixer, cex]) > compute_risk_score([mixer])
+    # custom weights are honoured (used by the benchmark sensitivity check)
+    assert compute_risk_score([mixer], {**RISK_WEIGHTS, "critical": 0.32}) == 32

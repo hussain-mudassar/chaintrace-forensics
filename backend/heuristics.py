@@ -23,7 +23,24 @@ PEEL_MAX_RATIO = Decimal("0.98")
 PEEL_MIN_STEPS = 2
 RAPID_EXIT_WINDOW_S = 10 * 60
 
-SEVERITY_WEIGHT: dict[str, int] = {"critical": 40, "high": 25, "medium": 12, "low": 5}
+# ---- Risk scoring: the single source of truth for weights ----------------------------------
+# A finding contributes probability-like evidence p = weight[severity] * confidence, and
+#     score = round(100 * (1 - prod(1 - p_i)))
+# so independent findings add up with diminishing returns and the score stays in 0..100
+# (two confident mixer hits give ~64, not 100). The detection threshold is 25.
+# Why each value (also in README and the Methodology view):
+RISK_WEIGHTS: dict[str, float] = {
+    # mixer or darklist exit: one confident hit (0.40 x 0.99 = 40) is well past the threshold
+    "critical": 0.40,
+    # bridge exit, >=8-way fan-out, >=3-step peel, exit within 2 min: one hit reaches 25 by itself
+    "high": 0.25,
+    # CEX deposit and weaker structural signals: one hit (12) needs corroboration to reach 25
+    "medium": 0.12,
+    # leads such as a peel that continues beyond the traced depth: never decisive (5)
+    "low": 0.05,
+}
+RISK_THRESHOLD = 25
+
 ENTITY_SEVERITY: dict[str, str] = {"darklist": "critical", "mixer": "critical", "bridge": "high", "cex": "medium"}
 
 
@@ -331,9 +348,15 @@ def profile_seed(edges: list[Edge], root: str, registry: EntityRegistry | None) 
             "outbound_transfers": len(outbound), "indicators": indicators}
 
 
-def compute_risk_score(findings: list[Finding]) -> int:
-    score = sum(SEVERITY_WEIGHT[f.severity] * f.confidence for f in findings)
-    return min(100, int(round(score)))
+def compute_risk_score(findings: list[Finding], weights: dict[str, float] | None = None) -> int:
+    """Diminishing-returns combination of findings, bounded 0..100 and order-independent."""
+    w = RISK_WEIGHTS if weights is None else weights
+    keep = 1.0
+    # sorted product: float multiplication order is fixed, so the score is deterministic
+    for p in sorted(min(1.0, max(0.0, w[f.severity] * f.confidence)) for f in findings):
+        keep *= 1.0 - p
+    # +1e-9 rounds exact halves up (24.5 -> 25) despite float noise
+    return max(0, min(100, int(round(100.0 * (1.0 - keep) + 1e-9))))
 
 
 def build_timeline(findings: list[Finding]) -> list[dict[str, Any]]:

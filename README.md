@@ -65,7 +65,7 @@ flowchart LR
 | Metric (risk ≥ 25 = detected) | Drainer | Control |
 |---|---:|---:|
 | Detected | 13 / 30 (43.3%) | 2 / 30 (6.7%) |
-| Mean risk score | 31.3 | 5.5 |
+| Mean risk score | 27.1 | 5.5 |
 | Median time to first mixer / bridge / CEX | 14.1 min | ≈ 19 days |
 | Peeling chain · Rapid exit fired | 16.7% · 20.0% | 0% · 0% |
 | **Precision / Recall / F1** | **0.867 / 0.433 / 0.578** | |
@@ -80,6 +80,30 @@ flowchart LR
 | Mules reach no mixer within traced depth | 1 |
 
 Both false positives are controls that used a bridge (`defi_bridge`), which alone lands exactly on the threshold.
+
+**Risk score.** Each finding contributes `p = weight[severity] × confidence` and
+`score = round(100 × (1 − Π(1 − p)))`, so findings add up with diminishing returns and the score stays in 0–100
+(two confident mixer hits give 64, not 100). The weights live in one place, `RISK_WEIGHTS` in `backend/heuristics.py`:
+
+| Severity | Weight | Why |
+|---|---:|---|
+| critical (mixer, darklist exit) | 0.40 | Decisive on its own: one confident hit scores 40, well past the threshold of 25 |
+| high (bridge, ≥8-way fan-out, ≥3-step peel, exit ≤ 2 min) | 0.25 | One confident hit reaches the threshold by itself |
+| medium (CEX deposit, weaker structure) | 0.12 | Needs corroboration: one hit scores 12 |
+| low (peel continuing beyond traced depth) | 0.05 | A lead for the analyst; never decisive |
+
+**Sensitivity** (`research/results/sensitivity.json`, same findings rescored, synthetic):
+
+| Setting | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| threshold 15 | 0.842 | 0.533 | 0.653 |
+| threshold 25 (default) | 0.867 | 0.433 | 0.578 |
+| threshold 35 | 1.000 | 0.433 | 0.605 |
+| all weights ×0.8 (threshold 25) | 1.000 | 0.433 | 0.605 |
+| all weights ×1.2 (threshold 25) | 0.813 | 0.433 | 0.565 |
+
+Changing the critical, medium or low weight alone by ±20% leaves F1 at 0.578; the swings come from the two bridge-only
+controls sitting exactly on 25. The weights are hand-set, not fitted.
 
 ![Heuristic firing rate and detection metrics](paper/figures/fig3_motif_detection.png)
 

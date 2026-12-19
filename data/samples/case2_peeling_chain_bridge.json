@@ -218,7 +218,7 @@
   },
   "report_version": 1,
   "risk_scope": "outgoing laundering & exit risk: how funds left the seed address; not a general reputation score",
-  "risk_score": 34,
+  "risk_score": 32,
   "root": "0xc9718e11d810e328bdd10b1a9b4f2bbda39eba4a",
   "seed_profile": {
     "address": "0xc9718e11d810e328bdd10b1a9b4f2bbda39eba4a",

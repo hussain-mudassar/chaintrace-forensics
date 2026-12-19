@@ -55,13 +55,29 @@ function BenchStat({ value, decimals, label }) {
   );
 }
 
-// Steps of bundled sample case 1 (synthetic); offsets are from its findings.
-const CASE1_STEPS = [
-  ["Seed drained", "USDT + ETH pulled", "t+0"],
-  ["Rapid exit", "drainer moves funds on", "+71 s"],
-  ["Fan-out", "split to 4 addresses", "≤265 s"],
-  ["Entity match", "Tornado Cash 1 ETH pool", "+31 m"],
-];
+// Steps of bundled sample case 1 (synthetic), derived from its findings so they can't drift.
+function case1Steps() {
+  const c = BUNDLED_SAMPLES.find((x) => x.id === "case1_approval_drain_tornado")?.data;
+  if (!c) return [];
+  const t0 = Math.min(...c.findings.flatMap((f) => f.evidence.filter((e) => e.from === c.root).map((e) => e.timestamp)));
+  const by = (id) => c.findings.find((f) => f.heuristic_id === id);
+  const steps = [["Seed drained", "USDT + ETH pulled", "t+0"]];
+  const rapid = by("RAPID_EXIT");
+  if (rapid) {
+    const exit = Math.min(...rapid.evidence.filter((e) => e.role === "exit").map((e) => e.timestamp));
+    const last = Math.max(...rapid.evidence.filter((e) => e.role === "seed_inflow" && e.timestamp <= exit).map((e) => e.timestamp));
+    steps.push(["Rapid exit", "drainer moves funds on", `+${exit - last} s`]);
+  }
+  const fan = by("FANOUT");
+  if (fan) {
+    const n = new Set(fan.evidence.map((e) => e.to)).size;
+    steps.push(["Fan-out", `split to ${n} addresses`, `≤${Math.max(...fan.evidence.map((e) => e.timestamp)) - t0} s`]);
+  }
+  const hit = [...c.entity_hits].sort((a, b) => (a.time_from_seed_s ?? 1e12) - (b.time_from_seed_s ?? 1e12))[0];
+  if (hit) steps.push(["Entity match", hit.label, `+${Math.round((hit.time_from_seed_s ?? 0) / 60)} m`]);
+  return steps;
+}
+const CASE1_STEPS = case1Steps();
 
 export default function Landing({ address, setAddress, hops, setHops, onTrace, onSample, busy, status, onResume,
                                  hopChoices = [1, 2] }) {
