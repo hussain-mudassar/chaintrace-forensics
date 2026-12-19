@@ -17,7 +17,7 @@ import httpx
 
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
-from backend.fetcher import EtherscanFetcher, TraceResult, is_address, summarize
+from backend.fetcher import EtherscanError, EtherscanFetcher, TraceResult, is_address, redact, summarize
 from backend.heuristics import AnalysisReport, analyze
 from backend.report import build_case
 
@@ -133,8 +133,13 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     if not api_key and transport is None:
         print("warning: ETHERSCAN_API_KEY not set; only cached data will succeed", file=sys.stderr)
     registry = load_default_registry(args.entities)
-    result = asyncio.run(run_trace(args.address, args.hops, args.cache, api_key, transport,
-                                   is_terminal=lambda a: registry.lookup(a) is not None))
+    try:
+        result = asyncio.run(run_trace(args.address, args.hops, args.cache, api_key, transport,
+                                       is_terminal=lambda a: registry.lookup(a) is not None))
+    except EtherscanError as exc:
+        print(f"error: Etherscan request failed ({redact(str(exc), api_key)}). "
+              "Check ETHERSCAN_API_KEY and network access; cached data is used when available.", file=sys.stderr)
+        return 2
     report = analyze(result.graph, result.root, registry, result.max_hops)
     print(render_summary(result), file=out)
     print(render_analysis(report), file=out)

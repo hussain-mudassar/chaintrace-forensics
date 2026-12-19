@@ -186,3 +186,15 @@ def test_graph_edges_aggregated_and_laid_out_by_hop() -> None:
     assert pos["0xs"]["x"] < pos["0xd"]["x"] == pos["0xz"]["x"] < pos["0xm"]["x"]  # left to right by hop
     assert pos["0xd"]["y"] != pos["0xz"]["y"]
     assert pos["0xf"]["x"] < pos["0xs"]["x"]  # the seed's funder sits upstream, not beside the seed
+
+
+def test_cli_reports_upstream_failure_cleanly(tmp_path, capsys) -> None:
+    from backend import cli
+
+    def down(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(403, text="forbidden")
+
+    code = cli.main(["trace", SEED, "--hops", "1", "--cache", str(tmp_path / "c.db")],
+                    transport=httpx.MockTransport(down))
+    err = capsys.readouterr().err
+    assert code == 2 and "Etherscan request failed" in err and "Traceback" not in err
