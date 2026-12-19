@@ -393,9 +393,10 @@ class EtherscanFetcher:
         """Breadth-first outflow trace from ``root`` (1 or 2 hops).
 
         Hop 0 is the root's own history; addresses receiving funds from a hop-N
-        address become hop N+1. Every address up to ``max_hops`` is fetched (so
-        the last hop's outflows, e.g. into a mixer, are in the graph), and
-        addresses below ``max_hops`` are expanded. Live budget, per hop:
+        address become hop N+1. Addresses below ``max_hops`` are fetched and
+        expanded; addresses at ``max_hops`` are leaves (not fetched), so every
+        node in the result is at most ``max_hops`` transfers from the root.
+        Live budget, per hop:
 
         * pages per endpoint follow ``PAGES_BY_HOP`` (5 / 2 / 1);
         * hop >= 1 addresses are fetched from the block where traced funds
@@ -431,7 +432,7 @@ class EtherscanFetcher:
         entry_block: dict[str, int] = {root: 0}
         frontier = [root]
         seen_tx: set[tuple[str, str, str, str, str]] = set()
-        for hop in range(0, max_hops + 1):
+        for hop in range(0, max_hops):
             fetch = [a for a in frontier if a == root or not (is_terminal and is_terminal(a))]
             result.skipped.extend(a for a in frontier if a not in fetch)
             if not fetch:
@@ -484,7 +485,7 @@ class EtherscanFetcher:
                     result.hubs.append(addr)
                 elif saturated:
                     result.root_saturated = True
-                if hop >= max_hops or (saturated and addr != root):
+                if saturated and addr != root:
                     continue
                 share: dict[str, Decimal] = {}
                 for (cp, asset), v in sent.items():
@@ -503,8 +504,8 @@ class EtherscanFetcher:
                         entry_block[cp] = first_block.get(cp, 0)
                         next_frontier.append(cp)
             frontier = sorted(next_frontier)
-            if hop >= max_hops:
-                break
+            if hop + 1 >= max_hops:
+                break  # the new frontier is at max_hops: leaves, never fetched
             if result.time_exhausted:  # the rest of the queue is never fetched
                 result.unexpanded.extend(a for a in frontier
                                          if not (is_terminal and is_terminal(a)))

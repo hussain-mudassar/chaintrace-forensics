@@ -1,13 +1,13 @@
 {
   "classification": {
-    "accuracy": 0.75,
-    "f1": 0.6939,
-    "fn": 13,
+    "accuracy": 0.6833,
+    "f1": 0.5778,
+    "fn": 17,
     "fp": 2,
-    "precision": 0.8947,
-    "recall": 0.5667,
+    "precision": 0.8667,
+    "recall": 0.4333,
     "tn": 28,
-    "tp": 17
+    "tp": 13
   },
   "groups": {
     "control": {
@@ -50,42 +50,42 @@
       }
     },
     "drainer": {
-      "detection_rate": 0.5667,
+      "detection_rate": 0.4333,
       "entity_hit_type": {
-        "bridge": 4,
+        "bridge": 0,
         "cex": 6,
         "darklist": 4,
         "mixer": 9,
-        "none": 7
+        "none": 11
       },
-      "exit_rate": 0.6333,
+      "exit_rate": 0.5,
       "max_hop_depth": {
-        "max": 4,
-        "mean": 1.867,
+        "max": 2,
+        "mean": 1.6,
         "median": 2.0,
         "min": 1,
         "n": 30
       },
       "motif_wallet_rate": {
-        "Known Entity Hit": 0.7667,
-        "Peeling Chain": 0.1667,
+        "Known Entity Hit": 0.6333,
+        "Peeling Chain": 0.0,
         "Rapid Exit": 0.2,
         "Rapid Fan-Out": 0.3333
       },
       "n": 30,
       "risk_score": {
         "max": 89,
-        "mean": 37.433,
-        "median": 37.0,
+        "mean": 31.3,
+        "median": 21.0,
         "min": 0,
         "n": 30
       },
       "time_to_first_exit_min": {
-        "max": 1112.4,
-        "mean": 101.182,
-        "median": 15.8,
+        "max": 36.25,
+        "mean": 12.696,
+        "median": 14.1,
         "min": 0.0,
-        "n": 19
+        "n": 15
       }
     }
   },
@@ -111,6 +111,6 @@
     "note": "Synthetic wallets from an assumed behaviour model; not measured on-chain data.",
     "seed": 20261210,
     "synthetic": true,
-    "trace_hops": 3
+    "trace_hops": 2
   }
 }

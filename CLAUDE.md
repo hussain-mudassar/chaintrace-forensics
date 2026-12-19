@@ -41,8 +41,9 @@ SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
 - Trace: hops 1..2 (default 2; `MAX_HOPS`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
   (5/2/1), fan-out by hop `FANOUT_BY_HOP` (25/10) ranked by share of outflow then count; hop≥1
   fetched from their entry `startblock` (cache key `chain:action@block`); page-cap-filling hubs are
-  not expanded; API passes `is_terminal` (registry entities are never fetched). The synthetic
-  benchmark still models 3 hops (`TRACE_HOPS`), unchanged.
+  not expanded; API passes `is_terminal` (registry entities are never fetched). Addresses at
+  `max_hops` are leaves (never fetched), so no node is more than `max_hops` from the seed. The
+  synthetic benchmark uses the same 2 hops (`TRACE_HOPS`). Samples must stay at hop ≤ 2 (tests/test_samples.py).
   `max_nodes` budget (default 200; API 150) → `TraceResult.truncated`. Pages: 1000 rows, ≤10.
 - Graph: `networkx.MultiDiGraph`; edge attrs `tx_hash, timestamp, value (str, human units),
   asset, hop, is_error`. Reverted txs stay in the graph but heuristics ignore them.
@@ -116,7 +117,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   trace timeout 55 s when `VERCEL` is set) and `frontend` (vite, root `frontend`). Rewrites: `/api/(.*)` → api,
   `/(.*)` → frontend; no bindings (browser calls `/api` same-origin). CSP `script-src 'self'`, `connect-src 'self'`.
   `ResponseCache` falls back to `<tempdir>/cache.db` (`/tmp/cache.db`) if its path isn't writable.
-  `vite.config.js` `fs.allow` stays `[".", "../data/samples"]`.
+  `vite.config.js` `fs.allow` stays `[".", "../data/samples", "../research/results"]` (UI numbers are imported from results).
 - Open limitations: no auth on `/api/trace`; in-memory rate limiting (global behind a proxy);
   Python deps use `>=` lower bounds (not pinned).
 

@@ -36,10 +36,10 @@ transaction hashes, timestamps, amounts and hop depth as evidence. Findings are 
 bounded risk score and a chronological timeline, served through a REST API and an interactive
 graph dashboard. We evaluate the pipeline on a deterministic \emph{synthetic} benchmark of 30
 drainer and 30 control wallets generated from an assumed behaviour model. At a risk threshold of
-25 the engine reaches a precision of 0.895, recall of 0.567 and F1 of 0.694 (0.89 / 0.57 / 0.69;
-live validation pending); the median
-simulated drainer reaches a mixer, bridge or exchange 15.8 minutes after its first outflow. The
-misses expose concrete scoring gaps---exchange-only exits and slow, evasive drainers---that
+25 and a two-hop horizon the engine reaches a precision of 0.867, recall of 0.433 and F1 of 0.578;
+the median simulated drainer that exits reaches a mixer, bridge or exchange 14.1 minutes after its
+first outflow. The misses expose concrete gaps---exchange-only exits, slow, evasive drainers and
+exits beyond two hops---that
 motivate future work. Because the benchmark is synthetic, these numbers characterise the
 implementation, not real-world prevalence.
 \end{abstract}
@@ -180,16 +180,15 @@ darklisted wallet (4) and slow evasive holding (5). Control archetypes are retai
 CEX user (7), DeFi swap plus bridge (2) and payroll batch (2). Timing follows log-normal
 distributions with assumed medians---for example four minutes before a drainer splits funds.
 These parameters are modelling assumptions, not fitted to measured data. Each wallet's transfers
-are assembled into a trace-shaped graph with a three-hop horizon ($H=3$) and analysed by the
-unmodified heuristics. This horizon predates the current tracer, which is limited to $H\le2$ for
-live traces; the synthetic results therefore describe the engine at $H=3$ and have not been
-regenerated. A wallet is \emph{detected} when $R\ge25$. Mixer and bridge exits use verified
+are assembled into a trace-shaped graph with the same two-hop horizon as live traces ($H=2$:
+addresses below hop~2 are expanded, hop-2 addresses are leaves) and analysed by the unmodified
+heuristics. A wallet is \emph{detected} when $R\ge25$. Mixer and bridge exits use verified
 contract addresses; CEX deposits and secondary darklist entries are synthetic labels.
 
 \subsection{Detection performance}
-Table~\ref{tab:results} summarises the cohorts. At $R\ge25$ the engine detects 17 of 30 drainers
-and 2 of 30 controls, giving a precision of 0.895, recall of 0.567, F1 of 0.694 and accuracy of
-0.75. Mean risk is 37.4 for drainers versus 5.5 for controls (medians 37 and 0). Both false
+Table~\ref{tab:results} summarises the cohorts. At $R\ge25$ the engine detects 13 of 30 drainers
+and 2 of 30 controls, giving a precision of 0.867, recall of 0.433, F1 of 0.578 and accuracy of
+0.683. Mean risk is 31.3 for drainers versus 5.5 for controls (medians 21 and 0). Both false
 positives come from controls that used a bridge, which on its own scores
 $\mathrm{round}(25\times0.99)=25$ and lands exactly on the threshold.
 
@@ -202,25 +201,25 @@ $\mathrm{round}(25\times0.99)=25$ and lands exactly on the threshold.
 Metric & Drainer & Control\\
 \midrule
 Wallets & 30 & 30\\
-Detected & 17 (56.7\%) & 2 (6.7\%)\\
-Mean / median risk score & 37.4 / 37 & 5.5 / 0\\
-Wallets reaching an exit & 19 (63.3\%) & 9 (30.0\%)\\
-Median time to first exit & 15.8 min & 27{,}205 min\\
-Mean / max hop depth & 1.87 / 4 & 1.00 / 1\\
+Detected & 13 (43.3\%) & 2 (6.7\%)\\
+Mean / median risk score & 31.3 / 21 & 5.5 / 0\\
+Wallets reaching an exit & 15 (50.0\%) & 9 (30.0\%)\\
+Median time to first exit & 14.1 min & 27{,}205 min\\
+Mean / max hop depth & 1.60 / 2 & 1.00 / 1\\
 Rapid fan-out & 33.3\% & 6.7\%\\
-Peeling chain & 16.7\% & 0.0\%\\
+Peeling chain & 0.0\% & 0.0\%\\
 Rapid exit & 20.0\% & 0.0\%\\
-Known-entity hit & 76.7\% & 30.0\%\\
+Known-entity hit & 63.3\% & 30.0\%\\
 \midrule
-Precision / Recall / F1 & \multicolumn{2}{c}{0.895 / 0.567 / 0.694}\\
+Precision / Recall / F1 & \multicolumn{2}{c}{0.867 / 0.433 / 0.578}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Time to exit}
 Fig.~\ref{fig:tte} plots the cumulative share of each cohort reaching a mixer, bridge or CEX.
-Simulated drainers exit fast: the median among the 19 that exit is 15.8 minutes, and every exit
-occurs within 1{,}113 minutes. The nine controls that touch an exchange or bridge do so after a
+Simulated drainers exit fast: the median among the 15 that exit within two hops is 14.1 minutes,
+and every such exit occurs within 37 minutes. The nine controls that touch an exchange or bridge do so after a
 median of 27{,}205 minutes (about 19 days). This separation is a direct consequence of the
 generator's assumptions, but it illustrates the signal the rapid-exit and entity detectors are
 built to capture.
@@ -235,10 +234,9 @@ mixer hit (log scale; exits at or under 0.5 min are clipped). Synthetic benchmar
 
 \subsection{Hop depth}
 Fig.~\ref{fig:hop} shows the hop at which funds first exit, or the deepest hop reached when no
-exit occurs. All controls stay at hop~1, while drainers spread across hops 1--4 (mean 1.87,
-median 2). Hop~4 appears because the trace records the counterparties of hop-3 addresses. One
-peel-to-bridge drainer reaches its bridge beyond the benchmark's three-hop horizon and is therefore not
-attributed.
+exit occurs. All controls stay at hop~1, while drainers reach hops 1--2 (mean 1.60,
+median 2); no node lies beyond the two-hop horizon. All five peel-to-bridge drainers reach their
+bridge beyond hop~2 and are therefore not attributed.
 
 \begin{figure}[t]
 \centering
@@ -249,15 +247,15 @@ attributed.
 
 \subsection{Heuristic firing and failure analysis}
 Fig.~\ref{fig:motif} compares how often each heuristic fires. Known-entity matches are the most
-frequent signal in both cohorts (76.7\% vs.\ 30.0\%), so an entity hit alone separates the
-cohorts poorly. The structural heuristics are more specific: peeling chains and rapid exits
-never fire on controls, and fan-out fires on 6.7\% of controls, the payroll batches. The 13
+frequent signal in both cohorts (63.3\% vs.\ 30.0\%), so an entity hit alone separates the
+cohorts poorly. The structural heuristics are more specific: rapid exits never fire on controls, fan-out fires on
+6.7\% of controls (the payroll batches), and peeling chains fire on no wallet at all at $H=2$,
+because a chain needs two expanded peel steps and the generator's first sweep forwards 99\%. The 17
 false negatives fall into four groups. (i) Six CEX-exit drainers: a CEX hit alone scores
 $\mathrm{round}(12\times0.99)=12$, and adding a medium rapid exit only lifts the score to 21, so
 the medium CEX weight under-rates a common cash-out path. (ii) All five slow, evasive drainers,
-which wait days and move funds to fresh wallets, trigger no heuristic at all. (iii) One
-peel-to-bridge drainer forms a two-step chain (score 22) but reaches its bridge beyond the
-benchmark's three-hop horizon. (iv) One split-to-mixer drainer fans out to mules that never deposit into a
+which wait days and move funds to fresh wallets, trigger no heuristic at all. (iii) All five
+peel-to-bridge drainers: only one peel step and no bridge fall inside two hops. (iv) One split-to-mixer drainer fans out to mules that never deposit into a
 mixer, leaving a single medium fan-out finding (score 7).
 
 \begin{figure*}[t]
@@ -278,8 +276,8 @@ and Hop bridges only; real CEX deposit attribution needs exchange-clustering
 heuristics or curated labels.
 \textbf{Trace horizon.} Live traces stop at two hops, with 25/10 counterparties per hop and fixed
 page budgets, trading completeness for latency and API budget; exits deeper than the horizon, as in
-the missed peel-to-bridge case above, are not attributed. Adaptive expansion along value-weighted
-edges would reach deeper exits without a uniform third hop.
+the missed peel-to-bridge case above, are not attributed. The CLI and a local API can trace deeper;
+adaptive expansion along value-weighted edges would reach deeper exits without a uniform extra hop.
 \textbf{Scoring.} The weights are hand-set. Calibrating them on labelled data, adding a temporal
 dormancy heuristic for slow drainers, and treating approvals (\texttt{Approval} events) as
 first-class evidence would address the observed false negatives.
@@ -290,7 +288,7 @@ internal transactions and NFT transfers are not yet traced.
 ChainTrace shows that a small set of deterministic, formally specified heuristics can turn
 raw Ethereum histories into evidence-backed case reports that an analyst can verify transaction by
 transaction. On a synthetic benchmark the engine separates drainer from control wallets with
-high precision (0.895) but moderate recall (0.567), and the failure analysis points to specific,
+high precision (0.867) but low recall (0.433) at two hops, and the failure analysis points to specific,
 fixable gaps in exit weighting and temporal coverage. The full pipeline---ingestion, heuristics,
 API, dashboard, benchmark and figures---is open source and reproducible from a single seed.
 

@@ -2,7 +2,7 @@ wallet_address,group,risk_score,time_to_first_exit_sec,max_hop_depth,fan_out_cou
 0x31f4244e7c21795cb7b9ac04fa56e0f926b894d4,drainer,7,,1,1,0,0,none,false
 0x51b7f20691fe20da3b7005e772a9b55bb188d631,drainer,0,,1,0,0,0,none,false
 0x68e8d096a9c75dd04005b976359562634d5e3d20,drainer,48,1155,2,1,0,0,mixer,true
-0x88803a885869e34662a649a06aa5de1ed606a92a,drainer,34,9596,3,0,1,0,bridge,true
+0x88803a885869e34662a649a06aa5de1ed606a92a,drainer,0,,2,0,0,0,none,false
 0xe6f6a9d42de5d1feb6f021518ce484d9366cbce3,drainer,57,636,2,1,0,1,mixer,true
 0x89d761ea27c6dbfa017b95acaca708d65a743471,drainer,12,0,1,0,0,0,cex,false
 0x89dd0aecedb52c7a7396eb8440823664f45a9409,drainer,70,846,2,1,0,1,mixer,true
@@ -16,8 +16,8 @@ wallet_address,group,risk_score,time_to_first_exit_sec,max_hop_depth,fan_out_cou
 0xfc1192b470357605be074dc16603b74f4302e3e4,drainer,12,712,2,0,0,0,cex,false
 0xc763a2c2ea7318db30dd1e0f89846b15c94f682c,drainer,57,947,2,1,0,1,mixer,true
 0x7270f4e068eed66ade2c159fbbeceb898a2ec046,drainer,0,,1,0,0,0,none,false
-0xf17fde94560426dc1e0465729019a1feecfd9cec,drainer,47,22190,4,0,1,0,bridge,true
-0x6a18eab5005022ad5d461a16b11b3f5b06047251,drainer,22,,4,0,1,0,none,false
+0xf17fde94560426dc1e0465729019a1feecfd9cec,drainer,0,,2,0,0,0,none,false
+0x6a18eab5005022ad5d461a16b11b3f5b06047251,drainer,0,,2,0,0,0,none,false
 0x8b0fce1b61bbfcc1ea3595eb5b0072c6b0b87b8f,drainer,12,0,1,0,0,0,cex,false
 0x338ce7522d31192bb615fef560d8e88ff6f87b2b,drainer,88,1073,2,1,0,0,mixer,true
 0x1bc12938f2e6392e77cea96cb6b102ee2a7e6067,drainer,21,194,2,0,0,1,cex,false
@@ -25,9 +25,9 @@ wallet_address,group,risk_score,time_to_first_exit_sec,max_hop_depth,fan_out_cou
 0x1c7defa3dedb112e4ea3ba33f62f4c0bde9119c0,drainer,89,948,2,1,0,0,mixer,true
 0x65aefc8b74424c646b976f8df835c3bcdd17d80e,drainer,0,,1,0,0,0,none,false
 0x2a2bcd7e89e819f86ce125d1a412610f88cc55f3,drainer,40,,1,0,0,0,darklist,true
-0xb97c94314edd295b82ac96dd72d30176ffaacaf8,drainer,47,66744,4,0,1,0,bridge,true
+0xb97c94314edd295b82ac96dd72d30176ffaacaf8,drainer,0,,2,0,0,0,none,false
 0xcc1fc9aff0cd6d2c400f5b3faec9b33e4e272535,drainer,87,2175,2,1,0,0,mixer,true
-0x1a9d9226c1683684b00cceb7c5d7257c236d179b,drainer,34,5391,3,0,1,0,bridge,true
+0x1a9d9226c1683684b00cceb7c5d7257c236d179b,drainer,0,,2,0,0,0,none,false
 0xdb0e181affa6fa4aa5aba5fcdf2f72aeb3b24834,drainer,40,,1,0,0,0,darklist,true
 0x40affdfbe7c7bc5793002c89c941cce85ae34e8d,control,0,,1,0,0,0,none,false
 0x94b147a862e24dc20dd22c04c727ec319ce82157,control,0,,1,0,0,0,none,false

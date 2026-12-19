@@ -44,7 +44,7 @@ RESULTS_DIR = Path("research/results")
 METRICS_FILE = "benchmark_metrics.csv"
 SUMMARY_FILE = "summary_stats.json"
 N_PER_GROUP = 30
-TRACE_HOPS = 3
+TRACE_HOPS = 2  # same depth as the live product (nodes at most 2 transfers from the seed)
 DEFAULT_SEED = 20261210
 _ADDR_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 
@@ -66,7 +66,11 @@ MIN, HOUR, DAY = 60, 3600, 86_400
 
 
 def synthetic_registry(entity_dir: Path = DEFAULT_ENTITY_DIR) -> EntityRegistry:
-    reg = load_default_registry(entity_dir)
+    # Committed seed labels only: downloaded darklists must not change synthetic results.
+    reg = EntityRegistry()
+    known = Path(entity_dir) / "known_entities.json"
+    if known.is_file():
+        reg.load_json(known)
     for i, a in enumerate(SYNTH_CEX):
         reg.add(a, f"SYNTHETIC CEX deposit {i}", "cex", "synthetic benchmark label")
     for i, a in enumerate(SYNTH_DARK):

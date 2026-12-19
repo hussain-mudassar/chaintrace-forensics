@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useReveal } from "./motion.js";
+import { SYNTH, fmt2 } from "./stats.js";
 
 const MOTIFS = [
   ["FANOUT", "Laundering motif", "≥ 4 distinct recipients from one sender within 900 s. High severity at ≥ 8 recipients."],
@@ -99,7 +100,7 @@ export default function Methodology({ onOverview, onSample, busy }) {
               <span className="eyebrow mono" id="m-bench">Synthetic benchmark (60 simulated wallets)</span>
               <span className="badge bench-badge">Live validation pending</span>
             </div>
-            <p className="bench-big">Precision 0.89 · Recall 0.57 · F1 0.69 — live validation pending</p>
+            <p className="bench-big">Precision {fmt2(SYNTH.precision)} · Recall {fmt2(SYNTH.recall)} · F1 {fmt2(SYNTH.f1)} (synthetic, {SYNTH.hops} hops)</p>
             <p className="bench-note">
               30 drainer and 30 control wallets generated from an assumed behaviour model (seed 20261210), detection
               threshold 25. These are not measurements on real addresses. Known gaps: CEX-only exits score 12, below the

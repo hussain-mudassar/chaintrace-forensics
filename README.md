@@ -45,14 +45,15 @@ flowchart LR
 
 | Metric (risk ≥ 25 = detected) | Drainer | Control |
 |---|---:|---:|
-| Detected | 17 / 30 (56.7%) | 2 / 30 (6.7%) |
-| Mean risk score | 37.4 | 5.5 |
-| Median time to first mixer / bridge / CEX | 15.8 min | ≈ 19 days |
-| Peeling chain · Rapid exit fired | 16.7% · 20.0% | 0% · 0% |
-| **Precision / Recall / F1** | **0.895 / 0.567 / 0.694** | |
+| Detected | 13 / 30 (43.3%) | 2 / 30 (6.7%) |
+| Mean risk score | 31.3 | 5.5 |
+| Median time to first mixer / bridge / CEX | 14.1 min | ≈ 19 days |
+| Peeling chain · Rapid exit fired | 0% · 20.0% | 0% · 0% |
+| **Precision / Recall / F1** | **0.867 / 0.433 / 0.578** | |
 
-The misses are informative: CEX-only exits score below the threshold (medium weight), and slow drainers that wait days trigger
-no heuristic. Both are discussed as future work in the report.
+The benchmark uses the same 2-hop horizon as live traces. The misses are informative: CEX-only exits score below the
+threshold (medium weight), slow drainers that wait days trigger no heuristic, and peel chains whose bridge is beyond hop 2
+are not attributed. Both are discussed as future work in the report.
 
 ![Heuristic firing rate and detection metrics](paper/figures/fig3_motif_detection.png)
 

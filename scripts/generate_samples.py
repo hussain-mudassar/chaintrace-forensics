@@ -20,7 +20,7 @@ import networkx as nx
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from backend.entities import load_default_registry  # noqa: E402
+from backend.entities import EntityRegistry  # noqa: E402
 from backend.report import build_case  # noqa: E402
 from backend.synthetic import Transfer, addr, build_graph  # noqa: E402
 
@@ -41,45 +41,42 @@ def case_drain() -> tuple[str, list[Transfer], int, dict[str, str]]:
         # victim signs a malicious "claim" + prior unlimited approval: drainer pulls tokens and ETH
         ("c1-pull-usdt", t0, v, d, "12500", "USDT"),
         ("c1-claim-eth", t0 + 24, v, d, "6.1", "ETH"),
-        # drainer splits within 6 minutes: operator fee + three mule wallets
+        # within 7 minutes the drainer splits the ETH: operator fee, two mule wallets and two
+        # direct Tornado Cash deposits; the USDT goes to a mule
         ("c1-split-fee", t0 + 95, d, fee, "1.22", "ETH"),
         ("c1-split-m1", t0 + 140, d, m1, "1.6", "ETH"),
         ("c1-split-m2", t0 + 210, d, m2, "1.6", "ETH"),
-        ("c1-split-m3", t0 + 300, d, m3, "1.6", "ETH"),
+        ("c1-tc-1", t0 + 300, d, TORNADO_1, "1", "ETH"),
         ("c1-usdt-m1", t0 + 360, d, m1, "12500", "USDT"),
-        # mules enter Tornado Cash
-        ("c1-tc-m1", t0 + 1_900, m1, TORNADO_1, "1", "ETH"),
-        ("c1-tc-m1b", t0 + 2_050, m1, TORNADO_01, "0.5", "ETH"),
-        ("c1-tc-m2", t0 + 2_600, m2, TORNADO_1, "1", "ETH"),
-        ("c1-tc-m3", t0 + 3_400, m3, TORNADO_1, "1", "ETH"),
+        ("c1-tc-01", t0 + 420, d, TORNADO_01, "0.5", "ETH"),
+        # beyond the 2-hop trace (never fetched): the mules move on later
+        ("c1-m1-on", t0 + 1_900, m1, m3, "1.5", "ETH"),
+        ("c1-m2-tc", t0 + 2_600, m2, TORNADO_10, "1.5", "ETH"),
     ]
     meta = {"title": "Case 1: Approval drain -> Tornado Cash exit",
-            "description": "Victim signs a malicious approval/claim; drainer pulls USDT and ETH, "
-                           "splits to a fee wallet and three mules within 5 minutes, and the mules "
-                           "deposit into Tornado Cash pools."}
-    return v, tx, 3, meta
+            "description": "Victim signs a malicious approval/claim; the drainer (hop 1) pulls USDT "
+                           "and ETH, then within 7 minutes splits it to a fee wallet, two mules and "
+                           "two Tornado Cash deposits (hop 2)."}
+    return v, tx, 2, meta
 
 
 def case_peel() -> tuple[str, list[Transfer], int, dict[str, str]]:
     t0 = 1_719_800_000  # 2024-07-01
     v = addr("c2-compromised")
-    p1, p2, p3 = addr("c2-peel1"), addr("c2-peel2"), addr("c2-peel3")
-    s1, s2, s3 = addr("c2-side1"), addr("c2-side2"), addr("c2-side3")
+    p1 = addr("c2-peel1")
+    s0, s1 = addr("c2-side0"), addr("c2-side1")
     tx: list[Transfer] = [
         ("c2-fund", t0 - 86_400 * 200, addr("c2-employer"), v, "52", "ETH"),
-        ("c2-sweep", t0, v, p1, "50", "ETH"),
-        ("c2-p1-fwd", t0 + 5_400, p1, p2, "45", "ETH"),      # 90.0%
-        ("c2-p1-peel", t0 + 5_460, p1, s1, "4.9", "ETH"),
-        ("c2-p2-fwd", t0 + 13_000, p2, p3, "42", "ETH"),     # 93.3%
-        ("c2-p2-peel", t0 + 13_100, p2, s2, "2.9", "ETH"),
-        ("c2-p3-fwd", t0 + 21_600, p3, ACROSS_SPOKE, "39", "ETH"),  # 92.9% into the bridge
-        ("c2-p3-peel", t0 + 21_700, p3, s3, "2.9", "ETH"),
+        ("c2-sweep", t0, v, p1, "45", "ETH"),                 # 86.5% forwarded to a fresh wallet
+        ("c2-v-peel", t0 + 60, v, s0, "4.9", "ETH"),
+        ("c2-p1-fwd", t0 + 5_400, p1, ACROSS_SPOKE, "40.5", "ETH"),  # 90.0% into the bridge
+        ("c2-p1-peel", t0 + 5_460, p1, s1, "4.4", "ETH"),
     ]
-    meta = {"title": "Case 2: Multi-hop peeling chain -> cross-chain bridge",
-            "description": "A leaked-key wallet is swept, then the funds are walked through three fresh "
-                           "wallets that each forward ~90% and peel off the rest, ending in the Across "
-                           "bridge."}
-    return v, tx, 3, meta
+    meta = {"title": "Case 2: Peeling chain -> cross-chain bridge",
+            "description": "A leaked-key wallet forwards ~87% of its balance to a fresh wallet and peels "
+                           "off the rest; that wallet (hop 1) forwards 90% into the Across bridge "
+                           "(hop 2) and peels again."}
+    return v, tx, 2, meta
 
 
 def case_benign() -> tuple[str, list[Transfer], int, dict[str, str]]:
@@ -107,7 +104,9 @@ def case_benign() -> tuple[str, list[Transfer], int, dict[str, str]]:
 
 
 def main() -> int:
-    registry = load_default_registry(ROOT / "data" / "entities")
+    # Only the committed seed labels, so downloaded darklists can't change the output.
+    registry = EntityRegistry()
+    registry.load_json(ROOT / "data" / "entities" / "known_entities.json")
     out_dir = ROOT / "data" / "samples"
     out_dir.mkdir(parents=True, exist_ok=True)
     for stem, fn in (("case1_approval_drain_tornado", case_drain),
