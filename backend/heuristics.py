@@ -23,6 +23,27 @@ PEEL_MAX_RATIO = Decimal("0.98")
 PEEL_MIN_STEPS = 2
 RAPID_EXIT_WINDOW_S = 10 * 60
 
+# ---- False-positive controls (added after the first live run; see README "What changed") ----
+# FANOUT: a burst must be unusual for its own sender. Baseline = median distinct recipients per
+# active 15-min bucket in the sender's traced history outside the burst; with fewer than
+# FANOUT_MIN_HISTORY such buckets the baseline is 1 (no history to compare with).
+FANOUT_BASELINE_RATIO = 3.0
+FANOUT_MIN_HISTORY = 3
+# Recipients that are not "splitting" destinations: registry DEX routers and exchanges,
+# contracts (a normal tx with calldata), and hubs are ignored when counting fan-out recipients.
+FANOUT_IGNORED_CATEGORIES: frozenset[str] = frozenset({"dex", "cex"})
+# RAPID_EXIT: only value that came from the seed or a darklisted address counts. Within the
+# window, at least half of the recipient's same-asset inflow must be that tainted value, and the
+# recipient must forward between RAPID_EXIT_MIN_SHARE and RAPID_EXIT_MAX_RATIO of what came in
+# (a pass-through), not move unrelated money of its own.
+RAPID_EXIT_MIN_SHARE = Decimal("0.5")
+RAPID_EXIT_MAX_RATIO = Decimal("1.5")
+# Hubs: a non-seed address with at least this many outgoing transfers in its traced history (or
+# one that filled its page cap) is high-volume infrastructure: it is not expanded, and findings
+# about it are kept as low-severity, low-confidence leads (score effect <= 0.05 x 0.3 each).
+HUB_MIN_OUT_TRANSFERS = 300
+HUB_CONFIDENCE = 0.3
+
 # ---- Risk scoring: the single source of truth for weights ----------------------------------
 # A finding contributes probability-like evidence p = weight[severity] * confidence, and
 #     score = round(100 * (1 - prod(1 - p_i)))
@@ -53,6 +74,7 @@ class Edge:
     value: Decimal
     asset: str
     hop: int
+    to_contract: bool = False
 
     def evidence(self, role: str = "transfer") -> dict[str, Any]:
         return {"role": role, "tx_hash": self.tx_hash, "timestamp": self.timestamp,
@@ -95,7 +117,7 @@ class AnalysisReport:
 def edges_of(graph: nx.MultiDiGraph) -> list[Edge]:
     out = [
         Edge(str(d["tx_hash"]), int(d["timestamp"]), str(u), str(v), Decimal(str(d["value"])),
-             str(d.get("asset", "ETH")), int(d.get("hop", 0)))
+             str(d.get("asset", "ETH")), int(d.get("hop", 0)), bool(d.get("to_contract", False)))
         for u, v, d in graph.edges(data=True)
         if not d.get("is_error", False)  # reverted txs moved no value
     ]
@@ -107,52 +129,86 @@ def _node_hop(graph: nx.MultiDiGraph, node: str, fallback: int) -> int:
     return int(h) if h is not None else fallback
 
 
-def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Finding]:
-    """>= 4 distinct recipients from one sender within a 15-minute window.
+def _median(xs: list[int]) -> float:
+    ys = sorted(xs)
+    n = len(ys)
+    return float(ys[n // 2]) if n % 2 else (ys[n // 2 - 1] + ys[n // 2]) / 2.0
 
-    All qualifying bursts of one sender form ONE finding (severity and confidence from its
-    largest burst), so a busy sender that splits funds many times is one correlated signal,
-    not many independent ones, and cannot saturate the diminishing-returns score on its own.
+
+def is_hub(graph: nx.MultiDiGraph, node: str, edges: list[Edge] | None = None) -> bool:
+    """Page-capped or high-volume address (see HUB_MIN_OUT_TRANSFERS)."""
+    if node in graph and graph.nodes[node].get("hub"):
+        return True
+    if edges is None:
+        return False
+    return sum(1 for e in edges if e.from_addr == node and e.value > 0) >= HUB_MIN_OUT_TRANSFERS
+
+
+def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge],
+                   registry: EntityRegistry | None = None) -> list[Finding]:
+    """>= 4 distinct recipients from one sender within 15 minutes, unusual for that sender.
+
+    Recipients that are DEX routers, exchanges, contracts or hubs are not counted. A burst
+    fires only if its recipient count is at least FANOUT_BASELINE_RATIO x the sender's own
+    median per active 15-min bucket elsewhere in its traced history. All firing bursts of
+    one sender form ONE finding (severity and confidence from its largest burst).
     """
+    contracts = {e.to_addr for e in edges if e.to_contract}
+
+    def ignored(a: str) -> bool:
+        if a in contracts or is_hub(graph, a):
+            return True
+        ent = registry.lookup(a) if registry is not None else None
+        return ent is not None and ent.category in FANOUT_IGNORED_CATEGORIES
+
     by_sender: dict[str, list[Edge]] = defaultdict(list)
     for e in edges:
-        if e.value > 0:
+        if e.value > 0 and e.to_addr and not ignored(e.to_addr):
             by_sender[e.from_addr].append(e)
     findings: list[Finding] = []
     for sender in sorted(by_sender):
         outs = by_sender[sender]
-        bursts: list[list[Edge]] = []
+        buckets: dict[int, set[str]] = defaultdict(set)
+        for e in outs:
+            buckets[e.timestamp // FANOUT_WINDOW_S].add(e.to_addr)
+        bursts: list[tuple[list[Edge], float]] = []
         i = 0
         while i < len(outs):
             j = i
             while j + 1 < len(outs) and outs[j + 1].timestamp - outs[i].timestamp <= FANOUT_WINDOW_S:
                 j += 1
             window = outs[i:j + 1]
-            if len({e.to_addr for e in window}) >= FANOUT_MIN_COUNTERPARTIES:
-                bursts.append(window)
+            n = len({e.to_addr for e in window})
+            if n >= FANOUT_MIN_COUNTERPARTIES:
+                lo, hi = window[0].timestamp // FANOUT_WINDOW_S, window[-1].timestamp // FANOUT_WINDOW_S
+                other = [len(r) for b, r in buckets.items() if not lo <= b <= hi]
+                baseline = _median(other) if len(other) >= FANOUT_MIN_HISTORY else 1.0
+                if n >= FANOUT_BASELINE_RATIO * baseline:
+                    bursts.append((window, baseline))
                 i = j + 1
             else:
                 i += 1
         if not bursts:
             continue
         # largest burst by distinct recipients; earliest wins ties (bursts are in time order)
-        top = max(bursts, key=lambda w: len({e.to_addr for e in w}))
+        top, baseline = max(bursts, key=lambda b: len({e.to_addr for e in b[0]}))
         n = len({e.to_addr for e in top})
         totals: dict[str, Decimal] = defaultdict(Decimal)
         for e in top:
             totals[e.asset] += e.value
         span = top[-1].timestamp - top[0].timestamp
         amounts = ", ".join(f"{v} {a}" for a, v in sorted(totals.items()))
-        desc = f"{sender} split {amounts} to {n} distinct addresses within {span}s"
+        base = f" (sender's usual: {baseline:g} recipient(s) per 15 min)"
+        desc = f"{sender} split {amounts} to {n} distinct addresses within {span}s{base}"
         if len(bursts) > 1:
-            all_rcpt = len({e.to_addr for w in bursts for e in w})
+            all_rcpt = len({e.to_addr for w, _ in bursts for e in w})
             desc = (f"{sender} fanned out in {len(bursts)} bursts to {all_rcpt} distinct addresses "
-                    f"in total; largest burst: {amounts} to {n} addresses within {span}s")
+                    f"in total; largest burst: {amounts} to {n} addresses within {span}s{base}")
         findings.append(Finding(
             "FANOUT", "high" if n >= 8 else "medium",
             round(min(0.95, 0.55 + 0.08 * (n - FANOUT_MIN_COUNTERPARTIES)), 2),
-            desc, _node_hop(graph, sender, bursts[0][0].hop),
-            [e.evidence("split_out") for w in bursts for e in w], sender))
+            desc, _node_hop(graph, sender, bursts[0][0][0].hop),
+            [e.evidence("split_out") for w, _ in bursts for e in w], sender))
     return findings
 
 
@@ -242,32 +298,53 @@ def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge], max_hops: in
     return findings
 
 
-def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str) -> list[Finding]:
-    """Recipient of seed funds moving value out within 10 minutes.
+def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
+                      registry: EntityRegistry | None = None) -> list[Finding]:
+    """A recipient of seed funds that passes most of them on within 10 minutes.
 
-    One finding per ``(address, hop_depth)``: an address that receives ETH and
-    tokens from the seed and dumps both is reported once, with every seed
-    inflow and every quick exit transfer in the evidence.
+    For each seed inflow to X (asset A, value v, time t), over the window [t - W, t + W]:
+    tainted = X's A-inflows from the seed or darklisted addresses, total = all A-inflows,
+    out = X's A-outflows in [t, t + W] (not back to the seed). Fires when tainted is at
+    least half of total (X is not mostly moving other people's money), out >= half of v,
+    and out <= RAPID_EXIT_MAX_RATIO x total (X is forwarding what came in, not spending a
+    balance of its own). One finding per ``(address, hop_depth)``.
     """
     root = root.lower()
+    W = RAPID_EXIT_WINDOW_S
     outbound: dict[str, list[Edge]] = defaultdict(list)
+    inbound: dict[str, list[Edge]] = defaultdict(list)
     for e in edges:
         if e.value > 0:
             outbound[e.from_addr].append(e)
+            inbound[e.to_addr].append(e)
+
+    def tainted_src(a: str) -> bool:
+        if a == root:
+            return True
+        ent = registry.lookup(a) if registry is not None else None
+        return ent is not None and ent.category == "darklist"
+
     groups: dict[tuple[str, int], tuple[list[Edge], dict[tuple[str, str, str], Edge], list[int]]] = {}
     for inflow in outbound.get(root, []):
-        x = inflow.to_addr
+        x, t, asset = inflow.to_addr, inflow.timestamp, inflow.asset
+        ins = [e for e in inbound.get(x, []) if e.asset == asset and t - W <= e.timestamp <= t + W]
+        total_in = sum((e.value for e in ins), Decimal(0))
+        tainted_in = sum((e.value for e in ins if tainted_src(e.from_addr)), Decimal(0))
         quick = [e for e in outbound.get(x, [])
-                 if inflow.timestamp <= e.timestamp <= inflow.timestamp + RAPID_EXIT_WINDOW_S
+                 if e.asset == asset and t <= e.timestamp <= t + W
                  and e.tx_hash != inflow.tx_hash and e.to_addr != root]  # returns (e.g. swaps) are not exits
-        if not quick:
+        out_v = sum((e.value for e in quick), Decimal(0))
+        if not quick or total_in <= 0:
+            continue
+        if (tainted_in < RAPID_EXIT_MIN_SHARE * total_in or out_v < RAPID_EXIT_MIN_SHARE * inflow.value
+                or out_v > RAPID_EXIT_MAX_RATIO * total_in):
             continue
         key = (x, _node_hop(graph, x, inflow.hop + 1))
         inflows, exits, delays = groups.setdefault(key, ([], {}, []))
         inflows.append(inflow)
         for e in quick:
             exits[(e.tx_hash, e.to_addr, e.asset)] = e
-        delays.append(quick[0].timestamp - inflow.timestamp)
+        delays.append(quick[0].timestamp - t)
     findings: list[Finding] = []
     for (x, hop), (inflows, exits, delays) in sorted(groups.items()):
         delay = min(delays)
@@ -302,6 +379,10 @@ def detect_entity_matches(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
             continue
         ent = registry.lookup(node)
         if ent is None:
+            continue
+        if ent.category not in ENTITY_SEVERITY:  # e.g. dex routers: attribution only, never an exit
+            hits.append({**ent.to_dict(), "hop_depth": _node_hop(graph, node, 0), "first_exit_tx": None,
+                         "first_exit_timestamp": None, "time_from_seed_s": None, "total_in": {}})
             continue
         into = [e for e in edges if e.to_addr == node and e.value > 0
                 and (seed_time is None or e.timestamp >= seed_time)]
@@ -391,14 +472,26 @@ def build_timeline(findings: list[Finding]) -> list[dict[str, Any]]:
     return sorted(events.values(), key=lambda e: (e["timestamp"], e["tx_hash"], e["from"], e["to"]))
 
 
+def _downgrade_hub(f: Finding) -> Finding:
+    """Findings about high-volume infrastructure stay visible as leads but barely move the score."""
+    if f.heuristic_id == "ENTITY_MATCH":
+        return f
+    return Finding(f.heuristic_id, "low", min(f.confidence, HUB_CONFIDENCE),
+                   f.description + " [high-volume address: treated as a hub, low weight]",
+                   f.hop_depth, f.evidence, f.subject, f.continues_beyond_depth)
+
+
 def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None = None,
             max_hops: int | None = None) -> AnalysisReport:
     """Run every detector. ``max_hops`` (the trace depth) lets peeling chains report continuation."""
     root = root.lower()
     edges = edges_of(graph)
-    findings = detect_fan_out(graph, edges)
+    findings = detect_fan_out(graph, edges, registry)
     findings += detect_peeling_chain(graph, edges, max_hops, registry)
-    findings += detect_rapid_exit(graph, edges, root)
+    findings += detect_rapid_exit(graph, edges, root, registry)
+    findings = [_downgrade_hub(f) if f.subject != root and is_hub(graph, f.subject, edges) else f
+                for f in findings]
+    findings = [f for f in findings if f.evidence]  # every finding must cite a transfer
     hits: list[dict[str, Any]] = []
     if registry is not None:
         ent_findings, hits = detect_entity_matches(graph, edges, root, registry)

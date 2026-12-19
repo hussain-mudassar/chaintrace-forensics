@@ -3,7 +3,7 @@ wallet_address,group,risk_score,time_to_first_exit_sec,max_hop_depth,fan_out_cou
 0x51b7f20691fe20da3b7005e772a9b55bb188d631,drainer,0,,1,0,0,0,none,false
 0x68e8d096a9c75dd04005b976359562634d5e3d20,drainer,45,1155,2,1,0,0,mixer,true
 0x88803a885869e34662a649a06aa5de1ed606a92a,drainer,3,,2,0,1,0,none,false
-0xe6f6a9d42de5d1feb6f021518ce484d9366cbce3,drainer,50,636,2,1,0,1,mixer,true
+0xe6f6a9d42de5d1feb6f021518ce484d9366cbce3,drainer,45,636,2,1,0,0,mixer,true
 0x89d761ea27c6dbfa017b95acaca708d65a743471,drainer,12,0,1,0,0,0,cex,false
 0x89dd0aecedb52c7a7396eb8440823664f45a9409,drainer,57,846,2,1,0,1,mixer,true
 0xf53daf06e179506ab6d1b56cfbfb56f26c0b6625,drainer,0,,1,0,0,0,none,false

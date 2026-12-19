@@ -17,6 +17,7 @@ import httpx
 import networkx as nx
 
 from backend.cache import ResponseCache
+from backend.heuristics import HUB_MIN_OUT_TRANSFERS
 
 ETHERSCAN_V2_URL = "https://api.etherscan.io/v2/api"
 DEFAULT_CHAIN_ID = 1
@@ -102,6 +103,7 @@ class Transfer:
     kind: str  # "txlist" | "tokentx"
     is_error: bool
     hop: int  # depth of the address whose history produced this transfer
+    to_contract: bool = False  # a normal tx carrying calldata: the recipient is a contract
 
 
 @dataclass
@@ -114,6 +116,7 @@ class TraceResult:
     truncated: bool = False  # node budget reached before the hop limit
     rows_rejected: int = 0  # upstream rows that failed validation
     hubs: list[str] = field(default_factory=list)  # filled their page cap; not expanded further
+    busy: list[str] = field(default_factory=list)  # >= HUB_MIN_OUT_TRANSFERS sent: hub by rule, not expanded
     skipped: list[str] = field(default_factory=list)  # terminal (e.g. known entity); never fetched
     api_calls: int = 0  # upstream requests made (cache hits excluded)
     time_exhausted: bool = False  # the time budget ran out before the hop limit
@@ -151,6 +154,7 @@ class TraceResult:
             "nodes_expanded": self.nodes_expanded,
             "nodes_not_expanded": len(self.unexpanded) + len(self.hubs) + self.dropped,
             "hub_addresses": list(self.hubs),
+            "busy_addresses": list(self.busy),
             "hubs_not_expanded": len(self.hubs),
             "unexpanded_by_time": len(self.unexpanded),
             "dropped_by_node_budget": self.dropped,
@@ -218,6 +222,9 @@ def _parse_transfer(raw: object, kind: str, hop: int) -> Transfer:
         asset = "ETH"
         contract = None
         is_error = raw.get("isError") == "1"
+    # calldata on a normal transaction means a contract call; only its presence is kept
+    call_input = raw.get("input") if kind == "txlist" else None
+    to_contract = isinstance(call_input, str) and call_input.startswith("0x") and len(call_input) > 2
     from_addr = _addr_field(raw, "from")
     to_addr = _addr_field(raw, "to") or _addr_field(raw, "contractAddress")
     if not from_addr:
@@ -234,6 +241,7 @@ def _parse_transfer(raw: object, kind: str, hop: int) -> Transfer:
         kind=kind,
         is_error=is_error,
         hop=hop,
+        to_contract=to_contract,
     )
 
 
@@ -475,7 +483,7 @@ class EtherscanFetcher:
                     result.graph.add_edge(
                         t.from_addr, t.to_addr, key=f"{t.tx_hash}:{t.kind}:{t.asset}",
                         tx_hash=t.tx_hash, timestamp=t.timestamp, value=str(t.value),
-                        asset=t.asset, hop=hop, is_error=t.is_error,
+                        asset=t.asset, hop=hop, is_error=t.is_error, to_contract=t.to_contract,
                     )
                     if t.from_addr == addr and t.to_addr and not t.is_error and t.value > 0:
                         count[t.to_addr] = count.get(t.to_addr, 0) + 1
@@ -487,6 +495,9 @@ class EtherscanFetcher:
                 elif saturated:
                     result.root_saturated = True
                 if saturated and addr != root:
+                    continue
+                if addr != root and sum(count.values()) >= HUB_MIN_OUT_TRANSFERS:
+                    result.busy.append(addr)  # high-volume sender: a hub by rule, not a trace gap
                     continue
                 share: dict[str, Decimal] = {}
                 for (cp, asset), v in sent.items():
@@ -515,11 +526,13 @@ class EtherscanFetcher:
         result.rows_rejected = self.rows_rejected
         result.api_calls = self.api_calls - calls_before
         result.hubs.sort()
+        result.busy.sort()
         result.skipped.sort()
         result.unexpanded = sorted(set(result.unexpanded))
         result.elapsed_s = time.monotonic() - started
+        hub_set = set(result.hubs) | set(result.busy)
         for node, h in result.hop_of.items():
-            result.graph.add_node(node, hop=h)
+            result.graph.add_node(node, hop=h, hub=node in hub_set)
         return result
 
 

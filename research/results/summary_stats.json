@@ -69,13 +69,13 @@
       "motif_wallet_rate": {
         "Known Entity Hit": 0.6333,
         "Peeling Chain": 0.1667,
-        "Rapid Exit": 0.2,
+        "Rapid Exit": 0.1667,
         "Rapid Fan-Out": 0.3333
       },
       "n": 30,
       "risk_score": {
         "max": 67,
-        "mean": 27.133,
+        "mean": 26.967,
         "median": 20.0,
         "min": 0,
         "n": 30

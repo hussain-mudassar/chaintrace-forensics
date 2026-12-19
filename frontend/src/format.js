@@ -68,7 +68,7 @@ export function boundForDisplay(report) {
       && report.findings.length <= UI_LIMITS.findings && report.timeline.length <= UI_LIMITS.timeline) {
     return report;
   }
-  const roleRank = { seed: 0, mixer: 1, darklist: 1, bridge: 2, cex: 3, flagged: 4, hop: 5 };
+  const roleRank = { seed: 0, mixer: 1, darklist: 1, bridge: 2, cex: 3, flagged: 4, dex: 5, hop: 5 };
   const nodes = [...g.nodes].sort((a, b) => (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9)
     || a.hop - b.hop || (a.id < b.id ? -1 : 1)).slice(0, UI_LIMITS.nodes);
   const keep = new Set(nodes.map((n) => n.id));
@@ -159,7 +159,7 @@ export function aggregateEdges(edges, labelFor) {
   });
 }
 
-const ROLE_ORDER = { seed: 0, mixer: 1, darklist: 1, bridge: 2, cex: 3, flagged: 4, hop: 5 };
+const ROLE_ORDER = { seed: 0, mixer: 1, darklist: 1, bridge: 2, cex: 3, flagged: 4, dex: 5, hop: 5 };
 
 // Left-to-right columns by hop; rows ordered by role then address, centred on each column.
 // A pure sender (no inbound edge, e.g. whoever funded the seed) sits one column left of its

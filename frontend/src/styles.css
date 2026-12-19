@@ -357,7 +357,7 @@ select { background: var(--cream-hi); border: 1px solid var(--line-strong); padd
 .swatch { display: inline-block; width: 9px; height: 9px; border: 2px solid; margin-right: 5px; vertical-align: -1px; }
 .role-seed { border-color: #111111; background: #111111; } .role-hop { border-color: #8c8478; }
 .role-flagged { border-color: #b7791f; } .role-mixer, .role-darklist { border-color: #b42318; }
-.role-bridge { border-color: #1d5fa8; } .role-cex { border-color: #7a6a00; }
+.role-bridge { border-color: #1d5fa8; } .role-cex { border-color: #7a6a00; } .role-dex { border-color: #4f6b57; }
 .graph-controls { position: absolute; right: 12px; top: 12px; }
 
 /* inspector */

@@ -13,6 +13,7 @@ const ROLE_COLORS = {
   darklist: "#B42318",
   bridge: "#1D5FA8",
   cex: "#7A6A00",
+  dex: "#4F6B57",
 };
 
 export const LEGEND = [
@@ -22,6 +23,7 @@ export const LEGEND = [
   ["mixer", "Mixer / darklist"],
   ["bridge", "Bridge"],
   ["cex", "CEX"],
+  ["dex", "DEX router (attribution only)"],
 ];
 
 const STYLE = [
@@ -46,6 +48,7 @@ const STYLE = [
   { selector: "node[role = 'flagged']", style: { "background-color": "#F6E7C8", shape: "diamond", width: 32, height: 32 } },
   { selector: "node[role = 'mixer'], node[role = 'darklist']", style: { "background-color": "#F7DCD7", shape: "octagon", width: 34, height: 34 } },
   { selector: "node[role = 'bridge']", style: { "background-color": "#DCE7F3", shape: "round-rectangle", width: 34, height: 26 } },
+  { selector: "node[role = 'dex']", style: { "background-color": "#E3ECE5", shape: "round-hexagon", width: 28, height: 28 } },
   { selector: "node[role = 'cex']", style: { "background-color": "#EFE9C9", shape: "rectangle", width: 30, height: 30 } },
   {
     selector: "edge",

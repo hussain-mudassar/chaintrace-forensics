@@ -172,7 +172,7 @@
     {
       "confidence": 0.63,
       "continues_beyond_depth": false,
-      "description": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2 split 5.92 ETH, 12500 USDT to 5 distinct addresses within 325s",
+      "description": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2 split 5.92 ETH, 12500 USDT to 5 distinct addresses within 325s (sender's usual: 1 recipient(s) per 15 min)",
       "evidence": [
         {
           "asset": "ETH",
