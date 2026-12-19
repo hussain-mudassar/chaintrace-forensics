@@ -15,9 +15,9 @@ const SEED = [
 ];
 
 const TRACE = [
-  ["Hops", "1 or 2. Breadth-first from the seed; the final hop's outflows stay in the graph so exits into mixers or bridges still match."],
+  ["Hops", "1–2 on the hosted app, up to 4 with the CLI or a local API. Breadth-first from the seed; addresses at the last hop are leaves, so every node is at most that many transfers away. 2 hops fits the serverless time limit; deeper traces run locally. A peeling chain still peeling at the last hop is flagged \"continues beyond traced depth\"."],
   ["Fan-out", "Up to 25 counterparties from the seed and 10 from each hop-1 address, ranked by share of outflow, then transfer count."],
-  ["Budgets", "Pages per endpoint by hop: 5 / 2 / 1 (1,000 rows each). Hubs that fill their page cap and known entities are not expanded. 150-node cap, 120 s time limit."],
+  ["Budgets", "Pages per endpoint by hop: 5 / 2 / 1 (1,000 rows each). Hubs that fill their page cap and known entities are not expanded. 150-node cap and a 35 s time budget: when it runs out the trace returns what it has, marked partial."],
   ["Cache", "Every Etherscan V2 response (txlist, tokentx) lands in a local SQLite cache keyed by endpoint, address and page; cache hits make no API call and errors are never cached."],
 ];
 

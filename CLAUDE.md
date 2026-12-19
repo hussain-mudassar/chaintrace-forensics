@@ -38,7 +38,9 @@ SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
   The key comes from `ETHERSCAN_API_KEY` in `.env`; never commit `.env` or hardcode keys.
 - Every response goes through the SQLite cache (`data/cache.db`); error responses are never cached.
 - At most 4 req/s (RateLimiter), with exponential back-off on 429/5xx/"rate limit" replies.
-- Trace: hops 1..2 (default 2; `MAX_HOPS`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
+- Trace: hops 1..4 (`MAX_HOPS`=4 for CLI/local API; `HOSTED_MAX_HOPS`=2 when `VERCEL` is set; default 2).
+  Total time budget `CHAINTRACE_TIME_BUDGET_S` (35 s): on expiry the trace returns partial results with
+  `partial`, `stop_reason` (time_budget|node_budget|page_budget) and expanded/not-expanded counts (`TraceResult.meta()`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
   (5/2/1), fan-out by hop `FANOUT_BY_HOP` (25/10) ranked by share of outflow then count; hop≥1
   fetched from their entry `startblock` (cache key `chain:action@block`); page-cap-filling hubs are
   not expanded; API passes `is_terminal` (registry entities are never fetched). Addresses at
@@ -55,7 +57,8 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 (tx_hash, timestamp, from, to, value, asset, hop, role) and `subject`.
 - FANOUT: ≥4 distinct recipients from one sender within 900 s; high if ≥8 recipients.
 - PEELING_CHAIN: ≥2 consecutive steps that each forward 80–98% of inflow to a *fresh* address,
-  with a peel to someone else; high if ≥3 steps.
+  with a peel to someone else; high if ≥3 steps. If the last forward lands on an unexpanded boundary
+  leaf, `continues_beyond_depth` is set; a single such step is reported at low severity.
 - RAPID_EXIT: a recipient of seed funds sends out within 600 s; one finding per (address, hop);
   transfers back to the seed (swaps) don't count; high if ≤120 s.
 - ENTITY_MATCH: traced address in the registry; severity darklist/mixer=critical, bridge=high,
@@ -69,7 +72,8 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 
 ## API (backend/api.py) — `uvicorn backend.api:app --port 8000`
 - `POST /api/trace` `{"address","hops"}` → case report; `GET /api/samples`, `GET /api/samples/{id}`,
-  `GET /api/health`. 503 without a key, 502 generic upstream error, 504 timeout, 429 limits.
+  `GET /api/health` (incl. `max_hops`). 503 without a key, 502 generic upstream error, 429 limits; a slow trace
+  returns 200 with `partial: true` (504 only as a backstop at the hard timeout).
 - Samples are served by an allowlist lookup (`^[a-z0-9_]{1,64}$`, glob stems, no symlinks).
 - Case meta includes `truncated` and `rows_rejected`. `/api/trace` returns `compact_case()` output:
   ≤80 nodes, ≤160 edges, ≤50 findings, ≤100 timeline events, dust assets hidden from the summary;
@@ -83,7 +87,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   `#D9541E` for CTAs, highlights and accents only. Severity/role colours (crit `#B42318`, high `#B45309`,
   med `#7A6A00`, bridge `#1D5FA8`) stay distinct from the orange. Bold grotesk + italic serif accent,
   monospace for hashes. No inline styles in components.
-- Top bar: address, hops 1–2, Run Trace, 3 sample buttons, METHODOLOGY (no export buttons in the UI;
+- Top bar: address, hops 1..max_hops from `/api/health`, Run Trace, sample buttons (SYNTH / REAL tags), METHODOLOGY (no export buttons in the UI;
   `exportReport.js` stays for the sanitization tests). Graph on the left
   (breadthfirst from the seed); right panel has the risk gauge, findings, entities and timeline.
 - Dev server proxies `/api` to :8000; on Vercel the API is same-origin (`VITE_API_BASE` unset). Samples are bundled from
@@ -102,7 +106,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 
 ## Security invariants (SECURITY_AUDIT.md) — keep these when changing code
 - Validate addresses with `^0x[0-9a-fA-F]{40}$` (`fetcher.is_address`, use `fullmatch`) at every
-  entry point (API, CLI, fetcher). Hops stay 1..2 (strict int); the request schema forbids extra fields.
+  entry point (API, CLI, fetcher). Hops are a strict int, 1..`max_hops` of the app (2 on Vercel, 4 locally); the request schema forbids extra fields.
 - Tokens are keyed `SYMBOL:contract` (full address), never by symbol alone, so spoofed "ETH" or
   "USDT" tokens can't merge with real ones. Symbols and labels are sanitized and length-capped.
 - Never put request URLs or API keys in errors, logs or reports: use `fetcher.redact()`.

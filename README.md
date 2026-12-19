@@ -50,7 +50,7 @@ flowchart LR
 | Detected | 13 / 30 (43.3%) | 2 / 30 (6.7%) |
 | Mean risk score | 31.3 | 5.5 |
 | Median time to first mixer / bridge / CEX | 14.1 min | ≈ 19 days |
-| Peeling chain · Rapid exit fired | 0% · 20.0% | 0% · 0% |
+| Peeling chain · Rapid exit fired | 16.7% · 20.0% | 0% · 0% |
 | **Precision / Recall / F1** | **0.867 / 0.433 / 0.578** | |
 
 **Why the 17 synthetic drainers were missed** (`misses_by_reason` in `research/results/summary_stats.json`):
@@ -82,8 +82,10 @@ live numbers yet.
 - **Darklist labels are noisy.** MEW and forta entries are community- and Etherscan-sourced phishing/scam tags, not
   verified drainer attributions; some are stale, mislabelled or collector addresses with no outflow. A live run inherits
   that noise in its positives.
-- **Only 2 hops are traced on the hosted app.** Exits deeper than two transfers from the seed (long peel chains, mules
-  that move later) are not attributed; 5 of the 17 synthetic misses are exactly this. Deeper traces need the CLI or a local API.
+- **Only 2 hops are traced on the hosted app.** 2 hops fits the serverless time limit; the CLI and a local API go up to
+  4 hops under the same time and node budgets. Exits deeper than the traced depth (long peel chains, mules that move
+  later) are not attributed; 5 of the 17 synthetic misses are exactly this, and peeling chains still peeling at the last
+  hop are flagged "continues beyond traced depth" (low severity) rather than silently dropped.
 - **Exit weights are hand-set**, CEX deposit attribution needs curated labels, and only Ethereum mainnet is covered.
 
 ## Quickstart
@@ -95,7 +97,7 @@ python scripts/fetch_datasets.py   # optional: public darklists into data/entiti
 ```
 
 ```bash
-python -m backend.cli trace 0xYourSeedAddress --hops 2 --out report.json
+python -m backend.cli trace 0xYourSeedAddress --hops 2 --out report.json   # --hops up to 4 locally
 ```
 
 ```bash

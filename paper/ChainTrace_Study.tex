@@ -207,7 +207,7 @@ Wallets reaching an exit & 15 (50.0\%) & 9 (30.0\%)\\
 Median time to first exit & 14.1 min & 27{,}205 min\\
 Mean / max hop depth & 1.60 / 2 & 1.00 / 1\\
 Rapid fan-out & 33.3\% & 6.7\%\\
-Peeling chain & 0.0\% & 0.0\%\\
+Peeling chain & 16.7\% & 0.0\%\\
 Rapid exit & 20.0\% & 0.0\%\\
 Known-entity hit & 63.3\% & 30.0\%\\
 \midrule
@@ -248,14 +248,17 @@ bridge beyond hop~2 and are therefore not attributed.
 \subsection{Heuristic firing and failure analysis}
 Fig.~\ref{fig:motif} compares how often each heuristic fires. Known-entity matches are the most
 frequent signal in both cohorts (63.3\% vs.\ 30.0\%), so an entity hit alone separates the
-cohorts poorly. The structural heuristics are more specific: rapid exits never fire on controls, fan-out fires on
-6.7\% of controls (the payroll batches), and peeling chains fire on no wallet at all at $H=2$,
-because a chain needs two expanded peel steps and the generator's first sweep forwards 99\%. The 17
+cohorts poorly. The structural heuristics are more specific: rapid exits and peeling chains never fire on controls,
+and fan-out fires on 6.7\% of controls (the payroll batches). At $H=2$ a peel-to-bridge drainer
+shows only one peel step (its first sweep forwards 99\%, above the 98\% bound), so the detector
+reports it at low severity as a chain that \emph{continues beyond the traced depth}: a lead for the
+analyst that does not cross the threshold alone. The 17
 false negatives fall into four groups (Table~\ref{tab:misses}). (i) Six CEX-exit drainers: a CEX hit alone scores
 $\mathrm{round}(12\times0.99)=12$, and adding a medium rapid exit only lifts the score to 21, so
 the medium CEX weight under-rates a common cash-out path. (ii) All five slow, evasive drainers,
 which wait days and move funds to fresh wallets, trigger no heuristic at all. (iii) All five
-peel-to-bridge drainers: only one peel step and no bridge fall inside two hops. (iv) One split-to-mixer drainer fans out to mules that never deposit into a
+peel-to-bridge drainers: only one peel step and no bridge fall inside two hops; each is flagged as
+continuing beyond the traced depth. (iv) One split-to-mixer drainer fans out to mules that never deposit into a
 mixer, leaving a single medium fan-out finding (score 7).
 
 \begin{table}[t]
@@ -298,7 +301,7 @@ and Hop bridges only; real CEX deposit attribution needs exchange-clustering
 heuristics or curated labels.
 \textbf{Trace horizon.} Live traces stop at two hops, with 25/10 counterparties per hop and fixed
 page budgets, trading completeness for latency and API budget; exits deeper than the horizon, as in
-the missed peel-to-bridge case above, are not attributed. The CLI and a local API can trace deeper;
+the missed peel-to-bridge case above, are not attributed. The CLI and a local API trace up to four hops under the same budgets;
 adaptive expansion along value-weighted edges would reach deeper exits without a uniform extra hop.
 \textbf{Scoring.} The weights are hand-set. Calibrating them on labelled data, adding a temporal
 dormancy heuristic for slow drainers, and treating approvals (\texttt{Approval} events) as

@@ -139,9 +139,12 @@ async def test_multi_hop_traversal(cache: ResponseCache) -> None:
 
 async def test_hops_bounds(cache: ResponseCache) -> None:
     async with make_fetcher(MockEtherscan(), cache) as f:
-        for bad in (0, 3, 4):
+        for bad in (0, 5, 6, True):
             with pytest.raises(ValueError):
                 await f.trace(VICTIM, max_hops=bad)
+        deep = await f.trace(VICTIM, max_hops=4)
+    assert max(deep.hop_of.values()) <= 4
+    async with make_fetcher(MockEtherscan(), cache) as f:
         r = await f.trace(VICTIM, max_hops=2)
     assert r.max_hops == 2 and max(r.hop_of.values()) <= 2
 

@@ -34,7 +34,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
-from backend.fetcher import ADDRESS_RE, EtherscanError, EtherscanFetcher, default_time_budget, redact
+from backend.fetcher import (ADDRESS_RE, HOSTED_MAX_HOPS, MAX_HOPS, EtherscanError, EtherscanFetcher,
+                             default_time_budget, redact)
 from backend.report import build_case, compact_case
 
 log = logging.getLogger("chaintrace.api")
@@ -61,7 +62,7 @@ class TraceRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     address: str = Field(max_length=42)
-    hops: int = Field(default=2, ge=1, le=2, strict=True)
+    hops: int = Field(default=2, ge=1, le=MAX_HOPS, strict=True)  # per-app limit checked in /api/trace
 
     @field_validator("address")
     @classmethod
@@ -120,6 +121,7 @@ def create_app(
     trace_timeout_s: float = TRACE_TIMEOUT_S,
     enable_docs: bool | None = None,
     time_budget_s: float | None = None,
+    max_hops: int | None = None,
 ) -> FastAPI:
     if enable_docs is None:
         enable_docs = os.getenv("CHAINTRACE_ENABLE_DOCS") == "1"
@@ -135,6 +137,11 @@ def create_app(
         max_age=600,
     )
     registry = load_default_registry(entity_dir)
+    # 2 hops on serverless (Vercel sets VERCEL) to fit the function time limit; up to 4 locally.
+    if max_hops is None:
+        max_hops = HOSTED_MAX_HOPS if os.getenv("VERCEL") else MAX_HOPS
+    if not 1 <= max_hops <= MAX_HOPS:
+        raise ValueError(f"max_hops must be between 1 and {MAX_HOPS}")
     # The fetcher's own budget must end well before the hard timeout, so a slow
     # trace comes back as a 200 with partial data instead of a 504.
     budget = time_budget_s if time_budget_s is not None else default_time_budget()
@@ -166,7 +173,7 @@ def create_app(
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        return {"status": "ok", "entities": len(registry)}
+        return {"status": "ok", "entities": len(registry), "max_hops": max_hops}
 
     @app.get("/api/samples")
     def list_samples() -> list[dict[str, Any]]:
@@ -193,6 +200,9 @@ def create_app(
         key = api_key if api_key is not None else os.getenv("ETHERSCAN_API_KEY", "")
         if not key and transport is None:
             raise HTTPException(status_code=503, detail="tracing is not configured on this server")
+        if req.hops > max_hops:
+            raise HTTPException(status_code=422, detail=f"hops must be between 1 and {max_hops} on this server; "
+                                                        "run the CLI or a local API for deeper traces")
         client = request.client.host if request.client else "unknown"
         if not limiter.allow(client):
             raise HTTPException(status_code=429, detail="rate limit exceeded; try again later")

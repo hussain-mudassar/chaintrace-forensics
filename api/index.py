@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from backend.api import TRACE_TIMEOUT_S, create_app  # noqa: E402
+from backend.fetcher import HOSTED_MAX_HOPS, MAX_HOPS  # noqa: E402
 from backend.cache import FALLBACK_CACHE_PATH  # noqa: E402
 
 # The deployment bundle is read-only; only the temp dir is writable.
@@ -29,4 +30,6 @@ app = create_app(
     entity_dir=ROOT / "data" / "entities",
     samples_dir=ROOT / "data" / "samples",
     trace_timeout_s=_timeout,
+    # Serverless keeps 2 hops so a trace fits the 60 s function limit; deeper traces run locally.
+    max_hops=HOSTED_MAX_HOPS if _on_vercel else MAX_HOPS,
 )

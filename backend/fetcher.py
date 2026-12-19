@@ -57,7 +57,8 @@ class EtherscanError(RuntimeError):
     """Raised when Etherscan returns a non-recoverable error."""
 
 
-MAX_HOPS = 2  # live traces support 1 or 2 hops
+MAX_HOPS = 4  # hard ceiling for any trace (CLI and local API); same node/time budgets apply
+HOSTED_MAX_HOPS = 2  # serverless deployments (Vercel) stay at 2 hops to fit the function time limit
 
 # Live fetch budget, indexed by hop depth (the last entry applies to deeper hops).
 # Each page is up to 1,000 rows per endpoint (txlist, tokentx).
@@ -390,7 +391,7 @@ class EtherscanFetcher:
                     max_nodes: int = DEFAULT_MAX_NODES,
                     is_terminal: Callable[[str], bool] | None = None,
                     time_budget_s: float | None = None) -> TraceResult:
-        """Breadth-first outflow trace from ``root`` (1 or 2 hops).
+        """Breadth-first outflow trace from ``root`` (1 to ``MAX_HOPS`` hops).
 
         Hop 0 is the root's own history; addresses receiving funds from a hop-N
         address become hop N+1. Addresses below ``max_hops`` are fetched and
@@ -415,7 +416,7 @@ class EtherscanFetcher:
         rather than an error.
         """
         if isinstance(max_hops, bool) or not isinstance(max_hops, int) or not 1 <= max_hops <= MAX_HOPS:
-            raise ValueError(f"max_hops must be 1 or {MAX_HOPS}")
+            raise ValueError(f"max_hops must be between 1 and {MAX_HOPS}")
         if not is_address(root):
             raise ValueError("root must match ^0x[0-9a-fA-F]{40}$")
         if max_nodes < 1 or (max_fanout is not None and max_fanout < 1):

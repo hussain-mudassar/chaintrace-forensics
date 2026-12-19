@@ -38,6 +38,7 @@
   "findings": [
     {
       "confidence": 0.99,
+      "continues_beyond_depth": false,
       "description": "Funds reached mixer 'Tornado Cash: 0.1 ETH pool' (0x12d66f87a04a9e220743712ce6d9bb1b5616b8fc) at hop 2, 420s after first seed outflow",
       "evidence": [
         {
@@ -58,6 +59,7 @@
     },
     {
       "confidence": 0.99,
+      "continues_beyond_depth": false,
       "description": "Funds reached mixer 'Tornado Cash: 1 ETH pool' (0x47ce0c6ed5b0ce3d3a51fdb1c52dc66a7c3c2936) at hop 2, 300s after first seed outflow",
       "evidence": [
         {
@@ -78,6 +80,7 @@
     },
     {
       "confidence": 0.9,
+      "continues_beyond_depth": false,
       "description": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2 received 6.1 ETH, 12500 USDT from seed and moved funds out 71s later (6 transfer(s) within 600s)",
       "evidence": [
         {
@@ -168,6 +171,7 @@
     },
     {
       "confidence": 0.63,
+      "continues_beyond_depth": false,
       "description": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2 split 5.92 ETH, 12500 USDT to 5 distinct addresses within 325s",
       "evidence": [
         {

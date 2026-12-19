@@ -56,3 +56,15 @@ export async function loadSample(id) {
     return { data: bundled.data, source: "bundled" };
   }
 }
+
+// The server's hop limit: 2 on the hosted (serverless) app, up to 4 on a local API.
+// Falls back to 2 when the API is unreachable, which is what the hosted app allows.
+export async function fetchMaxHops() {
+  try {
+    const body = await request("/api/health");
+    const n = Number(body.max_hops);
+    return Number.isInteger(n) && n >= 1 && n <= 4 ? n : 2;
+  } catch {
+    return 2;
+  }
+}

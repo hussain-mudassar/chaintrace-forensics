@@ -212,3 +212,30 @@ def test_seed_entity_attributed() -> None:
     assert prof["entity"]["label"] == "Fake Phishing Collector"
     assert prof["indicators"][0]["id"] == "SEED_ENTITY_MATCH"
     assert prof["indicators"][0]["severity"] == "critical"
+
+
+def test_peeling_chain_continues_beyond_depth() -> None:
+    from backend.entities import EntityRegistry
+    from backend.heuristics import detect_peeling_chain, edges_of
+    from backend.synthetic import addr, build_graph
+
+    v, p1, p2, p3 = (addr(f"pc-{n}") for n in ("v", "p1", "p2", "p3"))
+    tx = [("in", 0, addr("pc-funder"), v, "100", "ETH"),
+          ("f0", 100, v, p1, "90", "ETH"), ("s0", 110, v, addr("pc-s0"), "9", "ETH"),
+          ("f1", 200, p1, p2, "81", "ETH"), ("s1", 210, p1, addr("pc-s1"), "8", "ETH"),
+          ("f2", 300, p2, p3, "72", "ETH"), ("s2", 310, p2, addr("pc-s2"), "8", "ETH")]
+    reg = EntityRegistry()
+    # at 2 hops: steps v and p1 are visible, p1 forwards to p2, an unexpanded hop-2 leaf
+    g2 = build_graph(v, tx, 2)
+    f2 = detect_peeling_chain(g2, edges_of(g2), 2, reg)
+    assert len(f2) == 1 and f2[0].continues_beyond_depth and "continues beyond traced depth" in f2[0].description
+    # at 4 hops the whole chain (3 steps) is visible and ends inside the trace
+    g4 = build_graph(v, tx, 4)
+    f4 = detect_peeling_chain(g4, edges_of(g4), 4, reg)
+    assert len(f4) == 1 and not f4[0].continues_beyond_depth and f4[0].severity == "high"
+    # at 1 hop only v's step is visible: a low-severity lead, not a confirmed chain
+    g1 = build_graph(v, tx, 1)
+    f1 = detect_peeling_chain(g1, edges_of(g1), 1, reg)
+    assert len(f1) == 1 and f1[0].severity == "low" and f1[0].continues_beyond_depth
+    # without depth information nothing changes: one step is not a chain
+    assert detect_peeling_chain(g1, edges_of(g1)) == []

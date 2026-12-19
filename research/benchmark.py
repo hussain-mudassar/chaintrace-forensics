@@ -380,7 +380,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--live", action="store_true", help="trace real addresses via Etherscan V2")
     parser.add_argument("--controls", type=Path, default=Path("research/control_addresses.txt"),
                         help="(live) file of control addresses, one per line (see research/CONTROLS.md)")
-    parser.add_argument("--hops", type=int, default=2, choices=[1, 2], help="(live) trace depth")
+    parser.add_argument("--hops", type=int, default=2, choices=[1, 2, 3, 4], help="(live) trace depth")
     parser.add_argument("--n", type=int, default=N_PER_GROUP, help="wallets per group")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="(synthetic) generator seed")
     parser.add_argument("--out", type=Path, default=RESULTS_DIR)

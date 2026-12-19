@@ -72,7 +72,7 @@ def test_trace_mocked(client: TestClient, mock: MockEtherscan) -> None:
     assert len(mock.calls) == calls  # second request served from the SQLite cache
 
 
-@pytest.mark.parametrize("body", [{"address": "0x123", "hops": 2}, {"address": VICTIM, "hops": 4}])
+@pytest.mark.parametrize("body", [{"address": "0x123", "hops": 2}, {"address": VICTIM, "hops": 5}])
 def test_trace_validation(client: TestClient, body: dict) -> None:
     assert client.post("/api/trace", json=body).status_code == 422
 

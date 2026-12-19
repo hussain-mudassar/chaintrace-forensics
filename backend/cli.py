@@ -11,7 +11,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import TextIO
+from typing import Callable, TextIO
 
 import httpx
 
@@ -93,13 +93,14 @@ async def run_trace(
     api_key: str | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
     rate_per_sec: float = 4.0,
+    is_terminal: Callable[[str], bool] | None = None,
 ) -> TraceResult:
     cache = ResponseCache(cache_path)
     try:
         async with EtherscanFetcher(
             api_key=api_key, cache=cache, transport=transport, rate_per_sec=rate_per_sec
         ) as f:
-            return await f.trace(address, max_hops=hops)
+            return await f.trace(address, max_hops=hops, is_terminal=is_terminal)
     finally:
         cache.close()
 
@@ -121,7 +122,8 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     sub = parser.add_subparsers(dest="command", required=True)
     t = sub.add_parser("trace", help="Trace fund flow from an address")
     t.add_argument("address", type=_address_arg)
-    t.add_argument("--hops", type=int, default=2, choices=[1, 2])
+    t.add_argument("--hops", type=int, default=2, choices=[1, 2, 3, 4],
+                   help="trace depth (default 2; up to 4 locally, same time and node budgets)")
     t.add_argument("--cache", default=str(DEFAULT_CACHE_PATH))
     t.add_argument("--entities", default=str(DEFAULT_ENTITY_DIR), help="entity label directory")
     t.add_argument("--out", default=None, help="write full JSON forensic case report here")
@@ -130,9 +132,10 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     api_key = os.getenv("ETHERSCAN_API_KEY", "")
     if not api_key and transport is None:
         print("warning: ETHERSCAN_API_KEY not set; only cached data will succeed", file=sys.stderr)
-    result = asyncio.run(run_trace(args.address, args.hops, args.cache, api_key, transport))
     registry = load_default_registry(args.entities)
-    report = analyze(result.graph, result.root, registry)
+    result = asyncio.run(run_trace(args.address, args.hops, args.cache, api_key, transport,
+                                   is_terminal=lambda a: registry.lookup(a) is not None))
+    report = analyze(result.graph, result.root, registry, result.max_hops)
     print(render_summary(result), file=out)
     print(render_analysis(report), file=out)
     if args.out:

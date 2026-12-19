@@ -606,3 +606,8 @@ select { background: var(--cream-hi); border: 1px solid var(--line-strong); padd
 .bar-fill { fill: currentColor; }
 .hbar { display: grid; gap: 4px; }
 .hbar-f { color: var(--orange); }
+
+/* hop selector: up to 4 positions; trade-off note under the hero form */
+.hop-seg.at-3 .hop-pill { transform: translateX(76px); }
+.hop-seg.at-4 .hop-pill { transform: translateX(114px); }
+.hop-note { margin: 8px 0 0; font-size: 12px; color: var(--ink-soft); max-width: 560px; }

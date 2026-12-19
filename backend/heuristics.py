@@ -52,6 +52,7 @@ class Finding:
     hop_depth: int
     evidence: list[dict[str, Any]] = field(default_factory=list)
     subject: str = ""
+    continues_beyond_depth: bool = False  # PEELING_CHAIN: last forward lands on an unexpanded boundary address
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -143,7 +144,23 @@ def _peel_step(node: str, edges: list[Edge], inbound: dict[str, list[Edge]],
     return None
 
 
-def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Finding]:
+def _at_boundary(graph: nx.MultiDiGraph, node: str, max_hops: int | None,
+                 registry: EntityRegistry | None) -> bool:
+    """``node`` sits at the traced depth limit (a leaf whose history was never fetched)."""
+    if max_hops is None or node not in graph or graph.nodes[node].get("hop") is None:
+        return False
+    if registry is not None and registry.lookup(node) is not None:
+        return False  # a known exit ends the chain; nothing continues
+    return int(graph.nodes[node]["hop"]) >= max_hops
+
+
+def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge], max_hops: int | None = None,
+                         registry: EntityRegistry | None = None) -> list[Finding]:
+    """Chains of >= 2 peel steps; a chain still peeling at the depth limit is flagged as continuing.
+
+    A single peel step whose forward lands on a boundary leaf is reported at low
+    severity: the chain may continue, but only one step is visible at this depth.
+    """
     inbound: dict[str, list[Edge]] = defaultdict(list)
     outbound: dict[str, list[Edge]] = defaultdict(list)
     first_seen: dict[str, int] = {}
@@ -163,7 +180,9 @@ def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Find
         while node in steps and node not in chain:
             chain.append(node)
             node = steps[node][0].to_addr
-        if len(chain) < PEEL_MIN_STEPS:
+        end = steps[chain[-1]][0].to_addr
+        continues = _at_boundary(graph, end, max_hops, registry)
+        if len(chain) < PEEL_MIN_STEPS and not continues:
             continue
         evidence: list[dict[str, Any]] = []
         peeled = Decimal(0)
@@ -177,13 +196,18 @@ def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Find
             evidence += [p.evidence("peel") for p in peels]
             peeled += sum((p.value for p in peels), Decimal(0))
         asset = steps[head][0].asset
-        path = " -> ".join(chain + [steps[chain[-1]][0].to_addr])
+        path = " -> ".join(chain + [end])
+        tail = (f"; chain continues beyond traced depth (last forward reaches an unexpanded hop-{max_hops} "
+                f"address)" if continues else "")
+        if len(chain) >= PEEL_MIN_STEPS:
+            sev, conf = ("high" if len(chain) >= 3 else "medium"), round(min(0.95, 0.6 + 0.1 * len(chain)), 2)
+        else:  # one visible step at the depth limit: a lead, not a confirmed chain
+            sev, conf = "low", 0.5
         findings.append(Finding(
-            "PEELING_CHAIN", "high" if len(chain) >= 3 else "medium",
-            round(min(0.95, 0.6 + 0.1 * len(chain)), 2),
+            "PEELING_CHAIN", sev, conf,
             f"{len(chain)}-step peeling chain in {asset} ({', '.join(ratios)} forwarded; "
-            f"{peeled} {asset} peeled off): {path}",
-            _node_hop(graph, head, steps[head][0].hop), evidence, head))
+            f"{peeled} {asset} peeled off): {path}{tail}",
+            _node_hop(graph, head, steps[head][0].hop), evidence, head, continues))
     return findings
 
 
@@ -326,11 +350,13 @@ def build_timeline(findings: list[Finding]) -> list[dict[str, Any]]:
     return sorted(events.values(), key=lambda e: (e["timestamp"], e["tx_hash"], e["from"], e["to"]))
 
 
-def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None = None) -> AnalysisReport:
+def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None = None,
+            max_hops: int | None = None) -> AnalysisReport:
+    """Run every detector. ``max_hops`` (the trace depth) lets peeling chains report continuation."""
     root = root.lower()
     edges = edges_of(graph)
     findings = detect_fan_out(graph, edges)
-    findings += detect_peeling_chain(graph, edges)
+    findings += detect_peeling_chain(graph, edges, max_hops, registry)
     findings += detect_rapid_exit(graph, edges, root)
     hits: list[dict[str, Any]] = []
     if registry is not None:

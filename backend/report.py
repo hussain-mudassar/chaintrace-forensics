@@ -74,7 +74,7 @@ def build_case(graph: nx.MultiDiGraph, root: str, max_hops: int,
                analysis: AnalysisReport | None = None) -> dict[str, Any]:
     root = root.lower()
     if analysis is None:
-        analysis = analyze(graph, root, registry)
+        analysis = analyze(graph, root, registry, max_hops)
     return {
         "report_version": REPORT_VERSION,
         "case": {"tool": "ChainTrace", "root": root, "max_hops": max_hops, **(meta or {})},

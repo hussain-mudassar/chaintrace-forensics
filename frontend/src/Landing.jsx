@@ -3,6 +3,7 @@ import FlowCanvas from "./FlowCanvas.jsx";
 import { BUNDLED_SAMPLES } from "./api.js";
 import { useReveal, useTilt } from "./motion.js";
 import { SYNTH, fmt2, dot2, LIVE, liveLine } from "./stats.js";
+import { HOP_TRADEOFF } from "./format.js";
 
 const STACK = ["Etherscan V2", "Cytoscape.js", "FastAPI", "SQLite Cache", "MEW / Forta Darklists", "OWASP Top 10 Audit"];
 
@@ -49,7 +50,8 @@ const CASE1_STEPS = [
   ["Entity match", "Tornado Cash 1 ETH pool", "+31 m"],
 ];
 
-export default function Landing({ address, setAddress, hops, setHops, onTrace, onSample, busy, status, onResume }) {
+export default function Landing({ address, setAddress, hops, setHops, onTrace, onSample, busy, status, onResume,
+                                 hopChoices = [1, 2] }) {
   const root = useRef(null);
   const frame = useRef(null);
   const bench = useRef(null);
@@ -83,9 +85,9 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
               autoComplete="off"
               aria-label="Wallet address"
             />
-            <div className={`hop-seg at-${hops}`} role="radiogroup" aria-label="Hops">
+            <div className={`hop-seg at-${hops}`} role="radiogroup" aria-label="Hops" title={HOP_TRADEOFF}>
               <span className="hop-pill" aria-hidden="true" />
-              {[1, 2].map((h) => (
+              {hopChoices.map((h) => (
                 <button type="button" key={h} role="radio" aria-checked={hops === h}
                         className={hops === h ? "on" : ""} onClick={() => setHops(h)}>
                   {h}
@@ -95,6 +97,7 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
             </div>
             <button className={`cta${busy ? " is-busy" : ""}`} type="submit" disabled={busy}>{busy ? <><span className="spinner" aria-hidden="true" />Tracing…</> : <>Run trace <span className="arrow">→</span></>}</button>
           </form>
+          <p className="hop-note">{HOP_TRADEOFF}</p>
           {status.kind !== "idle" && (
             <div className={`hero-status ${status.kind}`} role="status"><span className="dot" /> {status.text}</div>
           )}
