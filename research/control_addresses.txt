@@ -1,0 +1,3 @@
+# Control addresses for `python -m research.benchmark --live`, one per line (# starts a comment).
+# Selection criteria are in research/CONTROLS.md. This file ships EMPTY on purpose: ChainTrace
+# does not invent "ordinary" wallets. Add addresses that meet the criteria, then run the benchmark.

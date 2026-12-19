@@ -37,11 +37,13 @@ flowchart LR
     R --> B[research/benchmark.py] --> FIG[generate_figures.py<br/>paper/figures]
 ```
 
-## Key findings (synthetic benchmark)
+## Key findings
 
-> These numbers come from `python -m research.benchmark --synthetic`: 60 generated wallets (30 drainer, 30 control) whose
-> behaviour follows an **assumed** model, analysed by the unmodified engine. They characterise the implementation,
-> not real-world detection rates. A `--live` mode runs the same pipeline on real darklisted addresses.
+### Synthetic benchmark (assumed behaviour model)
+
+> From `python -m research.benchmark --synthetic`: 60 generated wallets (30 drainer, 30 control) whose behaviour
+> follows an **assumed** model, analysed by the unmodified engine at the same 2-hop depth as live traces. They
+> characterise the implementation, not real-world detection rates.
 
 | Metric (risk ≥ 25 = detected) | Drainer | Control |
 |---|---:|---:|
@@ -51,11 +53,38 @@ flowchart LR
 | Peeling chain · Rapid exit fired | 0% · 20.0% | 0% · 0% |
 | **Precision / Recall / F1** | **0.867 / 0.433 / 0.578** | |
 
-The benchmark uses the same 2-hop horizon as live traces. The misses are informative: CEX-only exits score below the
-threshold (medium weight), slow drainers that wait days trigger no heuristic, and peel chains whose bridge is beyond hop 2
-are not attributed. Both are discussed as future work in the report.
+**Why the 17 synthetic drainers were missed** (`misses_by_reason` in `research/results/summary_stats.json`):
+
+| Reason | Misses |
+|---|---:|
+| CEX-only exit (medium weight stays below the threshold) | 6 |
+| Slow drainer (waits days; no heuristic fires) | 5 |
+| Exit beyond traced depth (bridge past hop 2) | 5 |
+| Mules reach no mixer within traced depth | 1 |
+
+Both false positives are controls that used a bridge (`defi_bridge`), which alone lands exactly on the threshold.
 
 ![Heuristic firing rate and detection metrics](paper/figures/fig3_motif_detection.png)
+
+### Live benchmark (real addresses)
+
+**Live validation pending.** `python -m research.benchmark --live` traces a seeded sample of MEW/forta darklisted
+addresses against a documented control list ([`research/CONTROLS.md`](research/CONTROLS.md)), with the API's time and
+node budgets, and writes `research/results/live_metrics.json`: precision/recall/F1, time per trace, partial-trace rate and
+per-heuristic firing rates. It needs an Etherscan API key and has not been run for this release, so there are no
+live numbers yet.
+
+## Limitations
+
+- **The synthetic generator shares assumptions with the heuristics.** The behaviour model was written by the same
+  author as the detectors (fan-out windows, peel ratios, exit timing), so synthetic scores partly measure agreement
+  with those assumptions and overstate real-world performance.
+- **Darklist labels are noisy.** MEW and forta entries are community- and Etherscan-sourced phishing/scam tags, not
+  verified drainer attributions; some are stale, mislabelled or collector addresses with no outflow. A live run inherits
+  that noise in its positives.
+- **Only 2 hops are traced on the hosted app.** Exits deeper than two transfers from the seed (long peel chains, mules
+  that move later) are not attributed; 5 of the 17 synthetic misses are exactly this. Deeper traces need the CLI or a local API.
+- **Exit weights are hand-set**, CEX deposit attribution needs curated labels, and only Ethereum mainnet is covered.
 
 ## Quickstart
 

@@ -106,6 +106,15 @@
       }
     },
     "detection_threshold": 25,
+    "false_positives_by_archetype": {
+      "defi_bridge": 2
+    },
+    "misses_by_reason": {
+      "CEX-only exit (medium weight stays below the threshold)": 6,
+      "Exit beyond traced depth (bridge past hop 2)": 5,
+      "Mules reach no mixer within traced depth": 1,
+      "Slow drainer (waits days; no heuristic fires)": 5
+    },
     "mode": "synthetic",
     "n_wallets": 60,
     "note": "Synthetic wallets from an assumed behaviour model; not measured on-chain data.",

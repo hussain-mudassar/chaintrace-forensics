@@ -251,12 +251,28 @@ frequent signal in both cohorts (63.3\% vs.\ 30.0\%), so an entity hit alone sep
 cohorts poorly. The structural heuristics are more specific: rapid exits never fire on controls, fan-out fires on
 6.7\% of controls (the payroll batches), and peeling chains fire on no wallet at all at $H=2$,
 because a chain needs two expanded peel steps and the generator's first sweep forwards 99\%. The 17
-false negatives fall into four groups. (i) Six CEX-exit drainers: a CEX hit alone scores
+false negatives fall into four groups (Table~\ref{tab:misses}). (i) Six CEX-exit drainers: a CEX hit alone scores
 $\mathrm{round}(12\times0.99)=12$, and adding a medium rapid exit only lifts the score to 21, so
 the medium CEX weight under-rates a common cash-out path. (ii) All five slow, evasive drainers,
 which wait days and move funds to fresh wallets, trigger no heuristic at all. (iii) All five
 peel-to-bridge drainers: only one peel step and no bridge fall inside two hops. (iv) One split-to-mixer drainer fans out to mules that never deposit into a
 mixer, leaving a single medium fan-out finding (score 7).
+
+\begin{table}[t]
+\caption{Synthetic false negatives by reason ($R<25$, 17 of 30 drainers).}
+\label{tab:misses}
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Reason & Misses\\
+\midrule
+CEX-only exit (weight below threshold) & 6\\
+Slow drainer (no heuristic fires) & 5\\
+Exit beyond traced depth (bridge past hop 2) & 5\\
+Mules reach no mixer within depth & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure*}[t]
 \centering
@@ -269,8 +285,14 @@ F1 at $R\ge25$ with confusion counts. Synthetic benchmark.}
 \section{Limitations \& Future Work}
 \textbf{Synthetic evaluation.} The reported metrics describe the engine's behaviour on generated
 data whose archetype mix and timing are our assumptions; they do not estimate real-world
-detection rates. The next step is a live run over darklisted seeds~\cite{mewlists,forta} against
-an independently sourced control set.
+detection rates. Because the same author wrote the generator and the heuristics, the two share
+assumptions (fan-out windows, peel ratios, exit timing), so synthetic scores partly measure that
+agreement and overstate real-world performance. The live mode samples darklisted
+seeds~\cite{mewlists,forta} against a documented control list and reports time per trace,
+partial-trace rate and per-heuristic firing rates; it has not yet been run, so no live numbers
+are reported here.
+\textbf{Label noise.} Darklist entries are community- and Etherscan-sourced phishing tags, not
+verified drainer attributions; some are stale or mislabelled, and a live run inherits that noise.
 \textbf{Label coverage.} The verified entity seed covers Tornado Cash ETH pools and the Across
 and Hop bridges only; real CEX deposit attribution needs exchange-clustering
 heuristics or curated labels.

@@ -147,13 +147,39 @@ def test_live_mode_mocked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
     ent.mkdir()
     (ent / "dark.json").write_text(json.dumps([{"address": VICTIM, "comment": "test drainer"}]))
     controls = tmp_path / "controls.txt"
-    controls.write_text(f"# comment line\n{DRAINER}\nnot-an-address\n")
+    controls.write_text(f"# comment line\n{VICTIM}\n{DRAINER}\nnot-an-address\n")
     rows, meta = asyncio.run(benchmark.run_live(
         controls, n=30, hops=2, entity_dir=ent, cache_path=tmp_path / "c.db", api_key="test",
         transport=httpx.MockTransport(MockEtherscan()), rate_per_sec=0))
     assert [(r.wallet_address, r.group) for r in rows] == [(VICTIM, "drainer"), (DRAINER, "control")]
     assert rows[0].rapid_exit_count == 1
     assert meta["mode"] == "live" and meta["synthetic"] is False and meta["failures"] == []
+    # a darklisted address is never accepted as a control
+    assert meta["controls_excluded"] == [{"address": VICTIM, "reason": "in registry (darklist)"}]
+    report = benchmark.live_report(rows, meta)
+    d = report["groups"]["drainer"]
+    assert d["n"] == 1 and d["heuristic_firing_rate"]["RAPID_EXIT"] == 1.0
+    assert d["partial_trace_rate"] == 0.0 and d["elapsed_s"]["max"] is not None
+    assert report["synthetic"] is False and "classification" in report
+
+
+def test_live_main_writes_separate_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = [benchmark.WalletMetrics(VICTIM, "drainer", 30, None, 1, 0, 0, 1, "none", True)]
+    meta = {"mode": "live", "synthetic": False, "traces": [
+        {"address": VICTIM, "group": "drainer", "elapsed_s": 1.0, "api_calls": 2, "stop_reason": "time_budget",
+         "nodes": 3, "risk_score": 30, "heuristics": ["RAPID_EXIT"]}]}
+
+    async def fake_run_live(*a: object, **k: object) -> tuple:
+        return rows, meta
+
+    monkeypatch.setattr(benchmark, "run_live", fake_run_live)
+    monkeypatch.setenv("ETHERSCAN_API_KEY", "x")
+    controls = tmp_path / "c.txt"
+    controls.write_text(DRAINER + "\n")
+    assert benchmark.main(["--live", "--controls", str(controls), "--out", str(tmp_path)]) == 0
+    out = json.loads((tmp_path / benchmark.LIVE_JSON).read_text())
+    assert out["groups"]["drainer"]["time_budget_rate"] == 1.0
+    assert not (tmp_path / benchmark.SUMMARY_FILE).exists()  # synthetic results untouched
 
 
 def test_live_requires_controls(monkeypatch: pytest.MonkeyPatch) -> None:

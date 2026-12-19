@@ -2,7 +2,7 @@ import { useRef } from "react";
 import FlowCanvas from "./FlowCanvas.jsx";
 import { BUNDLED_SAMPLES } from "./api.js";
 import { useReveal, useTilt } from "./motion.js";
-import { SYNTH, fmt2, dot2 } from "./stats.js";
+import { SYNTH, fmt2, dot2, LIVE, liveLine } from "./stats.js";
 
 const STACK = ["Etherscan V2", "Cytoscape.js", "FastAPI", "SQLite Cache", "MEW / Forta Darklists", "OWASP Top 10 Audit"];
 
@@ -179,7 +179,7 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
           <div className="bench reveal" ref={bench}>
             <div className="bench-head">
               <span className="eyebrow mono">Synthetic benchmark (60 simulated wallets)</span>
-              <span className="badge bench-badge">Live validation pending</span>
+              <span className="badge bench-badge">{LIVE ? "Live run available" : "Live validation pending"}</span>
             </div>
             <div className="bench-stats">
               {BENCH.map(([v, d, k]) => <BenchStat key={k} value={v} decimals={d} label={k} />)}
@@ -189,6 +189,7 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
               30 drainer and 30 control wallets from an assumed behaviour model, detection threshold {SYNTH.threshold}.
               These are not measurements on real addresses.
             </p>
+            <p className="bench-note">{liveLine() || "Live validation pending: no run on real darklisted addresses has been published yet."}</p>
           </div>
         </div>
       </section>

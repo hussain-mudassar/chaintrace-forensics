@@ -16,3 +16,13 @@ export const LIVE = Object.values(LIVE_FILES)[0] || null;
 
 export const fmt2 = (x) => (typeof x === "number" ? x.toFixed(2) : "—");
 export const dot2 = (x) => fmt2(x).replace(/^0\./, ".");
+
+// One honest line about real-data validation: live numbers if a live run exists, else "pending".
+export function liveLine() {
+  if (!LIVE) return null;
+  const c = LIVE.classification || {};
+  const d = LIVE.groups?.drainer || {};
+  const n = (LIVE.groups?.drainer?.n ?? 0) + (LIVE.groups?.control?.n ?? 0);
+  return `Live (${n} real addresses, ${LIVE.meta?.trace_hops ?? 2} hops): precision ${fmt2(c.precision)} · recall ${fmt2(c.recall)}`
+    + ` · F1 ${fmt2(c.f1)} · ${Math.round((d.partial_trace_rate ?? 0) * 100)}% of positive traces partial.`;
+}

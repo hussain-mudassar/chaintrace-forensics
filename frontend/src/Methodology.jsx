@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useReveal } from "./motion.js";
-import { SYNTH, fmt2 } from "./stats.js";
+import { SYNTH, fmt2, LIVE, liveLine } from "./stats.js";
 
 const MOTIFS = [
   ["FANOUT", "Laundering motif", "≥ 4 distinct recipients from one sender within 900 s. High severity at ≥ 8 recipients."],
@@ -98,7 +98,7 @@ export default function Methodology({ onOverview, onSample, busy }) {
           <div className="bench reveal">
             <div className="bench-head">
               <span className="eyebrow mono" id="m-bench">Synthetic benchmark (60 simulated wallets)</span>
-              <span className="badge bench-badge">Live validation pending</span>
+              <span className="badge bench-badge">{LIVE ? "Live run available" : "Live validation pending"}</span>
             </div>
             <p className="bench-big">Precision {fmt2(SYNTH.precision)} · Recall {fmt2(SYNTH.recall)} · F1 {fmt2(SYNTH.f1)} (synthetic, {SYNTH.hops} hops)</p>
             <p className="bench-note">
@@ -106,6 +106,7 @@ export default function Methodology({ onOverview, onSample, busy }) {
               threshold 25. These are not measurements on real addresses. Known gaps: CEX-only exits score 12, below the
               threshold, and slow drainers score 0.
             </p>
+            <p className="bench-note">{liveLine() || "Live validation pending: no run on real darklisted addresses has been published yet."}</p>
           </div>
         </div>
       </section>
