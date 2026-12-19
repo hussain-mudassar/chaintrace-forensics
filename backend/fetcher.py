@@ -171,6 +171,7 @@ class TraceResult:
             "dropped_by_node_budget": self.dropped,
             "terminal_not_fetched": len(self.skipped),
             "contracts_not_expanded": len(self.contracts),
+            "root_saturated": self.root_saturated,
         }
 
 

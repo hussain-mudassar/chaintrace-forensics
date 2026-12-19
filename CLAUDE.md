@@ -47,7 +47,7 @@ SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), README.md (incl. AI-assistance 
 - At most 4 req/s (RateLimiter), with exponential back-off on 429/5xx/"rate limit" replies.
 - Trace: hops 1..4 (`MAX_HOPS`=4 for CLI/local API; `HOSTED_MAX_HOPS`=2 when `VERCEL` is set; default 2).
   Total time budget `CHAINTRACE_TIME_BUDGET_S` (35 s): on expiry the trace returns partial results with
-  `partial`, `stop_reason` (time_budget|node_budget|page_budget) and expanded/not-expanded counts (`TraceResult.meta()`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
+  `partial`, `stop_reason` (time_budget|node_budget|page_budget) and expanded/not-expanded counts + `root_saturated` (`TraceResult.meta()`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
   (5/2/1), fan-out by hop `FANOUT_BY_HOP` (25/10) ranked by share of outflow then count; the root is read
   newest-first (sort=desc); hop≥1 is read from its entry block to +`HOP_WINDOW_BLOCKS` (50,400 ≈ 7 days; cache key
   `chain:action@start-end:desc`); hop≥1 contracts (`is_contract`, eth_getCode, cached) and burn addresses go to

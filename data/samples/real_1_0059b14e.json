@@ -25,6 +25,7 @@
     "nodes_not_expanded": 0,
     "partial": false,
     "root": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+    "root_saturated": false,
     "rows_rejected": 0,
     "source": "etherscan-v2",
     "stop_reason": null,

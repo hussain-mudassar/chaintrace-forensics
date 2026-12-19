@@ -99,6 +99,7 @@ async def test_huge_address_is_hub_not_expanded(tmp_path) -> None:
     assert res.stop_reason == "page_budget" and res.partial
     m = res.meta()
     assert m["hubs_not_expanded"] == 1 and m["hub_addresses"] == [HUB]
+    assert m["root_saturated"] is False  # the hub, not the seed, filled its page cap
     # the hub's own counterparties never became hop-2 nodes
     assert all(h <= 1 for a, h in res.hop_of.items() if a.startswith("0x00000"))
     assert not any(res.hop_of.get(f"0x{i + 1:040x}") == 2 for i in range(50))
@@ -148,7 +149,9 @@ def test_frontend_error_and_banner_text() -> None:
       e422: friendlyError(422, "body.address bad"), e0: friendlyError(0),
       banner: partialSummary({partial: true, stop_reason: "time_budget", elapsed_s: 35.4,
                               nodes_not_expanded: 41, hubs_not_expanded: 2}),
-      none: partialSummary({partial: false}) }));
+      none: partialSummary({partial: false}),
+      root: partialSummary({partial: true, stop_reason: "page_budget", elapsed_s: 24.9, nodes_not_expanded: 0,
+                            hubs_not_expanded: 0, root_saturated: true}) }));
     """
     out = subprocess.run([NODE, "--input-type=module", "-e", script], cwd=REPO, capture_output=True,
                          text=True, timeout=60, check=True)
@@ -158,6 +161,8 @@ def test_frontend_error_and_banner_text() -> None:
     assert "API key" in r["e503"] and "address" in r["e422"] and "Rate limit" in r["e429"]
     assert r["banner"].startswith("Partial trace: stopped after 35s, 41 addresses not expanded")
     assert r["none"] is None
+    # a seed whose own history fills the page cap: say so, not "0 addresses not expanded ... hubs"
+    assert "most recent" in r["root"] and "hub" not in r["root"] and "0 addresses" not in r["root"]
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")

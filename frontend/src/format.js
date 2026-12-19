@@ -124,7 +124,14 @@ export function partialSummary(meta) {
   const secs = typeof meta.elapsed_s === "number" ? `${Math.round(meta.elapsed_s)}s` : "the budget";
   const n = Number(meta.nodes_not_expanded) || 0;
   const hubs = Number(meta.hubs_not_expanded) || 0;
-  const why = STOP_TEXT[meta.stop_reason] || "a budget was reached";
+  if (meta.stop_reason === "page_budget" && meta.root_saturated && !hubs && !n) {
+    // Nothing was left unexpanded: the seed's own history is longer than its page budget.
+    return `Partial trace (${secs}): this address has more transfers than the page budget, so only its most recent`
+      + " ones were read. Findings cover only what was fetched.";
+  }
+  const why = meta.stop_reason === "page_budget" && meta.root_saturated && !hubs
+    ? "this address's own history is longer than the page budget (only its most recent transfers were read)"
+    : STOP_TEXT[meta.stop_reason] || "a budget was reached";
   return `Partial trace: stopped after ${secs}, ${n.toLocaleString()} address${n === 1 ? "" : "es"} not expanded`
     + (hubs ? ` (${hubs} hub${hubs === 1 ? "" : "s"})` : "") + ` — ${why}. Findings cover only what was fetched.`;
 }
