@@ -52,6 +52,19 @@ def test_fan_out_not_triggered_when_spread_out() -> None:
     assert only(analyze(g, SEED), "FANOUT") == []
 
 
+def test_fan_out_bursts_of_one_sender_are_one_finding() -> None:
+    """45 bursts from one busy sender must not saturate the score as 45 independent signals."""
+    g = nx.MultiDiGraph()
+    for b in range(45):
+        for i in range(8):
+            g_add(g, f"0xb{b}_{i}", T0 + b * 7200 + i * 10, SEED, addr(1000 + b * 8 + i), "1")
+    report = analyze(g, SEED)
+    f = only(report, "FANOUT")
+    assert len(f) == 1 and f[0].severity == "high"
+    assert len(f[0].evidence) == 45 * 8 and "45 bursts" in f[0].description
+    assert report.risk_score == round(100 * 0.25 * f[0].confidence)
+
+
 def test_peeling_chain() -> None:
     g = nx.MultiDiGraph()
     a, b, c, d = addr(1), addr(2), addr(3), addr(4)
@@ -109,6 +122,18 @@ def test_known_entity_match_and_timing() -> None:
     assert hit["time_from_seed_s"] == 4000 and hit["total_in"] == {"ETH": "10"}
     assert rep.risk_score > 0
     assert [e["tx_hash"] for e in rep.timeline] == ["0x02"]
+
+
+def test_entity_that_only_sent_to_seed_is_not_a_finding() -> None:
+    """A darklisted inbound sender is attribution only: no evidence, so no finding and no score."""
+    g = nx.MultiDiGraph()
+    g_add(g, "0x01", T0, TORNADO_10, SEED, "10")
+    g_add(g, "0x02", T0 + 50, SEED, addr(5), "1")
+    reg = load_default_registry(Path(__file__).resolve().parent.parent / "data" / "entities")
+    rep = analyze(g, SEED, reg)
+    assert only(rep, "ENTITY_MATCH") == [] and rep.risk_score == 0
+    assert [h["address"] for h in rep.entity_hits] == [TORNADO_10]
+    assert rep.entity_hits[0]["first_exit_tx"] is None
 
 
 def test_entity_loaders(tmp_path: Path) -> None:

@@ -108,7 +108,12 @@ def _node_hop(graph: nx.MultiDiGraph, node: str, fallback: int) -> int:
 
 
 def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Finding]:
-    """>= 4 distinct recipients from one sender within a 15-minute window."""
+    """>= 4 distinct recipients from one sender within a 15-minute window.
+
+    All qualifying bursts of one sender form ONE finding (severity and confidence from its
+    largest burst), so a busy sender that splits funds many times is one correlated signal,
+    not many independent ones, and cannot saturate the diminishing-returns score on its own.
+    """
     by_sender: dict[str, list[Edge]] = defaultdict(list)
     for e in edges:
         if e.value > 0:
@@ -116,29 +121,38 @@ def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Finding]:
     findings: list[Finding] = []
     for sender in sorted(by_sender):
         outs = by_sender[sender]
+        bursts: list[list[Edge]] = []
         i = 0
         while i < len(outs):
             j = i
             while j + 1 < len(outs) and outs[j + 1].timestamp - outs[i].timestamp <= FANOUT_WINDOW_S:
                 j += 1
             window = outs[i:j + 1]
-            recipients = sorted({e.to_addr for e in window})
-            if len(recipients) >= FANOUT_MIN_COUNTERPARTIES:
-                totals: dict[str, Decimal] = defaultdict(Decimal)
-                for e in window:
-                    totals[e.asset] += e.value
-                span = window[-1].timestamp - window[0].timestamp
-                amounts = ", ".join(f"{v} {a}" for a, v in sorted(totals.items()))
-                n = len(recipients)
-                findings.append(Finding(
-                    "FANOUT", "high" if n >= 8 else "medium",
-                    round(min(0.95, 0.55 + 0.08 * (n - FANOUT_MIN_COUNTERPARTIES)), 2),
-                    f"{sender} split {amounts} to {n} distinct addresses within {span}s",
-                    _node_hop(graph, sender, window[0].hop),
-                    [e.evidence("split_out") for e in window], sender))
+            if len({e.to_addr for e in window}) >= FANOUT_MIN_COUNTERPARTIES:
+                bursts.append(window)
                 i = j + 1
             else:
                 i += 1
+        if not bursts:
+            continue
+        # largest burst by distinct recipients; earliest wins ties (bursts are in time order)
+        top = max(bursts, key=lambda w: len({e.to_addr for e in w}))
+        n = len({e.to_addr for e in top})
+        totals: dict[str, Decimal] = defaultdict(Decimal)
+        for e in top:
+            totals[e.asset] += e.value
+        span = top[-1].timestamp - top[0].timestamp
+        amounts = ", ".join(f"{v} {a}" for a, v in sorted(totals.items()))
+        desc = f"{sender} split {amounts} to {n} distinct addresses within {span}s"
+        if len(bursts) > 1:
+            all_rcpt = len({e.to_addr for w in bursts for e in w})
+            desc = (f"{sender} fanned out in {len(bursts)} bursts to {all_rcpt} distinct addresses "
+                    f"in total; largest burst: {amounts} to {n} addresses within {span}s")
+        findings.append(Finding(
+            "FANOUT", "high" if n >= 8 else "medium",
+            round(min(0.95, 0.55 + 0.08 * (n - FANOUT_MIN_COUNTERPARTIES)), 2),
+            desc, _node_hop(graph, sender, bursts[0][0].hop),
+            [e.evidence("split_out") for w in bursts for e in w], sender))
     return findings
 
 
@@ -301,9 +315,13 @@ def detect_entity_matches(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
                "total_in": {a: str(sum((e.value for e in into if e.asset == a), Decimal(0)))
                             for a in sorted({e.asset for e in into})}}
         hits.append(hit)
+        if not into:
+            # only seen as a sender (or before the seed's first outflow): an attribution, not an
+            # exit. A finding must cite a transfer, so no ENTITY_MATCH and no score contribution.
+            continue
         timing = f", {delta}s after first seed outflow" if delta is not None else ""
         findings.append(Finding(
-            "ENTITY_MATCH", ENTITY_SEVERITY[ent.category], 0.99 if into else 0.7,
+            "ENTITY_MATCH", ENTITY_SEVERITY[ent.category], 0.99,
             f"Funds reached {ent.category} '{ent.label}' ({node}) at hop {hop}{timing}",
             hop, [e.evidence("entity_inflow") for e in into], node))
     return findings, hits

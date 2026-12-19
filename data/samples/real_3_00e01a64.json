@@ -13,7 +13,7 @@
     },
     "description": "Address flagged by MyEtherWallet ethereum-lists darklist. Traced live from Etherscan to 2 hop(s) and cached for offline use.",
     "dropped_by_node_budget": 0,
-    "elapsed_s": 9.1,
+    "elapsed_s": 0.0,
     "hub_addresses": [],
     "hubs_not_expanded": 0,
     "kind": "real",
@@ -46,16 +46,6 @@
     }
   ],
   "findings": [
-    {
-      "confidence": 0.7,
-      "continues_beyond_depth": false,
-      "description": "Funds reached darklist 'phish-hack' (0xbe2c434c49959ec0b6bb4885e63ff9977c009298) at hop 0",
-      "evidence": [],
-      "heuristic_id": "ENTITY_MATCH",
-      "hop_depth": 0,
-      "severity": "critical",
-      "subject": "0xbe2c434c49959ec0b6bb4885e63ff9977c009298"
-    },
     {
       "confidence": 0.9,
       "continues_beyond_depth": false,
@@ -2376,7 +2366,7 @@
   },
   "report_version": 1,
   "risk_scope": "outgoing laundering & exit risk: how funds left the seed address; not a general reputation score",
-  "risk_score": 78,
+  "risk_score": 69,
   "root": "0x00e01a648ff41346cdeb873182383333d2184dd1",
   "seed_profile": {
     "address": "0x00e01a648ff41346cdeb873182383333d2184dd1",

@@ -13,7 +13,7 @@
     },
     "description": "Address flagged by MyEtherWallet ethereum-lists darklist. Traced live from Etherscan to 2 hop(s) and cached for offline use.",
     "dropped_by_node_budget": 0,
-    "elapsed_s": 6.7,
+    "elapsed_s": 0.0,
     "hub_addresses": [],
     "hubs_not_expanded": 0,
     "kind": "real",
