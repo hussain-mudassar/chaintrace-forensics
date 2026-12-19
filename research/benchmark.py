@@ -226,7 +226,7 @@ MISS_REASONS: dict[str, str] = {
 
 
 SENSITIVITY_FILE = "sensitivity.json"
-SENSITIVITY_THRESHOLDS: tuple[int, ...] = (15, 25, 35)
+SENSITIVITY_THRESHOLDS: tuple[int, ...] = (25, 40, 55)
 
 
 def _f1_at(scored: list[tuple[str, int]], threshold: int) -> dict[str, Any]:
@@ -241,7 +241,7 @@ def _f1_at(scored: list[tuple[str, int]], threshold: int) -> dict[str, Any]:
 
 
 def sensitivity(cases: list[tuple[str, list[dict[str, Any]]]]) -> dict[str, Any]:
-    """F1 at thresholds 15/25/35, and at threshold 25 with every weight (and each one) scaled by +-20%."""
+    """F1 at thresholds 25/40/55, and at the detection threshold with every weight (and each one) scaled by +-20%."""
     def score_all(weights: dict[str, float]) -> list[tuple[str, int]]:
         return [(g, compute_risk_score([SimpleNamespace(**f) for f in fs], weights)) for g, fs in cases]
 
@@ -256,7 +256,7 @@ def sensitivity(cases: list[tuple[str, list[dict[str, Any]]]]) -> dict[str, Any]
     return {"note": "Synthetic benchmark only; rescored from the same findings.",
             "weights": dict(RISK_WEIGHTS),
             "thresholds": [_f1_at(base, t) for t in SENSITIVITY_THRESHOLDS],
-            "weight_variants_at_25": variants}
+            "weight_variants_at_threshold": variants}
 
 
 def run_synthetic(seed: int = DEFAULT_SEED, n: int = N_PER_GROUP,
@@ -366,6 +366,8 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
                         excluded.append({"address": a, "reason": "hub: own history fills the page cap"})
                         continue
                     kept += 1
+                    print(f"[{group} {kept}/{len(addrs)}] {a} {result.elapsed_s:.1f}s calls={result.api_calls} "
+                          f"stop={result.stop_reason}", file=sys.stderr, flush=True)
                     case = build_case(result.graph, result.root, hops, registry)
                     rows.append(metrics_from_case(case, group))
                     fired = sorted({fd["heuristic_id"] for fd in case["findings"]})
@@ -471,6 +473,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="(live) response cache file; a new empty file gives network timings")
     parser.add_argument("--out-name", default=LIVE_JSON, help="(live) JSON file name in --out")
     parser.add_argument("--threshold", type=int, default=DETECTION_THRESHOLD, help="(live) detection threshold")
+    parser.add_argument("--rate", type=float, default=4.0,
+                        help="(live) max Etherscan requests per second (match your API plan, e.g. 2.5 for 3/s)")
     args = parser.parse_args(argv)
 
     if args.synthetic:
@@ -488,11 +492,13 @@ def main(argv: list[str] | None = None) -> int:
             sp = json.loads(args.splits_file.read_text(encoding="utf-8"))[args.split]
             rows, meta = asyncio.run(run_live(args.splits_file, len(sp["drainer"]) + len(sp["control"]), args.hops,
                                               cache_path=args.cache, drainers=sp["drainer"],
-                                              control_list=sp["control"], split=args.split))
+                                              control_list=sp["control"], split=args.split,
+                                              rate_per_sec=args.rate))
         else:
             if not args.controls.is_file() or not _read_addresses(args.controls):
                 parser.error(f"--live needs control addresses in {args.controls} (see research/CONTROLS.md)")
-            rows, meta = asyncio.run(run_live(args.controls, args.n, args.hops, cache_path=args.cache))
+            rows, meta = asyncio.run(run_live(args.controls, args.n, args.hops, cache_path=args.cache,
+                                              rate_per_sec=args.rate))
         report = live_report(rows, meta, args.threshold)
         args.out.mkdir(parents=True, exist_ok=True)
         out_json = args.out / args.out_name
@@ -515,8 +521,8 @@ def main(argv: list[str] | None = None) -> int:
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / SENSITIVITY_FILE).write_text(json.dumps(sens, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print("sensitivity (F1): " + "  ".join(f"t={t['threshold']}: {t['f1']:.3f}" for t in sens["thresholds"])
-              + f"  weights +-20%: {min(v['f1'] for v in sens['weight_variants_at_25']):.3f}.."
-              + f"{max(v['f1'] for v in sens['weight_variants_at_25']):.3f}")
+              + f"  weights +-20%: {min(v['f1'] for v in sens['weight_variants_at_threshold']):.3f}.."
+              + f"{max(v['f1'] for v in sens['weight_variants_at_threshold']):.3f}")
     c = summary["classification"]
     print(f"[{meta['mode']}] {len(rows)} wallets -> {args.out / METRICS_FILE}, {args.out / SUMMARY_FILE}")
     print(f"threshold risk>={DETECTION_THRESHOLD}: precision {c['precision']:.3f}  recall {c['recall']:.3f}  "

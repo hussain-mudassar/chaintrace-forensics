@@ -66,14 +66,18 @@ def test_fan_out_unusual_bursts_grouped_per_sender() -> None:
     g = nx.MultiDiGraph()
     for k in range(20):  # routine: one payment every 2 hours
         g_add(g, f"0xr{k}", T0 + k * 7200, SEED, addr(50 + k % 3), "1")
-    for b in range(3):
+    for b in range(2):
         for i in range(10):
             g_add(g, f"0xb{b}_{i}", T0 + 200_000 + b * 7200 + i * 10, SEED, addr(1000 + b * 10 + i), "1")
     report = analyze(g, SEED)
     f = only(report, "FANOUT")
     assert len(f) == 1 and f[0].severity == "high"
-    assert len(f[0].evidence) == 30 and "3 bursts" in f[0].description and "usual: 1" in f[0].description
+    assert len(f[0].evidence) == 20 and "2 bursts" in f[0].description and "usual: 1" in f[0].description
     assert report.risk_score == round(100 * 0.25 * f[0].confidence)
+    # a third unusual burst makes it a habit of this sender (FANOUT_MAX_BURSTS = 2): no finding
+    for i in range(10):
+        g_add(g, f"0xb2_{i}", T0 + 300_000 + i * 10, SEED, addr(2000 + i), "1")
+    assert only(analyze(g, SEED), "FANOUT") == []
 
 
 def test_fan_out_ignores_dex_routers_and_contracts() -> None:
@@ -124,7 +128,7 @@ def test_rapid_exit_needs_most_of_the_seed_value_to_leave() -> None:
     assert only(analyze(g, SEED), "RAPID_EXIT") == []
     g_add(g, "0x03", T0 + 90, mule, addr(3), "8.5", hop=1)  # now 95% passes through
     f = only(analyze(g, SEED), "RAPID_EXIT")
-    assert len(f) == 1 and f[0].severity == "high"
+    assert len(f) == 1 and f[0].severity == "medium" and f[0].confidence == 0.9  # a lead, at most medium
 
 
 def test_rapid_exit_counts_darklisted_inflow_as_tainted() -> None:
@@ -202,7 +206,7 @@ def test_rapid_exit() -> None:
     g_add(g, "0x04", T0 + 3600, slow, addr(4), "3", hop=1)
     f = only(analyze(g, SEED), "RAPID_EXIT")
     assert len(f) == 1 and f[0].subject == fast
-    assert f[0].severity == "high" and "90s later" in f[0].description
+    assert f[0].severity == "medium" and f[0].confidence == 0.9 and "90s later" in f[0].description
     assert [e["tx_hash"] for e in f[0].evidence] == ["0x01", "0x02"]
     assert f[0].hop_depth == 1
 
@@ -259,8 +263,8 @@ def test_timeline_sorted_and_risk_capped() -> None:
     rep = analyze(g, SEED)
     ts = [e["timestamp"] for e in rep.timeline]
     assert ts == sorted(ts)
-    # 12 high-severity rapid exits plus a fan-out: diminishing returns, high but bounded
-    assert 90 <= rep.risk_score <= 100
+    # 12 rapid exits (medium leads) plus a fan-out: diminishing returns, high but bounded
+    assert 75 <= rep.risk_score <= 100
 
 
 def test_cli_json_report_export(tmp_path: Path) -> None:
@@ -298,7 +302,7 @@ def test_rapid_exit_consolidated_per_address_and_hop() -> None:
         ("0x01", "seed_inflow"), ("0x02", "seed_inflow"), ("0x03", "exit"), ("0x04", "exit")]
     # delay is measured per asset (ETH in -> ETH out), not from a USDT inflow to an ETH exit
     assert "6.1 ETH, 12500 USDT" in f[0].description and "95s later" in f[0].description
-    assert rep.risk_score == 23  # counted once: 100 * 0.25 * 0.9 = 22.5, rounded half up
+    assert rep.risk_score == 11  # counted once, a medium lead: 100 * 0.12 * 0.9 = 10.8
 
 
 def test_rapid_exit_ignores_funds_returned_to_seed() -> None:
@@ -379,10 +383,19 @@ def test_risk_score_diminishing_returns() -> None:
     assert compute_risk_score([mixer, mixer]) == 64  # not 79 (old sum) and not 100
     assert compute_risk_score([mixer] * 50) == 100  # bounded
     bridge, cex = F(severity="high", confidence=0.99), F(severity="medium", confidence=0.99)
-    assert compute_risk_score([bridge]) == RISK_THRESHOLD == 25  # a bridge alone sits on the threshold
+    assert RISK_THRESHOLD == 40 and compute_risk_score([mixer]) >= RISK_THRESHOLD  # one critical hit detects
+    assert compute_risk_score([bridge]) == 25 < RISK_THRESHOLD  # a bridge alone needs corroboration
+    assert compute_risk_score([bridge, cex]) < RISK_THRESHOLD <= compute_risk_score([bridge, bridge])
     assert compute_risk_score([cex]) == 12 < RISK_THRESHOLD
     # order-independent and monotone
     assert compute_risk_score([cex, mixer, bridge]) == compute_risk_score([bridge, cex, mixer])
     assert compute_risk_score([mixer, cex]) > compute_risk_score([mixer])
     # custom weights are honoured (used by the benchmark sensitivity check)
     assert compute_risk_score([mixer], {**RISK_WEIGHTS, "critical": 0.32}) == 32
+
+
+def test_rapid_exit_ignores_self_transfers() -> None:
+    g = nx.MultiDiGraph()
+    g_add(g, "0x01", T0, SEED, SEED, "0.0000001")
+    g_add(g, "0x02", T0 + 60, SEED, addr(2), "0.0000001")
+    assert only(analyze(g, SEED), "RAPID_EXIT") == []

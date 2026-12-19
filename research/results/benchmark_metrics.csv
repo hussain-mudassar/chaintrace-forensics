@@ -32,7 +32,7 @@ wallet_address,group,risk_score,time_to_first_exit_sec,max_hop_depth,fan_out_cou
 0x40affdfbe7c7bc5793002c89c941cce85ae34e8d,control,0,,1,0,0,0,none,false
 0x94b147a862e24dc20dd22c04c727ec319ce82157,control,0,,1,0,0,0,none,false
 0xa1668982d1786e2581cc5713d3ac698712fc41a0,control,0,,1,0,0,0,none,false
-0x599d040f08c800040d4034a5aa4923e73d7ca3ee,control,25,3563899,1,0,0,0,bridge,true
+0x599d040f08c800040d4034a5aa4923e73d7ca3ee,control,25,3563899,1,0,0,0,bridge,false
 0xaa61c252d529565230285a20257d01e8c450095e,control,0,,1,0,0,0,none,false
 0xd98cfa04bcefa4ed4bd25e5c2496b3b8bfb237ad,control,0,,1,0,0,0,none,false
 0x1d5a50d810298f575ea03534cbabdee6f9e48150,control,0,,1,0,0,0,none,false
@@ -55,7 +55,7 @@ wallet_address,group,risk_score,time_to_first_exit_sec,max_hop_depth,fan_out_cou
 0x12c090a58da84c928c941e396740358cc710b3c4,control,24,,1,1,0,0,none,false
 0xba727189aec7c85d46caf1458c6fb16b12996be5,control,7,,1,1,0,0,none,false
 0x6df8c5c2bad6c4c08252bdde6cacf0cdac284aef,control,12,968574,1,0,0,0,cex,false
-0x4ab014f37265b5edd29f1f46e1c3e7dae9267dd5,control,25,518400,1,0,0,0,bridge,true
+0x4ab014f37265b5edd29f1f46e1c3e7dae9267dd5,control,25,518400,1,0,0,0,bridge,false
 0x2ab7476be9bad8adc1b2d34b6f1160db19dbb787,control,12,2188078,1,0,0,0,cex,false
 0x2d11823fd0ef00ae45b57fe6cfc36658abe82382,control,12,119341,1,0,0,0,cex,false
 0xed46a8faabcf1345c42f510ad4e97f60a805a92e,control,0,,1,0,0,0,none,false

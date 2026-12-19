@@ -157,6 +157,33 @@ def fig_motif_detection(rows: list[WalletMetrics], path: Path, synthetic: bool, 
     plt.close(fig)
 
 
+SWEEP_FIGURE = "fig4_threshold_sweep.png"
+TUNE_JSON = Path("research/results/live_tune_v2.json")
+
+
+def fig_threshold_sweep(tune: dict[str, Any], path: Path) -> None:
+    """Precision, recall, F1 and false-positive rate vs. threshold on the LIVE TUNE split."""
+    sweep = tune["threshold_sweep"]
+    xs = [s["threshold"] for s in sweep]
+    fig, ax = plt.subplots(figsize=(SINGLE_COL_IN, 2.4))
+    for key, label, style in (("precision", "Precision", "-"), ("recall", "Recall", "--"),
+                              ("f1", "F1", "-."), ("false_positive_rate", "False-positive rate", ":")):
+        ax.plot(xs, [s[key] for s in sweep], style, color="#000000" if key != "false_positive_rate" else "#8c8c8c",
+                linewidth=1.0, label=label)
+    t = int(tune["threshold"])
+    ax.axvline(t, color="#8c8c8c", linewidth=0.6)
+    ax.text(t + 1, 0.98, f"chosen: {t}", fontsize=6, va="top")
+    ax.set_xlabel("Risk-score threshold")
+    ax.set_ylim(0, 1.02)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False, ncol=4, fontsize=6,
+              handlelength=1.8, columnspacing=0.8)
+    n = tune["groups"]["drainer"]["n"] + tune["groups"]["control"]["n"]
+    ax.set_title(f"Live data, tune split only (n={n})", fontsize=6, style="italic", color="#555555",
+                 loc="right", pad=14)
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def generate(metrics: Path, summary: Path | None, out_dir: Path) -> list[Path]:
     rows = read_metrics_csv(metrics)
     if not rows:
@@ -172,6 +199,9 @@ def generate(metrics: Path, summary: Path | None, out_dir: Path) -> list[Path]:
         fig_time_to_exit(rows, paths[0], synthetic)
         fig_hop_depth(rows, paths[1], synthetic)
         fig_motif_detection(rows, paths[2], synthetic, threshold)
+        if TUNE_JSON.exists():
+            paths.append(out_dir / SWEEP_FIGURE)
+            fig_threshold_sweep(json.loads(TUNE_JSON.read_text(encoding="utf-8")), paths[-1])
     return paths
 
 

@@ -29,6 +29,10 @@ RAPID_EXIT_WINDOW_S = 10 * 60
 # FANOUT_MIN_HISTORY such buckets the baseline is 1 (no history to compare with).
 FANOUT_BASELINE_RATIO = 3.0
 FANOUT_MIN_HISTORY = 3
+# More unusual bursts than this from one sender is a habit (token distributions, payouts),
+# not a one-off split: such a sender gets no FANOUT finding. Set from the live tune split, where
+# controls fired FANOUT 4x as often as darklisted addresses, mostly with 5-30 recurring bursts.
+FANOUT_MAX_BURSTS = 2
 # Recipients that are not "splitting" destinations: registry DEX routers and exchanges,
 # contracts (a normal tx with calldata), and hubs are ignored when counting fan-out recipients.
 FANOUT_IGNORED_CATEGORIES: frozenset[str] = frozenset({"dex", "cex"})
@@ -37,6 +41,9 @@ FANOUT_IGNORED_CATEGORIES: frozenset[str] = frozenset({"dex", "cex"})
 # recipient must forward between RAPID_EXIT_MIN_SHARE and RAPID_EXIT_MAX_RATIO of what came in
 # (a pass-through), not move unrelated money of its own.
 RAPID_EXIT_MIN_SHARE = Decimal("0.5")
+# On the live tune split RAPID_EXIT fired on as many controls as darklisted addresses (quick
+# forwards are also what exchange deposit addresses do), so on its own it is a lead: medium at most.
+RAPID_EXIT_MAX_SEVERITY = "medium"
 RAPID_EXIT_MAX_RATIO = Decimal("1.5")
 # Hubs: a non-seed address with at least this many outgoing transfers in its traced history (or
 # one that filled its page cap) is high-volume infrastructure: it is not expanded, and findings
@@ -48,19 +55,24 @@ HUB_CONFIDENCE = 0.3
 # A finding contributes probability-like evidence p = weight[severity] * confidence, and
 #     score = round(100 * (1 - prod(1 - p_i)))
 # so independent findings add up with diminishing returns and the score stays in 0..100
-# (two confident mixer hits give ~64, not 100). The detection threshold is 25.
+# (two confident mixer hits give ~64, not 100). The detection threshold is RISK_THRESHOLD (40).
 # Why each value (also in README and the Methodology view):
 RISK_WEIGHTS: dict[str, float] = {
-    # mixer or darklist exit: one confident hit (0.40 x 0.99 = 40) is well past the threshold
+    # mixer or darklist exit: one confident hit (0.40 x 0.99 = 39.6 -> 40) reaches the threshold alone
     "critical": 0.40,
-    # bridge exit, >=8-way fan-out, >=3-step peel, exit within 2 min: one hit reaches 25 by itself
+    # bridge exit, unusual >=8-way fan-out, >=3-step peel: one hit (25) needs one more signal
     "high": 0.25,
-    # CEX deposit and weaker structural signals: one hit (12) needs corroboration to reach 25
+    # CEX deposit, rapid exit, weaker structural signals: leads (12) that need corroboration
     "medium": 0.12,
     # leads such as a peel that continues beyond the traced depth: never decisive (5)
     "low": 0.05,
 }
-RISK_THRESHOLD = 25
+# Chosen on the live TUNE split only (research/splits.json), before any test-split run, by a rule
+# fixed in advance: the highest F1 among thresholds whose tune false-positive rate is <= 10%.
+# Tune sweep (5..95): F1 peaks at 5 (0.454) with FPR 0.56; under FPR <= 0.10 the best is 40
+# (precision 0.917, recall 0.22, F1 0.355, FPR 0.022). With 40, one confident critical hit
+# (darklist or mixer exit) still detects on its own; a bridge (25) or a lead needs corroboration.
+RISK_THRESHOLD = 40
 
 ENTITY_SEVERITY: dict[str, str] = {"darklist": "critical", "mixer": "critical", "bridge": "high", "cex": "medium"}
 
@@ -188,8 +200,8 @@ def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge],
                 i = j + 1
             else:
                 i += 1
-        if not bursts:
-            continue
+        if not bursts or len(bursts) > FANOUT_MAX_BURSTS:
+            continue  # nothing unusual, or a recurring habit of this sender
         # largest burst by distinct recipients; earliest wins ties (bursts are in time order)
         top, baseline = max(bursts, key=lambda b: len({e.to_addr for e in b[0]}))
         n = len({e.to_addr for e in top})
@@ -327,6 +339,8 @@ def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     groups: dict[tuple[str, int], tuple[list[Edge], dict[tuple[str, str, str], Edge], list[int]]] = {}
     for inflow in outbound.get(root, []):
         x, t, asset = inflow.to_addr, inflow.timestamp, inflow.asset
+        if x == root or not x:
+            continue  # a self-transfer is not an exit
         ins = [e for e in inbound.get(x, []) if e.asset == asset and t - W <= e.timestamp <= t + W]
         total_in = sum((e.value for e in ins), Decimal(0))
         tainted_in = sum((e.value for e in ins if tainted_src(e.from_addr)), Decimal(0))
@@ -351,8 +365,8 @@ def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
         exit_list = sorted(exits.values(), key=lambda e: (e.timestamp, e.tx_hash, e.to_addr, e.asset))
         received = ", ".join(f"{v} {a}" for a, v in sorted(_totals(inflows).items()))
         findings.append(Finding(
-            "RAPID_EXIT", "high" if delay <= 120 else "medium",
-            0.9 if delay <= 120 else 0.75,
+            "RAPID_EXIT", RAPID_EXIT_MAX_SEVERITY,
+            0.9 if delay <= 120 else 0.75,  # faster exit = more confident; severity stays a lead
             f"{x} received {received} from seed and moved funds out {delay}s later "
             f"({len(exit_list)} transfer(s) within {RAPID_EXIT_WINDOW_S}s)",
             hop,
