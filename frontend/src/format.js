@@ -68,7 +68,7 @@ export function boundForDisplay(report) {
       && report.findings.length <= UI_LIMITS.findings && report.timeline.length <= UI_LIMITS.timeline) {
     return report;
   }
-  const roleRank = { seed: 0, mixer: 1, darklist: 1, bridge: 2, cex: 3, flagged: 4, hop: 5 };
+  const roleRank = { seed: 0, mixer: 1, darklist: 1, bridge: 2, cex: 3, flagged: 4, dex: 5, hop: 5 };
   const nodes = [...g.nodes].sort((a, b) => (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9)
     || a.hop - b.hop || (a.id < b.id ? -1 : 1)).slice(0, UI_LIMITS.nodes);
   const keep = new Set(nodes.map((n) => n.id));
@@ -124,9 +124,28 @@ export function partialSummary(meta) {
   const secs = typeof meta.elapsed_s === "number" ? `${Math.round(meta.elapsed_s)}s` : "the budget";
   const n = Number(meta.nodes_not_expanded) || 0;
   const hubs = Number(meta.hubs_not_expanded) || 0;
-  const why = STOP_TEXT[meta.stop_reason] || "a budget was reached";
+  if (meta.stop_reason === "page_budget" && meta.root_saturated && !hubs && !n) {
+    // Nothing was left unexpanded: the seed's own history is longer than its page budget.
+    return `Partial trace (${secs}): this address has more transfers than the page budget, so only its most recent`
+      + " ones were read. Findings cover only what was fetched.";
+  }
+  const why = meta.stop_reason === "page_budget" && meta.root_saturated && !hubs
+    ? "this address's own history is longer than the page budget (only its most recent transfers were read)"
+    : STOP_TEXT[meta.stop_reason] || "a budget was reached";
   return `Partial trace: stopped after ${secs}, ${n.toLocaleString()} address${n === 1 ? "" : "es"} not expanded`
     + (hubs ? ` (${hubs} hub${hubs === 1 ? "" : "s"})` : "") + ` — ${why}. Findings cover only what was fetched.`;
+}
+
+// Addresses left unexpanded on purpose (not a gap): contracts and high-volume hubs. Null if none.
+export function scopeNote(meta) {
+  if (!meta) return null;
+  const c = Number(meta.contracts_not_expanded) || 0;
+  const b = Array.isArray(meta.busy_addresses) ? meta.busy_addresses.length : 0;
+  if (!c && !b) return null;
+  const parts = [];
+  if (c) parts.push(`${c} contract${c === 1 ? "" : "s"} (tokens, pools, routers)`);
+  if (b) parts.push(`${b} high-volume address${b === 1 ? "" : "es"}`);
+  return `Not expanded by design: ${parts.join(" and ")}. They are shown as endpoints; findings about high-volume addresses carry low weight.`;
 }
 
 export const HOP_TRADEOFF = "2 hops fits the hosted app's serverless time limit; deeper traces (up to 4 hops) run locally or with the CLI.";
@@ -159,7 +178,7 @@ export function aggregateEdges(edges, labelFor) {
   });
 }
 
-const ROLE_ORDER = { seed: 0, mixer: 1, darklist: 1, bridge: 2, cex: 3, flagged: 4, hop: 5 };
+const ROLE_ORDER = { seed: 0, mixer: 1, darklist: 1, bridge: 2, cex: 3, flagged: 4, dex: 5, hop: 5 };
 
 // Left-to-right columns by hop; rows ordered by role then address, centred on each column.
 // A pure sender (no inbound edge, e.g. whoever funded the seed) sits one column left of its

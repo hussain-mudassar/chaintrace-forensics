@@ -79,9 +79,9 @@ def test_metrics_from_case_no_exit() -> None:
 
 def test_detection_threshold_boundary() -> None:
     case = _drain_case()
-    case["risk_score"] = 25
+    case["risk_score"] = 40  # threshold chosen on the live tune split
     assert metrics_from_case(case, "drainer").detected is True
-    case["risk_score"] = 24
+    case["risk_score"] = 39
     assert metrics_from_case(case, "drainer").detected is False
 
 
@@ -131,7 +131,7 @@ def test_cli_synthetic_writes_schema(tmp_path: Path) -> None:
     rows = read_metrics_csv(tmp_path / benchmark.METRICS_FILE)
     assert len(rows) == 60
     summary = json.loads((tmp_path / benchmark.SUMMARY_FILE).read_text())
-    assert summary["meta"]["mode"] == "synthetic" and summary["meta"]["detection_threshold"] == 25
+    assert summary["meta"]["mode"] == "synthetic" and summary["meta"]["detection_threshold"] == 40
     assert set(summary["groups"]) == {"drainer", "control"}
     assert {"precision", "recall", "f1", "tp", "fp", "fn", "tn"} <= summary["classification"].keys()
 
@@ -193,8 +193,31 @@ def test_live_requires_controls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 def test_generate_figures(tmp_path: Path) -> None:
     assert benchmark.main(["--synthetic", "--out", str(tmp_path)]) == 0
     paths = generate(tmp_path / benchmark.METRICS_FILE, tmp_path / benchmark.SUMMARY_FILE, tmp_path / "fig")
-    assert [p.name for p in paths] == list(FIGURE_FILES)
+    assert [p.name for p in paths][:3] == list(FIGURE_FILES)  # + fig4 once a live tune run exists
     for p in paths:
         with Image.open(p) as im:
             dpi = im.info["dpi"]
             assert round(dpi[0]) == 300 and im.size[0] >= 900
+
+
+def test_threshold_sweep_and_receive_only_recall() -> None:
+    traces = [
+        {"address": "a", "group": "drainer", "risk_score": 60, "receive_only": False, "stop_reason": None,
+         "elapsed_s": 1.0, "heuristics": []},
+        {"address": "b", "group": "drainer", "risk_score": 0, "receive_only": True, "stop_reason": None,
+         "elapsed_s": 1.0, "heuristics": []},
+        {"address": "c", "group": "control", "risk_score": 30, "receive_only": False, "stop_reason": None,
+         "elapsed_s": 1.0, "heuristics": []},
+        {"address": "d", "group": "control", "risk_score": 0, "receive_only": False, "stop_reason": None,
+         "elapsed_s": 1.0, "heuristics": []},
+    ]
+    sweep = {s["threshold"]: s for s in benchmark.threshold_sweep(traces)}
+    assert sweep[25]["precision"] == 0.5 and sweep[25]["recall"] == 0.5 and sweep[25]["false_positive_rate"] == 0.5
+    assert sweep[35]["precision"] == 1.0 and sweep[35]["false_positive_rate"] == 0.0
+    rows = [benchmark.WalletMetrics(t["address"], t["group"], t["risk_score"], None, 0, 0, 0, 0, "none", False)
+            for t in traces]
+    rep = benchmark.live_report(rows, {"traces": traces}, threshold=35)
+    c = rep["classification"]
+    assert c["receive_only_drainers"] == 1 and c["recall_all_drainers"] == 0.5
+    assert c["recall_drainers_with_outflows"] == 1.0 and c["false_positive_rate"] == 0.0
+    assert c["tp"] == 1 and c["fp"] == 0

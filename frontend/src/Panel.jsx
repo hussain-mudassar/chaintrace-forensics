@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from "react";
 import { fmtTs, fmtDuration, fmtAmount, rankAmounts, short, riskBand } from "./format.js";
 import { assetLabel, etherscanUrl, safeHttpUrl } from "./sanitize.js";
+import { SYNTH } from "./stats.js";
 
 // Real and live cases link hashes/addresses to Etherscan; synthetic ones are not on chain.
 const OnChain = createContext(false);
@@ -171,7 +172,11 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
       <section className="scope-note">
         <strong>Score = outgoing laundering &amp; exit risk.</strong> It rates how funds left this
         address (fan-out, peeling, rapid exits, known exits), not the address&apos;s overall reputation.
-        A low score is not a clean bill of health.
+        A low score is not a clean bill of health.{" "}
+        {report.risk_score >= SYNTH.threshold
+          ? <>This score is at or above the detection threshold of {SYNTH.threshold}: flagged.</>
+          : <>This score is below the detection threshold of {SYNTH.threshold}: not flagged; any findings
+            are leads to check, not a verdict.</>}
       </section>
 
       {(profile?.entity || indicators.length > 0) && (

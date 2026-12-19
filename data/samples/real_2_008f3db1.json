@@ -11,10 +11,12 @@
         "https://etherscan.io/address/0x008f3db10374099a11ec263415cb88c952abeedc"
       ]
     },
+    "busy_addresses": [],
+    "contracts_not_expanded": 0,
     "description": "Address flagged by MyEtherWallet ethereum-lists darklist. Traced live from Etherscan to 2 hop(s) and cached for offline use.",
     "display_truncated": false,
     "dropped_by_node_budget": 0,
-    "elapsed_s": 0.0,
+    "elapsed_s": 11.6,
     "hub_addresses": [],
     "hubs_not_expanded": 0,
     "kind": "real",
@@ -23,6 +25,7 @@
     "nodes_not_expanded": 0,
     "partial": false,
     "root": "0x008f3db10374099a11ec263415cb88c952abeedc",
+    "root_saturated": false,
     "rows_rejected": 0,
     "source": "etherscan-v2",
     "stop_reason": null,
@@ -67,7 +70,7 @@
       ],
       "heuristic_id": "RAPID_EXIT",
       "hop_depth": 1,
-      "severity": "high",
+      "severity": "medium",
       "subject": "0x3e934cad6dda642ca02d4843a85f7b8c09bb466b"
     },
     {
@@ -98,7 +101,7 @@
       ],
       "heuristic_id": "RAPID_EXIT",
       "hop_depth": 1,
-      "severity": "high",
+      "severity": "medium",
       "subject": "0x61c83aea2828652c47181c8922a0ca91f39cfe42"
     },
     {
@@ -129,7 +132,7 @@
       ],
       "heuristic_id": "RAPID_EXIT",
       "hop_depth": 1,
-      "severity": "high",
+      "severity": "medium",
       "subject": "0x865c6e97b711cf072cb79cabbe5a23b2519a6fd8"
     },
     {
@@ -160,7 +163,7 @@
       ],
       "heuristic_id": "RAPID_EXIT",
       "hop_depth": 1,
-      "severity": "high",
+      "severity": "medium",
       "subject": "0x9d2301164e7591f671c578369fe5d595e3378591"
     },
     {
@@ -191,7 +194,7 @@
       ],
       "heuristic_id": "RAPID_EXIT",
       "hop_depth": 1,
-      "severity": "high",
+      "severity": "medium",
       "subject": "0xb726b716a596235c704f318f51ba30a135c0debe"
     },
     {
@@ -222,7 +225,7 @@
       ],
       "heuristic_id": "RAPID_EXIT",
       "hop_depth": 1,
-      "severity": "high",
+      "severity": "medium",
       "subject": "0xc08085fed44f52a26545fd3435bb14d6027dd1d2"
     },
     {
@@ -290,7 +293,7 @@
     {
       "confidence": 0.63,
       "continues_beyond_depth": false,
-      "description": "0x008f3db10374099a11ec263415cb88c952abeedc split 75 ETH to 5 distinct addresses within 725s",
+      "description": "0x008f3db10374099a11ec263415cb88c952abeedc split 75 ETH to 5 distinct addresses within 725s (sender's usual: 1 recipient(s) per 15 min)",
       "evidence": [
         {
           "asset": "ETH",
@@ -749,7 +752,7 @@
   },
   "report_version": 1,
   "risk_scope": "outgoing laundering & exit risk: how funds left the seed address; not a general reputation score",
-  "risk_score": 83,
+  "risk_score": 61,
   "root": "0x008f3db10374099a11ec263415cb88c952abeedc",
   "seed_profile": {
     "address": "0x008f3db10374099a11ec263415cb88c952abeedc",
@@ -794,8 +797,8 @@
     {
       "asset": "ETH",
       "flags": [
-        "RAPID_EXIT:seed_inflow",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:seed_inflow"
       ],
       "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
       "hop": 0,
@@ -819,8 +822,8 @@
     {
       "asset": "ETH",
       "flags": [
-        "RAPID_EXIT:seed_inflow",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:seed_inflow"
       ],
       "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
       "hop": 0,
@@ -844,8 +847,8 @@
     {
       "asset": "ETH",
       "flags": [
-        "RAPID_EXIT:seed_inflow",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:seed_inflow"
       ],
       "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
       "hop": 0,
@@ -869,8 +872,8 @@
     {
       "asset": "ETH",
       "flags": [
-        "RAPID_EXIT:seed_inflow",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:seed_inflow"
       ],
       "from": "0x008f3db10374099a11ec263415cb88c952abeedc",
       "hop": 0,

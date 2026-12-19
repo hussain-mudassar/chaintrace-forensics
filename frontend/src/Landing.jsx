@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import FlowCanvas from "./FlowCanvas.jsx";
 import { BUNDLED_SAMPLES } from "./api.js";
-import { SYNTH, fmt2, dot2, LIVE, liveLine } from "./stats.js";
+import { SYNTH, V2, dot2, liveLine } from "./stats.js";
+import ResultsTable from "./ResultsTable.jsx";
 import { HOP_TRADEOFF } from "./format.js";
 
 const STACK = ["Etherscan V2", "Cytoscape.js", "FastAPI", "SQLite Cache", "MEW / Forta Darklists", "OWASP Top 10 Audit"];
@@ -18,8 +19,13 @@ const PIPELINE = [
 ];
 
 // SYNTHETIC numbers (assumed behaviour model), read from research/results/summary_stats.json.
-const BENCH = [[SYNTH.precision, 2, "Precision"], [SYNTH.recall, 2, "Recall"], [SYNTH.f1, 2, "F1"],
-  [SYNTH.n, 0, "Simulated wallets"]];
+// Headline numbers: the held-out live test split when it exists, otherwise the synthetic run.
+const LIVE_C = V2?.classification;
+const BENCH = LIVE_C
+  ? [[LIVE_C.precision, 2, "Precision (live test)"], [LIVE_C.recall, 2, "Recall (live test)"],
+    [LIVE_C.f1, 2, "F1 (live test)"], [LIVE_C.false_positive_rate, 2, "False-positive rate"]]
+  : [[SYNTH.precision, 2, "Precision"], [SYNTH.recall, 2, "Recall"], [SYNTH.f1, 2, "F1"],
+    [SYNTH.n, 0, "Simulated wallets"]];
 
 // Honest comparison: only open vs. closed, explainability and cost model. No claims about
 // competitors' accuracy or features that can't be checked from their public positioning.
@@ -148,14 +154,15 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
           </div>
 
           <div className="float-card float-stats">
-            <div className="fc-head"><span>Detection stack</span><span className="mono muted">synthetic eval</span></div>
+            <div className="fc-head"><span>Detection stack</span><span className="mono muted">{LIVE_C ? "live test split" : "synthetic eval"}</span></div>
             <div className="fc-big"><strong>4</strong><span>heuristics</span></div>
             <div className="fc-bars">
-              {[["P", SYNTH.precision, "p"], ["R", SYNTH.recall, "r"], ["F1", SYNTH.f1, "f"]].map(([k, v, c]) => (
+              {(LIVE_C ? [["P", LIVE_C.precision, "p"], ["R", LIVE_C.recall, "r"], ["F1", LIVE_C.f1, "f"]]
+                : [["P", SYNTH.precision, "p"], ["R", SYNTH.recall, "r"], ["F1", SYNTH.f1, "f"]]).map(([k, v, c]) => (
                 <span className={`hbar hbar-${c}`} key={k}><b className="mono">{k} {dot2(v)}</b><Bar value={v} /></span>
               ))}
             </div>
-            <div className="fc-foot mono muted">60-wallet synthetic eval</div>
+            <div className="fc-foot mono muted">{LIVE_C ? `${(V2.groups?.drainer?.n ?? 0) + (V2.groups?.control?.n ?? 0)} real addresses, held out` : "60-wallet synthetic eval"}</div>
           </div>
 
           <div className="float-card float-timeline">
@@ -233,16 +240,17 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
         <div className="band-inner">
           <div className="bench reveal" ref={bench}>
             <div className="bench-head">
-              <span className="eyebrow mono">Synthetic benchmark (60 simulated wallets)</span>
-              <span className="badge bench-badge">{LIVE ? "Live run available" : "Live validation pending"}</span>
+              <span className="eyebrow mono">{V2 ? "Benchmark: real addresses vs. synthetic" : "Synthetic benchmark (60 simulated wallets)"}</span>
+              <span className="badge bench-badge">{V2 ? "Live, held-out test split" : "Live validation pending"}</span>
             </div>
             <div className="bench-stats">
               {BENCH.map(([v, d, k]) => <BenchStat key={k} value={v} decimals={d} label={k} />)}
             </div>
+            <ResultsTable />
             <p className="bench-note">
-              Precision {fmt2(SYNTH.precision)} · Recall {fmt2(SYNTH.recall)} · F1 {fmt2(SYNTH.f1)} at {SYNTH.hops} hops.
-              30 drainer and 30 control wallets from an assumed behaviour model, detection threshold {SYNTH.threshold}.
-              These are not measurements on real addresses.
+              Synthetic: 30 drainer and 30 control wallets from an assumed behaviour model, not measurements.
+              Live: darklisted (MEW/forta) addresses against sampled ordinary wallets, {SYNTH.hops} hops; the threshold was
+              chosen on a separate tune split and the numbers above come only from the held-out test split.
             </p>
             <p className="bench-note">{liveLine() || "Live validation pending: no run on real darklisted addresses has been published yet."}</p>
           </div>

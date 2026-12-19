@@ -1,13 +1,144 @@
 {
-  "_comment": "Seed entity labels. Only addresses checked against the protocol's own published source are listed; each entry cites that URL. Add more with scripts/fetch_datasets.py or by appending entries in this schema.",
-  "_schema": {"address": "0x-prefixed 20-byte hex", "label": "human-readable name", "category": "mixer | bridge | cex | darklist", "source": "URL of the publication the address was verified against"},
-  "entities": [
-    {"address": "0x12D66f87A04A9E220743712cE6d9bB1B5616B8Fc", "label": "Tornado Cash: 0.1 ETH pool", "category": "mixer", "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"},
-    {"address": "0x47CE0C6eD5B0Ce3d3A51fdb1C52DC66a7c3c2936", "label": "Tornado Cash: 1 ETH pool", "category": "mixer", "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"},
-    {"address": "0x910Cbd523D972eb0a6f4cAe4618aD62622b39DbF", "label": "Tornado Cash: 10 ETH pool", "category": "mixer", "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"},
-    {"address": "0xA160cdAB225685dA1d56aa342Ad8841c3b53f291", "label": "Tornado Cash: 100 ETH pool", "category": "mixer", "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"},
-    {"address": "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5", "label": "Across Protocol: Ethereum SpokePool", "category": "bridge", "source": "https://github.com/across-protocol/contracts/blob/master/deployments/legacy-addresses.json"},
-    {"address": "0xc186fA914353c44b2E33eBE05f21846F1048bEda", "label": "Across Protocol: HubPool", "category": "bridge", "source": "https://github.com/across-protocol/contracts/blob/master/deployments/legacy-addresses.json"},
-    {"address": "0xb8901acB165ed027E32754E0FFe830802919727f", "label": "Hop Protocol: ETH L1 Bridge", "category": "bridge", "source": "https://github.com/hop-protocol/hop/blob/develop/packages/sdk/src/addresses/mainnet.ts"}
-  ]
+ "_comment": "Seed entity labels. Only addresses checked against the protocol's own published source are listed; each entry cites that URL. Add more with scripts/fetch_datasets.py or by appending entries in this schema. DEX routers/aggregators (category dex) are attribution only: they never create a finding, are never expanded, and are ignored as fan-out recipients; each was checked against Etherscan's verified contract name (scripts/check_entity_contracts.py).",
+ "_schema": {
+  "address": "0x-prefixed 20-byte hex",
+  "label": "human-readable name",
+  "category": "mixer | bridge | cex | darklist | dex",
+  "source": "URL of the publication the address was verified against"
+ },
+ "entities": [
+  {
+   "address": "0x12D66f87A04A9E220743712cE6d9bB1B5616B8Fc",
+   "label": "Tornado Cash: 0.1 ETH pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"
+  },
+  {
+   "address": "0x47CE0C6eD5B0Ce3d3A51fdb1C52DC66a7c3c2936",
+   "label": "Tornado Cash: 1 ETH pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"
+  },
+  {
+   "address": "0x910Cbd523D972eb0a6f4cAe4618aD62622b39DbF",
+   "label": "Tornado Cash: 10 ETH pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"
+  },
+  {
+   "address": "0xA160cdAB225685dA1d56aa342Ad8841c3b53f291",
+   "label": "Tornado Cash: 100 ETH pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-cli/blob/master/config.js"
+  },
+  {
+   "address": "0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5",
+   "label": "Across Protocol: Ethereum SpokePool",
+   "category": "bridge",
+   "source": "https://github.com/across-protocol/contracts/blob/master/deployments/legacy-addresses.json"
+  },
+  {
+   "address": "0xc186fA914353c44b2E33eBE05f21846F1048bEda",
+   "label": "Across Protocol: HubPool",
+   "category": "bridge",
+   "source": "https://github.com/across-protocol/contracts/blob/master/deployments/legacy-addresses.json"
+  },
+  {
+   "address": "0xb8901acB165ed027E32754E0FFe830802919727f",
+   "label": "Hop Protocol: ETH L1 Bridge",
+   "category": "bridge",
+   "source": "https://github.com/hop-protocol/hop/blob/develop/packages/sdk/src/addresses/mainnet.ts"
+  },
+  {
+   "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+   "label": "Uniswap V2: Router02",
+   "category": "dex",
+   "contract_name": "UniswapV2Router02",
+   "source": "https://etherscan.io/address/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D#code (verified contract name UniswapV2Router02; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0xE592427A0AEce92De3Edee1F18E0157C05861564",
+   "label": "Uniswap V3: SwapRouter",
+   "category": "dex",
+   "contract_name": "SwapRouter",
+   "source": "https://etherscan.io/address/0xE592427A0AEce92De3Edee1F18E0157C05861564#code (verified contract name SwapRouter; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+   "label": "Uniswap V3: SwapRouter02",
+   "category": "dex",
+   "contract_name": "SwapRouter02",
+   "source": "https://etherscan.io/address/0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45#code (verified contract name SwapRouter02; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0xEf1c6E67703c7BD7107eed8303Fbe6EC2554BF6B",
+   "label": "Uniswap: Universal Router (2022)",
+   "category": "dex",
+   "contract_name": "UniversalRouter",
+   "source": "https://etherscan.io/address/0xEf1c6E67703c7BD7107eed8303Fbe6EC2554BF6B#code (verified contract name UniversalRouter; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD",
+   "label": "Uniswap: Universal Router (2023)",
+   "category": "dex",
+   "contract_name": "UniversalRouter",
+   "source": "https://etherscan.io/address/0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD#code (verified contract name UniversalRouter; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+   "label": "Uniswap: Universal Router (V4)",
+   "category": "dex",
+   "contract_name": "UniversalRouter",
+   "source": "https://etherscan.io/address/0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af#code (verified contract name UniversalRouter; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0x1111111254EEB25477B68fb85Ed929f73A960582",
+   "label": "1inch: Aggregation Router V5",
+   "category": "dex",
+   "contract_name": "AggregationRouterV5",
+   "source": "https://etherscan.io/address/0x1111111254EEB25477B68fb85Ed929f73A960582#code (verified contract name AggregationRouterV5; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+   "label": "1inch: Aggregation Router V6",
+   "category": "dex",
+   "contract_name": "AggregationRouterV6",
+   "source": "https://etherscan.io/address/0x111111125421cA6dc452d289314280a0f8842A65#code (verified contract name AggregationRouterV6; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0xDef1C0ded9bec7F1a1670819833240f027b25EfF",
+   "label": "0x: Exchange Proxy",
+   "category": "dex",
+   "contract_name": "ZeroEx",
+   "source": "https://etherscan.io/address/0xDef1C0ded9bec7F1a1670819833240f027b25EfF#code (verified contract name ZeroEx; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F",
+   "label": "SushiSwap: Router",
+   "category": "dex",
+   "contract_name": "UniswapV2Router02",
+   "source": "https://etherscan.io/address/0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F#code (verified contract name UniswapV2Router02; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0x9008D19f58AAbD9eD0D60971565AA8510560ab41",
+   "label": "CoW Protocol: GPv2Settlement",
+   "category": "dex",
+   "contract_name": "GPv2Settlement",
+   "source": "https://etherscan.io/address/0x9008D19f58AAbD9eD0D60971565AA8510560ab41#code (verified contract name GPv2Settlement; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57",
+   "label": "ParaSwap: Augustus Swapper V5",
+   "category": "dex",
+   "contract_name": "AugustusSwapper",
+   "source": "https://etherscan.io/address/0xDEF171Fe48CF0115B1d80b88dc8eAB59176FEe57#code (verified contract name AugustusSwapper; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0x881D40237659C251811CEC9c364ef91dC08D300C",
+   "label": "MetaMask Swaps: MetaSwap router",
+   "category": "dex",
+   "contract_name": "MetaSwap",
+   "source": "https://etherscan.io/address/0x881D40237659C251811CEC9c364ef91dC08D300C#code (verified contract name MetaSwap; checked by scripts/check_entity_contracts.py)"
+  }
+ ]
 }

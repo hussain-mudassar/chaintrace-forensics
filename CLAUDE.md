@@ -6,32 +6,35 @@ benchmark and IEEE-style paper. Given one seed address, it traces ETH and ERC-20
 score, timeline and case report that cite exact transactions. Phases 1–6 are merged on `main`.
 
 **Two kinds of research results; never mix them up.** `summary_stats.json`, `benchmark_metrics.csv`,
-`sensitivity.json` and `paper/figures/` are SYNTHETIC (`benchmark --synthetic`, assumed behaviour model,
-seed 20261210), not measured data. `live_metrics.{json,csv}` are a real `--live` run (30 darklisted vs 30
-sampled controls, precision 0.235 / recall 0.267 / F1 0.250); the paper's "Live run" subsection and the
-README report them next to the synthetic numbers. A live run never overwrites the synthetic files.
+`sensitivity.json` and `paper/figures/fig1-3` are SYNTHETIC (`benchmark --synthetic`, assumed behaviour model,
+seed 20261210), not measured data. Live (real `--live` runs): `live_metrics.{json,csv}` = first 30/30 run, old
+heuristics, threshold 25 (P 0.235 / R 0.267 / F1 0.250); `research/splits.json` = 50/50 tune/test split of 100
+darklisted + 97 controls; `live_tune_v2.*` = tune split (threshold chosen here only; fig4); `live_v1heur_test.*` =
+old heuristics on the test split; `live_metrics_v2.*` = new heuristics on the test split, empty cache. A live
+run never overwrites the synthetic files. Never tune anything on the test split.
 
 ## Directory map
 ```
 backend/    cache.py      SQLite response cache, key (endpoint, address, page), optional TTL
             fetcher.py    async Etherscan V2 client, BFS trace, validation, redact(), is_address()
             entities.py   EntityRegistry: native JSON, MEW darklist JSON, forta CSV loaders
-            heuristics.py 4 detectors, risk score, timeline (analyze())
+            heuristics.py 4 detectors + hub downgrade, risk score (RISK_THRESHOLD), timeline (analyze())
             report.py     build_case(): the shared case-report JSON (CLI, API, samples, benchmark)
             api.py        FastAPI app (create_app factory + module-level `app`)
             cli.py        `python -m backend.cli trace <addr> --hops N --out report.json`
             synthetic.py  deterministic trace-shaped graphs (sha256-derived addresses)
-frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Methodology,Footer,BrandBar,FlowCanvas,Logo,Graph,Panel}.jsx, motion.js,
-            api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
+frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Methodology,Footer,BrandBar,FlowCanvas,Logo,Graph,Panel,ResultsTable}.jsx,
+            motion.js, stats.js (numbers imported from research/results), api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
 research/   benchmark.py (--synthetic | --live), metrics.py, generate_figures.py,
-            sample_controls.py (seeded first-in-block senders), CONTROLS.md, control_addresses.txt,
-            results/{benchmark_metrics.csv, summary_stats.json, sensitivity.json, live_metrics.json/.csv}
-paper/      ChainTrace_Study.tex (+ compiled .pdf, 5 pages, IEEEtran), figures/fig1-3.png, README.md
-data/       entities/known_entities.json (7 verified entries), samples/case{1,2,3}_*.json
+            sample_controls.py (seeded first-in-block senders, --append), make_splits.py, splits.json, CONTROLS.md,
+            control_addresses.txt, results/{benchmark_metrics.csv, summary_stats.json, sensitivity.json,
+            live_metrics, live_tune_v2, live_v1heur_test, live_metrics_v2 (.json/.csv)}
+paper/      ChainTrace_Study.tex (+ compiled .pdf, IEEEtran), figures/fig1-3.png (synthetic), fig4 (live tune sweep), README.md
+data/       entities/known_entities.json (7 verified entries + 13 DEX routers, attribution only), samples/case{1,2,3}_*.json
             (synthetic) + real_{1,2,3}_*.json (darklisted, compact_case output); cache.db and downloaded darklists are git-ignored
-scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py
+scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py, build_real_cases.py, check_entity_contracts.py
 tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security, test_deploy,
-            test_partial, test_samples, test_real_cases (132 tests)
+            test_partial, test_samples, test_real_cases, test_compact (151 tests)
 vercel.json + api/index.py (frontend + API on one Vercel project), .python-version, .vercelignore;
 requirements.txt = runtime deps, requirements-dev.txt = + pytest/matplotlib; Dockerfile, render.yaml (API-only alt)
 SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), README.md (incl. AI-assistance note)
@@ -44,10 +47,11 @@ SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), README.md (incl. AI-assistance 
 - At most 4 req/s (RateLimiter), with exponential back-off on 429/5xx/"rate limit" replies.
 - Trace: hops 1..4 (`MAX_HOPS`=4 for CLI/local API; `HOSTED_MAX_HOPS`=2 when `VERCEL` is set; default 2).
   Total time budget `CHAINTRACE_TIME_BUDGET_S` (35 s): on expiry the trace returns partial results with
-  `partial`, `stop_reason` (time_budget|node_budget|page_budget) and expanded/not-expanded counts (`TraceResult.meta()`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
-  (5/2/1), fan-out by hop `FANOUT_BY_HOP` (25/10) ranked by share of outflow then count; hop≥1
-  fetched from their entry `startblock` (cache key `chain:action@block`); page-cap-filling hubs are
-  not expanded; API passes `is_terminal` (registry entities are never fetched). Addresses at
+  `partial`, `stop_reason` (time_budget|node_budget|page_budget) and expanded/not-expanded counts + `root_saturated` (`TraceResult.meta()`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
+  (5/2/1), fan-out by hop `FANOUT_BY_HOP` (25/10) ranked by share of outflow then count; the root is read
+  newest-first (sort=desc); hop≥1 is read from its entry block to +`HOP_WINDOW_BLOCKS` (50,400 ≈ 7 days; cache key
+  `chain:action@start-end:desc`); hop≥1 contracts (`is_contract`, eth_getCode, cached) and burn addresses go to
+  `contracts` and are not fetched; page-cap-filling and ≥300-outflow hubs (`busy`) are not expanded; API passes `is_terminal` (registry entities are never fetched). Addresses at
   `max_hops` are leaves (never fetched), so no node is more than `max_hops` from the seed. The
   synthetic benchmark uses the same 2 hops (`TRACE_HOPS`). Samples must stay at hop ≤ 2 (tests/test_samples.py).
   `max_nodes` budget (default 200; API 150) → `TraceResult.truncated`. Pages: 1000 rows, ≤10.
@@ -59,19 +63,25 @@ SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), README.md (incl. AI-assistance 
 ## Heuristics & scoring (backend/heuristics.py)
 Every finding has `heuristic_id, severity, confidence, description, hop_depth, evidence[]`
 (tx_hash, timestamp, from, to, value, asset, hop, role) and `subject`.
-- FANOUT: ≥4 distinct recipients from one sender within 900 s; high if ≥8 recipients.
+- FANOUT: ≥4 distinct recipients from one sender within 900 s, ≥3× the sender's own median per 15-min bucket;
+  contract/hub/DEX/CEX recipients ignored; >2 unusual bursts = habit (no finding); one finding per sender; high if ≥8.
 - PEELING_CHAIN: ≥2 consecutive steps that each forward 80–98% of inflow to a *fresh* address,
   with a peel to someone else; high if ≥3 steps. If the last forward lands on an unexpanded boundary
   leaf, `continues_beyond_depth` is set; a single such step is reported at low severity.
-- RAPID_EXIT: a recipient of seed funds sends out within 600 s; one finding per (address, hop);
-  transfers back to the seed (swaps) don't count; high if ≤120 s.
+- RAPID_EXIT: a recipient of seed funds forwards ≥50% of the inflow within 600 s, ≥50% of its same-asset inflow is
+  from the seed/darklist, out ≤1.5× inflow; one finding per (address, hop); swaps back and self-transfers don't count;
+  severity medium (conf 0.9 if ≤120 s, else 0.75).
+- Hubs (≥300 outgoing transfers or page-capped, non-seed): not expanded, findings about them low / conf ≤0.3.
+  Hop≥1 contracts (eth_getCode) and burn addresses are not expanded. DEX routers (13, verified names,
+  `scripts/check_entity_contracts.py`) are attribution only, never scored.
 - ENTITY_MATCH: traced address in the registry; severity darklist/mixer=critical, bridge=high,
-  cex=medium; reports first exit tx and `time_from_seed_s`.
+  cex=medium (dex unscored); reports first exit tx and `time_from_seed_s`.
 - Risk = round(100·(1 − Π(1 − w·conf))) (diminishing returns, 0..100), `RISK_WEIGHTS` critical 0.40 /
-  high 0.25 / medium 0.12 / low 0.05 (one config, documented in README + Methodology). Threshold 25.
-  The synthetic benchmark also writes `research/results/sensitivity.json` (F1 at 15/25/35, weights ±20%).
+  high 0.25 / medium 0.12 / low 0.05 (one config, documented in README + Methodology). Threshold `RISK_THRESHOLD`=40,
+  picked on the tune split (best tune F1 with tune FPR ≤10%). One critical hit = 39.6 → 40: fragile, disclosed.
+  The synthetic benchmark also writes `research/results/sensitivity.json` (F1 at 25/40/55, weights ±20%).
   The timeline is the de-duplicated evidence sorted by (timestamp, hash).
-- Known gaps (in the paper): CEX-only exits score 12 (20 with a rapid exit), below 25; slow drainers score 0.
+- Known gaps (in the paper): CEX-only exits score 12 (20 with a rapid exit), below 40; slow drainers score 0.
 - `seed_profile` (profile_seed, unscored): seed entity attribution, unique senders/recipients,
   `indicators` SEED_ENTITY_MATCH and INBOUND_COLLECTOR (≥10 senders, out/in transfers ≤5%).
   `risk_scope` states the score is outgoing laundering & exit risk, not general reputation.
@@ -145,7 +155,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 ## Commands
 ```bash
 pip install -r requirements-dev.txt        # dev deps (runtime only: requirements.txt)
-pytest                                     # full suite (132 tests)
+pytest                                     # full suite (151 tests)
 pytest tests/test_security.py -q           # security regressions
 cd frontend && npm install && npm run build
 python -m research.benchmark --synthetic   # writes research/results/

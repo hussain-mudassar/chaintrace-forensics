@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_ENTITY_DIR = Path("data/entities")
-CATEGORIES: frozenset[str] = frozenset({"mixer", "bridge", "cex", "darklist"})
+CATEGORIES: frozenset[str] = frozenset({"mixer", "bridge", "cex", "darklist", "dex"})
 _ADDR_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 _ADDR_COLS = ("address", "banned_address", "contract_address")
 _LABEL_COLS = ("label", "wallet_tag", "contract_tag", "etherscan_labels", "comment")

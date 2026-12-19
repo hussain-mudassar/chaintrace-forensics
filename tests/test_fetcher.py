@@ -12,7 +12,7 @@ import pytest
 
 from backend import cli
 from backend.cache import ResponseCache
-from backend.fetcher import EtherscanFetcher, summarize
+from backend.fetcher import HOP_WINDOW_BLOCKS, EtherscanFetcher, summarize
 
 VICTIM = "0x" + "a" * 40
 DRAINER = "0x" + "b" * 40
@@ -53,9 +53,11 @@ DATA: dict[tuple[str, str], list[dict[str, Any]]] = {
 
 
 class MockEtherscan:
-    def __init__(self, rate_limit_first: int = 0) -> None:
+    def __init__(self, rate_limit_first: int = 0, contracts: frozenset[str] = frozenset()) -> None:
         self.calls: list[tuple[str, str, int]] = []
         self.rate_limit_first = rate_limit_first
+        self.contracts = contracts
+        self.params: list[dict[str, str]] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         p = request.url.params
@@ -65,7 +67,12 @@ class MockEtherscan:
             self.rate_limit_first -= 1
             return httpx.Response(200, json={"status": "0", "message": "NOTOK",
                                              "result": "Max rate limit reached"})
+        if p["action"] == "eth_getCode":
+            self.calls.append(("eth_getCode", p["address"].lower(), 0))
+            code = "0x6080604052" if p["address"].lower() in self.contracts else "0x"
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": code})
         key = (p["action"], p["address"].lower())
+        self.params.append(dict(p))
         self.calls.append((key[0], key[1], int(p["page"])))
         rows = DATA.get(key, []) if p["page"] == "1" else []
         if not rows:
@@ -199,3 +206,26 @@ def test_cli_output(tmp_path) -> None:
     cli.main(["trace", VICTIM, "--hops", "2", "--cache", str(tmp_path / "c.db")],
              out=io.StringIO(), transport=httpx.MockTransport(mock))
     assert len(mock.calls) == before
+
+
+async def test_contracts_at_hop1_are_not_expanded_and_root_reads_recent_first(cache: ResponseCache) -> None:
+    hop1 = sorted({r["to"].lower() for r in DATA.get(("txlist", VICTIM.lower()), [])
+                   if r["from"].lower() == VICTIM.lower()})
+    assert hop1
+    mock = MockEtherscan(contracts=frozenset(hop1[:1]))
+    async with make_fetcher(mock, cache) as f:
+        r = await f.trace(VICTIM, max_hops=2)
+    assert hop1[0] in r.contracts and not r.partial
+    assert r.graph.nodes[hop1[0]]["contract"] is True
+    assert not any(c[1] == hop1[0] and c[0] != "eth_getCode" for c in mock.calls)  # never fetched
+    root_q = [q for q in mock.params if q["address"].lower() == VICTIM.lower()]
+    assert root_q and all(q["sort"] == "desc" for q in root_q)
+    others = [q for q in mock.params if q["address"].lower() != VICTIM.lower()]
+    assert all(q["sort"] == "asc" for q in others)
+    assert all(int(q["endblock"]) - int(q["startblock"]) == HOP_WINDOW_BLOCKS
+               for q in others if int(q["startblock"]) > 0)
+
+
+async def test_burn_address_never_fetched(cache: ResponseCache) -> None:
+    from backend.fetcher import BURN_ADDRESSES
+    assert "0x000000000000000000000000000000000000dead" in BURN_ADDRESSES

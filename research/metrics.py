@@ -9,7 +9,9 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import Any
 
-DETECTION_THRESHOLD = 25
+from backend.heuristics import RISK_THRESHOLD
+
+DETECTION_THRESHOLD = RISK_THRESHOLD  # 40, chosen on the live tune split (backend.heuristics)
 EXIT_CATEGORIES: tuple[str, ...] = ("cex", "bridge", "mixer")
 ENTITY_PRIORITY: tuple[str, ...] = ("darklist", "mixer", "bridge", "cex")
 MOTIFS: dict[str, str] = {

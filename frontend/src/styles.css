@@ -357,7 +357,7 @@ select { background: var(--cream-hi); border: 1px solid var(--line-strong); padd
 .swatch { display: inline-block; width: 9px; height: 9px; border: 2px solid; margin-right: 5px; vertical-align: -1px; }
 .role-seed { border-color: #111111; background: #111111; } .role-hop { border-color: #8c8478; }
 .role-flagged { border-color: #b7791f; } .role-mixer, .role-darklist { border-color: #b42318; }
-.role-bridge { border-color: #1d5fa8; } .role-cex { border-color: #7a6a00; }
+.role-bridge { border-color: #1d5fa8; } .role-cex { border-color: #7a6a00; } .role-dex { border-color: #4f6b57; }
 .graph-controls { position: absolute; right: 12px; top: 12px; }
 
 /* inspector */
@@ -564,6 +564,7 @@ select { background: var(--cream-hi); border: 1px solid var(--line-strong); padd
 
 /* Partial trace banner (amber: severity "high" colour, distinct from the orange accent) */
 .partial-banner { padding: 8px clamp(16px, 3.6vw, 48px); background: #fdf3e1; border-bottom: 1px solid #ecd3a6; color: var(--high); font-size: 13px; line-height: 1.4; }
+.scope-note { padding: 6px clamp(16px, 3.6vw, 48px); background: var(--cream-hi, #fbf8f2); border-bottom: 1px solid #e2dbd0; color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
 .partial-banner strong { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; margin-right: 8px; padding: 2px 6px; border: 1px solid var(--high); border-radius: 3px; }
 
 /* Synthetic vs real-incident labelling */
@@ -613,3 +614,13 @@ a.hash-link { text-decoration: none; }
   .lede { margin: 12px 0 16px; font-size: 15px; }
   .sample-row { margin-top: 12px; }
 }
+
+/* Synthetic vs live results table (Landing + Methodology) */
+.results-wrap { margin-top: 24px; overflow-x: auto; }
+.results-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; color: #e9e2d6; }
+.results-table th, .results-table td { text-align: left; padding: 9px 12px; border-bottom: 1px solid rgba(251, 248, 242, 0.14); vertical-align: top; }
+.results-table thead th { font-weight: 700; font-size: 14px; color: #fbf8f2; }
+.results-table tbody th { font-weight: 400; color: #b9b0a2; }
+.results-table .is-current { color: #fbf8f2; background: rgba(217, 84, 30, 0.12); }
+.results-table thead th.is-current { border-bottom: 2px solid #d9541e; }
+.results-sub { display: block; margin-top: 3px; font-size: 10px; font-weight: 400; letter-spacing: 0.04em; color: #b9b0a2; }

@@ -96,7 +96,7 @@ UI_MAX_TIMELINE = 100
 UI_MAX_EVIDENCE = 50  # per finding; a hub fan-out can cite thousands of transfers
 DUST_THRESHOLD = Decimal("0.000001")
 _SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
-_ROLE_RANK = {"seed": 0, "mixer": 1, "darklist": 1, "bridge": 2, "cex": 3, "flagged": 4, "hop": 5}
+_ROLE_RANK = {"seed": 0, "mixer": 1, "darklist": 1, "bridge": 2, "cex": 3, "flagged": 4, "dex": 5, "hop": 5}
 
 
 def _dec(v: Any) -> Decimal:

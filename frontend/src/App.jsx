@@ -5,7 +5,7 @@ import Landing from "./Landing.jsx";
 import BrandBar from "./BrandBar.jsx";
 import { prefersReducedMotion, transitionView } from "./motion.js";
 import { BUNDLED_SAMPLES, fetchMaxHops, loadSample, runTrace } from "./api.js";
-import { HOP_TRADEOFF, boundForDisplay, partialSummary } from "./format.js";
+import { HOP_TRADEOFF, boundForDisplay, partialSummary, scopeNote } from "./format.js";
 import Methodology from "./Methodology.jsx";
 import Footer from "./Footer.jsx";
 
@@ -200,6 +200,7 @@ export default function App() {
           <strong>PARTIAL</strong> {partialSummary(report.case)}
         </div>
       )}
+      {scopeNote(report?.case) && <div className="scope-note">{scopeNote(report.case)}</div>}
 
       <main className={`split${busy ? " is-busy" : ""}`} aria-busy={busy}>
         {report ? (

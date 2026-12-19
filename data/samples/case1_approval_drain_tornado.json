@@ -79,6 +79,77 @@
       "subject": "0x47ce0c6ed5b0ce3d3a51fdb1c52dc66a7c3c2936"
     },
     {
+      "confidence": 0.63,
+      "continues_beyond_depth": false,
+      "description": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2 split 5.92 ETH, 12500 USDT to 5 distinct addresses within 325s (sender's usual: 1 recipient(s) per 15 min)",
+      "evidence": [
+        {
+          "asset": "ETH",
+          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1717400095,
+          "to": "0xed77e6bb3cd779900d8496d3796382a387ff163d",
+          "tx_hash": "0x86176581076ea4f64b5bcbab8e8810d993126e3f7ae0d056e035217f01e87375",
+          "value": "1.22"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1717400140,
+          "to": "0xa238fd8faddf38aa04206d411e7aeed7ec5b9567",
+          "tx_hash": "0x3dcb839231c950f57201583ea46e4661aafb6f7bd28db70d3abd5472bc46c48b",
+          "value": "1.6"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1717400210,
+          "to": "0xae8f06a9c541dc24767fe10cb4252147f20e4faa",
+          "tx_hash": "0xbbf8d2cea4cc1a4e585d73bf1fa8bd2f6057759c72ad4d5d77a52a793ade26ab",
+          "value": "1.6"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1717400300,
+          "to": "0x47ce0c6ed5b0ce3d3a51fdb1c52dc66a7c3c2936",
+          "tx_hash": "0x545f0cae273372e28e19dae282cc4be35ef1ec7c3d934bf7f15c045274f479ce",
+          "value": "1"
+        },
+        {
+          "asset": "USDT",
+          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1717400360,
+          "to": "0xa238fd8faddf38aa04206d411e7aeed7ec5b9567",
+          "tx_hash": "0xcc2b8af26d8214a04af4c76d0fe7e75d2717960eb0b2fa620ba9e38f61bc1cb9",
+          "value": "12500"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
+          "hop": 1,
+          "role": "split_out",
+          "timestamp": 1717400420,
+          "to": "0x12d66f87a04a9e220743712ce6d9bb1b5616b8fc",
+          "tx_hash": "0x2b61bcb643819e9ffd251e259afb831182edc98115092bf8a76af84f019a4df2",
+          "value": "0.5"
+        }
+      ],
+      "heuristic_id": "FANOUT",
+      "hop_depth": 1,
+      "severity": "medium",
+      "subject": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2"
+    },
+    {
       "confidence": 0.9,
       "continues_beyond_depth": false,
       "description": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2 received 6.1 ETH, 12500 USDT from seed and moved funds out 71s later (6 transfer(s) within 600s)",
@@ -165,77 +236,6 @@
         }
       ],
       "heuristic_id": "RAPID_EXIT",
-      "hop_depth": 1,
-      "severity": "high",
-      "subject": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2"
-    },
-    {
-      "confidence": 0.63,
-      "continues_beyond_depth": false,
-      "description": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2 split 5.92 ETH, 12500 USDT to 5 distinct addresses within 325s",
-      "evidence": [
-        {
-          "asset": "ETH",
-          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1717400095,
-          "to": "0xed77e6bb3cd779900d8496d3796382a387ff163d",
-          "tx_hash": "0x86176581076ea4f64b5bcbab8e8810d993126e3f7ae0d056e035217f01e87375",
-          "value": "1.22"
-        },
-        {
-          "asset": "ETH",
-          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1717400140,
-          "to": "0xa238fd8faddf38aa04206d411e7aeed7ec5b9567",
-          "tx_hash": "0x3dcb839231c950f57201583ea46e4661aafb6f7bd28db70d3abd5472bc46c48b",
-          "value": "1.6"
-        },
-        {
-          "asset": "ETH",
-          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1717400210,
-          "to": "0xae8f06a9c541dc24767fe10cb4252147f20e4faa",
-          "tx_hash": "0xbbf8d2cea4cc1a4e585d73bf1fa8bd2f6057759c72ad4d5d77a52a793ade26ab",
-          "value": "1.6"
-        },
-        {
-          "asset": "ETH",
-          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1717400300,
-          "to": "0x47ce0c6ed5b0ce3d3a51fdb1c52dc66a7c3c2936",
-          "tx_hash": "0x545f0cae273372e28e19dae282cc4be35ef1ec7c3d934bf7f15c045274f479ce",
-          "value": "1"
-        },
-        {
-          "asset": "USDT",
-          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1717400360,
-          "to": "0xa238fd8faddf38aa04206d411e7aeed7ec5b9567",
-          "tx_hash": "0xcc2b8af26d8214a04af4c76d0fe7e75d2717960eb0b2fa620ba9e38f61bc1cb9",
-          "value": "12500"
-        },
-        {
-          "asset": "ETH",
-          "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
-          "hop": 1,
-          "role": "split_out",
-          "timestamp": 1717400420,
-          "to": "0x12d66f87a04a9e220743712ce6d9bb1b5616b8fc",
-          "tx_hash": "0x2b61bcb643819e9ffd251e259afb831182edc98115092bf8a76af84f019a4df2",
-          "value": "0.5"
-        }
-      ],
-      "heuristic_id": "FANOUT",
       "hop_depth": 1,
       "severity": "medium",
       "subject": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2"
@@ -361,8 +361,8 @@
       },
       {
         "flags": [
-          "RAPID_EXIT",
-          "FANOUT"
+          "FANOUT",
+          "RAPID_EXIT"
         ],
         "hop": 1,
         "id": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
@@ -408,7 +408,7 @@
   },
   "report_version": 1,
   "risk_scope": "outgoing laundering & exit risk: how funds left the seed address; not a general reputation score",
-  "risk_score": 74,
+  "risk_score": 70,
   "root": "0x38beae3f68e834b8c831f87cbbc58418431a0d60",
   "seed_profile": {
     "address": "0x38beae3f68e834b8c831f87cbbc58418431a0d60",
@@ -463,8 +463,8 @@
     {
       "asset": "ETH",
       "flags": [
-        "RAPID_EXIT:exit",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:exit"
       ],
       "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
       "hop": 1,
@@ -476,8 +476,8 @@
     {
       "asset": "ETH",
       "flags": [
-        "RAPID_EXIT:exit",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:exit"
       ],
       "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
       "hop": 1,
@@ -489,8 +489,8 @@
     {
       "asset": "ETH",
       "flags": [
-        "RAPID_EXIT:exit",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:exit"
       ],
       "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
       "hop": 1,
@@ -503,8 +503,8 @@
       "asset": "ETH",
       "flags": [
         "ENTITY_MATCH:entity_inflow",
-        "RAPID_EXIT:exit",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:exit"
       ],
       "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
       "hop": 1,
@@ -516,8 +516,8 @@
     {
       "asset": "USDT",
       "flags": [
-        "RAPID_EXIT:exit",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:exit"
       ],
       "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
       "hop": 1,
@@ -530,8 +530,8 @@
       "asset": "ETH",
       "flags": [
         "ENTITY_MATCH:entity_inflow",
-        "RAPID_EXIT:exit",
-        "FANOUT:split_out"
+        "FANOUT:split_out",
+        "RAPID_EXIT:exit"
       ],
       "from": "0x3a6843a7b8ad772e89b5ffa1bb98d4766f275ce2",
       "hop": 1,
