@@ -5,7 +5,7 @@ import Landing from "./Landing.jsx";
 import BrandBar from "./BrandBar.jsx";
 import { prefersReducedMotion, transitionView } from "./motion.js";
 import { BUNDLED_SAMPLES, loadSample, runTrace } from "./api.js";
-import { boundForDisplay } from "./format.js";
+import { boundForDisplay, partialSummary } from "./format.js";
 import Methodology from "./Methodology.jsx";
 import Footer from "./Footer.jsx";
 
@@ -61,10 +61,10 @@ export default function App() {
       const c = data.case || {};
       const nodes = c.total_nodes_traced ?? data.graph.nodes.length;
       const edges = c.total_edges_traced ?? data.graph.edges.length;
-      show(data, `Live trace complete · ${nodes.toLocaleString()} addresses · ${edges.toLocaleString()} transfers`
+      show(data, `Live trace ${c.partial ? "(partial)" : "complete"} · ${nodes.toLocaleString()} addresses · ${edges.toLocaleString()} transfers`
         + (c.display_truncated ? " · showing the most relevant subset" : ""));
     } catch (err) {
-      setStatus({ kind: "error", text: `Trace failed — ${err.message}` });
+      setStatus({ kind: "error", text: err.message });
     }
   }
 
@@ -181,6 +181,12 @@ export default function App() {
         <span className="dot" /> {status.text}
         {busy && <span className="progress" aria-hidden="true"><i /></span>}
       </div>
+
+      {partialSummary(report?.case) && (
+        <div className="partial-banner" role="alert">
+          <strong>PARTIAL</strong> {partialSummary(report.case)}
+        </div>
+      )}
 
       <main className={`split${busy ? " is-busy" : ""}`} aria-busy={busy}>
         {report ? (

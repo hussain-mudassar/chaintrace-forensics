@@ -57,6 +57,11 @@ def render_summary(result: TraceResult) -> str:
         f"Graph                 : {result.graph.number_of_nodes()} addresses, "
         f"{result.graph.number_of_edges()} transfers",
     ]
+    if result.partial:
+        m = result.meta()
+        lines.append(f"PARTIAL TRACE         : stop_reason={m['stop_reason']}, {m['elapsed_s']}s, "
+                     f"{m['nodes_expanded']} expanded, {m['nodes_not_expanded']} not expanded "
+                     f"({m['hubs_not_expanded']} hub(s))")
     for h in sorted(hops):
         lines.append(f"  hop {h}               : {hops[h]} address(es) expanded")
     lines.append("=" * 64)
@@ -131,7 +136,9 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     print(render_summary(result), file=out)
     print(render_analysis(report), file=out)
     if args.out:
-        Path(args.out).write_text(json.dumps(build_case(result.graph, result.root, result.max_hops, registry, analysis=report), indent=2, sort_keys=True) + "\n")
+        case = build_case(result.graph, result.root, result.max_hops, registry,
+                          meta={"source": "etherscan-v2", **result.meta()}, analysis=report)
+        Path(args.out).write_text(json.dumps(case, indent=2, sort_keys=True) + "\n")
         print(f"Case report written to {args.out}", file=out)
     return 0
 

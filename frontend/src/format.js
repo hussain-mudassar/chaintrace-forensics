@@ -91,3 +91,40 @@ export function boundForDisplay(report) {
     timeline: report.timeline.slice(0, UI_LIMITS.timeline),
   };
 }
+
+// Plain-language messages for API failures; a bare status code is never shown.
+export function friendlyError(status, detail = "") {
+  const d = String(detail || "").toLowerCase();
+  if (status === 0) return "Can't reach the trace API. The sample cases below still work offline.";
+  if (status === 503) return "Live tracing isn't configured on this server (no Etherscan API key). Load a sample case, or run the API locally with ETHERSCAN_API_KEY set.";
+  if (status === 422 || status === 400) {
+    if (d.includes("hops")) return "Hops must be 1 or 2 on this server.";
+    return "That doesn't look like an Ethereum address: use 0x followed by 40 hex characters.";
+  }
+  if (status === 429) {
+    return d.includes("busy")
+      ? "The server is already running two traces. Wait a few seconds and try again."
+      : "Rate limit reached (10 traces a minute). Wait a minute, or open a cached case.";
+  }
+  if (status === 504) return "The trace took too long to finish. Try 1 hop, or open a cached case.";
+  if (status === 502) return "Etherscan didn't answer properly. Try again in a moment.";
+  if (status === 413 || status === 411) return "The request was rejected as malformed.";
+  return "The trace failed unexpectedly. Try again, or open a cached case.";
+}
+
+const STOP_TEXT = {
+  time_budget: "the time budget ran out",
+  node_budget: "the address limit was reached",
+  page_budget: "high-volume hub addresses were not expanded",
+};
+
+// One-line summary for the amber partial-trace banner, or null for a complete trace.
+export function partialSummary(meta) {
+  if (!meta || !meta.partial) return null;
+  const secs = typeof meta.elapsed_s === "number" ? `${Math.round(meta.elapsed_s)}s` : "the budget";
+  const n = Number(meta.nodes_not_expanded) || 0;
+  const hubs = Number(meta.hubs_not_expanded) || 0;
+  const why = STOP_TEXT[meta.stop_reason] || "a budget was reached";
+  return `Partial trace: stopped after ${secs}, ${n.toLocaleString()} address${n === 1 ? "" : "es"} not expanded`
+    + (hubs ? ` (${hubs} hub${hubs === 1 ? "" : "s"})` : "") + ` — ${why}. Findings cover only what was fetched.`;
+}

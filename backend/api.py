@@ -34,7 +34,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
-from backend.fetcher import ADDRESS_RE, EtherscanError, EtherscanFetcher, redact
+from backend.fetcher import ADDRESS_RE, EtherscanError, EtherscanFetcher, default_time_budget, redact
 from backend.report import build_case, compact_case
 
 log = logging.getLogger("chaintrace.api")
@@ -119,6 +119,7 @@ def create_app(
     rate_limit: int = RATE_LIMIT,
     trace_timeout_s: float = TRACE_TIMEOUT_S,
     enable_docs: bool | None = None,
+    time_budget_s: float | None = None,
 ) -> FastAPI:
     if enable_docs is None:
         enable_docs = os.getenv("CHAINTRACE_ENABLE_DOCS") == "1"
@@ -134,6 +135,10 @@ def create_app(
         max_age=600,
     )
     registry = load_default_registry(entity_dir)
+    # The fetcher's own budget must end well before the hard timeout, so a slow
+    # trace comes back as a 200 with partial data instead of a 504.
+    budget = time_budget_s if time_budget_s is not None else default_time_budget()
+    budget = max(1.0, min(budget, trace_timeout_s - 10.0)) if trace_timeout_s > 11 else budget
     samples = Path(samples_dir).resolve()
     limiter = RateLimiter(rate_limit, RATE_WINDOW_S)
     active = {"traces": 0}
@@ -200,9 +205,10 @@ def create_app(
                                         rate_per_sec=rate_per_sec) as f:
                 result = await asyncio.wait_for(
                     f.trace(req.address, max_hops=req.hops, max_nodes=TRACE_MAX_NODES,
-                            is_terminal=lambda a: registry.lookup(a) is not None), trace_timeout_s)
-        except asyncio.TimeoutError as exc:
-            raise HTTPException(status_code=504, detail="trace exceeded the time budget") from exc
+                            is_terminal=lambda a: registry.lookup(a) is not None,
+                            time_budget_s=budget), trace_timeout_s)
+        except asyncio.TimeoutError as exc:  # backstop only: the fetcher budget normally ends first
+            raise HTTPException(status_code=504, detail="trace took too long; try 1 hop or a cached sample") from exc
         except EtherscanError as exc:
             log.warning("upstream error for %s: %s", req.address, redact(str(exc), key))
             raise HTTPException(status_code=502, detail="upstream Etherscan request failed") from exc
@@ -211,8 +217,7 @@ def create_app(
             if cache is not None:
                 cache.close()
         return compact_case(build_case(result.graph, result.root, result.max_hops, registry,
-                          meta={"title": "Live trace", "source": "etherscan-v2",
-                                "truncated": result.truncated, "rows_rejected": result.rows_rejected}))
+                          meta={"title": "Live trace", "source": "etherscan-v2", **result.meta()}))
 
     return app
 

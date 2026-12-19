@@ -1,6 +1,7 @@
 import case1 from "../../data/samples/case1_approval_drain_tornado.json";
 import case2 from "../../data/samples/case2_peeling_chain_bridge.json";
 import case3 from "../../data/samples/case3_benign_control.json";
+import { friendlyError } from "./format.js";
 
 const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/$/, "");
 
@@ -12,13 +13,18 @@ export const BUNDLED_SAMPLES = [
 ];
 
 async function request(path, options) {
-  const res = await fetch(`${API_BASE}${path}`, options);
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, options);
+  } catch {
+    throw Object.assign(new Error(friendlyError(0)), { status: 0 });
+  }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const detail = Array.isArray(body.detail)
-      ? body.detail.map((d) => d.msg).join("; ")
+      ? body.detail.map((d) => `${(d.loc || []).join(".")} ${d.msg}`).join("; ")
       : body.detail || res.statusText;
-    throw new Error(`${res.status}: ${detail}`);
+    throw Object.assign(new Error(friendlyError(res.status, detail)), { status: res.status });
   }
   return body;
 }
