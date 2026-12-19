@@ -23,14 +23,15 @@ frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Methodo
             api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
 research/   benchmark.py (--synthetic | --live), metrics.py, generate_figures.py,
             results/{benchmark_metrics.csv, summary_stats.json}
-paper/      ChainTrace_Study.tex (+ compiled .pdf, 4 pages, IEEEtran), figures/fig1-3.png, README.md
+paper/      ChainTrace_Study.tex (+ compiled .pdf, 5 pages, IEEEtran), figures/fig1-3.png, README.md
 data/       entities/known_entities.json (7 verified entries), samples/case{1,2,3}_*.json
             (synthetic); cache.db and downloaded darklists are git-ignored
 scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py
-tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security, test_deploy (109 tests)
+tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security, test_deploy,
+            test_partial, test_samples, test_real_cases (132 tests)
 vercel.json + api/index.py (frontend + API on one Vercel project), .python-version, .vercelignore;
 requirements.txt = runtime deps, requirements-dev.txt = + pytest/matplotlib; Dockerfile, render.yaml (API-only alt)
-SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
+SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), README.md (incl. AI-assistance note)
 ```
 
 ## Ingestion (backend/fetcher.py, cache.py)
@@ -138,7 +139,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 ## Commands
 ```bash
 pip install -r requirements-dev.txt        # dev deps (runtime only: requirements.txt)
-pytest                                     # full suite (109 tests)
+pytest                                     # full suite (132 tests)
 pytest tests/test_security.py -q           # security regressions
 cd frontend && npm install && npm run build
 python -m research.benchmark --synthetic   # writes research/results/

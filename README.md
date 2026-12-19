@@ -9,7 +9,7 @@ peeling chains, mixers, bridges and exchanges within minutes. ChainTrace reconst
 seed address and explains every flag with evidence an investigator can check on-chain: exact transaction
 hashes, timestamps, amounts and hop depth.
 
-📄 **Technical report:** [`paper/ChainTrace_Study.pdf`](paper/ChainTrace_Study.pdf) (IEEE two-column, 4 pages) · [LaTeX source](paper/ChainTrace_Study.tex)
+📄 **Technical report:** [`paper/ChainTrace_Study.pdf`](paper/ChainTrace_Study.pdf) (IEEE two-column, 5 pages) · [LaTeX source](paper/ChainTrace_Study.tex)
 
 ## Why ChainTrace
 
@@ -34,7 +34,7 @@ Ethereum mainnet with ~6,500 public labels and is meant to complement them.
 - **Four formally specified heuristics:** rapid fan-out, peeling chain, rapid exit, and known-entity match, combined into a bounded 0–100 risk score and a chronological timeline.
 - **Attribution:** loads public darklists (MyEtherWallet, Forta; 6,500+ addresses) plus mixer and bridge contracts verified against each project's own published sources.
 - **Interfaces:** CLI with JSON case export, a FastAPI service, and a React + Cytoscape.js command-center dashboard (Overview, Workspace and Methodology views).
-- **Reproducible research:** benchmark runner, 300-DPI figures and the paper, all regenerable from one seed; 96 tests (including 57 security regression tests), no API key needed.
+- **Reproducible research:** benchmark runner, 300-DPI figures and the paper, all regenerable from one seed; 132 tests, no API key needed.
 
 ## Architecture
 
@@ -132,8 +132,9 @@ live numbers yet.
 ## Quickstart
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate   # Python 3.11+
 pip install -r requirements-dev.txt
-cp .env.example .env               # add ETHERSCAN_API_KEY
+cp .env.example .env               # paste a free Etherscan key for live traces; samples work without one
 python scripts/fetch_datasets.py   # optional: public darklists into data/entities/
 ```
 
@@ -156,3 +157,18 @@ python -m research.benchmark --synthetic && python -m research.generate_figures
 ```bash
 pytest
 ```
+
+## AI assistance
+
+ChainTrace was built with substantial help from **Claude Code** (Anthropic's coding agent), and the git history shows
+it: most commits are authored by Claude Code on `claude/*` branches and were reviewed and merged by the author through
+pull requests. Nothing in the history has been rewritten.
+
+- **Author:** chose the problem (wallet-drainer forensics) and the scope; set the requirements and constraints for each
+  phase (explainable heuristics, cited evidence, 1–2 hop live traces, security audit, synthetic-vs-live honesty);
+  reviewed and merged every pull request; deployed the app and is responsible for the claims in the paper.
+- **AI-assisted:** most of the implementation (backend, heuristics, API, dashboard, benchmark, figures), the tests,
+  the security audit write-up, the paper draft and this README, each produced from the author's instructions.
+
+All benchmark numbers come from the committed scripts; the synthetic ones are labelled synthetic wherever they appear.
+

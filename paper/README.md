@@ -1,6 +1,6 @@
 # ChainTrace — Technical Report
 
-`ChainTrace_Study.tex` is an IEEE two-column conference paper (`IEEEtran`, 4 pages). Figures are read from `figures/`.
+`ChainTrace_Study.tex` is an IEEE two-column conference paper (`IEEEtran`, 5 pages). Figures are read from `figures/`.
 A compiled `ChainTrace_Study.pdf` is committed alongside it.
 
 ## Build on Overleaf
