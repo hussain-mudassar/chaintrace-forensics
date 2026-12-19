@@ -379,3 +379,19 @@ def test_no_raw_html_sinks_in_frontend() -> None:
     for sink in ("dangerouslySetInnerHTML", ".innerHTML", "outerHTML", "insertAdjacentHTML", "eval(",
                  "new Function", "document.write"):
         assert sink not in src, sink
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_etherscan_links_only_for_exact_hashes() -> None:
+    script = """
+    import { etherscanUrl } from "./frontend/src/sanitize.js";
+    const A = "0x" + "Ab".repeat(20), T = "0x" + "c".repeat(64);
+    console.log(JSON.stringify([etherscanUrl(A), etherscanUrl(T), etherscanUrl(T + "/../x"),
+      etherscanUrl("javascript:alert(1)"), etherscanUrl("0x" + "a".repeat(39)), etherscanUrl(null)]));
+    """
+    out = subprocess.run([NODE, "--input-type=module", "-e", script], cwd=REPO, capture_output=True,
+                         text=True, timeout=60, check=True)
+    r = json.loads(out.stdout)
+    assert r[0] == "https://etherscan.io/address/0x" + "ab" * 20
+    assert r[1] == "https://etherscan.io/tx/0x" + "c" * 64
+    assert r[2:] == [None, None, None, None]

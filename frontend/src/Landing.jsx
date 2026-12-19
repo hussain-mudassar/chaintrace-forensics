@@ -22,6 +22,19 @@ const PIPELINE = [
 const BENCH = [[SYNTH.precision, 2, "Precision"], [SYNTH.recall, 2, "Recall"], [SYNTH.f1, 2, "F1"],
   [SYNTH.n, 0, "Simulated wallets"]];
 
+// Honest comparison: only open vs. closed, explainability and cost model. No claims about
+// competitors' accuracy or features that can't be checked from their public positioning.
+const WHY = [
+  ["Code & method", "Source public on GitHub; every heuristic is specified in the paper and the code",
+    "Proprietary code, attribution data and scoring"],
+  ["Same input, same output", "Deterministic: identical input data gives identical findings, score and timeline",
+    "Results depend on vendor data and models you can't inspect"],
+  ["Evidence", "Every flag cites tx hashes that open on Etherscan, so anyone can check it",
+    "Labels and risk scores come from the vendor's own attribution"],
+  ["Cost", "Free to run with a free Etherscan API key; aimed at victims and small exchanges",
+    "Priced by each vendor"],
+];
+
 function Bar({ value, className }) {
   const w = Math.max(0, Math.min(1, value)) * 100;
   return (
@@ -156,6 +169,32 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
           <ul className="marquee-track marquee-dup" aria-hidden="true">
             {STACK.map((s) => <li key={s}>{s}</li>)}
           </ul>
+        </div>
+      </section>
+
+      <section className="band" id="why" aria-labelledby="why-h">
+        <div className="band-inner">
+          <div className="section-head reveal">
+            <span className="eyebrow mono">Why ChainTrace</span>
+            <h2 id="why-h">Forensics you can <em>check yourself.</em></h2>
+          </div>
+          <div className="why-table-wrap reveal">
+            <table className="why-table">
+              <thead>
+                <tr><th scope="col" /><th scope="col">ChainTrace</th>
+                  <th scope="col">Closed tools <span className="muted">(Breadcrumbs, MistTrack, Arkham, Chainalysis)</span></th></tr>
+              </thead>
+              <tbody>
+                {WHY.map(([k, ours, theirs]) => (
+                  <tr key={k}><th scope="row">{k}</th><td>{ours}</td><td>{theirs}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="why-note">
+              Where closed tools are far ahead: label coverage, address clustering and multi-chain tracing.
+              ChainTrace covers Ethereum mainnet with ~6,500 public labels and is meant to complement them, not replace them.
+            </p>
+          </div>
         </div>
       </section>
 

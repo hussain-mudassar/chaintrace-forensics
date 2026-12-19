@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { fmtTs, fmtDuration, fmtAmount, rankAmounts, short, riskBand } from "./format.js";
-import { assetLabel, safeHttpUrl } from "./sanitize.js";
+import { assetLabel, etherscanUrl, safeHttpUrl } from "./sanitize.js";
+
+// Real and live cases link hashes/addresses to Etherscan; synthetic ones are not on chain.
+const OnChain = createContext(false);
 import { useCountUp } from "./motion.js";
 
 const TOP_ASSETS = 8;
@@ -34,19 +37,28 @@ function AssetList({ map, hidden = 0 }) {
 }
 
 function Hash({ value, n = 8 }) {
+  const onChain = useContext(OnChain);
   const [copied, setCopied] = useState(false);
+  const url = onChain ? etherscanUrl(value) : null;
+  const copy = (e) => {
+    e.stopPropagation();
+    navigator.clipboard?.writeText(value).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 900);
+    });
+  };
+  if (url) {
+    return (
+      <span className="hash-wrap">
+        <a className="hash hash-link" href={url} target="_blank" rel="noopener noreferrer"
+           title={`${value} (open on Etherscan)`} onClick={(e) => e.stopPropagation()}>{short(value, n)}</a>
+        <button type="button" className="copy-btn" onClick={copy} aria-label={`Copy ${value}`}
+                title="Copy">{copied ? "✓" : "⧉"}</button>
+      </span>
+    );
+  }
   return (
-    <code
-      className="hash"
-      title={`${value} (click to copy)`}
-      onClick={(e) => {
-        e.stopPropagation();
-        navigator.clipboard?.writeText(value).then(() => {
-          setCopied(true);
-          setTimeout(() => setCopied(false), 900);
-        });
-      }}
-    >
+    <code className="hash" title={`${value} (click to copy${onChain ? "" : "; synthetic, not on chain"})`} onClick={copy}>
       {copied ? "copied" : short(value, n)}
     </code>
   );
@@ -123,8 +135,10 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
   const dust = s.dust_assets_hidden || {};
   const profile = report.seed_profile;
   const indicators = profile?.indicators || [];
+  const onChain = c.kind === "real" || c.source === "etherscan-v2";
   const of = (shown, total) => (total !== undefined && total > shown ? `${shown}/${total.toLocaleString()}` : `${shown}`);
   return (
+    <OnChain.Provider value={onChain}>
     <aside className="panel">
       <section className="panel-top">
         <RiskGauge score={report.risk_score} />
@@ -267,5 +281,6 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
         )}
       </section>
     </aside>
+    </OnChain.Provider>
   );
 }

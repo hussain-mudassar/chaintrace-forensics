@@ -611,3 +611,20 @@ select { background: var(--cream-hi); border: 1px solid var(--line-strong); padd
 .hop-seg.at-3 .hop-pill { transform: translateX(76px); }
 .hop-seg.at-4 .hop-pill { transform: translateX(114px); }
 .hop-note { margin: 8px 0 0; font-size: 12px; color: var(--ink-soft); max-width: 560px; }
+
+/* Etherscan links on real/live cases */
+.hash-wrap { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+a.hash-link { text-decoration: none; }
+.copy-btn { border: none; background: transparent; padding: 0 2px; font-size: 11px; line-height: 1; color: var(--ink-soft); cursor: pointer; }
+.copy-btn:hover { color: var(--orange); }
+
+/* Why ChainTrace comparison */
+.why-table-wrap { overflow-x: auto; }
+.why-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.why-table th, .why-table td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line-strong); }
+.why-table thead th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
+.why-table thead th:nth-child(2) { color: var(--orange); }
+.why-table tbody th { font-weight: 700; white-space: nowrap; }
+.why-table td:nth-child(2) { font-weight: 600; }
+.why-note { margin: 14px 0 0; font-size: 13px; color: var(--ink-soft); max-width: 760px; }
+@media (max-width: 640px) { .why-table tbody th { white-space: normal; } .why-table th, .why-table td { padding: 10px 8px; } }

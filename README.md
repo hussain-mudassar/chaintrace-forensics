@@ -11,6 +11,23 @@ hashes, timestamps, amounts and hop depth.
 
 📄 **Technical report:** [`paper/ChainTrace_Study.pdf`](paper/ChainTrace_Study.pdf) (IEEE two-column, 4 pages) · [LaTeX source](paper/ChainTrace_Study.tex)
 
+## Why ChainTrace
+
+- **Source public, method published.** Every heuristic is specified in the paper and readable in `backend/heuristics.py`.
+- **Deterministic.** The same input data (e.g. the SQLite cache) gives the same findings, score and timeline.
+- **Every flag is checkable.** Findings and the timeline cite exact tx hashes and addresses that open on Etherscan.
+- **Free to run** with a free Etherscan API key, for victims and small exchanges that can't buy an enterprise licence.
+
+| | ChainTrace | Closed tools (Breadcrumbs, MistTrack, Arkham, Chainalysis) |
+|---|---|---|
+| Code & method | Source on GitHub; heuristics specified in the paper | Proprietary code, attribution data and scoring |
+| Reproducibility | Same input data → same findings and score | Depends on vendor data and models you can't inspect |
+| Evidence | Each flag cites tx hashes linked to Etherscan | Labels and scores come from the vendor's own attribution |
+| Cost model | Free; bring your own free Etherscan key | Priced by each vendor |
+
+Where the closed tools are far ahead: label coverage, address clustering and multi-chain tracing. ChainTrace covers
+Ethereum mainnet with ~6,500 public labels and is meant to complement them.
+
 ## Highlights
 
 - **Ingestion:** async Etherscan API V2 client (ETH + ERC-20), 4 req/s with back-off, and every response cached in SQLite, so repeat investigations cost no API calls.
