@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { useReveal } from "./motion.js";
 import { SYNTH, fmt2, LIVE, liveLine } from "./stats.js";
 
 const MOTIFS = [
@@ -23,7 +22,6 @@ const TRACE = [
 
 export default function Methodology({ onOverview, onSample, busy }) {
   const root = useRef(null);
-  useReveal(root);
   return (
     <div className="method" ref={root}>
       <header className="method-hero">

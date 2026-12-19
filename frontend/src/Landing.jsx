@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import FlowCanvas from "./FlowCanvas.jsx";
 import { BUNDLED_SAMPLES } from "./api.js";
-import { useReveal, useTilt } from "./motion.js";
 import { SYNTH, fmt2, dot2, LIVE, liveLine } from "./stats.js";
 import { HOP_TRADEOFF } from "./format.js";
 
@@ -84,8 +83,6 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
   const root = useRef(null);
   const frame = useRef(null);
   const bench = useRef(null);
-  useReveal(root);
-  useTilt(frame);
   return (
     <div className="landing" ref={root}>
       <section className="hero">
@@ -126,7 +123,6 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
             </div>
             <button className={`cta${busy ? " is-busy" : ""}`} type="submit" disabled={busy}>{busy ? <><span className="spinner" aria-hidden="true" />Tracing…</> : <>Run trace <span className="arrow">→</span></>}</button>
           </form>
-          <p className="hop-note">{HOP_TRADEOFF}</p>
           {status.kind !== "idle" && (
             <div className={`hero-status ${status.kind}`} role="status"><span className="dot" /> {status.text}</div>
           )}
@@ -141,6 +137,7 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
               </button>
             ))}
           </div>
+          <p className="hop-note">{HOP_TRADEOFF}</p>
           {onResume && <button className="linkish resume" onClick={onResume}>Return to the open case →</button>}
         </div>
 

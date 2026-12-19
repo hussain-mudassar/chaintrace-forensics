@@ -130,3 +130,58 @@ export function partialSummary(meta) {
 }
 
 export const HOP_TRADEOFF = "2 hops fits the hosted app's serverless time limit; deeper traces (up to 4 hops) run locally or with the CLI.";
+
+// Graph helpers ---------------------------------------------------------------------------------
+
+// One edge per (source, target): amounts summed per asset, every tx hash kept for highlighting.
+// Label like "6.4 ETH + 12.5K USDT·0xdac1…1ec7" (labelFor formats one asset amount).
+export function aggregateEdges(edges, labelFor) {
+  const groups = new Map();
+  for (const e of edges) {
+    const key = `${e.source}->${e.target}`;
+    let g = groups.get(key);
+    if (!g) {
+      g = { id: key, source: e.source, target: e.target, hop: e.hop, txs: [], totals: new Map() };
+      groups.set(key, g);
+    }
+    g.txs.push(e.tx_hash);
+    g.hop = Math.min(g.hop, e.hop);
+    const v = Number(e.value);
+    g.totals.set(e.asset, (g.totals.get(e.asset) || 0) + (Number.isFinite(v) ? v : 0));
+  }
+  return [...groups.values()].sort((a, b) => a.id.localeCompare(b.id)).map((g) => {
+    const parts = [...g.totals.entries()]
+      .sort((a, b) => (a[0] === "ETH" ? -1 : b[0] === "ETH" ? 1 : b[1] - a[1]))
+      .map(([asset, v]) => labelFor(String(v), asset));
+    const shown = parts.slice(0, 2).join(" + ") + (parts.length > 2 ? ` +${parts.length - 2} more` : "");
+    return { id: g.id, source: g.source, target: g.target, hop: g.hop, txs: g.txs, count: g.txs.length,
+      display: g.txs.length > 1 ? `${shown} (${g.txs.length} tx)` : shown };
+  });
+}
+
+const ROLE_ORDER = { seed: 0, mixer: 1, darklist: 1, bridge: 2, cex: 3, flagged: 4, hop: 5 };
+
+// Left-to-right columns by hop; rows ordered by role then address, centred on each column.
+// A pure sender (no inbound edge, e.g. whoever funded the seed) sits one column left of its
+// first recipient, so its edge runs left-to-right instead of stacking beside the seed.
+export function hopLayout(nodes, { colWidth = 260, rowHeight = 64, edges = [] } = {}) {
+  const hopOf = new Map(nodes.map((n) => [n.id, Number.isInteger(n.hop) ? n.hop : 0]));
+  const hasIn = new Set(edges.map((e) => e.target));
+  const cols = new Map();
+  for (const n of nodes) {
+    let h = hopOf.get(n.id);
+    if (n.role !== "seed" && !hasIn.has(n.id)) {
+      const outs = edges.filter((e) => e.source === n.id && hopOf.has(e.target)).map((e) => hopOf.get(e.target));
+      if (outs.length) h = Math.min(...outs) - 1;
+    }
+    if (!cols.has(h)) cols.set(h, []);
+    cols.get(h).push(n);
+  }
+  const pos = {};
+  for (const [h, list] of cols) {
+    list.sort((a, b) => (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9) || a.id.localeCompare(b.id));
+    const top = -((list.length - 1) * rowHeight) / 2;
+    list.forEach((n, i) => { pos[n.id] = { x: h * colWidth, y: top + i * rowHeight }; });
+  }
+  return pos;
+}

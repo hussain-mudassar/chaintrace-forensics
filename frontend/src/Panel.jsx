@@ -1,10 +1,9 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { fmtTs, fmtDuration, fmtAmount, rankAmounts, short, riskBand } from "./format.js";
 import { assetLabel, etherscanUrl, safeHttpUrl } from "./sanitize.js";
 
 // Real and live cases link hashes/addresses to Etherscan; synthetic ones are not on chain.
 const OnChain = createContext(false);
-import { useCountUp } from "./motion.js";
 
 const TOP_ASSETS = 8;
 
@@ -68,13 +67,6 @@ export function RiskGauge({ score }) {
   const band = riskBand(score);
   const r = 52;
   const half = Math.PI * r;
-  // Mount at 0 and let the CSS stroke-dasharray transition sweep up to the score.
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setShown(score));
-    return () => cancelAnimationFrame(id);
-  }, [score]);
-  const counted = Math.round(useCountUp(score, true, 900));
   return (
     <div className="gauge">
       <svg viewBox="0 0 128 74" role="img" aria-label={`Risk score ${score} of 100`}>
@@ -82,11 +74,11 @@ export function RiskGauge({ score }) {
         <path
           d="M 12 66 A 52 52 0 0 1 116 66"
           className={`gauge-fill sev-stroke-${band}`}
-          strokeDasharray={`${(shown / 100) * half} ${half}`}
+          strokeDasharray={`${(score / 100) * half} ${half}`}
         />
       </svg>
       <div className="gauge-value">
-        <span className={`sev-text-${band} num`} aria-hidden="true">{counted}</span>
+        <span className={`sev-text-${band} num`} aria-hidden="true">{score}</span>
         <small>/100</small>
       </div>
       <div className={`badge sev-${band}`}>{band.toUpperCase()} EXIT RISK</div>

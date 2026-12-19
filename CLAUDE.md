@@ -104,8 +104,11 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 - Three views only, switched by `view` state: Overview (`landing`), `workspace`, `methodology`
   (motifs, seed indicators, BFS bounds, cache, SYNTHETIC benchmark). `Footer.jsx` on every view:
   "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`). `BrandBar.jsx` is the shared 72px cream strip (38px animated mark).
-  Motion lives in `motion.js` (useReducedMotion, View Transitions,
-  scroll reveals) and CSS; animate transform/opacity only, gate everything on prefers-reduced-motion.
+  Motion lives in `motion.js` (useReducedMotion, View Transitions) and CSS; animate transform/opacity
+  only, gate everything on prefers-reduced-motion. No entrance animations, tilt, marquee or count-ups:
+  first paint shows final content; address box + sample buttons are above the fold at 390px.
+- Graph: parallel edges are merged per (source, target) with per-asset totals (`aggregateEdges`),
+  laid out left-to-right by hop (`hopLayout`, preset positions); >15 edges → labels on hover/highlight.
 
 ## Security invariants (SECURITY_AUDIT.md) — keep these when changing code
 - Validate addresses with `^0x[0-9a-fA-F]{40}$` (`fetcher.is_address`, use `fullmatch`) at every

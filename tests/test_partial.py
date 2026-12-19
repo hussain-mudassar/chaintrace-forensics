@@ -158,3 +158,31 @@ def test_frontend_error_and_banner_text() -> None:
     assert "API key" in r["e503"] and "address" in r["e422"] and "Rate limit" in r["e429"]
     assert r["banner"].startswith("Partial trace: stopped after 35s, 41 addresses not expanded")
     assert r["none"] is None
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_graph_edges_aggregated_and_laid_out_by_hop() -> None:
+    script = """
+    import { aggregateEdges, hopLayout } from "./frontend/src/format.js";
+    const S = "0xs", D = "0xd", M = "0xm";
+    const edges = [
+      { source: S, target: D, tx_hash: "0x1", value: "6.4", asset: "ETH", hop: 0 },
+      { source: S, target: D, tx_hash: "0x2", value: "12500", asset: "USDT:0xc", hop: 0 },
+      { source: D, target: M, tx_hash: "0x3", value: "1", asset: "ETH", hop: 1 },
+      { source: D, target: M, tx_hash: "0x4", value: "0.5", asset: "ETH", hop: 1 }];
+    const agg = aggregateEdges(edges, (v, a) => `${Number(v)} ${a.split(":")[0]}`);
+    const pos = hopLayout([{ id: S, hop: 0, role: "seed" }, { id: D, hop: 1, role: "flagged" },
+                           { id: M, hop: 2, role: "mixer" }, { id: "0xz", hop: 1, role: "hop" },
+                           { id: "0xf", hop: 0, role: "hop" }],
+                          { edges: [...agg, { source: "0xf", target: S }, { source: S, target: "0xz" }] });
+    console.log(JSON.stringify({ agg, pos }));
+    """
+    out = subprocess.run([NODE, "--input-type=module", "-e", script], cwd=REPO, capture_output=True,
+                         text=True, timeout=60, check=True)
+    r = json.loads(out.stdout)
+    assert [a["display"] for a in r["agg"]] == ["1.5 ETH (2 tx)", "6.4 ETH + 12500 USDT (2 tx)"]
+    assert sorted(r["agg"][1]["txs"]) == ["0x1", "0x2"]
+    pos = r["pos"]
+    assert pos["0xs"]["x"] < pos["0xd"]["x"] == pos["0xz"]["x"] < pos["0xm"]["x"]  # left to right by hop
+    assert pos["0xd"]["y"] != pos["0xz"]["y"]
+    assert pos["0xf"]["x"] < pos["0xs"]["x"]  # the seed's funder sits upstream, not beside the seed
