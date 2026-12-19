@@ -26,6 +26,6 @@ The synthetic `summary_stats.json` and `benchmark_metrics.csv` are never overwri
 
 `research/control_addresses.txt` was produced by `python -m research.sample_controls --n 100 --seed 20261219`:
 100 blocks drawn uniformly from 19,000,000–21,000,000, sender of each block's first transaction, kept if it has no
-code, a nonce below 5,000 and no entry in `data/entities/` (39 kept; 59 skipped for nonce, 2 for code). Each line
+code, a nonce below 5,000 and no entry in `data/entities/` (39 kept; 57 skipped for nonce, 4 for code). Each line
 records its block and transaction hash. Etherscan name tags are not available through the free API, so criterion 2
 rests on the registry check and the nonce cap. The benchmark uses the first 30 that survive its own screening.
