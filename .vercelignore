@@ -1,6 +1,8 @@
 # Not needed by the Vercel build or the /api function
 paper/
-research/
+# research/results/ is imported by the frontend (frontend/src/stats.js); the rest is not needed
+research/*
+!research/results/
 tests/
 .claude/
 **/__pycache__/
