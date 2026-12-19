@@ -8,7 +8,11 @@ Every kept address is written with its block number and transaction hash so anyo
 Limitation: Etherscan name tags are not exposed by the free API, so criterion 2 is enforced only
 through the local registry and the nonce cap (exchange/router hot wallets send far more than 5,000 txs).
 
-    python -m research.sample_controls --n 60 --seed 20261219 --out research/control_addresses.txt
+    python -m research.sample_controls --n 100 --seed 20261219 --out research/control_addresses.txt
+    python -m research.sample_controls --n 160 --seed 20261220 --append   # second batch, same filters
+
+With ``--append`` the existing file is kept as is, its addresses count as already chosen (so a
+second seed never duplicates them), and the new seed's lines are added as a new section.
 """
 from __future__ import annotations
 
@@ -45,6 +49,7 @@ def main() -> int:
     p.add_argument("--n", type=int, default=60, help="blocks to sample")
     p.add_argument("--seed", type=int, default=20261219)
     p.add_argument("--out", type=Path, default=Path("research/control_addresses.txt"))
+    p.add_argument("--append", action="store_true", help="keep the existing file and add a new seeded batch")
     a = p.parse_args()
     key = os.environ.get("ETHERSCAN_API_KEY", "")
     if not key:
@@ -52,6 +57,14 @@ def main() -> int:
     registry = load_default_registry()
     blocks = sorted(random.Random(a.seed).sample(range(LOW, HIGH + 1), a.n))  # nosec B311
     kept: list[str] = []
+    previous = ""
+    if a.append and a.out.exists():
+        previous = a.out.read_text(encoding="utf-8").rstrip("\n") + "\n\n"
+        for line in previous.splitlines():
+            addr = line.split("#", 1)[0].strip().lower()
+            if is_address(addr):
+                kept.append(addr)
+    already = len(kept)
     lines = [f"# Sampled by research/sample_controls.py --n {a.n} --seed {a.seed}",
              f"# Blocks drawn uniformly from [{LOW}, {HIGH}]; sender of each block's first tx; kept if",
              f"# EOA (no code), nonce < {MAX_NONCE}, not in data/entities/ registry, not a duplicate.",
@@ -89,8 +102,8 @@ def main() -> int:
             except Exception as exc:  # noqa: BLE001
                 lines.append(f"# block {b}: error ({redact(str(exc), key)[:120]})")
             time.sleep(0.3)
-    a.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"kept {len(kept)} of {len(blocks)} sampled blocks -> {a.out}")
+    a.out.write_text(previous + "\n".join(lines) + "\n", encoding="utf-8")
+    print(f"kept {len(kept) - already} of {len(blocks)} sampled blocks ({len(kept)} in file) -> {a.out}")
     return 0
 
 

@@ -25,6 +25,7 @@ screened automatically for exchanges, labelled entities and hubs.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import asyncio
 import json
 import math
@@ -322,7 +323,9 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
                    entity_dir: Path = DEFAULT_ENTITY_DIR, cache_path: Path = DEFAULT_CACHE_PATH,
                    api_key: str | None = None, transport: Any = None,
                    rate_per_sec: float = 4.0, seed: int = DEFAULT_SEED,
-                   time_budget_s: float = LIVE_TIME_BUDGET_S) -> tuple[list[WalletMetrics], dict[str, Any]]:
+                   time_budget_s: float = LIVE_TIME_BUDGET_S, drainers: list[str] | None = None,
+                   control_list: list[str] | None = None,
+                   split: str | None = None) -> tuple[list[WalletMetrics], dict[str, Any]]:
     """Trace real addresses: darklisted positives vs. an analyst-supplied control list.
 
     Controls are screened: an address in the entity registry (exchange, bridge,
@@ -332,10 +335,10 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
     (ENTITY_MATCH skips the root), so positives are not detected by lookup.
     """
     registry = load_default_registry(entity_dir)
-    seeds = sample_positives(registry, n, seed)
+    seeds = drainers if drainers is not None else sample_positives(registry, n, seed)
     if not seeds:
         raise SystemExit("no darklisted addresses in data/entities/; run scripts/fetch_datasets.py first")
-    controls = _read_addresses(controls_file)
+    controls = control_list if control_list is not None else _read_addresses(controls_file)
     rows: list[WalletMetrics] = []
     traces: list[dict[str, Any]] = []
     failures: list[dict[str, str]] = []
@@ -366,23 +369,47 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
                     case = build_case(result.graph, result.root, hops, registry)
                     rows.append(metrics_from_case(case, group))
                     fired = sorted({fd["heuristic_id"] for fd in case["findings"]})
+                    outbound = int(case["seed_profile"].get("outbound_transfers", 0))
                     traces.append({"address": a, "group": group, "elapsed_s": round(result.elapsed_s, 2),
                                    "api_calls": result.api_calls, "stop_reason": result.stop_reason,
                                    "nodes": len(result.hop_of), "risk_score": case["risk_score"],
-                                   "heuristics": fired})
+                                   "heuristics": fired, "outbound_transfers": outbound,
+                                   "receive_only": outbound == 0})
     finally:
         cache.close()
     meta = {"mode": "live", "synthetic": False, "trace_hops": hops, "chain_id": 1, "seed": seed,
             "time_budget_s": time_budget_s, "max_nodes": LIVE_MAX_NODES,
             "drainer_source": "seeded random sample of darklist entries in data/entities/ (MEW + forta)",
-            "control_source": str(controls_file), "controls_excluded": excluded, "failures": failures}
+            "control_source": str(controls_file), "controls_excluded": excluded, "failures": failures,
+            "split": split}
     return rows, {**meta, "traces": traces}
 
 
-def live_report(rows: list[WalletMetrics], meta: dict[str, Any]) -> dict[str, Any]:
+SWEEP_THRESHOLDS: tuple[int, ...] = tuple(range(5, 100, 5))
+
+
+def threshold_sweep(traces: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Precision, recall, F1 and false-positive rate at each candidate threshold (drainer = positive)."""
+    out = []
+    for t in SWEEP_THRESHOLDS:
+        tp = sum(1 for x in traces if x["group"] == "drainer" and x["risk_score"] >= t)
+        fp = sum(1 for x in traces if x["group"] == "control" and x["risk_score"] >= t)
+        fn = sum(1 for x in traces if x["group"] == "drainer" and x["risk_score"] < t)
+        tn = sum(1 for x in traces if x["group"] == "control" and x["risk_score"] < t)
+        p = tp / (tp + fp) if tp + fp else 0.0
+        r = tp / (tp + fn) if tp + fn else 0.0
+        out.append({"threshold": t, "precision": round(p, 4), "recall": round(r, 4),
+                    "f1": round(2 * p * r / (p + r), 4) if p + r else 0.0,
+                    "false_positive_rate": round(fp / (fp + tn), 4) if fp + tn else 0.0})
+    return out
+
+
+def live_report(rows: list[WalletMetrics], meta: dict[str, Any],
+                threshold: int = DETECTION_THRESHOLD) -> dict[str, Any]:
     """The live_metrics.json payload: classification plus timing, partial-trace and firing rates."""
     traces: list[dict[str, Any]] = meta["traces"]
-    summary = summarize(rows, {k: v for k, v in meta.items() if k != "traces"}, DETECTION_THRESHOLD)
+    rows = [dataclasses.replace(r, detected=r.risk_score >= threshold) for r in rows]
+    summary = summarize(rows, {k: v for k, v in meta.items() if k != "traces"}, threshold)
     groups: dict[str, Any] = {}
     for g in ("drainer", "control"):
         ts = [t for t in traces if t["group"] == g]
@@ -402,8 +429,20 @@ def live_report(rows: list[WalletMetrics], meta: dict[str, Any]) -> dict[str, An
             "heuristic_firing_rate": {h: _rate(sum(1 for t in ts if h in t["heuristics"]), len(ts))
                                       for h in HEURISTIC_IDS},
         }
-    return {"mode": "live", "synthetic": False, "threshold": DETECTION_THRESHOLD,
-            "classification": summary["classification"], "groups": groups,
+    drainers = [t for t in traces if t["group"] == "drainer"]
+    with_out = [t for t in drainers if not t.get("receive_only")]
+    c = summary["classification"]
+    extra = {
+        "false_positive_rate": _rate(c["fp"], c["fp"] + c["tn"]),
+        "receive_only_drainers": sum(1 for t in drainers if t.get("receive_only")),
+        "recall_all_drainers": _rate(sum(1 for t in drainers if t["risk_score"] >= threshold), len(drainers)),
+        "recall_drainers_with_outflows": _rate(sum(1 for t in with_out if t["risk_score"] >= threshold),
+                                               len(with_out)),
+        "drainers_with_outflows": len(with_out),
+    }
+    return {"mode": "live", "synthetic": False, "threshold": threshold,
+            "classification": {**c, **extra}, "groups": groups,
+            "threshold_sweep": threshold_sweep(traces),
             "meta": {k: v for k, v in meta.items() if k != "traces"}, "traces": traces}
 
 
@@ -425,6 +464,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--n", type=int, default=N_PER_GROUP, help="wallets per group")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="(synthetic) generator seed")
     parser.add_argument("--out", type=Path, default=RESULTS_DIR)
+    parser.add_argument("--split", choices=["tune", "test"],
+                        help="(live) trace one half of research/splits.json instead of --controls/--n")
+    parser.add_argument("--splits-file", type=Path, default=Path("research/splits.json"))
+    parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH,
+                        help="(live) response cache file; a new empty file gives network timings")
+    parser.add_argument("--out-name", default=LIVE_JSON, help="(live) JSON file name in --out")
+    parser.add_argument("--threshold", type=int, default=DETECTION_THRESHOLD, help="(live) detection threshold")
     args = parser.parse_args(argv)
 
     if args.synthetic:
@@ -438,16 +484,26 @@ def main(argv: list[str] | None = None) -> int:
             pass
         if not os.getenv("ETHERSCAN_API_KEY"):
             parser.error("--live needs ETHERSCAN_API_KEY in .env")
-        if not args.controls.is_file() or not _read_addresses(args.controls):
-            parser.error(f"--live needs control addresses in {args.controls} (see research/CONTROLS.md)")
-        rows, meta = asyncio.run(run_live(args.controls, args.n, args.hops))
-        report = live_report(rows, meta)
+        if args.split:
+            sp = json.loads(args.splits_file.read_text(encoding="utf-8"))[args.split]
+            rows, meta = asyncio.run(run_live(args.splits_file, len(sp["drainer"]) + len(sp["control"]), args.hops,
+                                              cache_path=args.cache, drainers=sp["drainer"],
+                                              control_list=sp["control"], split=args.split))
+        else:
+            if not args.controls.is_file() or not _read_addresses(args.controls):
+                parser.error(f"--live needs control addresses in {args.controls} (see research/CONTROLS.md)")
+            rows, meta = asyncio.run(run_live(args.controls, args.n, args.hops, cache_path=args.cache))
+        report = live_report(rows, meta, args.threshold)
         args.out.mkdir(parents=True, exist_ok=True)
-        write_metrics_csv(rows, args.out / LIVE_CSV)
-        (args.out / LIVE_JSON).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        out_json = args.out / args.out_name
+        write_metrics_csv([dataclasses.replace(r, detected=r.risk_score >= args.threshold)
+                           for r in rows], out_json.with_suffix(".csv"))
+        out_json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         c = report["classification"]
-        print(f"[live] {len(rows)} wallets -> {args.out / LIVE_JSON}")
-        print(f"threshold risk>={DETECTION_THRESHOLD}: precision {c['precision']:.3f}  recall {c['recall']:.3f}  "
+        print(f"[live] {len(rows)} wallets -> {out_json}")
+        print(f"recall on drainers with outflows {c['recall_drainers_with_outflows']:.3f} "
+              f"({c['drainers_with_outflows']}; receive-only {c['receive_only_drainers']}), FPR {c['false_positive_rate']:.3f}")
+        print(f"threshold risk>={args.threshold}: precision {c['precision']:.3f}  recall {c['recall']:.3f}  "
               f"F1 {c['f1']:.3f}  (TP {c['tp']} FP {c['fp']} FN {c['fn']} TN {c['tn']})")
         for g, x in report["groups"].items():
             print(f"  {g}: n={x['n']} partial={x['partial_trace_rate']:.2f} median {x['elapsed_s']['median']}s "

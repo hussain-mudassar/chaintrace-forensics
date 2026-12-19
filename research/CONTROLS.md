@@ -29,3 +29,15 @@ The synthetic `summary_stats.json` and `benchmark_metrics.csv` are never overwri
 code, a nonce below 5,000 and no entry in `data/entities/` (39 kept; 57 skipped for nonce, 4 for code). Each line
 records its block and transaction hash. Etherscan name tags are not available through the free API, so criterion 2
 rests on the registry check and the nonce cap. The benchmark uses the first 30 that survive its own screening.
+
+Second batch (to reach about 100 controls): `python -m research.sample_controls --n 160 --seed 20261220 --append`,
+the same filters and block range; 58 kept, 94 skipped for nonce, 8 for code. The file now holds 97 controls.
+
+## Tune/test split
+
+`python -m research.make_splits --n-positives 100 --seed 20261219 --split-seed 20261221` writes
+`research/splits.json`: 100 darklisted addresses (seeded sample of the MEW + forta lists; the SHA-256 of each
+list file is recorded) and the 97 controls, each shuffled with the split seed and cut 50/50 into `tune` and
+`test`. Heuristics and the detection threshold are chosen on `tune` only; reported numbers come from `test`
+only (`python -m research.benchmark --live --split test`). Darklisted addresses with no outgoing transfer
+(receive-only) are counted separately: the report gives recall on all of them and on those with outflows.

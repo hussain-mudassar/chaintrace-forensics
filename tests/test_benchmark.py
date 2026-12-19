@@ -198,3 +198,26 @@ def test_generate_figures(tmp_path: Path) -> None:
         with Image.open(p) as im:
             dpi = im.info["dpi"]
             assert round(dpi[0]) == 300 and im.size[0] >= 900
+
+
+def test_threshold_sweep_and_receive_only_recall() -> None:
+    traces = [
+        {"address": "a", "group": "drainer", "risk_score": 60, "receive_only": False, "stop_reason": None,
+         "elapsed_s": 1.0, "heuristics": []},
+        {"address": "b", "group": "drainer", "risk_score": 0, "receive_only": True, "stop_reason": None,
+         "elapsed_s": 1.0, "heuristics": []},
+        {"address": "c", "group": "control", "risk_score": 30, "receive_only": False, "stop_reason": None,
+         "elapsed_s": 1.0, "heuristics": []},
+        {"address": "d", "group": "control", "risk_score": 0, "receive_only": False, "stop_reason": None,
+         "elapsed_s": 1.0, "heuristics": []},
+    ]
+    sweep = {s["threshold"]: s for s in benchmark.threshold_sweep(traces)}
+    assert sweep[25]["precision"] == 0.5 and sweep[25]["recall"] == 0.5 and sweep[25]["false_positive_rate"] == 0.5
+    assert sweep[35]["precision"] == 1.0 and sweep[35]["false_positive_rate"] == 0.0
+    rows = [benchmark.WalletMetrics(t["address"], t["group"], t["risk_score"], None, 0, 0, 0, 0, "none", False)
+            for t in traces]
+    rep = benchmark.live_report(rows, {"traces": traces}, threshold=35)
+    c = rep["classification"]
+    assert c["receive_only_drainers"] == 1 and c["recall_all_drainers"] == 0.5
+    assert c["recall_drainers_with_outflows"] == 1.0 and c["false_positive_rate"] == 0.0
+    assert c["tp"] == 1 and c["fp"] == 0
