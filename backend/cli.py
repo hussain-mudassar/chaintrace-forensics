@@ -11,13 +11,13 @@ from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import TextIO
+from typing import Callable, TextIO
 
 import httpx
 
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
-from backend.fetcher import EtherscanFetcher, TraceResult, is_address, summarize
+from backend.fetcher import EtherscanError, EtherscanFetcher, TraceResult, is_address, redact, summarize
 from backend.heuristics import AnalysisReport, analyze
 from backend.report import build_case
 
@@ -57,6 +57,11 @@ def render_summary(result: TraceResult) -> str:
         f"Graph                 : {result.graph.number_of_nodes()} addresses, "
         f"{result.graph.number_of_edges()} transfers",
     ]
+    if result.partial:
+        m = result.meta()
+        lines.append(f"PARTIAL TRACE         : stop_reason={m['stop_reason']}, {m['elapsed_s']}s, "
+                     f"{m['nodes_expanded']} expanded, {m['nodes_not_expanded']} not expanded "
+                     f"({m['hubs_not_expanded']} hub(s))")
     for h in sorted(hops):
         lines.append(f"  hop {h}               : {hops[h]} address(es) expanded")
     lines.append("=" * 64)
@@ -88,13 +93,14 @@ async def run_trace(
     api_key: str | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
     rate_per_sec: float = 4.0,
+    is_terminal: Callable[[str], bool] | None = None,
 ) -> TraceResult:
     cache = ResponseCache(cache_path)
     try:
         async with EtherscanFetcher(
             api_key=api_key, cache=cache, transport=transport, rate_per_sec=rate_per_sec
         ) as f:
-            return await f.trace(address, max_hops=hops)
+            return await f.trace(address, max_hops=hops, is_terminal=is_terminal)
     finally:
         cache.close()
 
@@ -116,7 +122,8 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     sub = parser.add_subparsers(dest="command", required=True)
     t = sub.add_parser("trace", help="Trace fund flow from an address")
     t.add_argument("address", type=_address_arg)
-    t.add_argument("--hops", type=int, default=2, choices=[1, 2])
+    t.add_argument("--hops", type=int, default=2, choices=[1, 2, 3, 4],
+                   help="trace depth (default 2; up to 4 locally, same time and node budgets)")
     t.add_argument("--cache", default=str(DEFAULT_CACHE_PATH))
     t.add_argument("--entities", default=str(DEFAULT_ENTITY_DIR), help="entity label directory")
     t.add_argument("--out", default=None, help="write full JSON forensic case report here")
@@ -125,13 +132,21 @@ def main(argv: list[str] | None = None, out: TextIO = sys.stdout, transport: htt
     api_key = os.getenv("ETHERSCAN_API_KEY", "")
     if not api_key and transport is None:
         print("warning: ETHERSCAN_API_KEY not set; only cached data will succeed", file=sys.stderr)
-    result = asyncio.run(run_trace(args.address, args.hops, args.cache, api_key, transport))
     registry = load_default_registry(args.entities)
-    report = analyze(result.graph, result.root, registry)
+    try:
+        result = asyncio.run(run_trace(args.address, args.hops, args.cache, api_key, transport,
+                                       is_terminal=lambda a: registry.lookup(a) is not None))
+    except EtherscanError as exc:
+        print(f"error: Etherscan request failed ({redact(str(exc), api_key)}). "
+              "Check ETHERSCAN_API_KEY and network access; cached data is used when available.", file=sys.stderr)
+        return 2
+    report = analyze(result.graph, result.root, registry, result.max_hops)
     print(render_summary(result), file=out)
     print(render_analysis(report), file=out)
     if args.out:
-        Path(args.out).write_text(json.dumps(build_case(result.graph, result.root, result.max_hops, registry, analysis=report), indent=2, sort_keys=True) + "\n")
+        case = build_case(result.graph, result.root, result.max_hops, registry,
+                          meta={"source": "etherscan-v2", **result.meta()}, analysis=report)
+        Path(args.out).write_text(json.dumps(case, indent=2, sort_keys=True) + "\n")
         print(f"Case report written to {args.out}", file=out)
     return 0
 

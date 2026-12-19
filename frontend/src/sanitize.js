@@ -39,3 +39,15 @@ export function assetLabel(asset) {
   if (!contract) return symbol;
   return `${symbol}·${contract.slice(0, 6)}…${contract.slice(-4)}`;
 }
+
+const TX_RE = /^0x[0-9a-fA-F]{64}$/;
+const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
+
+// Etherscan link for a tx hash or address; null unless the value is exactly a hash/address,
+// so nothing user-controlled can reach the URL beyond 0x + hex.
+export function etherscanUrl(value) {
+  const v = String(value || "");
+  if (TX_RE.test(v)) return `https://etherscan.io/tx/${v.toLowerCase()}`;
+  if (ADDR_RE.test(v)) return `https://etherscan.io/address/${v.toLowerCase()}`;
+  return null;
+}

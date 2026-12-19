@@ -74,7 +74,7 @@ def build_case(graph: nx.MultiDiGraph, root: str, max_hops: int,
                analysis: AnalysisReport | None = None) -> dict[str, Any]:
     root = root.lower()
     if analysis is None:
-        analysis = analyze(graph, root, registry)
+        analysis = analyze(graph, root, registry, max_hops)
     return {
         "report_version": REPORT_VERSION,
         "case": {"tool": "ChainTrace", "root": root, "max_hops": max_hops, **(meta or {})},
@@ -93,6 +93,7 @@ UI_MAX_NODES = 80
 UI_MAX_EDGES = 160
 UI_MAX_FINDINGS = 50
 UI_MAX_TIMELINE = 100
+UI_MAX_EVIDENCE = 50  # per finding; a hub fan-out can cite thousands of transfers
 DUST_THRESHOLD = Decimal("0.000001")
 _SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 _ROLE_RANK = {"seed": 0, "mixer": 1, "darklist": 1, "bridge": 2, "cex": 3, "flagged": 4, "hop": 5}
@@ -156,7 +157,9 @@ def compact_case(case: dict[str, Any], max_nodes: int = UI_MAX_NODES, max_edges:
 
     top_findings = sorted(findings, key=lambda f: (_SEV_RANK.get(f["severity"], 9), -f["confidence"],
                                                    f["hop_depth"], f["heuristic_id"], f.get("subject", "")))
-    top_findings = top_findings[:max_findings]
+    top_findings = [{**f, "evidence": f["evidence"][:UI_MAX_EVIDENCE], "evidence_total": len(f["evidence"])}
+                    if len(f["evidence"]) > UI_MAX_EVIDENCE else f for f in top_findings[:max_findings]]
+    evidence_capped = any("evidence_total" in f for f in top_findings)
 
     def tl_key(ev: dict[str, Any]) -> tuple[Any, ...]:
         return (-len(ev["flags"]), ev["asset"] != "ETH", -_dec(ev["value"]), ev["timestamp"], ev["tx_hash"])
@@ -173,6 +176,7 @@ def compact_case(case: dict[str, Any], max_nodes: int = UI_MAX_NODES, max_edges:
             "total_nodes_traced": len(graph["nodes"]), "total_edges_traced": len(graph["edges"]),
             "total_findings": len(findings), "total_timeline_events": len(timeline),
             "display_truncated": (len(nodes) < len(graph["nodes"]) or len(edges) < len(graph["edges"])
-                                  or len(top_findings) < len(findings) or len(tl) < len(timeline))}
+                                  or len(top_findings) < len(findings) or len(tl) < len(timeline)
+                                  or evidence_capped)}
     return {**case, "case": meta, "summary": summary, "graph": {"nodes": nodes, "edges": edges},
             "findings": top_findings, "timeline": tl}

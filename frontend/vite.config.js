@@ -12,7 +12,7 @@ export default defineConfig({
   },
   server: {
     proxy: { "/api": "http://127.0.0.1:8000" },
-    // only this app and the bundled sample cases, not the whole repository
-    fs: { allow: [".", "../data/samples"] },
+    // only this app, the bundled sample cases and the generated benchmark results
+    fs: { allow: [".", "../data/samples", "../research/results"] },
   },
 });

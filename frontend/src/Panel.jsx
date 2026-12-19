@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { fmtTs, fmtDuration, fmtAmount, rankAmounts, short, riskBand } from "./format.js";
-import { assetLabel, safeHttpUrl } from "./sanitize.js";
-import { useCountUp } from "./motion.js";
+import { assetLabel, etherscanUrl, safeHttpUrl } from "./sanitize.js";
+
+// Real and live cases link hashes/addresses to Etherscan; synthetic ones are not on chain.
+const OnChain = createContext(false);
 
 const TOP_ASSETS = 8;
 
@@ -34,19 +36,28 @@ function AssetList({ map, hidden = 0 }) {
 }
 
 function Hash({ value, n = 8 }) {
+  const onChain = useContext(OnChain);
   const [copied, setCopied] = useState(false);
+  const url = onChain ? etherscanUrl(value) : null;
+  const copy = (e) => {
+    e.stopPropagation();
+    navigator.clipboard?.writeText(value).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 900);
+    });
+  };
+  if (url) {
+    return (
+      <span className="hash-wrap">
+        <a className="hash hash-link" href={url} target="_blank" rel="noopener noreferrer"
+           title={`${value} (open on Etherscan)`} onClick={(e) => e.stopPropagation()}>{short(value, n)}</a>
+        <button type="button" className="copy-btn" onClick={copy} aria-label={`Copy ${value}`}
+                title="Copy">{copied ? "✓" : "⧉"}</button>
+      </span>
+    );
+  }
   return (
-    <code
-      className="hash"
-      title={`${value} (click to copy)`}
-      onClick={(e) => {
-        e.stopPropagation();
-        navigator.clipboard?.writeText(value).then(() => {
-          setCopied(true);
-          setTimeout(() => setCopied(false), 900);
-        });
-      }}
-    >
+    <code className="hash" title={`${value} (click to copy${onChain ? "" : "; synthetic, not on chain"})`} onClick={copy}>
       {copied ? "copied" : short(value, n)}
     </code>
   );
@@ -56,13 +67,6 @@ export function RiskGauge({ score }) {
   const band = riskBand(score);
   const r = 52;
   const half = Math.PI * r;
-  // Mount at 0 and let the CSS stroke-dasharray transition sweep up to the score.
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setShown(score));
-    return () => cancelAnimationFrame(id);
-  }, [score]);
-  const counted = Math.round(useCountUp(score, true, 900));
   return (
     <div className="gauge">
       <svg viewBox="0 0 128 74" role="img" aria-label={`Risk score ${score} of 100`}>
@@ -70,11 +74,11 @@ export function RiskGauge({ score }) {
         <path
           d="M 12 66 A 52 52 0 0 1 116 66"
           className={`gauge-fill sev-stroke-${band}`}
-          strokeDasharray={`${(shown / 100) * half} ${half}`}
+          strokeDasharray={`${(score / 100) * half} ${half}`}
         />
       </svg>
       <div className="gauge-value">
-        <span className={`sev-text-${band} num`} aria-hidden="true">{counted}</span>
+        <span className={`sev-text-${band} num`} aria-hidden="true">{score}</span>
         <small>/100</small>
       </div>
       <div className={`badge sev-${band}`}>{band.toUpperCase()} EXIT RISK</div>
@@ -112,6 +116,9 @@ function Finding({ f, active, onToggle, onHover }) {
           </tbody>
         </table>
       )}
+      {active && f.evidence_total > f.evidence.length && (
+        <p className="empty">Showing the first {f.evidence.length} of {f.evidence_total} cited transfers; the full list is in the CLI report.</p>
+      )}
     </div>
   );
 }
@@ -123,8 +130,10 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
   const dust = s.dust_assets_hidden || {};
   const profile = report.seed_profile;
   const indicators = profile?.indicators || [];
+  const onChain = c.kind === "real" || c.source === "etherscan-v2";
   const of = (shown, total) => (total !== undefined && total > shown ? `${shown}/${total.toLocaleString()}` : `${shown}`);
   return (
+    <OnChain.Provider value={onChain}>
     <aside className="panel">
       <section className="panel-top">
         <RiskGauge score={report.risk_score} />
@@ -141,6 +150,22 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
           )}
           <dt>active</dt><dd className="mono">{fmtTs(s.first_activity)}<br />{fmtTs(s.last_activity)}</dd>
         </dl>
+      </section>
+
+      <section className={`case-kind ${c.kind === "real" ? "is-real" : "is-synth"}`}>
+        <span className="kind-tag">{c.kind === "real" ? "REAL INCIDENT (CACHED)" : c.source === "etherscan-v2" ? "LIVE TRACE" : "SYNTHETIC"}</span>
+        {c.kind === "real" && c.attribution ? (
+          <span>
+            Flagged by {c.attribution.flagged_by}: <em>{c.attribution.list_label}</em>
+            {c.attribution.listed_date ? ` (listed ${c.attribution.listed_date})` : ""}.{" "}
+            {(c.attribution.reference_urls || []).map(safeHttpUrl).filter(Boolean).map((u, i) => (
+              <a key={u} href={u} target="_blank" rel="noopener noreferrer">ref {i + 1}</a>
+            )).reduce((acc, el) => (acc.length ? [...acc, " · ", el] : [el]), [])}
+            <span className="muted"> The label is the list&apos;s, not a ChainTrace finding.</span>
+          </span>
+        ) : c.source === "etherscan-v2" ? null : (
+          <span className="muted">Generated by the synthetic model (scripts/generate_samples.py); not real chain data.</span>
+        )}
       </section>
 
       <section className="scope-note">
@@ -251,5 +276,6 @@ export default function Panel({ report, openFinding, setOpenFinding, onHoverTx, 
         )}
       </section>
     </aside>
+    </OnChain.Provider>
   );
 }

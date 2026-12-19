@@ -23,7 +23,24 @@ PEEL_MAX_RATIO = Decimal("0.98")
 PEEL_MIN_STEPS = 2
 RAPID_EXIT_WINDOW_S = 10 * 60
 
-SEVERITY_WEIGHT: dict[str, int] = {"critical": 40, "high": 25, "medium": 12, "low": 5}
+# ---- Risk scoring: the single source of truth for weights ----------------------------------
+# A finding contributes probability-like evidence p = weight[severity] * confidence, and
+#     score = round(100 * (1 - prod(1 - p_i)))
+# so independent findings add up with diminishing returns and the score stays in 0..100
+# (two confident mixer hits give ~64, not 100). The detection threshold is 25.
+# Why each value (also in README and the Methodology view):
+RISK_WEIGHTS: dict[str, float] = {
+    # mixer or darklist exit: one confident hit (0.40 x 0.99 = 40) is well past the threshold
+    "critical": 0.40,
+    # bridge exit, >=8-way fan-out, >=3-step peel, exit within 2 min: one hit reaches 25 by itself
+    "high": 0.25,
+    # CEX deposit and weaker structural signals: one hit (12) needs corroboration to reach 25
+    "medium": 0.12,
+    # leads such as a peel that continues beyond the traced depth: never decisive (5)
+    "low": 0.05,
+}
+RISK_THRESHOLD = 25
+
 ENTITY_SEVERITY: dict[str, str] = {"darklist": "critical", "mixer": "critical", "bridge": "high", "cex": "medium"}
 
 
@@ -52,6 +69,7 @@ class Finding:
     hop_depth: int
     evidence: list[dict[str, Any]] = field(default_factory=list)
     subject: str = ""
+    continues_beyond_depth: bool = False  # PEELING_CHAIN: last forward lands on an unexpanded boundary address
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -90,7 +108,12 @@ def _node_hop(graph: nx.MultiDiGraph, node: str, fallback: int) -> int:
 
 
 def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Finding]:
-    """>= 4 distinct recipients from one sender within a 15-minute window."""
+    """>= 4 distinct recipients from one sender within a 15-minute window.
+
+    All qualifying bursts of one sender form ONE finding (severity and confidence from its
+    largest burst), so a busy sender that splits funds many times is one correlated signal,
+    not many independent ones, and cannot saturate the diminishing-returns score on its own.
+    """
     by_sender: dict[str, list[Edge]] = defaultdict(list)
     for e in edges:
         if e.value > 0:
@@ -98,29 +121,38 @@ def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Finding]:
     findings: list[Finding] = []
     for sender in sorted(by_sender):
         outs = by_sender[sender]
+        bursts: list[list[Edge]] = []
         i = 0
         while i < len(outs):
             j = i
             while j + 1 < len(outs) and outs[j + 1].timestamp - outs[i].timestamp <= FANOUT_WINDOW_S:
                 j += 1
             window = outs[i:j + 1]
-            recipients = sorted({e.to_addr for e in window})
-            if len(recipients) >= FANOUT_MIN_COUNTERPARTIES:
-                totals: dict[str, Decimal] = defaultdict(Decimal)
-                for e in window:
-                    totals[e.asset] += e.value
-                span = window[-1].timestamp - window[0].timestamp
-                amounts = ", ".join(f"{v} {a}" for a, v in sorted(totals.items()))
-                n = len(recipients)
-                findings.append(Finding(
-                    "FANOUT", "high" if n >= 8 else "medium",
-                    round(min(0.95, 0.55 + 0.08 * (n - FANOUT_MIN_COUNTERPARTIES)), 2),
-                    f"{sender} split {amounts} to {n} distinct addresses within {span}s",
-                    _node_hop(graph, sender, window[0].hop),
-                    [e.evidence("split_out") for e in window], sender))
+            if len({e.to_addr for e in window}) >= FANOUT_MIN_COUNTERPARTIES:
+                bursts.append(window)
                 i = j + 1
             else:
                 i += 1
+        if not bursts:
+            continue
+        # largest burst by distinct recipients; earliest wins ties (bursts are in time order)
+        top = max(bursts, key=lambda w: len({e.to_addr for e in w}))
+        n = len({e.to_addr for e in top})
+        totals: dict[str, Decimal] = defaultdict(Decimal)
+        for e in top:
+            totals[e.asset] += e.value
+        span = top[-1].timestamp - top[0].timestamp
+        amounts = ", ".join(f"{v} {a}" for a, v in sorted(totals.items()))
+        desc = f"{sender} split {amounts} to {n} distinct addresses within {span}s"
+        if len(bursts) > 1:
+            all_rcpt = len({e.to_addr for w in bursts for e in w})
+            desc = (f"{sender} fanned out in {len(bursts)} bursts to {all_rcpt} distinct addresses "
+                    f"in total; largest burst: {amounts} to {n} addresses within {span}s")
+        findings.append(Finding(
+            "FANOUT", "high" if n >= 8 else "medium",
+            round(min(0.95, 0.55 + 0.08 * (n - FANOUT_MIN_COUNTERPARTIES)), 2),
+            desc, _node_hop(graph, sender, bursts[0][0].hop),
+            [e.evidence("split_out") for w in bursts for e in w], sender))
     return findings
 
 
@@ -143,7 +175,23 @@ def _peel_step(node: str, edges: list[Edge], inbound: dict[str, list[Edge]],
     return None
 
 
-def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Finding]:
+def _at_boundary(graph: nx.MultiDiGraph, node: str, max_hops: int | None,
+                 registry: EntityRegistry | None) -> bool:
+    """``node`` sits at the traced depth limit (a leaf whose history was never fetched)."""
+    if max_hops is None or node not in graph or graph.nodes[node].get("hop") is None:
+        return False
+    if registry is not None and registry.lookup(node) is not None:
+        return False  # a known exit ends the chain; nothing continues
+    return int(graph.nodes[node]["hop"]) >= max_hops
+
+
+def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge], max_hops: int | None = None,
+                         registry: EntityRegistry | None = None) -> list[Finding]:
+    """Chains of >= 2 peel steps; a chain still peeling at the depth limit is flagged as continuing.
+
+    A single peel step whose forward lands on a boundary leaf is reported at low
+    severity: the chain may continue, but only one step is visible at this depth.
+    """
     inbound: dict[str, list[Edge]] = defaultdict(list)
     outbound: dict[str, list[Edge]] = defaultdict(list)
     first_seen: dict[str, int] = {}
@@ -163,7 +211,9 @@ def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Find
         while node in steps and node not in chain:
             chain.append(node)
             node = steps[node][0].to_addr
-        if len(chain) < PEEL_MIN_STEPS:
+        end = steps[chain[-1]][0].to_addr
+        continues = _at_boundary(graph, end, max_hops, registry)
+        if len(chain) < PEEL_MIN_STEPS and not continues:
             continue
         evidence: list[dict[str, Any]] = []
         peeled = Decimal(0)
@@ -177,13 +227,18 @@ def detect_peeling_chain(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Find
             evidence += [p.evidence("peel") for p in peels]
             peeled += sum((p.value for p in peels), Decimal(0))
         asset = steps[head][0].asset
-        path = " -> ".join(chain + [steps[chain[-1]][0].to_addr])
+        path = " -> ".join(chain + [end])
+        tail = (f"; chain continues beyond traced depth (last forward reaches an unexpanded hop-{max_hops} "
+                f"address)" if continues else "")
+        if len(chain) >= PEEL_MIN_STEPS:
+            sev, conf = ("high" if len(chain) >= 3 else "medium"), round(min(0.95, 0.6 + 0.1 * len(chain)), 2)
+        else:  # one visible step at the depth limit: a lead, not a confirmed chain
+            sev, conf = "low", 0.5
         findings.append(Finding(
-            "PEELING_CHAIN", "high" if len(chain) >= 3 else "medium",
-            round(min(0.95, 0.6 + 0.1 * len(chain)), 2),
+            "PEELING_CHAIN", sev, conf,
             f"{len(chain)}-step peeling chain in {asset} ({', '.join(ratios)} forwarded; "
-            f"{peeled} {asset} peeled off): {path}",
-            _node_hop(graph, head, steps[head][0].hop), evidence, head))
+            f"{peeled} {asset} peeled off): {path}{tail}",
+            _node_hop(graph, head, steps[head][0].hop), evidence, head, continues))
     return findings
 
 
@@ -260,9 +315,13 @@ def detect_entity_matches(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
                "total_in": {a: str(sum((e.value for e in into if e.asset == a), Decimal(0)))
                             for a in sorted({e.asset for e in into})}}
         hits.append(hit)
+        if not into:
+            # only seen as a sender (or before the seed's first outflow): an attribution, not an
+            # exit. A finding must cite a transfer, so no ENTITY_MATCH and no score contribution.
+            continue
         timing = f", {delta}s after first seed outflow" if delta is not None else ""
         findings.append(Finding(
-            "ENTITY_MATCH", ENTITY_SEVERITY[ent.category], 0.99 if into else 0.7,
+            "ENTITY_MATCH", ENTITY_SEVERITY[ent.category], 0.99,
             f"Funds reached {ent.category} '{ent.label}' ({node}) at hop {hop}{timing}",
             hop, [e.evidence("entity_inflow") for e in into], node))
     return findings, hits
@@ -307,9 +366,15 @@ def profile_seed(edges: list[Edge], root: str, registry: EntityRegistry | None) 
             "outbound_transfers": len(outbound), "indicators": indicators}
 
 
-def compute_risk_score(findings: list[Finding]) -> int:
-    score = sum(SEVERITY_WEIGHT[f.severity] * f.confidence for f in findings)
-    return min(100, int(round(score)))
+def compute_risk_score(findings: list[Finding], weights: dict[str, float] | None = None) -> int:
+    """Diminishing-returns combination of findings, bounded 0..100 and order-independent."""
+    w = RISK_WEIGHTS if weights is None else weights
+    keep = 1.0
+    # sorted product: float multiplication order is fixed, so the score is deterministic
+    for p in sorted(min(1.0, max(0.0, w[f.severity] * f.confidence)) for f in findings):
+        keep *= 1.0 - p
+    # +1e-9 rounds exact halves up (24.5 -> 25) despite float noise
+    return max(0, min(100, int(round(100.0 * (1.0 - keep) + 1e-9))))
 
 
 def build_timeline(findings: list[Finding]) -> list[dict[str, Any]]:
@@ -326,11 +391,13 @@ def build_timeline(findings: list[Finding]) -> list[dict[str, Any]]:
     return sorted(events.values(), key=lambda e: (e["timestamp"], e["tx_hash"], e["from"], e["to"]))
 
 
-def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None = None) -> AnalysisReport:
+def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None = None,
+            max_hops: int | None = None) -> AnalysisReport:
+    """Run every detector. ``max_hops`` (the trace depth) lets peeling chains report continuation."""
     root = root.lower()
     edges = edges_of(graph)
     findings = detect_fan_out(graph, edges)
-    findings += detect_peeling_chain(graph, edges)
+    findings += detect_peeling_chain(graph, edges, max_hops, registry)
     findings += detect_rapid_exit(graph, edges, root)
     hits: list[dict[str, Any]] = []
     if registry is not None:

@@ -57,13 +57,30 @@ class EtherscanError(RuntimeError):
     """Raised when Etherscan returns a non-recoverable error."""
 
 
-MAX_HOPS = 2  # live traces support 1 or 2 hops
+MAX_HOPS = 4  # hard ceiling for any trace (CLI and local API); same node/time budgets apply
+HOSTED_MAX_HOPS = 2  # serverless deployments (Vercel) stay at 2 hops to fit the function time limit
 
 # Live fetch budget, indexed by hop depth (the last entry applies to deeper hops).
 # Each page is up to 1,000 rows per endpoint (txlist, tokentx).
 PAGES_BY_HOP: tuple[int, ...] = (5, 2, 1)
 # Counterparties expanded per address, indexed by the expanding address's hop.
 FANOUT_BY_HOP: tuple[int, ...] = (25, 10)
+
+
+# Total wall-clock budget for one trace. When it runs out the trace stops expanding
+# and returns the graph built so far, marked partial (stop_reason "time_budget").
+DEFAULT_TIME_BUDGET_S = 35.0
+STOP_REASONS = ("time_budget", "node_budget", "page_budget")
+
+
+def default_time_budget() -> float:
+    """``CHAINTRACE_TIME_BUDGET_S`` if it is a positive number, else 35 s."""
+    raw = os.getenv("CHAINTRACE_TIME_BUDGET_S", "")
+    try:
+        val = float(raw)
+    except ValueError:
+        return DEFAULT_TIME_BUDGET_S
+    return val if 0 < val <= 3600 else DEFAULT_TIME_BUDGET_S
 
 
 def _budget(table: tuple[int, ...], hop: int) -> int:
@@ -99,6 +116,46 @@ class TraceResult:
     hubs: list[str] = field(default_factory=list)  # filled their page cap; not expanded further
     skipped: list[str] = field(default_factory=list)  # terminal (e.g. known entity); never fetched
     api_calls: int = 0  # upstream requests made (cache hits excluded)
+    time_exhausted: bool = False  # the time budget ran out before the hop limit
+    root_saturated: bool = False  # the seed's own history filled its page cap
+    unexpanded: list[str] = field(default_factory=list)  # queued but never fetched (time budget)
+    dropped: int = 0  # counterparties left out by the node budget
+    nodes_expanded: int = 0  # addresses whose history was fetched
+    elapsed_s: float = 0.0
+    time_budget_s: float = DEFAULT_TIME_BUDGET_S
+
+    @property
+    def stop_reason(self) -> str | None:
+        """Why the trace is incomplete, most severe first; None if it is complete."""
+        if self.time_exhausted:
+            return "time_budget"
+        if self.truncated:
+            return "node_budget"
+        if self.hubs or self.root_saturated:
+            return "page_budget"
+        return None
+
+    @property
+    def partial(self) -> bool:
+        return self.stop_reason is not None
+
+    def meta(self) -> dict[str, Any]:
+        """Completeness fields carried into the case report (``case`` block)."""
+        return {
+            "partial": self.partial,
+            "stop_reason": self.stop_reason,
+            "truncated": self.truncated,
+            "rows_rejected": self.rows_rejected,
+            "elapsed_s": round(self.elapsed_s, 1),
+            "time_budget_s": self.time_budget_s,
+            "nodes_expanded": self.nodes_expanded,
+            "nodes_not_expanded": len(self.unexpanded) + len(self.hubs) + self.dropped,
+            "hub_addresses": list(self.hubs),
+            "hubs_not_expanded": len(self.hubs),
+            "unexpanded_by_time": len(self.unexpanded),
+            "dropped_by_node_budget": self.dropped,
+            "terminal_not_fetched": len(self.skipped),
+        }
 
 
 class RateLimiter:
@@ -332,13 +389,15 @@ class EtherscanFetcher:
 
     async def trace(self, root: str, max_hops: int = 2, max_fanout: int | None = None,
                     max_nodes: int = DEFAULT_MAX_NODES,
-                    is_terminal: Callable[[str], bool] | None = None) -> TraceResult:
-        """Breadth-first outflow trace from ``root`` (1 or 2 hops).
+                    is_terminal: Callable[[str], bool] | None = None,
+                    time_budget_s: float | None = None) -> TraceResult:
+        """Breadth-first outflow trace from ``root`` (1 to ``MAX_HOPS`` hops).
 
         Hop 0 is the root's own history; addresses receiving funds from a hop-N
-        address become hop N+1. Every address up to ``max_hops`` is fetched (so
-        the last hop's outflows, e.g. into a mixer, are in the graph), and
-        addresses below ``max_hops`` are expanded. Live budget, per hop:
+        address become hop N+1. Addresses below ``max_hops`` are fetched and
+        expanded; addresses at ``max_hops`` are leaves (not fetched), so every
+        node in the result is at most ``max_hops`` transfers from the root.
+        Live budget, per hop:
 
         * pages per endpoint follow ``PAGES_BY_HOP`` (5 / 2 / 1);
         * hop >= 1 addresses are fetched from the block where traced funds
@@ -350,31 +409,59 @@ class EtherscanFetcher:
         * ``is_terminal`` addresses (known entities) are kept as nodes but
           never fetched: they are exits, and their histories are huge.
 
-        At most ``max_nodes`` addresses enter the trace in total.
+        At most ``max_nodes`` addresses enter the trace in total. The whole
+        trace gets ``time_budget_s`` seconds (default ``CHAINTRACE_TIME_BUDGET_S``
+        or 35 s): fetches still running when it ends are cancelled, and the
+        graph built so far is returned with ``partial``/``stop_reason`` set,
+        rather than an error.
         """
         if isinstance(max_hops, bool) or not isinstance(max_hops, int) or not 1 <= max_hops <= MAX_HOPS:
-            raise ValueError(f"max_hops must be 1 or {MAX_HOPS}")
+            raise ValueError(f"max_hops must be between 1 and {MAX_HOPS}")
         if not is_address(root):
             raise ValueError("root must match ^0x[0-9a-fA-F]{40}$")
         if max_nodes < 1 or (max_fanout is not None and max_fanout < 1):
             raise ValueError("max_nodes and max_fanout must be positive")
+        budget = default_time_budget() if time_budget_s is None else float(time_budget_s)
+        if not budget > 0:
+            raise ValueError("time_budget_s must be positive")
+        started = time.monotonic()
+        deadline = started + budget
         root = root.lower()
         calls_before = self.api_calls
-        result = TraceResult(root=root, max_hops=max_hops)
+        result = TraceResult(root=root, max_hops=max_hops, time_budget_s=budget)
         result.hop_of[root] = 0
         entry_block: dict[str, int] = {root: 0}
         frontier = [root]
         seen_tx: set[tuple[str, str, str, str, str]] = set()
-        for hop in range(0, max_hops + 1):
+        for hop in range(0, max_hops):
             fetch = [a for a in frontier if a == root or not (is_terminal and is_terminal(a))]
             result.skipped.extend(a for a in frontier if a not in fetch)
             if not fetch:
                 break
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                result.time_exhausted = True
+                result.unexpanded.extend(fetch)
+                break
             pages = _budget(PAGES_BY_HOP, hop)
-            histories = await asyncio.gather(*(
-                self.fetch_history(a, hop, pages, entry_block.get(a, 0)) for a in fetch))
+            tasks = {a: asyncio.ensure_future(self.fetch_history(a, hop, pages, entry_block.get(a, 0)))
+                     for a in fetch}
+            _done, pending = await asyncio.wait(tasks.values(), timeout=remaining)
+            for task in pending:
+                task.cancel()
+            if pending:
+                await asyncio.gather(*pending, return_exceptions=True)
+                result.time_exhausted = True
+            completed: list[tuple[str, tuple[list[Transfer], bool]]] = []
+            for a in fetch:  # input order, not completion order: deterministic graph
+                task = tasks[a]
+                if task in pending:
+                    result.unexpanded.append(a)
+                else:
+                    completed.append((a, task.result()))  # re-raises upstream errors
+            result.nodes_expanded += len(completed)
             next_frontier: list[str] = []
-            for addr, (transfers, saturated) in zip(fetch, histories):
+            for addr, (transfers, saturated) in completed:
                 count: dict[str, int] = {}
                 sent: dict[tuple[str, str], Decimal] = {}
                 total: dict[str, Decimal] = {}
@@ -397,7 +484,9 @@ class EtherscanFetcher:
                         first_block[t.to_addr] = min(first_block.get(t.to_addr, t.block_number), t.block_number)
                 if saturated and addr != root:
                     result.hubs.append(addr)
-                if hop >= max_hops or (saturated and addr != root):
+                elif saturated:
+                    result.root_saturated = True
+                if saturated and addr != root:
                     continue
                 share: dict[str, Decimal] = {}
                 for (cp, asset), v in sent.items():
@@ -406,22 +495,29 @@ class EtherscanFetcher:
                         share[cp] = s_
                 fanout = max_fanout if max_fanout is not None else _budget(FANOUT_BY_HOP, hop)
                 ranked = sorted(count, key=lambda a: (-share.get(a, Decimal(0)), -count[a], a))[:fanout]
-                for cp in ranked:
+                for i, cp in enumerate(ranked):
                     if len(result.hop_of) >= max_nodes:
                         result.truncated = True
+                        result.dropped += sum(1 for c in ranked[i:] if c not in result.hop_of)
                         break
                     if cp not in result.hop_of:
                         result.hop_of[cp] = hop + 1
                         entry_block[cp] = first_block.get(cp, 0)
                         next_frontier.append(cp)
             frontier = sorted(next_frontier)
-            if hop >= max_hops:
+            if hop + 1 >= max_hops:
+                break  # the new frontier is at max_hops: leaves, never fetched
+            if result.time_exhausted:  # the rest of the queue is never fetched
+                result.unexpanded.extend(a for a in frontier
+                                         if not (is_terminal and is_terminal(a)))
                 break
         result.transfers.sort(key=_transfer_key)
         result.rows_rejected = self.rows_rejected
         result.api_calls = self.api_calls - calls_before
         result.hubs.sort()
         result.skipped.sort()
+        result.unexpanded = sorted(set(result.unexpanded))
+        result.elapsed_s = time.monotonic() - started
         for node, h in result.hop_of.items():
             result.graph.add_node(node, hop=h)
         return result

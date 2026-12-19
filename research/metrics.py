@@ -52,7 +52,8 @@ def metrics_from_case(case: dict[str, Any], group: str, threshold: int = DETECTI
     hits = case["entity_hits"]
     exits = sorted((h for h in hits if h["category"] in EXIT_CATEGORIES and h["time_from_seed_s"] is not None),
                    key=lambda h: (h["time_from_seed_s"], h["hop_depth"], h["address"]))
-    hop_values = [n["hop"] for n in case["graph"]["nodes"] if n["id"] in _downstream(case)]
+    downstream = _downstream(case)  # once per case, not once per node
+    hop_values = [n["hop"] for n in case["graph"]["nodes"] if n["id"] in downstream]
     max_hop = exits[0]["hop_depth"] if exits else max(hop_values, default=0)
     categories = {h["category"] for h in hits}
     hit_type = next((c for c in ENTITY_PRIORITY if c in categories), "none")
