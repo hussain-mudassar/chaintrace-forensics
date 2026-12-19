@@ -103,3 +103,16 @@ pytest tests/test_security.py -q
 ```bash
 grep -rnE "dangerouslySetInnerHTML|innerHTML|eval\(|new Function" frontend/src
 ```
+
+## Addendum (hackathon hardening, Dec 2026)
+
+- **F-02 follow-up:** traces now have a total time budget (`CHAINTRACE_TIME_BUDGET_S`, default 35 s) inside the
+  fetcher. On expiry in-flight requests are cancelled and the partial graph is returned (HTTP 200, `partial: true`,
+  `stop_reason`); the API's hard timeout (504) remains only as a backstop. Node cap, rate limits and the concurrency cap
+  are unchanged.
+- **Hop limit is per deployment:** 2 on Vercel (`VERCEL` set), up to 4 for the CLI and a local API, under the same
+  time/node budgets; the request schema still uses a strict int and forbids extra fields. Addresses at the last hop
+  are never fetched.
+- **Etherscan links** in the UI are built only from values matching `^0x[0-9a-fA-F]{64}$` / `{40}$`
+  (`etherscanUrl`, tested) and open with `rel="noopener noreferrer"`; the CSP is unchanged.
+- Re-checked 2026-12-19: `bandit` 0 findings, `pip-audit` no known vulnerabilities, `npm audit` 0.
