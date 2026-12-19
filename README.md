@@ -109,11 +109,26 @@ controls sitting exactly on 25. The weights are hand-set, not fitted.
 
 ### Live benchmark (real addresses)
 
-**Live validation pending.** `python -m research.benchmark --live` traces a seeded sample of MEW/forta darklisted
-addresses against a documented control list ([`research/CONTROLS.md`](research/CONTROLS.md)), with the API's time and
-node budgets, and writes `research/results/live_metrics.json`: precision/recall/F1, time per trace, partial-trace rate and
-per-heuristic firing rates. It needs an Etherscan API key and has not been run for this release, so there are no
-live numbers yet.
+**Live run (real addresses, Etherscan V2, 2 hops, 35 s / 150-node budget).** `python -m research.benchmark --live`
+traced 30 darklisted addresses (seeded sample of the MEW + forta lists) and 30 sampled controls
+([`research/CONTROLS.md`](research/CONTROLS.md); 1 more control was excluded as a hub). Output:
+`research/results/live_metrics.json`. **The live result is weak**, and much worse than the synthetic one:
+
+| At risk ≥ 25 | Precision | Recall | F1 | Accuracy |
+|---|---|---|---|---|
+| Synthetic (assumed model, 60 wallets) | 0.867 | 0.433 | 0.578 | 0.683 |
+| **Live** (30 darklisted + 30 controls) | **0.235** | **0.267** | **0.250** | **0.200** |
+
+- **Controls are flagged far too often** (26 of 30 at ≥ 25, median risk 99). The controls are senders of the first
+  transaction in randomly chosen blocks, which leans toward very active wallets. Their 2-hop neighbourhood is full of
+  busy contracts and bots, so FANOUT fires on 90% and RAPID_EXIT on 87% of controls (27% and 33% for darklisted
+  addresses). Fan-out and rapid exit alone do not separate laundering from ordinary high activity.
+- **Most darklisted addresses have no outgoing path to score**: 16 of 30 score 0 (collector/sink addresses or stale
+  labels), so recall is low; the seed profile flags these as INBOUND_COLLECTOR but that indicator is unscored.
+- **Partial traces:** 17% of darklisted traces and 87% of control traces hit the page budget (none hit the time budget).
+- **Time per trace:** controls, fetched live, took median 23.3 s (mean 19.1 s, max 31.6 s), inside the 35 s budget.
+  Darklisted traces were mostly served from the local cache of an earlier interrupted run (28 of 30 made no API
+  calls), so their timings (median 0.0 s) are **not** a network measurement.
 
 ## Limitations
 
@@ -127,6 +142,9 @@ live numbers yet.
   4 hops under the same time and node budgets. Exits deeper than the traced depth (long peel chains, mules that move
   later) are not attributed; 5 of the 17 synthetic misses are exactly this, and peeling chains still peeling at the last
   hop are flagged "continues beyond traced depth" (low severity) rather than silently dropped.
+- **The live control set leans toward active wallets.** Controls are first-in-block transaction senders (seeded,
+  reproducible, see `research/CONTROLS.md`), which over-represents bots and heavy users relative to typical wallets;
+  the live false-positive rate is likely worse than for a random wallet. Etherscan name tags were not checked (no free API).
 - **Exit weights are hand-set**, CEX deposit attribution needs curated labels, and only Ethereum mainnet is covered.
 
 ## Quickstart

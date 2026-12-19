@@ -41,7 +41,9 @@ the median simulated drainer that exits reaches a mixer, bridge or exchange 14.1
 first outflow. The misses expose concrete gaps---exchange-only exits, slow, evasive drainers and
 exits beyond two hops---that
 motivate future work. Because the benchmark is synthetic, these numbers characterise the
-implementation, not real-world prevalence.
+implementation, not real-world prevalence. A \emph{live} run on 30 darklisted and 30 sampled
+real addresses is much weaker (precision 0.235, recall 0.267, F1 0.250): fan-out and rapid-exit
+fire on most active ordinary wallets, and many darklisted addresses have no outflow to score.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -174,7 +176,7 @@ The timeline is the union of all evidence transfers, de-duplicated by
 (hash, sender, recipient, asset), annotated with every heuristic role that cites them and
 sorted by timestamp, then hash, sender and recipient.
 
-\section{Evaluation \& Findings (Synthetic Benchmark)}
+\section{Evaluation \& Findings (Synthetic and Live)}
 \subsection{Methodology}
 The benchmark has two modes that share one output schema. The \emph{live} mode traces darklisted
 addresses from the registry against an analyst-supplied control list. Because live labelled data
@@ -315,6 +317,37 @@ All weights $\times1.2$, $R\ge25$ & 0.813 & 0.433 & 0.565\\
 \end{tabular}
 \end{table}
 
+\subsection{Live run on real addresses}\label{sec:live}
+The live mode traced, through Etherscan API~V2 with the deployed budgets (two hops, 35\,s, 150
+nodes), a seeded sample of 30 darklisted addresses~\cite{mewlists,forta} and 30 control addresses.
+Controls are the senders of the first transaction in 100 blocks drawn with a fixed seed from
+blocks 19\,000\,000--21\,000\,000, kept if they hold no code, have sent fewer than 5\,000
+transactions and are not in the registry (39 kept; one more was dropped by the benchmark as a hub).
+Table~\ref{tab:live} sets the live result next to the synthetic one. It is weak: at $R\ge25$,
+26 of 30 controls are flagged (median risk 99), because their two-hop neighbourhoods are full of
+busy contracts and bots---FANOUT fires on 90\% and RAPID\_EXIT on 87\% of controls, against 27\%
+and 33\% of darklisted addresses. Conversely 16 of 30 darklisted addresses score 0: they are
+collectors with no outflow or stale labels. 17\% of darklisted and 87\% of control traces were
+partial (page budget; none hit the time budget). Controls, fetched live, took a median 23.3\,s
+per trace (max 31.6\,s); darklisted traces were mostly cache hits from an interrupted earlier run,
+so their timings are not network measurements. The synthetic results therefore overstate
+real-world separation, and fan-out and rapid exit need context (counterparty type, value share
+of seed funds) before they can discriminate laundering from ordinary activity.
+
+\begin{table}[t]
+\centering
+\caption{Synthetic vs.\ live detection at $R\ge25$, two hops.}
+\label{tab:live}
+\begin{tabular}{lcccc}
+\toprule
+Run & Prec. & Rec. & F1 & Acc.\\
+\midrule
+Synthetic (60 generated) & 0.867 & 0.433 & 0.578 & 0.683\\
+Live (30 dark + 30 ctrl) & 0.235 & 0.267 & 0.250 & 0.200\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Limitations \& Future Work}
 \textbf{Synthetic evaluation.} The reported metrics describe the engine's behaviour on generated
 data whose archetype mix and timing are our assumptions; they do not estimate real-world
@@ -322,8 +355,11 @@ detection rates. Because the same author wrote the generator and the heuristics,
 assumptions (fan-out windows, peel ratios, exit timing), so synthetic scores partly measure that
 agreement and overstate real-world performance. The live mode samples darklisted
 seeds~\cite{mewlists,forta} against a documented control list and reports time per trace,
-partial-trace rate and per-heuristic firing rates; it has not yet been run, so no live numbers
-are reported here.
+partial-trace rate and per-heuristic firing rates; Section~\ref{sec:live} reports its first run.
+\textbf{Live control selection.} Controls are first-in-block transaction senders, a seeded and
+reproducible sample that nevertheless leans toward active wallets (bots, heavy users); the live
+false-positive rate is therefore likely pessimistic for typical wallets, and Etherscan name tags
+were not checked.
 \textbf{Label noise.} Darklist entries are community- and Etherscan-sourced phishing tags, not
 verified drainer attributions; some are stale or mislabelled, and a live run inherits that noise.
 \textbf{Label coverage.} The verified entity seed covers Tornado Cash ETH pools and the Across
@@ -343,7 +379,8 @@ internal transactions and NFT transfers are not yet traced.
 ChainTrace shows that a small set of deterministic, formally specified heuristics can turn
 raw Ethereum histories into evidence-backed case reports that an analyst can verify transaction by
 transaction. On a synthetic benchmark the engine separates drainer from control wallets with
-high precision (0.867) but low recall (0.433) at two hops, and the failure analysis points to specific,
+high precision (0.867) but low recall (0.433) at two hops; on real addresses it does not yet
+separate them (live F1 0.250), and the failure analysis points to specific,
 fixable gaps in exit weighting and temporal coverage. The full pipeline---ingestion, heuristics,
 API, dashboard, benchmark and figures---is open source and reproducible from a single seed.
 

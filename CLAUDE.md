@@ -5,9 +5,11 @@ benchmark and IEEE-style paper. Given one seed address, it traces ETH and ERC-20
 2 hops, runs 4 explainable laundering heuristics, attributes known entities, and produces a risk
 score, timeline and case report that cite exact transactions. Phases 1–6 are merged on `main`.
 
-**Research results are SYNTHETIC.** `research/results/`, `paper/figures/` and the paper's
-Section IV come from `benchmark --synthetic` (an assumed behaviour model, seed 20261210), not
-measured data. Never present them as empirical. Replace them only with a `--live` run.
+**Two kinds of research results; never mix them up.** `summary_stats.json`, `benchmark_metrics.csv`,
+`sensitivity.json` and `paper/figures/` are SYNTHETIC (`benchmark --synthetic`, assumed behaviour model,
+seed 20261210), not measured data. `live_metrics.{json,csv}` are a real `--live` run (30 darklisted vs 30
+sampled controls, precision 0.235 / recall 0.267 / F1 0.250); the paper's "Live run" subsection and the
+README report them next to the synthetic numbers. A live run never overwrites the synthetic files.
 
 ## Directory map
 ```
@@ -22,10 +24,11 @@ backend/    cache.py      SQLite response cache, key (endpoint, address, page), 
 frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Methodology,Footer,BrandBar,FlowCanvas,Logo,Graph,Panel}.jsx, motion.js,
             api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
 research/   benchmark.py (--synthetic | --live), metrics.py, generate_figures.py,
-            results/{benchmark_metrics.csv, summary_stats.json}
+            sample_controls.py (seeded first-in-block senders), CONTROLS.md, control_addresses.txt,
+            results/{benchmark_metrics.csv, summary_stats.json, sensitivity.json, live_metrics.json/.csv}
 paper/      ChainTrace_Study.tex (+ compiled .pdf, 5 pages, IEEEtran), figures/fig1-3.png, README.md
 data/       entities/known_entities.json (7 verified entries), samples/case{1,2,3}_*.json
-            (synthetic); cache.db and downloaded darklists are git-ignored
+            (synthetic) + real_{1,2,3}_*.json (darklisted, compact_case output); cache.db and downloaded darklists are git-ignored
 scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py
 tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security, test_deploy,
             test_partial, test_samples, test_real_cases (132 tests)
