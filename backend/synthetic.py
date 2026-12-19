@@ -24,7 +24,7 @@ def txh(name: str) -> str:
 
 
 def build_graph(root: str, transfers: list[Transfer], max_hops: int) -> nx.MultiDiGraph:
-    """Mimic fetcher.trace(): BFS hops over outgoing edges, edge hop = expanding node's hop."""
+    """Mimic fetcher.trace(): BFS hops over outgoing edges, edge hop = fetched node's hop."""
     out: dict[str, list[str]] = {}
     for _, _, f, t, _, _ in transfers:
         out.setdefault(f, []).append(t)
@@ -38,13 +38,14 @@ def build_graph(root: str, transfers: list[Transfer], max_hops: int) -> nx.Multi
             if m not in hop_of:
                 hop_of[m] = hop_of[n] + 1
                 q.append(m)
+    # Like the live trace, only addresses below max_hops have their history fetched;
+    # addresses at max_hops are leaves, so no node is more than max_hops from the root.
+    fetched = {n for n, h in hop_of.items() if h < max_hops}
     g = nx.MultiDiGraph()
     for name, ts, f, t, value, asset in transfers:
-        hop = hop_of.get(f, hop_of.get(t, 0))
-        if f in hop_of and hop_of[f] > max_hops:
-            continue
-        if f not in hop_of and t not in hop_of:
-            continue  # not reachable by the trace
+        if f not in fetched and t not in fetched:
+            continue  # not in any fetched history
+        hop = hop_of[f] if f in fetched else hop_of[t]
         g.add_edge(f, t, key=f"{txh(name)}:{asset}", tx_hash=txh(name), timestamp=ts, value=value,
                    asset=asset, hop=hop, is_error=False)
     for n, h in hop_of.items():

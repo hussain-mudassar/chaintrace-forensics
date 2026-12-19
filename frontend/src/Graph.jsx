@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import cytoscape from "cytoscape";
-import { fmtAmount, short } from "./format.js";
+import { aggregateEdges, fmtAmount, hopLayout, short } from "./format.js";
 import { assetLabel } from "./sanitize.js";
 
 // Role colours on the cream canvas. Severity hues stay distinct from the burnt-orange UI accent
@@ -63,8 +63,16 @@ const STYLE = [
       "text-background-opacity": 1,
       "text-background-padding": 2,
       "text-rotation": "autorotate",
+      "text-margin-y": -7,
+      "text-wrap": "ellipsis",
+      "text-max-width": 200,
+      "source-distance-from-node": 4,
     },
   },
+  { selector: "edge[count > 1]", style: { width: (e) => Math.min(5, 1.4 + Math.log2(e.data("count"))) } },
+  // Busy graphs: amounts appear on hover or highlight only, so labels never pile up near the seed.
+  { selector: "edge.quiet", style: { label: "" } },
+  { selector: "edge.quiet.hover, edge.quiet.hl", style: { label: "data(display)" } },
   { selector: "edge.hl", style: { "line-color": "#D9541E", "target-arrow-color": "#D9541E", width: 3, color: "#111111", "z-index": 10 } },
   { selector: "node.hl", style: { "border-width": 4, "border-color": "#D9541E" } },
   { selector: ".dim", style: { opacity: 0.25 } },
@@ -72,6 +80,7 @@ const STYLE = [
 ];
 
 const FIT_MAX_ZOOM = 1.1;
+const QUIET_EDGE_LIMIT = 15;
 
 export default function Graph({ report, highlight, onSelectNode }) {
   const ref = useRef(null);
@@ -79,7 +88,9 @@ export default function Graph({ report, highlight, onSelectNode }) {
 
   useEffect(() => {
     if (!report || !ref.current) return undefined;
-    const { nodes, edges } = report.graph;
+    const { nodes } = report.graph;
+    const edges = aggregateEdges(report.graph.edges, (v, a) => `${fmtAmount(v)} ${assetLabel(a)}`);
+    const positions = hopLayout(nodes, { edges });
     const cy = cytoscape({
       container: ref.current,
       style: STYLE,
@@ -92,11 +103,16 @@ export default function Graph({ report, highlight, onSelectNode }) {
             ...n,
             display: `${n.label ? n.label + "\n" : ""}${short(n.id, 4)}${n.role === "seed" ? "\nSEED" : ""}`,
           },
+          position: positions[n.id],
         })),
-        ...edges.map((e) => ({ data: { ...e, display: `${fmtAmount(e.value)} ${assetLabel(e.asset)} · h${e.hop}` } })),
+        ...edges.filter((e) => positions[e.source] && positions[e.target]).map((e) => ({ data: e })),
       ],
       layout: { name: "preset" },
     });
+    const quiet = edges.length > QUIET_EDGE_LIMIT;
+    if (quiet) cy.edges().addClass("quiet");
+    cy.on("mouseover", "edge", (evt) => evt.target.addClass("hover"));
+    cy.on("mouseout", "edge", (evt) => evt.target.removeClass("hover"));
     // fit() zooms small cases up to maxZoom; keep labels at a readable scale instead.
     const capZoom = () => {
       if (cy.zoom() > FIT_MAX_ZOOM) {
@@ -106,16 +122,7 @@ export default function Graph({ report, highlight, onSelectNode }) {
     };
     const runLayout = () => {
       cy.resize();
-      cy.layout({
-        name: "breadthfirst",
-        directed: true,
-        roots: cy.getElementById(report.root).nonempty() ? [report.root] : undefined,
-        spacingFactor: nodes.length > 40 ? 1.1 : 1.35,
-        avoidOverlap: true,
-        animate: false,
-        fit: true,
-        padding: 40,
-      }).run();
+      cy.fit(undefined, 48);
       capZoom();
     };
     runLayout();
@@ -135,7 +142,7 @@ export default function Graph({ report, highlight, onSelectNode }) {
     if (!cy) return;
     cy.elements().removeClass("hl dim");
     if (!highlight || (!highlight.txs.size && !highlight.nodes.size)) return;
-    const hit = cy.edges().filter((e) => highlight.txs.has(e.data("tx_hash")));
+    const hit = cy.edges().filter((e) => e.data("txs").some((h) => highlight.txs.has(h)));
     const hitNodes = cy.nodes().filter((n) => highlight.nodes.has(n.id())).union(hit.connectedNodes());
     cy.elements().addClass("dim");
     hit.union(hitNodes).removeClass("dim").addClass("hl");
@@ -148,7 +155,7 @@ export default function Graph({ report, highlight, onSelectNode }) {
         {LEGEND.map(([role, label]) => (
           <span key={role}><i className={`swatch role-${role}`} />{label}</span>
         ))}
-        <span className="muted">edge: amount asset · hop</span>
+        <span className="muted">columns = hops · edge = total per asset{report.graph.edges.length > QUIET_EDGE_LIMIT ? " (hover for amounts)" : ""}</span>
       </div>
       <div className="graph-controls">
         <button onClick={() => { const cy = cyRef.current; if (!cy) return; cy.fit(undefined, 40); if (cy.zoom() > FIT_MAX_ZOOM) { cy.zoom(FIT_MAX_ZOOM); cy.center(); } }}>FIT</button>

@@ -128,8 +128,8 @@ async def test_multi_hop_traversal(cache: ResponseCache) -> None:
     # failed tx 0x03 does not promote anything; FUNDER is inflow only
     assert FUNDER not in r.hop_of
     expanded = {a for (_, a, _) in mock.calls}
-    assert expanded == {VICTIM, DRAINER, MIXER, EXCHANGE}
-    # hop-2 addresses are fetched but not expanded beyond max_hops
+    assert expanded == {VICTIM, DRAINER}
+    # hop-2 addresses are leaves: never fetched, so nothing lies beyond max_hops
     assert "0x" + "9" * 40 not in r.hop_of
     hashes = [t.tx_hash for t in r.transfers]
     assert len(hashes) == len(set(hashes))  # dedupe across hops
@@ -139,9 +139,12 @@ async def test_multi_hop_traversal(cache: ResponseCache) -> None:
 
 async def test_hops_bounds(cache: ResponseCache) -> None:
     async with make_fetcher(MockEtherscan(), cache) as f:
-        for bad in (0, 3, 4):
+        for bad in (0, 5, 6, True):
             with pytest.raises(ValueError):
                 await f.trace(VICTIM, max_hops=bad)
+        deep = await f.trace(VICTIM, max_hops=4)
+    assert max(deep.hop_of.values()) <= 4
+    async with make_fetcher(MockEtherscan(), cache) as f:
         r = await f.trace(VICTIM, max_hops=2)
     assert r.max_hops == 2 and max(r.hop_of.values()) <= 2
 

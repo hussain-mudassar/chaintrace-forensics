@@ -66,10 +66,24 @@ def test_trace_rejects_malicious_addresses(tmp_path: Path, address: str) -> None
     assert XSS not in r.text or r.headers["content-type"].startswith("application/json")
 
 
-@pytest.mark.parametrize("hops", [0, 3, 4, -1, 99, "2", True, 2.5, None])
+@pytest.mark.parametrize("hops", [0, 3, 4, 5, -1, 99, "2", True, 2.5, None])
 def test_trace_rejects_bad_hops(tmp_path: Path, hops: object) -> None:
-    r = make_client(tmp_path).post("/api/trace", json={"address": GOOD, "hops": hops})
+    # a hosted (serverless) app is limited to 2 hops
+    r = make_client(tmp_path, max_hops=2).post("/api/trace", json={"address": GOOD, "hops": hops})
     assert r.status_code == 422
+
+
+@pytest.mark.parametrize("hops,status", [(3, 200), (4, 200), (5, 422), (0, 422)])
+def test_local_api_allows_up_to_four_hops(tmp_path: Path, hops: int, status: int) -> None:
+    r = make_client(tmp_path, max_hops=4).post("/api/trace", json={"address": GOOD, "hops": hops})
+    assert r.status_code == status
+
+
+def test_hosted_hop_limit_follows_vercel_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VERCEL", "1")
+    assert make_client(tmp_path).get("/api/health").json()["max_hops"] == 2
+    monkeypatch.delenv("VERCEL")
+    assert make_client(tmp_path).get("/api/health").json()["max_hops"] == 4
 
 
 def test_trace_rejects_unknown_fields(tmp_path: Path) -> None:
@@ -365,3 +379,19 @@ def test_no_raw_html_sinks_in_frontend() -> None:
     for sink in ("dangerouslySetInnerHTML", ".innerHTML", "outerHTML", "insertAdjacentHTML", "eval(",
                  "new Function", "document.write"):
         assert sink not in src, sink
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_etherscan_links_only_for_exact_hashes() -> None:
+    script = """
+    import { etherscanUrl } from "./frontend/src/sanitize.js";
+    const A = "0x" + "Ab".repeat(20), T = "0x" + "c".repeat(64);
+    console.log(JSON.stringify([etherscanUrl(A), etherscanUrl(T), etherscanUrl(T + "/../x"),
+      etherscanUrl("javascript:alert(1)"), etherscanUrl("0x" + "a".repeat(39)), etherscanUrl(null)]));
+    """
+    out = subprocess.run([NODE, "--input-type=module", "-e", script], cwd=REPO, capture_output=True,
+                         text=True, timeout=60, check=True)
+    r = json.loads(out.stdout)
+    assert r[0] == "https://etherscan.io/address/0x" + "ab" * 20
+    assert r[1] == "https://etherscan.io/tx/0x" + "c" * 64
+    assert r[2:] == [None, None, None, None]

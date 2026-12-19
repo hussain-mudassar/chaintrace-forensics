@@ -1,10 +1,11 @@
 """Benchmark the ChainTrace pipeline on drainer vs control wallets.
 
     python -m research.benchmark --synthetic
-    python -m research.benchmark --live --controls research/control_addresses.txt
+    python -m research.benchmark --live [--controls research/control_addresses.txt]
 
-Both modes write ``research/results/benchmark_metrics.csv`` and
-``research/results/summary_stats.json`` with the same schema.
+``--synthetic`` writes ``research/results/benchmark_metrics.csv`` and
+``summary_stats.json``; ``--live`` writes ``live_metrics.json`` and
+``live_metrics.csv`` next to them and never overwrites the synthetic files.
 
 ``--synthetic`` builds 30 drainer and 30 control wallets from a seeded random
 generator and runs the real heuristic engine on their trace graphs. The
@@ -13,16 +14,19 @@ chosen to resemble commonly reported drainer/laundering patterns; they are not
 fitted to a measured dataset. Results from this mode demonstrate the pipeline
 and must be labelled synthetic wherever they are reported.
 
-``--live`` traces real addresses through Etherscan (cached): drainer seeds are
-darklisted addresses from ``data/entities/`` (run ``scripts/fetch_datasets.py``
-first); control addresses must be supplied in a file, one per line, because
-there is no trustworthy public list of benign wallets to default to.
+``--live`` traces real addresses through Etherscan (cached) with the API's
+budgets: positives are a seeded sample of darklisted addresses from
+``data/entities/`` (run ``scripts/fetch_datasets.py`` first); controls come
+from a file, one per line, selected by the criteria in ``research/CONTROLS.md``
+(there is no trustworthy public list of benign wallets to default to) and
+screened automatically for exchanges, labelled entities and hubs.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import math
 import os
 import random
@@ -35,6 +39,9 @@ from typing import Any, Callable
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, EntityRegistry, load_default_registry
 from backend.fetcher import EtherscanFetcher, redact
+from types import SimpleNamespace
+
+from backend.heuristics import RISK_WEIGHTS, compute_risk_score
 from backend.report import build_case
 from backend.synthetic import Transfer, addr, build_graph
 from research.metrics import (DETECTION_THRESHOLD, WalletMetrics, metrics_from_case, summarize,
@@ -44,7 +51,7 @@ RESULTS_DIR = Path("research/results")
 METRICS_FILE = "benchmark_metrics.csv"
 SUMMARY_FILE = "summary_stats.json"
 N_PER_GROUP = 30
-TRACE_HOPS = 3
+TRACE_HOPS = 2  # same depth as the live product (nodes at most 2 transfers from the seed)
 DEFAULT_SEED = 20261210
 _ADDR_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 
@@ -66,7 +73,11 @@ MIN, HOUR, DAY = 60, 3600, 86_400
 
 
 def synthetic_registry(entity_dir: Path = DEFAULT_ENTITY_DIR) -> EntityRegistry:
-    reg = load_default_registry(entity_dir)
+    # Committed seed labels only: downloaded darklists must not change synthetic results.
+    reg = EntityRegistry()
+    known = Path(entity_dir) / "known_entities.json"
+    if known.is_file():
+        reg.load_json(known)
     for i, a in enumerate(SYNTH_CEX):
         reg.add(a, f"SYNTHETIC CEX deposit {i}", "cex", "synthetic benchmark label")
     for i, a in enumerate(SYNTH_DARK):
@@ -203,11 +214,58 @@ def synth_control(i: int, seed: int) -> tuple[str, list[Transfer], str]:
     return w, b.transfers, kind
 
 
+# Why a synthetic drainer of each archetype goes undetected (reported per miss, by archetype).
+MISS_REASONS: dict[str, str] = {
+    "direct_cex": "CEX-only exit (medium weight stays below the threshold)",
+    "slow_hold": "Slow drainer (waits days; no heuristic fires)",
+    "peel_to_bridge": "Exit beyond traced depth (bridge past hop 2)",
+    "split_to_mixer": "Mules reach no mixer within traced depth",
+    "darklist_handoff": "Darklist hand-off below threshold",
+}
+
+
+SENSITIVITY_FILE = "sensitivity.json"
+SENSITIVITY_THRESHOLDS: tuple[int, ...] = (15, 25, 35)
+
+
+def _f1_at(scored: list[tuple[str, int]], threshold: int) -> dict[str, Any]:
+    tp = sum(1 for g, r in scored if g == "drainer" and r >= threshold)
+    fp = sum(1 for g, r in scored if g == "control" and r >= threshold)
+    fn = sum(1 for g, r in scored if g == "drainer" and r < threshold)
+    prec = tp / (tp + fp) if tp + fp else 0.0
+    rec = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+    return {"threshold": threshold, "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4),
+            "tp": tp, "fp": fp, "fn": fn}
+
+
+def sensitivity(cases: list[tuple[str, list[dict[str, Any]]]]) -> dict[str, Any]:
+    """F1 at thresholds 15/25/35, and at threshold 25 with every weight (and each one) scaled by +-20%."""
+    def score_all(weights: dict[str, float]) -> list[tuple[str, int]]:
+        return [(g, compute_risk_score([SimpleNamespace(**f) for f in fs], weights)) for g, fs in cases]
+
+    base = score_all(RISK_WEIGHTS)
+    variants: list[dict[str, Any]] = []
+    for factor in (0.8, 1.2):
+        variants.append({"weights": f"all x{factor}",
+                         **_f1_at(score_all({k: v * factor for k, v in RISK_WEIGHTS.items()}), DETECTION_THRESHOLD)})
+        for sev in RISK_WEIGHTS:
+            w = {**RISK_WEIGHTS, sev: RISK_WEIGHTS[sev] * factor}
+            variants.append({"weights": f"{sev} x{factor}", **_f1_at(score_all(w), DETECTION_THRESHOLD)})
+    return {"note": "Synthetic benchmark only; rescored from the same findings.",
+            "weights": dict(RISK_WEIGHTS),
+            "thresholds": [_f1_at(base, t) for t in SENSITIVITY_THRESHOLDS],
+            "weight_variants_at_25": variants}
+
+
 def run_synthetic(seed: int = DEFAULT_SEED, n: int = N_PER_GROUP,
                   entity_dir: Path = DEFAULT_ENTITY_DIR) -> tuple[list[WalletMetrics], dict[str, Any]]:
     registry = synthetic_registry(entity_dir)
     rows: list[WalletMetrics] = []
     archetypes: dict[str, dict[str, int]] = {"drainer": {}, "control": {}}
+    misses: dict[str, int] = {}
+    false_pos: dict[str, int] = {}
+    scored: list[tuple[str, list[dict[str, Any]]]] = []
     gens: tuple[tuple[str, Callable[[int, int], tuple[str, list[Transfer], str]]], ...] = (
         ("drainer", synth_drainer), ("control", synth_control))
     for group, gen in gens:
@@ -215,9 +273,19 @@ def run_synthetic(seed: int = DEFAULT_SEED, n: int = N_PER_GROUP,
             root, transfers, kind = gen(i, seed)
             archetypes[group][kind] = archetypes[group].get(kind, 0) + 1
             case = build_case(build_graph(root, transfers, TRACE_HOPS), root, TRACE_HOPS, registry)
-            rows.append(metrics_from_case(case, group))
+            row = metrics_from_case(case, group)
+            rows.append(row)
+            scored.append((group, [{"severity": f["severity"], "confidence": f["confidence"]}
+                                   for f in case["findings"]]))
+            if group == "drainer" and not row.detected:
+                misses[MISS_REASONS[kind]] = misses.get(MISS_REASONS[kind], 0) + 1
+            elif group == "control" and row.detected:
+                false_pos[kind] = false_pos.get(kind, 0) + 1
     meta = {"mode": "synthetic", "synthetic": True, "seed": seed, "trace_hops": TRACE_HOPS,
             "archetypes": {g: dict(sorted(a.items())) for g, a in archetypes.items()},
+            "misses_by_reason": dict(sorted(misses.items(), key=lambda kv: (-kv[1], kv[0]))),
+            "false_positives_by_archetype": dict(sorted(false_pos.items())),
+            "sensitivity": sensitivity(scored),
             "note": "Synthetic wallets from an assumed behaviour model; not measured on-chain data."}
     return rows, meta
 
@@ -231,37 +299,112 @@ def _read_addresses(path: Path) -> list[str]:
     return out
 
 
+LIVE_JSON = "live_metrics.json"
+LIVE_CSV = "live_metrics.csv"
+LIVE_TIME_BUDGET_S = 35.0  # same budget as the deployed API
+LIVE_MAX_NODES = 150
+HEURISTIC_IDS: tuple[str, ...] = ("FANOUT", "PEELING_CHAIN", "RAPID_EXIT", "ENTITY_MATCH")
+
+
+def sample_positives(registry: EntityRegistry, n: int, seed: int = DEFAULT_SEED) -> list[str]:
+    """A seeded random sample of darklisted addresses (not just the lowest-sorted ones)."""
+    darklist = sorted(a for a, e in registry._by_addr.items() if e.category == "darklist")
+    if len(darklist) <= n:
+        return darklist
+    return sorted(random.Random(f"{seed}-live-positives").sample(darklist, n))  # nosec B311
+
+
+def _rate(k: int, n: int) -> float:
+    return round(k / n, 4) if n else 0.0
+
+
 async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
                    entity_dir: Path = DEFAULT_ENTITY_DIR, cache_path: Path = DEFAULT_CACHE_PATH,
                    api_key: str | None = None, transport: Any = None,
-                   rate_per_sec: float = 4.0) -> tuple[list[WalletMetrics], dict[str, Any]]:
+                   rate_per_sec: float = 4.0, seed: int = DEFAULT_SEED,
+                   time_budget_s: float = LIVE_TIME_BUDGET_S) -> tuple[list[WalletMetrics], dict[str, Any]]:
+    """Trace real addresses: darklisted positives vs. an analyst-supplied control list.
+
+    Controls are screened: an address in the entity registry (exchange, bridge,
+    mixer, darklist) or one whose own history fills its page cap (a hub) is
+    excluded and logged, so the control group holds ordinary wallets only.
+    The seed's own darklist label never contributes to its score
+    (ENTITY_MATCH skips the root), so positives are not detected by lookup.
+    """
     registry = load_default_registry(entity_dir)
-    darklist = sorted(a for a in registry._by_addr if registry._by_addr[a].category == "darklist")
-    if not darklist:
+    seeds = sample_positives(registry, n, seed)
+    if not seeds:
         raise SystemExit("no darklisted addresses in data/entities/; run scripts/fetch_datasets.py first")
-    seeds = darklist[:n]
-    controls = _read_addresses(controls_file)[:n]
+    controls = _read_addresses(controls_file)
     rows: list[WalletMetrics] = []
+    traces: list[dict[str, Any]] = []
     failures: list[dict[str, str]] = []
+    excluded: list[dict[str, str]] = []
     cache = ResponseCache(cache_path)
     try:
         async with EtherscanFetcher(api_key=api_key, cache=cache, transport=transport,
                                     rate_per_sec=rate_per_sec) as f:
             for group, addrs in (("drainer", seeds), ("control", controls)):
+                kept = 0
                 for a in addrs:
+                    if kept >= n:
+                        break
+                    if group == "control" and registry.lookup(a) is not None:
+                        excluded.append({"address": a, "reason": f"in registry ({registry.lookup(a).category})"})  # type: ignore[union-attr]
+                        continue
                     try:
-                        result = await f.trace(a, max_hops=hops)
+                        result = await f.trace(a, max_hops=hops, max_nodes=LIVE_MAX_NODES,
+                                               is_terminal=lambda x: registry.lookup(x) is not None,
+                                               time_budget_s=time_budget_s)
                     except Exception as exc:  # noqa: BLE001 - one bad wallet must not sink the run
                         failures.append({"address": a, "group": group, "error": redact(str(exc), api_key)[:200]})
                         continue
+                    if group == "control" and result.root_saturated:
+                        excluded.append({"address": a, "reason": "hub: own history fills the page cap"})
+                        continue
+                    kept += 1
                     case = build_case(result.graph, result.root, hops, registry)
                     rows.append(metrics_from_case(case, group))
+                    fired = sorted({fd["heuristic_id"] for fd in case["findings"]})
+                    traces.append({"address": a, "group": group, "elapsed_s": round(result.elapsed_s, 2),
+                                   "api_calls": result.api_calls, "stop_reason": result.stop_reason,
+                                   "nodes": len(result.hop_of), "risk_score": case["risk_score"],
+                                   "heuristics": fired})
     finally:
         cache.close()
-    meta = {"mode": "live", "synthetic": False, "trace_hops": hops, "chain_id": 1,
-            "drainer_source": "darklist entries in data/entities/ (sorted, first n)",
-            "control_source": str(controls_file), "failures": failures}
-    return rows, meta
+    meta = {"mode": "live", "synthetic": False, "trace_hops": hops, "chain_id": 1, "seed": seed,
+            "time_budget_s": time_budget_s, "max_nodes": LIVE_MAX_NODES,
+            "drainer_source": "seeded random sample of darklist entries in data/entities/ (MEW + forta)",
+            "control_source": str(controls_file), "controls_excluded": excluded, "failures": failures}
+    return rows, {**meta, "traces": traces}
+
+
+def live_report(rows: list[WalletMetrics], meta: dict[str, Any]) -> dict[str, Any]:
+    """The live_metrics.json payload: classification plus timing, partial-trace and firing rates."""
+    traces: list[dict[str, Any]] = meta["traces"]
+    summary = summarize(rows, {k: v for k, v in meta.items() if k != "traces"}, DETECTION_THRESHOLD)
+    groups: dict[str, Any] = {}
+    for g in ("drainer", "control"):
+        ts = [t for t in traces if t["group"] == g]
+        secs = sorted(t["elapsed_s"] for t in ts)
+        stops: dict[str, int] = {}
+        for t in ts:
+            key = t["stop_reason"] or "complete"
+            stops[key] = stops.get(key, 0) + 1
+        groups[g] = {
+            "n": len(ts),
+            "elapsed_s": {"mean": round(sum(secs) / len(secs), 2) if secs else None,
+                          "median": secs[len(secs) // 2] if secs else None,
+                          "max": secs[-1] if secs else None},
+            "partial_trace_rate": _rate(sum(1 for t in ts if t["stop_reason"]), len(ts)),
+            "time_budget_rate": _rate(sum(1 for t in ts if t["stop_reason"] == "time_budget"), len(ts)),
+            "stop_reasons": dict(sorted(stops.items())),
+            "heuristic_firing_rate": {h: _rate(sum(1 for t in ts if h in t["heuristics"]), len(ts))
+                                      for h in HEURISTIC_IDS},
+        }
+    return {"mode": "live", "synthetic": False, "threshold": DETECTION_THRESHOLD,
+            "classification": summary["classification"], "groups": groups,
+            "meta": {k: v for k, v in meta.items() if k != "traces"}, "traces": traces}
 
 
 def save(rows: list[WalletMetrics], meta: dict[str, Any], out_dir: Path) -> dict[str, Any]:
@@ -276,8 +419,9 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--synthetic", action="store_true", help="offline, deterministic 60-wallet dataset")
     mode.add_argument("--live", action="store_true", help="trace real addresses via Etherscan V2")
-    parser.add_argument("--controls", type=Path, help="(live) file of control addresses, one per line")
-    parser.add_argument("--hops", type=int, default=2, choices=[1, 2], help="(live) trace depth")
+    parser.add_argument("--controls", type=Path, default=Path("research/control_addresses.txt"),
+                        help="(live) file of control addresses, one per line (see research/CONTROLS.md)")
+    parser.add_argument("--hops", type=int, default=2, choices=[1, 2, 3, 4], help="(live) trace depth")
     parser.add_argument("--n", type=int, default=N_PER_GROUP, help="wallets per group")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="(synthetic) generator seed")
     parser.add_argument("--out", type=Path, default=RESULTS_DIR)
@@ -294,10 +438,29 @@ def main(argv: list[str] | None = None) -> int:
             pass
         if not os.getenv("ETHERSCAN_API_KEY"):
             parser.error("--live needs ETHERSCAN_API_KEY in .env")
-        if args.controls is None:
-            parser.error("--live needs --controls FILE (one control address per line)")
+        if not args.controls.is_file() or not _read_addresses(args.controls):
+            parser.error(f"--live needs control addresses in {args.controls} (see research/CONTROLS.md)")
         rows, meta = asyncio.run(run_live(args.controls, args.n, args.hops))
+        report = live_report(rows, meta)
+        args.out.mkdir(parents=True, exist_ok=True)
+        write_metrics_csv(rows, args.out / LIVE_CSV)
+        (args.out / LIVE_JSON).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        c = report["classification"]
+        print(f"[live] {len(rows)} wallets -> {args.out / LIVE_JSON}")
+        print(f"threshold risk>={DETECTION_THRESHOLD}: precision {c['precision']:.3f}  recall {c['recall']:.3f}  "
+              f"F1 {c['f1']:.3f}  (TP {c['tp']} FP {c['fp']} FN {c['fn']} TN {c['tn']})")
+        for g, x in report["groups"].items():
+            print(f"  {g}: n={x['n']} partial={x['partial_trace_rate']:.2f} median {x['elapsed_s']['median']}s "
+                  f"firing {x['heuristic_firing_rate']}")
+        return 0
+    sens = meta.pop("sensitivity", None)
     summary = save(rows, meta, args.out)
+    if sens is not None:
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / SENSITIVITY_FILE).write_text(json.dumps(sens, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print("sensitivity (F1): " + "  ".join(f"t={t['threshold']}: {t['f1']:.3f}" for t in sens["thresholds"])
+              + f"  weights +-20%: {min(v['f1'] for v in sens['weight_variants_at_25']):.3f}.."
+              + f"{max(v['f1'] for v in sens['weight_variants_at_25']):.3f}")
     c = summary["classification"]
     print(f"[{meta['mode']}] {len(rows)} wallets -> {args.out / METRICS_FILE}, {args.out / SUMMARY_FILE}")
     print(f"threshold risk>={DETECTION_THRESHOLD}: precision {c['precision']:.3f}  recall {c['recall']:.3f}  "

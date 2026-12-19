@@ -11,3 +11,6 @@ paper/*.aux
 paper/*.log
 paper/*.out
 paper/*.synctex.gz
+
+# local agent tooling (not part of the project)
+.claude/

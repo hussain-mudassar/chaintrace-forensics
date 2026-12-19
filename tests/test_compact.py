@@ -69,3 +69,15 @@ def test_deterministic() -> None:
     a = json.dumps(compact_case(_big_case()), sort_keys=True)
     b = json.dumps(compact_case(_big_case()), sort_keys=True)
     assert a == b
+
+
+def test_evidence_capped_per_finding() -> None:
+    case = _big_case(60)
+    big = copy.deepcopy(case["findings"][0])
+    big["evidence"] = [dict(big["evidence"][0], tx_hash=f"0x{k:064x}") for k in range(500)]
+    case["findings"] = [big]
+    out = compact_case(case)
+    f = out["findings"][0]
+    assert len(f["evidence"]) == 50 and f["evidence_total"] == 500
+    assert out["case"]["display_truncated"] is True
+    assert len(case["findings"][0]["evidence"]) == 500  # input untouched

@@ -1,15 +1,16 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Graph from "./Graph.jsx";
 import Panel from "./Panel.jsx";
 import Landing from "./Landing.jsx";
 import BrandBar from "./BrandBar.jsx";
 import { prefersReducedMotion, transitionView } from "./motion.js";
-import { BUNDLED_SAMPLES, loadSample, runTrace } from "./api.js";
-import { boundForDisplay } from "./format.js";
+import { BUNDLED_SAMPLES, fetchMaxHops, loadSample, runTrace } from "./api.js";
+import { HOP_TRADEOFF, boundForDisplay, partialSummary } from "./format.js";
 import Methodology from "./Methodology.jsx";
 import Footer from "./Footer.jsx";
 
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
+
 
 // In-page scroll on the overview (no routes); null scrolls to the top.
 function scrollToId(id) {
@@ -35,6 +36,13 @@ export default function App() {
     window.scrollTo(0, 0);
   }), []);
   const busy = status.kind === "busy";
+  const [maxHops, setMaxHops] = useState(2);
+  useEffect(() => {
+    let live = true;
+    fetchMaxHops().then((n) => { if (live) setMaxHops(n); });
+    return () => { live = false; };
+  }, []);
+  const hopChoices = Array.from({ length: maxHops }, (_, i) => i + 1);
 
   const show = useCallback((raw, text) => {
     const data = boundForDisplay(raw);
@@ -43,11 +51,11 @@ export default function App() {
     setHoverFinding(null);
     setSelectedNode(null);
     setAddress(data.root);
-    setHops(Math.min(2, data.case?.max_hops ?? 2));
+    setHops(Math.min(maxHops, data.case?.max_hops ?? 2));
     setStatus({ kind: "ok", text });
     setLoadSeq((n) => n + 1);
     setView("workspace");
-  }, [setView]);
+  }, [setView, maxHops]);
 
   async function onTrace(e) {
     e.preventDefault();
@@ -61,10 +69,10 @@ export default function App() {
       const c = data.case || {};
       const nodes = c.total_nodes_traced ?? data.graph.nodes.length;
       const edges = c.total_edges_traced ?? data.graph.edges.length;
-      show(data, `Live trace complete · ${nodes.toLocaleString()} addresses · ${edges.toLocaleString()} transfers`
+      show(data, `Live trace ${c.partial ? "(partial)" : "complete"} · ${nodes.toLocaleString()} addresses · ${edges.toLocaleString()} transfers`
         + (c.display_truncated ? " · showing the most relevant subset" : ""));
     } catch (err) {
-      setStatus({ kind: "error", text: `Trace failed — ${err.message}` });
+      setStatus({ kind: "error", text: err.message });
     }
   }
 
@@ -72,7 +80,8 @@ export default function App() {
     setStatus({ kind: "busy", text: "Loading sample case…" });
     try {
       const { data, source } = await loadSample(id);
-      show(data, `${data.case?.title ?? id} · synthetic sample${source === "bundled" ? " (offline copy)" : ""}`);
+      const kind = data.case?.kind === "real" ? "real incident (cached)" : "synthetic sample";
+      show(data, `${data.case?.title ?? id} · ${kind}${source === "bundled" ? " (offline copy)" : ""}`);
     } catch (err) {
       setStatus({ kind: "error", text: err.message });
     }
@@ -140,7 +149,7 @@ export default function App() {
         </BrandBar>
         <Landing
           address={address} setAddress={setAddress} hops={hops} setHops={setHops}
-          onTrace={onTrace} onSample={onSample} busy={busy} status={status}
+          onTrace={onTrace} onSample={onSample} busy={busy} status={status} hopChoices={hopChoices}
           onResume={report ? () => setView("workspace") : null}
         />
         <Footer />
@@ -161,8 +170,9 @@ export default function App() {
             spellCheck={false}
             aria-label="Wallet address"
           />
-          <select value={hops} onChange={(e) => setHops(Number(e.target.value))} aria-label="Hops">
-            {[1, 2].map((h) => <option key={h} value={h}>{h} HOP{h > 1 ? "S" : ""}</option>)}
+          <select value={hops} onChange={(e) => setHops(Number(e.target.value))} aria-label="Hops"
+                  title={HOP_TRADEOFF}>
+            {hopChoices.map((h) => <option key={h} value={h}>{h} HOP{h > 1 ? "S" : ""}</option>)}
           </select>
           <button className={`primary${busy ? " is-busy" : ""}`} type="submit" disabled={busy}>
             {busy ? <><span className="spinner" aria-hidden="true" />TRACING…</> : "RUN TRACE"}
@@ -171,7 +181,10 @@ export default function App() {
         <div className="samples">
           <span className="label">SAMPLES</span>
           {BUNDLED_SAMPLES.map((s) => (
-            <button key={s.id} onClick={() => onSample(s.id)} disabled={busy}>{s.short}</button>
+            <button key={s.id} onClick={() => onSample(s.id)} disabled={busy}
+                    title={`${s.kind} case`} className={s.real ? "is-real" : ""}>
+              <span className="kind-tag">{s.real ? "REAL" : "SYNTH"}</span>{s.short}
+            </button>
           ))}
         </div>
         <button className="overview-btn" onClick={() => setView("methodology")}>METHODOLOGY</button>
@@ -181,6 +194,12 @@ export default function App() {
         <span className="dot" /> {status.text}
         {busy && <span className="progress" aria-hidden="true"><i /></span>}
       </div>
+
+      {partialSummary(report?.case) && (
+        <div className="partial-banner" role="alert">
+          <strong>PARTIAL</strong> {partialSummary(report.case)}
+        </div>
+      )}
 
       <main className={`split${busy ? " is-busy" : ""}`} aria-busy={busy}>
         {report ? (

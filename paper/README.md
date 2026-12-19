@@ -1,6 +1,6 @@
 # ChainTrace — Technical Report
 
-`ChainTrace_Study.tex` is an IEEE two-column conference paper (`IEEEtran`, 4 pages). Figures are read from `figures/`.
+`ChainTrace_Study.tex` is an IEEE two-column conference paper (`IEEEtran`, 5 pages). Figures are read from `figures/`.
 A compiled `ChainTrace_Study.pdf` is committed alongside it.
 
 ## Build on Overleaf
@@ -24,7 +24,6 @@ Requires TeX Live with `texlive-publishers` (for `IEEEtran.cls`).
 
 The evaluation uses the **synthetic** benchmark (`python -m research.benchmark --synthetic`, seed 20261210).
 Regenerate the numbers and figures with `python -m research.benchmark --synthetic && python -m research.generate_figures`.
-Results: precision 0.89, recall 0.57, F1 0.69 on 60 simulated wallets — **synthetic, live validation pending**.
-The synthetic benchmark models a three-hop horizon (`TRACE_HOPS = 3` in `research/benchmark.py`); live traces in the
-tool are limited to 1–2 hops, and Section IV says so.
+Results: precision 0.87, recall 0.43, F1 0.58 on 60 simulated wallets — **synthetic, live validation pending**.
+The synthetic benchmark uses the same two-hop horizon as live traces (`TRACE_HOPS = 2` in `research/benchmark.py`).
 After a `--live` run, update Section IV and Table I to match the new `research/results/summary_stats.json`.

@@ -5,9 +5,11 @@ benchmark and IEEE-style paper. Given one seed address, it traces ETH and ERC-20
 2 hops, runs 4 explainable laundering heuristics, attributes known entities, and produces a risk
 score, timeline and case report that cite exact transactions. Phases 1–6 are merged on `main`.
 
-**Research results are SYNTHETIC.** `research/results/`, `paper/figures/` and the paper's
-Section IV come from `benchmark --synthetic` (an assumed behaviour model, seed 20261210), not
-measured data. Never present them as empirical. Replace them only with a `--live` run.
+**Two kinds of research results; never mix them up.** `summary_stats.json`, `benchmark_metrics.csv`,
+`sensitivity.json` and `paper/figures/` are SYNTHETIC (`benchmark --synthetic`, assumed behaviour model,
+seed 20261210), not measured data. `live_metrics.{json,csv}` are a real `--live` run (30 darklisted vs 30
+sampled controls, precision 0.235 / recall 0.267 / F1 0.250); the paper's "Live run" subsection and the
+README report them next to the synthetic numbers. A live run never overwrites the synthetic files.
 
 ## Directory map
 ```
@@ -22,15 +24,17 @@ backend/    cache.py      SQLite response cache, key (endpoint, address, page), 
 frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Methodology,Footer,BrandBar,FlowCanvas,Logo,Graph,Panel}.jsx, motion.js,
             api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
 research/   benchmark.py (--synthetic | --live), metrics.py, generate_figures.py,
-            results/{benchmark_metrics.csv, summary_stats.json}
-paper/      ChainTrace_Study.tex (+ compiled .pdf, 4 pages, IEEEtran), figures/fig1-3.png, README.md
+            sample_controls.py (seeded first-in-block senders), CONTROLS.md, control_addresses.txt,
+            results/{benchmark_metrics.csv, summary_stats.json, sensitivity.json, live_metrics.json/.csv}
+paper/      ChainTrace_Study.tex (+ compiled .pdf, 5 pages, IEEEtran), figures/fig1-3.png, README.md
 data/       entities/known_entities.json (7 verified entries), samples/case{1,2,3}_*.json
-            (synthetic); cache.db and downloaded darklists are git-ignored
+            (synthetic) + real_{1,2,3}_*.json (darklisted, compact_case output); cache.db and downloaded darklists are git-ignored
 scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py
-tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security, test_deploy (109 tests)
+tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security, test_deploy,
+            test_partial, test_samples, test_real_cases (132 tests)
 vercel.json + api/index.py (frontend + API on one Vercel project), .python-version, .vercelignore;
 requirements.txt = runtime deps, requirements-dev.txt = + pytest/matplotlib; Dockerfile, render.yaml (API-only alt)
-SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
+SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), README.md (incl. AI-assistance note)
 ```
 
 ## Ingestion (backend/fetcher.py, cache.py)
@@ -38,11 +42,14 @@ SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), CV_SUMMARY.md, README.md
   The key comes from `ETHERSCAN_API_KEY` in `.env`; never commit `.env` or hardcode keys.
 - Every response goes through the SQLite cache (`data/cache.db`); error responses are never cached.
 - At most 4 req/s (RateLimiter), with exponential back-off on 429/5xx/"rate limit" replies.
-- Trace: hops 1..2 (default 2; `MAX_HOPS`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
+- Trace: hops 1..4 (`MAX_HOPS`=4 for CLI/local API; `HOSTED_MAX_HOPS`=2 when `VERCEL` is set; default 2).
+  Total time budget `CHAINTRACE_TIME_BUDGET_S` (35 s): on expiry the trace returns partial results with
+  `partial`, `stop_reason` (time_budget|node_budget|page_budget) and expanded/not-expanded counts (`TraceResult.meta()`). Live budget: pages per endpoint by hop `PAGES_BY_HOP`
   (5/2/1), fan-out by hop `FANOUT_BY_HOP` (25/10) ranked by share of outflow then count; hop≥1
   fetched from their entry `startblock` (cache key `chain:action@block`); page-cap-filling hubs are
-  not expanded; API passes `is_terminal` (registry entities are never fetched). The synthetic
-  benchmark still models 3 hops (`TRACE_HOPS`), unchanged.
+  not expanded; API passes `is_terminal` (registry entities are never fetched). Addresses at
+  `max_hops` are leaves (never fetched), so no node is more than `max_hops` from the seed. The
+  synthetic benchmark uses the same 2 hops (`TRACE_HOPS`). Samples must stay at hop ≤ 2 (tests/test_samples.py).
   `max_nodes` budget (default 200; API 150) → `TraceResult.truncated`. Pages: 1000 rows, ≤10.
 - Graph: `networkx.MultiDiGraph`; edge attrs `tx_hash, timestamp, value (str, human units),
   asset, hop, is_error`. Reverted txs stay in the graph but heuristics ignore them.
@@ -54,21 +61,25 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 (tx_hash, timestamp, from, to, value, asset, hop, role) and `subject`.
 - FANOUT: ≥4 distinct recipients from one sender within 900 s; high if ≥8 recipients.
 - PEELING_CHAIN: ≥2 consecutive steps that each forward 80–98% of inflow to a *fresh* address,
-  with a peel to someone else; high if ≥3 steps.
+  with a peel to someone else; high if ≥3 steps. If the last forward lands on an unexpanded boundary
+  leaf, `continues_beyond_depth` is set; a single such step is reported at low severity.
 - RAPID_EXIT: a recipient of seed funds sends out within 600 s; one finding per (address, hop);
   transfers back to the seed (swaps) don't count; high if ≤120 s.
 - ENTITY_MATCH: traced address in the registry; severity darklist/mixer=critical, bridge=high,
   cex=medium; reports first exit tx and `time_from_seed_s`.
-- Risk = min(100, round(Σ weight × confidence)), weights critical 40 / high 25 / medium 12 / low 5.
+- Risk = round(100·(1 − Π(1 − w·conf))) (diminishing returns, 0..100), `RISK_WEIGHTS` critical 0.40 /
+  high 0.25 / medium 0.12 / low 0.05 (one config, documented in README + Methodology). Threshold 25.
+  The synthetic benchmark also writes `research/results/sensitivity.json` (F1 at 15/25/35, weights ±20%).
   The timeline is the de-duplicated evidence sorted by (timestamp, hash).
-- Known gaps (in the paper): CEX-only exits score 12, below the 25 threshold; slow drainers score 0.
+- Known gaps (in the paper): CEX-only exits score 12 (20 with a rapid exit), below 25; slow drainers score 0.
 - `seed_profile` (profile_seed, unscored): seed entity attribution, unique senders/recipients,
   `indicators` SEED_ENTITY_MATCH and INBOUND_COLLECTOR (≥10 senders, out/in transfers ≤5%).
   `risk_scope` states the score is outgoing laundering & exit risk, not general reputation.
 
 ## API (backend/api.py) — `uvicorn backend.api:app --port 8000`
 - `POST /api/trace` `{"address","hops"}` → case report; `GET /api/samples`, `GET /api/samples/{id}`,
-  `GET /api/health`. 503 without a key, 502 generic upstream error, 504 timeout, 429 limits.
+  `GET /api/health` (incl. `max_hops`). 503 without a key, 502 generic upstream error, 429 limits; a slow trace
+  returns 200 with `partial: true` (504 only as a backstop at the hard timeout).
 - Samples are served by an allowlist lookup (`^[a-z0-9_]{1,64}$`, glob stems, no symlinks).
 - Case meta includes `truncated` and `rows_rejected`. `/api/trace` returns `compact_case()` output:
   ≤80 nodes, ≤160 edges, ≤50 findings, ≤100 timeline events, dust assets hidden from the summary;
@@ -82,7 +93,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   `#D9541E` for CTAs, highlights and accents only. Severity/role colours (crit `#B42318`, high `#B45309`,
   med `#7A6A00`, bridge `#1D5FA8`) stay distinct from the orange. Bold grotesk + italic serif accent,
   monospace for hashes. No inline styles in components.
-- Top bar: address, hops 1–2, Run Trace, 3 sample buttons, METHODOLOGY (no export buttons in the UI;
+- Top bar: address, hops 1..max_hops from `/api/health`, Run Trace, sample buttons (SYNTH / REAL tags), METHODOLOGY (no export buttons in the UI;
   `exportReport.js` stays for the sanitization tests). Graph on the left
   (breadthfirst from the seed); right panel has the risk gauge, findings, entities and timeline.
 - Dev server proxies `/api` to :8000; on Vercel the API is same-origin (`VITE_API_BASE` unset). Samples are bundled from
@@ -96,12 +107,15 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 - Three views only, switched by `view` state: Overview (`landing`), `workspace`, `methodology`
   (motifs, seed indicators, BFS bounds, cache, SYNTHETIC benchmark). `Footer.jsx` on every view:
   "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`). `BrandBar.jsx` is the shared 72px cream strip (38px animated mark).
-  Motion lives in `motion.js` (useReducedMotion, View Transitions,
-  scroll reveals) and CSS; animate transform/opacity only, gate everything on prefers-reduced-motion.
+  Motion lives in `motion.js` (useReducedMotion, View Transitions) and CSS; animate transform/opacity
+  only, gate everything on prefers-reduced-motion. No entrance animations, tilt, marquee or count-ups:
+  first paint shows final content; address box + sample buttons are above the fold at 390px.
+- Graph: parallel edges are merged per (source, target) with per-asset totals (`aggregateEdges`),
+  laid out left-to-right by hop (`hopLayout`, preset positions); >15 edges → labels on hover/highlight.
 
 ## Security invariants (SECURITY_AUDIT.md) — keep these when changing code
 - Validate addresses with `^0x[0-9a-fA-F]{40}$` (`fetcher.is_address`, use `fullmatch`) at every
-  entry point (API, CLI, fetcher). Hops stay 1..2 (strict int); the request schema forbids extra fields.
+  entry point (API, CLI, fetcher). Hops are a strict int, 1..`max_hops` of the app (2 on Vercel, 4 locally); the request schema forbids extra fields.
 - Tokens are keyed `SYMBOL:contract` (full address), never by symbol alone, so spoofed "ETH" or
   "USDT" tokens can't merge with real ones. Symbols and labels are sanitized and length-capped.
 - Never put request URLs or API keys in errors, logs or reports: use `fetcher.redact()`.
@@ -116,7 +130,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   trace timeout 55 s when `VERCEL` is set) and `frontend` (vite, root `frontend`). Rewrites: `/api/(.*)` → api,
   `/(.*)` → frontend; no bindings (browser calls `/api` same-origin). CSP `script-src 'self'`, `connect-src 'self'`.
   `ResponseCache` falls back to `<tempdir>/cache.db` (`/tmp/cache.db`) if its path isn't writable.
-  `vite.config.js` `fs.allow` stays `[".", "../data/samples"]`.
+  `vite.config.js` `fs.allow` stays `[".", "../data/samples", "../research/results"]` (UI numbers are imported from results).
 - Open limitations: no auth on `/api/trace`; in-memory rate limiting (global behind a proxy);
   Python deps use `>=` lower bounds (not pinned).
 
@@ -131,7 +145,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 ## Commands
 ```bash
 pip install -r requirements-dev.txt        # dev deps (runtime only: requirements.txt)
-pytest                                     # full suite (109 tests)
+pytest                                     # full suite (132 tests)
 pytest tests/test_security.py -q           # security regressions
 cd frontend && npm install && npm run build
 python -m research.benchmark --synthetic   # writes research/results/

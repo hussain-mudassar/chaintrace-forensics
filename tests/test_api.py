@@ -31,7 +31,9 @@ def test_list_samples(client: TestClient) -> None:
     r = client.get("/api/samples")
     assert r.status_code == 200
     cases = {c["id"]: c for c in r.json()}
-    assert set(cases) == {"case1_approval_drain_tornado", "case2_peeling_chain_bridge", "case3_benign_control"}
+    synth = {c for c in cases if not c.startswith("real_")}
+    assert synth == {"case1_approval_drain_tornado", "case2_peeling_chain_bridge", "case3_benign_control"}
+    assert all(c.startswith("real_") for c in set(cases) - synth)
     assert cases["case3_benign_control"]["risk_score"] == 0
     assert cases["case1_approval_drain_tornado"]["risk_score"] > cases["case2_peeling_chain_bridge"]["risk_score"] > 0
 
@@ -72,7 +74,7 @@ def test_trace_mocked(client: TestClient, mock: MockEtherscan) -> None:
     assert len(mock.calls) == calls  # second request served from the SQLite cache
 
 
-@pytest.mark.parametrize("body", [{"address": "0x123", "hops": 2}, {"address": VICTIM, "hops": 4}])
+@pytest.mark.parametrize("body", [{"address": "0x123", "hops": 2}, {"address": VICTIM, "hops": 5}])
 def test_trace_validation(client: TestClient, body: dict) -> None:
     assert client.post("/api/trace", json=body).status_code == 422
 

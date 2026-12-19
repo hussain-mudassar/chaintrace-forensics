@@ -52,6 +52,19 @@ def test_fan_out_not_triggered_when_spread_out() -> None:
     assert only(analyze(g, SEED), "FANOUT") == []
 
 
+def test_fan_out_bursts_of_one_sender_are_one_finding() -> None:
+    """45 bursts from one busy sender must not saturate the score as 45 independent signals."""
+    g = nx.MultiDiGraph()
+    for b in range(45):
+        for i in range(8):
+            g_add(g, f"0xb{b}_{i}", T0 + b * 7200 + i * 10, SEED, addr(1000 + b * 8 + i), "1")
+    report = analyze(g, SEED)
+    f = only(report, "FANOUT")
+    assert len(f) == 1 and f[0].severity == "high"
+    assert len(f[0].evidence) == 45 * 8 and "45 bursts" in f[0].description
+    assert report.risk_score == round(100 * 0.25 * f[0].confidence)
+
+
 def test_peeling_chain() -> None:
     g = nx.MultiDiGraph()
     a, b, c, d = addr(1), addr(2), addr(3), addr(4)
@@ -111,6 +124,18 @@ def test_known_entity_match_and_timing() -> None:
     assert [e["tx_hash"] for e in rep.timeline] == ["0x02"]
 
 
+def test_entity_that_only_sent_to_seed_is_not_a_finding() -> None:
+    """A darklisted inbound sender is attribution only: no evidence, so no finding and no score."""
+    g = nx.MultiDiGraph()
+    g_add(g, "0x01", T0, TORNADO_10, SEED, "10")
+    g_add(g, "0x02", T0 + 50, SEED, addr(5), "1")
+    reg = load_default_registry(Path(__file__).resolve().parent.parent / "data" / "entities")
+    rep = analyze(g, SEED, reg)
+    assert only(rep, "ENTITY_MATCH") == [] and rep.risk_score == 0
+    assert [h["address"] for h in rep.entity_hits] == [TORNADO_10]
+    assert rep.entity_hits[0]["first_exit_tx"] is None
+
+
 def test_entity_loaders(tmp_path: Path) -> None:
     (tmp_path / "darklist.json").write_text(json.dumps(
         [{"address": addr(7), "comment": "Fake MEW phishing", "date": "2018"}, {"address": "bad"}]))
@@ -134,7 +159,8 @@ def test_timeline_sorted_and_risk_capped() -> None:
     rep = analyze(g, SEED)
     ts = [e["timestamp"] for e in rep.timeline]
     assert ts == sorted(ts)
-    assert 0 <= rep.risk_score <= 100 and rep.risk_score == 100
+    # 12 high-severity rapid exits plus a fan-out: diminishing returns, high but bounded
+    assert 90 <= rep.risk_score <= 100
 
 
 def test_cli_json_report_export(tmp_path: Path) -> None:
@@ -171,7 +197,7 @@ def test_rapid_exit_consolidated_per_address_and_hop() -> None:
     assert [(e["tx_hash"], e["role"]) for e in f[0].evidence] == [
         ("0x01", "seed_inflow"), ("0x02", "seed_inflow"), ("0x03", "exit"), ("0x04", "exit")]
     assert "6.1 ETH, 12500 USDT" in f[0].description and "71s later" in f[0].description
-    assert rep.risk_score == round(25 * 0.9)  # counted once
+    assert rep.risk_score == 23  # counted once: 100 * 0.25 * 0.9 = 22.5, rounded half up
 
 
 def test_rapid_exit_ignores_funds_returned_to_seed() -> None:
@@ -212,3 +238,50 @@ def test_seed_entity_attributed() -> None:
     assert prof["entity"]["label"] == "Fake Phishing Collector"
     assert prof["indicators"][0]["id"] == "SEED_ENTITY_MATCH"
     assert prof["indicators"][0]["severity"] == "critical"
+
+
+def test_peeling_chain_continues_beyond_depth() -> None:
+    from backend.entities import EntityRegistry
+    from backend.heuristics import detect_peeling_chain, edges_of
+    from backend.synthetic import addr, build_graph
+
+    v, p1, p2, p3 = (addr(f"pc-{n}") for n in ("v", "p1", "p2", "p3"))
+    tx = [("in", 0, addr("pc-funder"), v, "100", "ETH"),
+          ("f0", 100, v, p1, "90", "ETH"), ("s0", 110, v, addr("pc-s0"), "9", "ETH"),
+          ("f1", 200, p1, p2, "81", "ETH"), ("s1", 210, p1, addr("pc-s1"), "8", "ETH"),
+          ("f2", 300, p2, p3, "72", "ETH"), ("s2", 310, p2, addr("pc-s2"), "8", "ETH")]
+    reg = EntityRegistry()
+    # at 2 hops: steps v and p1 are visible, p1 forwards to p2, an unexpanded hop-2 leaf
+    g2 = build_graph(v, tx, 2)
+    f2 = detect_peeling_chain(g2, edges_of(g2), 2, reg)
+    assert len(f2) == 1 and f2[0].continues_beyond_depth and "continues beyond traced depth" in f2[0].description
+    # at 4 hops the whole chain (3 steps) is visible and ends inside the trace
+    g4 = build_graph(v, tx, 4)
+    f4 = detect_peeling_chain(g4, edges_of(g4), 4, reg)
+    assert len(f4) == 1 and not f4[0].continues_beyond_depth and f4[0].severity == "high"
+    # at 1 hop only v's step is visible: a low-severity lead, not a confirmed chain
+    g1 = build_graph(v, tx, 1)
+    f1 = detect_peeling_chain(g1, edges_of(g1), 1, reg)
+    assert len(f1) == 1 and f1[0].severity == "low" and f1[0].continues_beyond_depth
+    # without depth information nothing changes: one step is not a chain
+    assert detect_peeling_chain(g1, edges_of(g1)) == []
+
+
+def test_risk_score_diminishing_returns() -> None:
+    from types import SimpleNamespace as F
+
+    from backend.heuristics import RISK_THRESHOLD, RISK_WEIGHTS, compute_risk_score
+
+    mixer = F(severity="critical", confidence=0.99)
+    assert compute_risk_score([]) == 0
+    assert compute_risk_score([mixer]) == 40
+    assert compute_risk_score([mixer, mixer]) == 64  # not 79 (old sum) and not 100
+    assert compute_risk_score([mixer] * 50) == 100  # bounded
+    bridge, cex = F(severity="high", confidence=0.99), F(severity="medium", confidence=0.99)
+    assert compute_risk_score([bridge]) == RISK_THRESHOLD == 25  # a bridge alone sits on the threshold
+    assert compute_risk_score([cex]) == 12 < RISK_THRESHOLD
+    # order-independent and monotone
+    assert compute_risk_score([cex, mixer, bridge]) == compute_risk_score([bridge, cex, mixer])
+    assert compute_risk_score([mixer, cex]) > compute_risk_score([mixer])
+    # custom weights are honoured (used by the benchmark sensitivity check)
+    assert compute_risk_score([mixer], {**RISK_WEIGHTS, "critical": 0.32}) == 32
