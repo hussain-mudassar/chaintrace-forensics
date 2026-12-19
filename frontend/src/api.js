@@ -1,16 +1,26 @@
-import case1 from "../../data/samples/case1_approval_drain_tornado.json";
-import case2 from "../../data/samples/case2_peeling_chain_bridge.json";
-import case3 from "../../data/samples/case3_benign_control.json";
 import { friendlyError } from "./format.js";
 
 const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/$/, "");
 
-// Bundled copies so the sample buttons work even when no backend is reachable.
-export const BUNDLED_SAMPLES = [
-  { id: "case1_approval_drain_tornado", short: "Drain → Tornado", data: case1 },
-  { id: "case2_peeling_chain_bridge", short: "Peel → Bridge", data: case2 },
-  { id: "case3_benign_control", short: "Benign control", data: case3 },
-];
+// Every case in data/samples is bundled at build time, so the sample buttons work offline.
+// Synthetic cases are case*.json; cached real incidents (scripts/build_real_cases.py) are real_*.json.
+const FILES = import.meta.glob("../../data/samples/*.json", { eager: true, import: "default" });
+const SHORT = {
+  case1_approval_drain_tornado: "Drain → Tornado",
+  case2_peeling_chain_bridge: "Peel → Bridge",
+  case3_benign_control: "Benign control",
+};
+
+export const BUNDLED_SAMPLES = Object.keys(FILES).sort().map((path, i) => {
+  const id = path.split("/").pop().replace(/\.json$/, "");
+  const data = FILES[path];
+  const real = data.case?.kind === "real";
+  return {
+    id, data, real,
+    kind: real ? "Real incident (cached)" : "Synthetic",
+    short: SHORT[id] || (real ? `Real case ${id.split("_")[1] || i + 1}` : id),
+  };
+}).sort((a, b) => (a.real === b.real ? a.id.localeCompare(b.id) : a.real ? 1 : -1));
 
 async function request(path, options) {
   let res;

@@ -176,7 +176,8 @@ def create_app(
             meta = case.get("case", {})
             out.append({"id": case_id, "title": meta.get("title", case_id),
                         "description": meta.get("description", ""), "root": meta.get("root"),
-                        "risk_score": case.get("risk_score")})
+                        "risk_score": case.get("risk_score"),
+                        "kind": "real" if meta.get("kind") == "real" else "synthetic"})
         return out
 
     @app.get("/api/samples/{case_id}")

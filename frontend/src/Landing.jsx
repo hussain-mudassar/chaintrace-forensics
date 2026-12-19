@@ -93,9 +93,10 @@ export default function Landing({ address, setAddress, hops, setHops, onTrace, o
           <div className="sample-row hero-rise">
             <span className="sample-label">Try a case</span>
             {BUNDLED_SAMPLES.map((s) => (
-              <button key={s.id} className="pill pill-outline" onClick={() => onSample(s.id)} disabled={busy}
-                      title={`Open the synthetic sample (exit risk ${s.data.risk_score})`}>
-                {s.short}
+              <button key={s.id} className={`pill pill-outline${s.real ? " pill-real" : ""}`}
+                      onClick={() => onSample(s.id)} disabled={busy}
+                      title={`${s.kind} case · exit risk ${s.data.risk_score}`}>
+                <span className="kind-tag">{s.real ? "REAL" : "SYNTH"}</span>{s.short}
               </button>
             ))}
           </div>

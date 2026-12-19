@@ -72,7 +72,8 @@ export default function App() {
     setStatus({ kind: "busy", text: "Loading sample case…" });
     try {
       const { data, source } = await loadSample(id);
-      show(data, `${data.case?.title ?? id} · synthetic sample${source === "bundled" ? " (offline copy)" : ""}`);
+      const kind = data.case?.kind === "real" ? "real incident (cached)" : "synthetic sample";
+      show(data, `${data.case?.title ?? id} · ${kind}${source === "bundled" ? " (offline copy)" : ""}`);
     } catch (err) {
       setStatus({ kind: "error", text: err.message });
     }
@@ -171,7 +172,10 @@ export default function App() {
         <div className="samples">
           <span className="label">SAMPLES</span>
           {BUNDLED_SAMPLES.map((s) => (
-            <button key={s.id} onClick={() => onSample(s.id)} disabled={busy}>{s.short}</button>
+            <button key={s.id} onClick={() => onSample(s.id)} disabled={busy}
+                    title={`${s.kind} case`} className={s.real ? "is-real" : ""}>
+              <span className="kind-tag">{s.real ? "REAL" : "SYNTH"}</span>{s.short}
+            </button>
           ))}
         </div>
         <button className="overview-btn" onClick={() => setView("methodology")}>METHODOLOGY</button>
