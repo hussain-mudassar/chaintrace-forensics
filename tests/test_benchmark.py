@@ -182,10 +182,12 @@ def test_live_main_writes_separate_files(tmp_path: Path, monkeypatch: pytest.Mon
     assert not (tmp_path / benchmark.SUMMARY_FILE).exists()  # synthetic results untouched
 
 
-def test_live_requires_controls(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_live_requires_controls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ETHERSCAN_API_KEY", "x")
+    empty = tmp_path / "controls.txt"
+    empty.write_text("# no addresses\n")
     with pytest.raises(SystemExit):
-        benchmark.main(["--live"])
+        benchmark.main(["--live", "--controls", str(empty)])
 
 
 def test_generate_figures(tmp_path: Path) -> None:
