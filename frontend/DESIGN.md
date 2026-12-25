@@ -1,6 +1,6 @@
 # ChainTrace front end: design direction
 
-Status: proposed, waiting for the owner's approval. Nothing here is built yet.
+Status: approved by the owner. Phase 3 (shared foundation) is built and frozen.
 
 ## 1. The idea
 
@@ -94,7 +94,7 @@ buildPath(report, { finding = null }) -> { root, branches, groups, gaps, onChain
 
 1. **Columns are hops**, left to right. Lines are horizontal and vertical only, so branches never cross at an angle.
 2. **Branches run in time order**, from the earliest transfer to the latest.
-3. **Each segment carries** its amount and, after the first hop, the delay since the money arrived ("after 59 s").
+3. **Each segment carries** its amount and, after the first hop, the time since that asset last arrived ("after 59 s").
 4. **Text never scales.** The component measures its container and lays out in real pixels.
    Below 640px of width it switches to a vertical tree with the same content. Each branch takes three lines: hop 1 address
    with its amount, hop 2 address with its amount, then the delay on its own line. Put on one line, they collide at 390px.
@@ -304,8 +304,9 @@ The audit found these on screen now. The redesign fixes them in the front end on
 
 ## 11. Files and ownership
 
-**Phase 3, lead only, then frozen:** `main.jsx`, `App.jsx`, `BrandBar.jsx`, `Footer.jsx`, `Logo.jsx`, `motion.js`, `format.js`, `stats.js`,
-`evidence.js` (new), `rules.js` (new), `EvidencePath.jsx` (new), `base.css` (new), `index.html`, `public/**`.
+**Phase 3, lead only, then frozen:** `main.jsx`, `App.jsx`, `BrandBar.jsx`, `Footer.jsx`, `Logo.jsx`, `format.js`, `stats.js`,
+`evidence.js`, `rules.js`, `links.js`, `EvidencePath.jsx`, `TraceForm.jsx`, `base.css` (all new), `index.html`, `public/**`.
+`motion.js` is gone: its only job was the view cross-fade.
 
 - `base.css` holds tokens, fonts, reset, header, footer, form controls and EvidencePath. `styles.css` is split and deleted.
 - `rules.js` holds rule thresholds and weights **for display only**, each with its `backend/` file and line. Nothing in

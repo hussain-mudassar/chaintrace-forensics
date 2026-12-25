@@ -16,7 +16,44 @@ export function fmtDuration(s) {
   return `${h}h ${Math.floor((s % 3600) / 60)}m`;
 }
 
-export const SEVERITY_ORDER = ["critical", "high", "medium", "low"];
+// "59 s", "1 min 37 s", "1 h 30 min", "49 days 11 h": whole units, rounded down.
+export function humanDuration(s) {
+  const n = Math.floor(Number(s));
+  if (s === null || s === undefined || !Number.isFinite(n) || n < 0) return "unknown";
+  const two = (a, unitA, b, unitB) => (b ? `${a} ${unitA} ${b} ${unitB}` : `${a} ${unitA}`);
+  if (n < 60) return `${n} s`;
+  if (n < 3600) return two(Math.floor(n / 60), "min", n % 60, "s");
+  if (n < 86400) return two(Math.floor(n / 3600), "h", Math.floor((n % 3600) / 60), "min");
+  const d = Math.floor(n / 86400);
+  return two(d, d === 1 ? "day" : "days", Math.floor((n % 86400) / 3600), "h");
+}
+
+export function exactSeconds(s) {
+  const n = Number(s);
+  if (s === null || s === undefined || !Number.isFinite(n)) return "";
+  return `${n.toLocaleString("en-US")} second${n === 1 ? "" : "s"}`;
+}
+
+// Backend descriptions carry raw seconds ("4276479s after first seed outflow"). Only the four
+// phrasings the detectors write are touched, so amounts and token symbols can't be altered.
+export function readableText(text) {
+  return String(text ?? "")
+    .replace(/\b(\d+)s (later|after)\b/g, (_, n, w) => `${humanDuration(Number(n))} ${w}`)
+    .replace(/\bwithin (\d+)s\b/g, (_, n) => `within ${humanDuration(Number(n))}`);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// "22 Oct 2017" and "21:17:21", both UTC.
+export function fmtDay(ts) {
+  if (ts === null || ts === undefined) return "unknown";
+  const d = new Date(ts * 1000);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+export function fmtClock(ts) {
+  if (ts === null || ts === undefined) return "";
+  return new Date(ts * 1000).toISOString().slice(11, 19);
+}
 
 export function riskBand(score) {
   if (score >= 75) return "critical";
@@ -152,7 +189,8 @@ export const HOP_TRADEOFF = "2 hops fits the hosted app's serverless time limit;
 
 // Graph helpers ---------------------------------------------------------------------------------
 
-// One edge per (source, target): amounts summed per asset, every tx hash kept for highlighting.
+// One edge per (source, target): amounts summed per asset, every tx hash kept, and one exact key per
+// transfer (hash|from|to|asset) for highlighting: a hash alone can cover several transfers.
 // Label like "6.4 ETH + 12.5K USDT·0xdac1…1ec7" (labelFor formats one asset amount).
 export function aggregateEdges(edges, labelFor) {
   const groups = new Map();
@@ -160,10 +198,11 @@ export function aggregateEdges(edges, labelFor) {
     const key = `${e.source}->${e.target}`;
     let g = groups.get(key);
     if (!g) {
-      g = { id: key, source: e.source, target: e.target, hop: e.hop, txs: [], totals: new Map() };
+      g = { id: key, source: e.source, target: e.target, hop: e.hop, txs: [], keys: [], totals: new Map() };
       groups.set(key, g);
     }
     g.txs.push(e.tx_hash);
+    g.keys.push(`${e.tx_hash}|${e.source}|${e.target}|${e.asset}`);
     g.hop = Math.min(g.hop, e.hop);
     const v = Number(e.value);
     g.totals.set(e.asset, (g.totals.get(e.asset) || 0) + (Number.isFinite(v) ? v : 0));
@@ -173,7 +212,7 @@ export function aggregateEdges(edges, labelFor) {
       .sort((a, b) => (a[0] === "ETH" ? -1 : b[0] === "ETH" ? 1 : b[1] - a[1]))
       .map(([asset, v]) => labelFor(String(v), asset));
     const shown = parts.slice(0, 2).join(" + ") + (parts.length > 2 ? ` +${parts.length - 2} more` : "");
-    return { id: g.id, source: g.source, target: g.target, hop: g.hop, txs: g.txs, count: g.txs.length,
+    return { id: g.id, source: g.source, target: g.target, hop: g.hop, txs: g.txs, keys: g.keys, count: g.txs.length,
       display: g.txs.length > 1 ? `${shown} (${g.txs.length} tx)` : shown };
   });
 }

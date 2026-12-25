@@ -9,7 +9,7 @@ export const SYNTH = {
   ...summary.classification,
   n: summary.meta?.n_wallets ?? 60,
   hops: summary.meta?.trace_hops ?? 2,
-  threshold: summary.meta?.detection_threshold ?? 25,
+  threshold: summary.meta?.detection_threshold,
 };
 
 export const LIVE = Object.values(LIVE_FILES)[0] || null;  // first live run (30 + 30, old heuristics)
@@ -24,6 +24,29 @@ const V1_FILES = import.meta.glob("../../research/results/live_v1heur_test.json"
 const V2_FILES = import.meta.glob("../../research/results/live_metrics_v2.json", { eager: true, import: "default" });
 export const V1 = Object.values(V1_FILES)[0] || null;
 export const V2 = Object.values(V2_FILES)[0] || null;
+
+// Real and live cases are judged by the live run's threshold, synthetic samples by the synthetic run's.
+export function thresholdFor(meta) {
+  const live = meta?.kind === "real" || meta?.source === "etherscan-v2";
+  return live && typeof V2?.threshold === "number" ? V2.threshold : SYNTH.threshold;
+}
+
+// The counts behind recall and precision on the held-out live test split.
+export const COUNTS = V2 ? {
+  darklisted: V2.groups.drainer.n,
+  caught: V2.classification.tp,
+  missed: V2.classification.fn,
+  neverSent: V2.classification.receive_only_drainers,
+  sentButMissed: V2.classification.fn - V2.classification.receive_only_drainers,
+  controls: V2.groups.control.n,
+  falseAlarms: V2.classification.fp,
+  flagged: V2.classification.tp + V2.classification.fp,
+  precision: V2.classification.precision,
+  recall: V2.classification.recall,
+  f1: V2.classification.f1,
+  falsePositiveRate: V2.classification.false_positive_rate,
+  threshold: V2.threshold,
+} : null;
 
 const pct = (x) => (typeof x === "number" ? `${Math.round(x * 100)}%` : "—");
 

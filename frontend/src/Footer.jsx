@@ -1,36 +1,27 @@
 import { safeHttpUrl } from "./sanitize.js";
+import { PAPER_URL, REPO_URL } from "./links.js";
 
 const LINKS = [
-  {
-    label: "GitHub",
-    href: "https://github.com/hussain-mudassar",
-    // Simple Icons "github" mark (CC0), 24x24.
-    path: "M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3",
-  },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/mudassar-hussain-500163394/",
-    path: "M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z",
-  },
+  ["Paper (PDF)", PAPER_URL],
+  ["Source code", REPO_URL],
+  ["GitHub", "https://github.com/hussain-mudassar"],
+  ["LinkedIn", "https://www.linkedin.com/in/mudassar-hussain-500163394/"],
 ];
 
 // Site footer shown on all three views.
-export default function Footer({ compact = false }) {
+export default function Footer() {
   return (
-    <footer className={`site-foot${compact ? " compact" : ""}`}>
-      <p className="made-by">Made by <strong>Mudassar Hussain</strong></p>
-      <ul className="social">
-        {LINKS.map(({ label, href, path }) => (
-          <li key={label}>
-            <a className="social-btn" href={safeHttpUrl(href)} target="_blank" rel="noopener noreferrer"
-               aria-label={`${label} (opens in a new tab)`}>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={path} /></svg>
-              <span>{label}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      {!compact && <p className="foot-note mono">ChainTrace · scores measure outgoing laundering &amp; exit risk</p>}
+    <footer className="site-foot">
+      <div className="page site-foot-row">
+        <p>Made by <strong>Mudassar Hussain</strong></p>
+        <ul>
+          {LINKS.map(([label, href]) => (
+            <li key={label}>
+              <a href={safeHttpUrl(href)} target="_blank" rel="noopener noreferrer" aria-label={`${label} (opens in a new tab)`}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </footer>
   );
 }

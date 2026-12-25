@@ -1,0 +1,9 @@
+/* Workspace view. Tokens, controls and the evidence path come from base.css. */
+
+/* Starting point for the builder. */
+.case-bar { border-bottom: 1px solid var(--rule); }
+.case-bar-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px var(--s5); padding-block: 14px; }
+.case-bar .trace-form { flex: 1 1 520px; max-width: 760px; }
+.case-picker { flex: 0 1 230px; }
+.case-head h1 { font-size: var(--h3); letter-spacing: 0; line-height: 1.4; }
+.case-head code { font-weight: 400; overflow-wrap: anywhere; }
