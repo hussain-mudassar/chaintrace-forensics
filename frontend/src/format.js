@@ -150,7 +150,7 @@ export function friendlyError(status, detail = "") {
       : "Rate limit reached (10 traces a minute). Wait a minute, or open a cached case.";
   }
   if (status === 504) return "The trace took too long to finish. Try 1 hop, or open a cached case.";
-  if (status === 502) return "Etherscan didn't answer properly. Try again in a moment.";
+  if (status === 502) return "Etherscan didn't answer properly. Wait a moment before trying once more.";
   if (status === 413 || status === 411) return "The request was rejected as malformed.";
   return "The trace failed unexpectedly. Try again, or open a cached case.";
 }
@@ -176,7 +176,8 @@ export function partialSummary(meta) {
     ? "this address's own history is longer than the page budget (only its most recent transfers were read)"
     : STOP_TEXT[meta.stop_reason] || "a budget was reached";
   return `Partial trace: stopped after ${secs}, ${n.toLocaleString()} address${n === 1 ? "" : "es"} not expanded`
-    + (hubs ? ` (${hubs} hub${hubs === 1 ? "" : "s"})` : "") + ` — ${why}. Findings cover only what was fetched.`;
+    + (hubs ? ` (${hubs} hub${hubs === 1 ? "" : "s"})` : "") + ` — ${why}. Findings cover only what was fetched.`
+    + (meta.root_saturated && !why.startsWith("this address") ? " This address's own history was also cut: only its most recent transfers were read." : "");
 }
 
 // Addresses left unexpanded on purpose (not a gap): contracts and high-volume hubs. Null if none.

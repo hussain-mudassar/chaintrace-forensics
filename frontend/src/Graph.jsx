@@ -15,7 +15,7 @@ const STYLE = [
   { selector: "node", style: {
     shape: "ellipse", width: 13, height: 13, "background-color": PAGE, "border-width": 1.5, "border-color": LINE,
     label: "data(name)", color: INK, "font-family": '"Atkinson Hyperlegible Mono", ui-monospace, monospace', "font-size": TEXT,
-    "text-valign": "bottom", "text-margin-y": 4, "text-wrap": "wrap", "text-background-color": PAGE, "text-background-opacity": 0.9,
+    "text-valign": "bottom", "text-margin-y": 4, "text-wrap": "wrap", "text-background-color": PAGE, "text-background-opacity": 1,
     "overlay-opacity": 0,
   } },
   { selector: "node[kind = 'root']", style: { shape: "rectangle", width: 16, height: 16, "background-color": INK, "border-color": INK } },
@@ -23,6 +23,10 @@ const STYLE = [
   { selector: "node[kind = 'group']", style: {
     shape: "rectangle", width: 26, height: 14, "border-style": "dashed", "border-color": SLATE,
     "font-family": '"Atkinson Hyperlegible Next", system-ui, sans-serif', "font-size": 13,
+  } },
+  { selector: "node[kind = 'word']", style: { // its own node, because the category is not set in mono
+    width: 1, height: 1, "background-opacity": 0, "border-width": 0, events: "no", "text-margin-y": 24,
+    "font-family": '"Atkinson Hyperlegible Next", system-ui, sans-serif', "font-size": 13, color: SLATE,
   } },
   { selector: "edge", style: {
     width: 1.25, "line-color": LINE, "curve-style": "straight", "target-arrow-shape": "triangle", "target-arrow-color": LINE,
@@ -141,7 +145,7 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
   }, []);
 
   // The button that opened this view is gone, so keyboard focus moves to the way back.
-  useEffect(() => { backBtn.current.focus({ preventScroll: true }); }, []);
+  useEffect(() => { focusInView(backBtn.current); }, []);
 
   const centre = useCallback(() => {
     const cy = cyRef.current;
@@ -168,7 +172,8 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
     const at = place(shown, edges, width);
     const opened = new Set(shown.filter((n) => !n.cited && !n.size).map((n) => n.id));
     const name = (n) => (n.size ? `+${n.size} other ${n.size === 1 ? "address" : "addresses"}`
-      : `${short(n.id, 4)}${n.id === report.root ? "\nTraced wallet" : n.hit ? `\n${CATEGORY_NAMES[n.hit.category] || "Known"}` : ""}`);
+      : short(n.id, 4));
+    const word = (n) => (n.size ? null : n.id === report.root ? "Traced wallet" : n.hit ? CATEGORY_NAMES[n.hit.category] || "Known" : null);
     const cy = cytoscape({
       container: box.current,
       style: STYLE,
@@ -183,6 +188,7 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
           id: n.id, col: n.col, cited: n.cited || undefined, size: n.size, name: name(n), say: n.size ? name(n) : short(n.id, 4),
           kind: n.size ? "group" : n.id === report.root ? "root" : n.hit ? "known" : "address",
         } })),
+        ...shown.filter(word).map((n) => ({ position: at.get(n.id), data: { id: `word:${n.id}`, kind: "word", name: word(n) } })),
         ...edges.map((e) => ({ data: e, classes: [at.get(e.source).x === at.get(e.target).x ? "bowed" : "",
           opened.has(e.source) || opened.has(e.target) ? "quiet" : ""].join(" ") })),
       ],
@@ -237,6 +243,21 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
   const total = report.graph.nodes.length;
   const known = shown.some((n) => n.hit);
   const kind = (id) => { const h = report.entity_hits.find((x) => x.address === id); return h && (CATEGORY_NAMES[h.category] || "Known"); };
+  // The same facts as the drawing, in text: who paid whom, and how much.
+  const { moves, between } = useMemo(() => {
+    const cited = new Set(report.findings.flatMap((f) => f.evidence.map(transferKey)));
+    const grouped = new Set(groups.flatMap((g) => g.ids));
+    const label = (v, a) => `${fmtAmount(v)} ${assetLabel(a)}`;
+    const real = report.graph.edges.filter((e) => e.source !== e.target);
+    const by = new Map();
+    for (const e of aggregateEdges(real, label)) {
+      for (const id of [e.source, e.target]) {
+        if (!by.has(id)) by.set(id, []);
+        by.get(id).push(e);
+      }
+    }
+    return { moves: by, between: aggregateEdges(real.filter((e) => !grouped.has(e.source) && !grouped.has(e.target) && !cited.has(transferKey(e))), label) };
+  }, [report, groups]);
   const lists = groups.filter((g) => open.hops.has(g.hop));
 
   return (
@@ -258,6 +279,7 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
             <span><svg width="14" height="14" aria-hidden="true"><rect className="path-root" x="1" y="1" width="12" height="12" /></svg>Traced wallet</span>
             <span><svg width="14" height="14" aria-hidden="true"><circle className="path-node" cx="7" cy="7" r="5.5" /></svg>Address</span>
             {known && <span><svg width="14" height="14" aria-hidden="true"><rect className="path-node" x="1.5" y="1.5" width="11" height="11" /></svg>Known address</span>}
+            {groups.some((g) => !open.hops.has(g.hop)) && <span><svg width="26" height="14" aria-hidden="true"><rect className="path-group" x="1" y="1" width="24" height="12" /></svg>Group</span>}
             <span className="all-zoom">
               <button type="button" className="text-btn" onClick={() => zoom(0.8)}>Zoom out</button>
               <button type="button" className="text-btn" onClick={() => zoom(1.25)}>Zoom in</button>
@@ -269,23 +291,56 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
               <span>{path.capped ? "Other addresses are grouped:" : "Uncited addresses are grouped:"}</span>
               {groups.map((g) => (
                 <button type="button" key={g.hop} className="text-btn" aria-expanded={open.hops.has(g.hop)} onClick={() => toggle(g.hop)}>
-                  {open.hops.has(g.hop) ? "Group" : "Open"} the {g.ids.length} {groupWords(g.hop)}
+                  {open.hops.has(g.hop) ? "Group" : "Open"} the {g.ids.length === 1 ? "one" : g.ids.length} {groupWords(g.hop)}
                 </button>
               ))}
             </div>
           )}
-          {path.notShown > 0 && <p>{path.notShown.toLocaleString("en-US")} more addresses were traced but are not in the displayed data.</p>}
+          {path.notShown > 0 && <p>{path.notShown.toLocaleString("en-US")} more addresses were seen but are not in the displayed data.</p>}
           <p className="path-readout">{point ? <>{point.text} <code>{point.code}</code></> : "Drag to move. A column is the hop where an address was first seen. Select an address to see its lines."}</p>
         </figcaption>
       </figure>
       {lists.map((g) => (
         <section className="address-list" key={g.hop}>
           <h3>{g.ids.length} other {g.ids.length === 1 ? "address" : "addresses"} {groupWords(g.hop)}</h3>
-          <ul>{g.ids.map((id) => <li key={id}><Ref value={id} onChain={path.onChain} full />{kind(id) && <span className="small"> {kind(id)}</span>}</li>)}</ul>
+          <ul>{g.ids.map((id) => <li key={id}><Ref value={id} onChain={path.onChain} full />{kind(id) && <span className="small"> {kind(id)}</span>}<Moves list={moves.get(id)} id={id} /></li>)}</ul>
         </section>
       ))}
+      {between.length > 0 && (
+        <section className="address-list">
+          <h3>Other transfers between the addresses drawn</h3>
+          <p>{path.capped ? "Not cited by the findings shown." : "No finding cites these."}</p>
+          <ul>{between.map((e) => <li key={e.id}><p><code>{short(e.source, 4)}</code> paid <code>{short(e.target, 4)}</code>: {e.display}</p></li>)}</ul>
+        </section>
+      )}
     </>
   );
+}
+
+const FIRST_MOVES = 5;
+function Moves({ list = [], id }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? list : list.slice(0, FIRST_MOVES);
+  return (
+    <>
+      {shown.map((e) => (e.source === id
+        ? <p key={e.id}>Paid <code>{short(e.target, 4)}</code>: {e.display}</p>
+        : <p key={e.id}>Received from <code>{short(e.source, 4)}</code>: {e.display}</p>))}
+      {list.length > FIRST_MOVES && <button type="button" className="text-btn" aria-expanded={all} onClick={() => setAll(!all)}>
+        {all ? "Show fewer" : `Show ${list.length - FIRST_MOVES} more`}</button>}
+    </>
+  );
+}
+
+const twoColumns = () => window.matchMedia("(min-width: 1040px)").matches; // workspace.css
+/** Move focus to a control that replaced the pressed one, and make sure it can be seen. */
+function focusInView(el) {
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  const { top, bottom } = el.getBoundingClientRect();
+  if (top >= 0 && bottom <= window.innerHeight) return;
+  if (twoColumns()) window.scrollTo(0, window.scrollY + el.closest(".workspace").getBoundingClientRect().top);
+  else el.scrollIntoView({ block: "center" });
 }
 
 const allLabel = (n, more) => (more > 0 ? `${n.toLocaleString("en-US")} of ${(n + more).toLocaleString("en-US")} addresses` : `All ${n.toLocaleString("en-US")} addresses`);
@@ -314,13 +369,13 @@ export default function Graph({ report, selected, onSelect }) {
   useEffect(() => {
     if (!refocus.current) return;
     refocus.current = false;
-    allBtn.current?.focus({ preventScroll: true });
+    focusInView(allBtn.current);
   });
 
   // A figure taller than the window sticks by its foot, so a control at its top can take focus off screen.
   const keepInView = (e) => {
     const el = e.target;
-    if (!tall || el === col.current || !el.matches(":focus-visible") || el.getBoundingClientRect().top >= 0) return;
+    if (!tall || !twoColumns() || el === col.current || !el.matches(":focus-visible") || el.getBoundingClientRect().top >= 0) return;
     window.scrollTo(0, window.scrollY + col.current.parentElement.getBoundingClientRect().top);
   };
   const showAll = (hop) => setOpen({ hops: new Set(hop === undefined ? [] : [hop]), at: hop ?? null });
@@ -337,9 +392,9 @@ export default function Graph({ report, selected, onSelect }) {
           controls={(
             <>
               {selected !== null && report.findings.length > 1 && (
-                <button type="button" className="text-btn" onClick={() => { refocus.current = true; onSelect(null); }}>Clear selection</button>
+                <button type="button" className="text-btn" onClick={() => { refocus.current = true; onSelect(null, twoColumns() ? undefined : col.current); }}>Clear selection</button>
               )}
-              {total > 1 && <button type="button" className="text-btn" ref={allBtn} onClick={() => showAll()}>{allLabel(total, path.notShown)}</button>}
+              {total > 1 && <button type="button" className="text-btn" ref={allBtn} onClick={() => showAll()}>Show {allLabel(total, path.notShown).replace(/^A/, "a")}</button>}
             </>
           )} />
       )}

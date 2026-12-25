@@ -24,20 +24,26 @@ function about(report) {
 const CASES = [...BUNDLED_SAMPLES].sort((a, b) => Number(b.real) - Number(a.real) || (a.id < b.id ? -1 : 1))
   .map((s) => ({ id: s.id, real: s.real, about: about(s.data), name: s.real ? s.short : `Synthetic: ${s.short.replace(" → ", " to ")}` }));
 
+// Choosing only selects: with the menu closed, the arrow keys step through it, and each step would open a case.
 function CasePicker({ value, onOpen, busy }) {
+  const [choice, setChoice] = useState(value || "");
+  useEffect(() => setChoice(value || ""), [value]);
   return (
-    <div className="field case-picker">
-      <label htmlFor="case-picker">Saved cases</label>
-      <select id="case-picker" value={value || ""} disabled={busy} onChange={(e) => e.target.value && onOpen(e.target.value)}>
-        <option value="">Open a case…</option>
-        <optgroup label="Real, cached">
-          {CASES.filter((c) => c.real).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </optgroup>
-        <optgroup label="Synthetic, not on chain">
-          {CASES.filter((c) => !c.real).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </optgroup>
-      </select>
-    </div>
+    <form className="case-picker" onSubmit={(e) => { e.preventDefault(); if (choice) onOpen(choice); }}>
+      <div className="field">
+        <label htmlFor="case-picker">Saved cases</label>
+        <select id="case-picker" value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">Choose a case</option>
+          <optgroup label="Real, cached">
+            {CASES.filter((c) => c.real).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </optgroup>
+          <optgroup label="Synthetic, not on chain">
+            {CASES.filter((c) => !c.real).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </optgroup>
+        </select>
+      </div>
+      <button type="submit" className="btn" aria-disabled={busy || !choice || undefined}>Open</button>
+    </form>
   );
 }
 
@@ -72,7 +78,9 @@ export default function App() {
     document.title = TITLES[view];
     if (firstView.current) { firstView.current = false; return; }
     main.current?.focus({ preventScroll: true });
-    if (target.current) document.getElementById(target.current)?.scrollIntoView();
+    const section = target.current && document.getElementById(target.current);
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView();
     target.current = null;
   }, [view]);
   // A control that vanished while something loaded must not drop the keyboard back to the top of the page.
@@ -80,15 +88,16 @@ export default function App() {
     if (status.kind !== "idle" && document.activeElement === document.body) main.current?.focus({ preventScroll: true });
   }, [status, loadSeq]);
 
-  const show = useCallback((raw, text, id) => {
+  const show = useCallback((raw, text, id, asked) => {
     const data = boundForDisplay(raw);
     setReport(data);
     setCaseId(id);
     // Open on a finding of the kind the headline names.
     const lead = data.findings.findIndex((f) => f.heuristic_id === verdict(data, 0).rule);
     setSelected(data.findings.length ? Math.max(0, lead) : null);
-    setAddress(data.root);
-    setHops(Math.min(maxHops, data.case?.max_hops ?? 2));
+    // Whatever was typed while this trace ran is the next search, so it stays.
+    setAddress((now) => (asked && now.trim() !== asked ? now : data.root));
+    if (!asked) setHops(Math.min(maxHops, data.case?.max_hops ?? 2));
     setStatus({ kind: "ok", text });
     setLoadSeq((n) => n + 1);
     setView("workspace");
@@ -106,12 +115,12 @@ export default function App() {
       setStatus({ kind: "error", field: true, text: "Enter a full wallet address: 0x followed by 40 hex characters." });
       return;
     }
-    setStatus({ kind: "busy", text: `Tracing ${wallet} to ${hops} hop${hops > 1 ? "s" : ""}.` });
+    setStatus({ kind: "busy", trace: true, text: `Tracing ${wallet} to ${hops} hop${hops > 1 ? "s" : ""}.` });
     setView("workspace");
     loading.current = true;
     try {
       const data = await runTrace(wallet, hops);
-      show(data, `Live trace ${data.case?.partial ? "partly finished" : "finished"}.`, null);
+      show(data, `Live trace ${data.case?.partial ? "partly finished" : "finished"}.`, null, wallet);
     } catch (err) {
       fail(err);
     } finally {
@@ -184,9 +193,9 @@ export default function App() {
             <div className="page">
               {busy ? (
                 <section className="case-state is-busy">
-                  <h1>{status.text.startsWith("Tracing") ? "Reading transfers from Etherscan" : "Opening the case"}</h1>
+                  <h1>{status.trace ? "Reading transfers from Etherscan" : "Opening the case"}</h1>
                   <p className="case-state-target">{status.text}</p>
-                  {status.text.startsWith("Tracing") && <p>This can take up to a minute. A trace that runs out of time still returns what it read.</p>}
+                  {status.trace && <p>This can take up to a minute. A trace that runs out of time still returns what it read.</p>}
                 </section>
               ) : report ? (
                 <>

@@ -56,3 +56,6 @@
 @media (min-width: 1300px) {
   .rule-row { grid-template-columns: minmax(0, 1fr) 700px; column-gap: var(--s7); }
 }
+
+@media (max-width: 640px) { .method .text-btn { min-height: 44px; } .method-head .text-btn { min-height: 0; } }
+@media (max-width: 360px) { .method th, .method td { overflow-wrap: anywhere; padding-right: 8px; } }

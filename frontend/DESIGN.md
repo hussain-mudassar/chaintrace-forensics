@@ -65,7 +65,7 @@ production only. `font-display: swap`; fallbacks are `system-ui, sans-serif` and
 | Small text, table cells | 14.5px | 14.5px | 400 | 1.45 | 0 |
 | Labels inside the path | 12.5-13px | 12.5-13px | 400-650 | n/a | 0 |
 
-Nothing renders below 12px, including in the graph at its default zoom. Sentence case everywhere: no all-caps labels.
+Controls, finding rows and secondary paragraphs use 15 or 16px. Nothing renders below 12px, including in the graph at its default zoom. Sentence case everywhere: no all-caps labels.
 Text width is at most 66 characters. Rule IDs are written as words ("Rapid exit"), with the exact ID (`RAPID_EXIT`)
 shown once in the opened finding and once on Methodology.
 
@@ -96,20 +96,23 @@ buildPath(report, { finding, expanded }) -> { root, onChain, nodes, links, group
 1. **Columns are hops**, left to right. Lines are horizontal and vertical only, so branches never cross at an angle.
 2. **Branches run in time order**, from the earliest transfer to the latest.
 3. **Each segment carries** its amount and, after the first hop, the time since that asset last arrived ("after 59 s"),
-   counted from every transfer in the case, drawn or not. With a finding selected, its links show only what it cites.
+   counted from every transfer in the case. It is shown only when that arrival is on a line into the sender,
+   and from a capped copy only when a finding cites it; otherwise there is no delay. With a finding selected, its links show only what it cites.
 4. **Text never scales.** The component measures its container and lays out in real pixels.
-   Four columns stack the delay above the amount. When a column gap falls below 172px it switches to a vertical tree with the same content. Each branch takes three lines: hop 1 address
+   A delay with no room beside its amount goes above it. Below 480px, or when a column gap falls below 172px, it switches to a vertical tree with the same content. Each branch takes three lines: hop 1 address
    with its amount, hop 2 address with its amount, then the delay on its own line. Put on one line, they collide at 390px.
 5. **Converging branches join.** In real case 3, eight cited wallets pay the same address. They meet at one node.
+   When a payer has other lines too, the shared address is drawn again instead ("also on this path"), so no two amounts share a line.
+   Someone who paid the wallet and also paid others gets a second stop, marked "paid in", for those other payments.
 6. **Edges come from `finding.evidence`** (`tx_hash, from, to, asset`), not from `graph.edges`, because live responses can drop
    cited edges from the graph. Highlighting uses that full key. Matching on the hash alone, as today, lights up
    uncited transfers in real case 3.
 7. **Gaps are shown, never invented.** In real case 1 no displayed transfer joins the traced wallet to `0xca55…`. That
-   segment is dashed and reads "no link in this data".
+   segment is dashed and reads "no link in this copy", and the footer says how many transfers the copy keeps.
 8. **No recorded payment, no destination.** For an entity hit with no `first_exit_tx` (five of seven in real case 1, the
    only one in real case 3), no payment above zero was seen to reach it after the wallet's first transfer out. It is
    listed in those words, never drawn as a place money went, and only called a payer when a displayed transfer shows it.
-9. **Many branches:** when a hop has more than 10, show 10: the selected finding first, then those the money moved on from, then the earliest, then
+9. **Many branches:** when a hop has more than 10, show 10: the way to the selected finding first, then its other addresses, then those the money moved on from, then the earliest, then
    "+N other cited addresses", which expands in place.
 10. **Uncited addresses** are grouped per hop as "+N other addresses seen at hop N", which opens the full graph
     at that hop. A hop is where an address was first seen, not proof that money got there.
@@ -117,6 +120,9 @@ buildPath(report, { finding, expanded }) -> { root, onChain, nodes, links, group
     but do not exist on chain, so they stay plain text with a copy button.
 12. **Keyboard and screen reader:** each address in a finding is one focusable control; its name says who paid it, how much and how soon. The figure has
     a caption, and the findings list carries the same facts as text.
+
+13. **A token's contract is never cut.** Names are shortened to 12 characters and blanks show as "?". When a label still does not
+    fit, it drops the name and keeps the contract, then falls back to "1 transfer".
 
 The key sits in the figure's footer strip, outside the drawing, so it cannot cover a node.
 
@@ -140,7 +146,7 @@ The key sits in the figure's footer strip, outside the drawing, so it cannot cov
 | [Open a real case]          | What is highlighted. Whose label it is.      | |
 | Other cases: Real 1 ...     +----------------------------------------------+ |
 |------------------------------------------------------------------------------|
-| How one flag is proven                                                       |
+| How one finding is checked                                                   |
 |  The rule                 |  The two transactions    |  What it adds         |
 |  At least half of the     |  In   0x004163bf…  15    |  Alone 11 of 100: a   |
 |  money leaves within      |  Out  0xfb8f97c0…  14.99 |  lead, below 40.      |
@@ -180,7 +186,7 @@ Results as rows, current live run first, no sideways scroll
 Limits, comparison, paper, code
 ```
 
-- "How one flag is proven" uses the `0x3e93…466b` rapid exit from the same case as the hero.
+- "How one finding is checked" uses the `0x3e93…466b` rapid exit from the same case as the hero.
 - Recall and precision have the same size and weight, and recall comes first. Results appear here once and nowhere else.
 - Limits, in plain words: slow movers score 0; wallets that never sent money cannot be found; an exchange deposit alone stays
   below 40; Ethereum mainnet only; one mixer or darklist hit reaches exactly 40.
@@ -219,6 +225,7 @@ Evidence path (vertical tree)
 Timeline -> wallet details -> tokens
 ```
 
+- **Saved cases** open with the button beside the list, because arrow keys change a closed list.
 - **Verdict:** one sentence built from the score, the threshold and the leading finding. The old "HIGH EXIT RISK" bands go: they
   change at 20, 50 and 75 and ignore the real line at 40. The threshold comes from the live run for real and live
   cases, and from the synthetic run for synthetic ones.
@@ -328,7 +335,7 @@ The audit found these on screen now. The redesign fixes them in the front end on
 
 **Phase 5, lead:** delete `FlowCanvas.jsx` once `Landing.jsx` no longer imports it, and other dead code.
 `api.js` and `exportReport.js` do not change. `sanitize.js` has one security fix, found in review: `assetLabel` read a token
-named `ETH:` as real ETH. The contract is now taken after the last colon.
+named `ETH:` as real ETH. The contract is now taken after the last colon, and names are shortened and shown without blanks.
 
 **Constraints for every builder**
 

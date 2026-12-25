@@ -16,6 +16,7 @@ const fmt2 = (x) => (typeof x === "number" ? x.toFixed(2) : "—");
 // V2 was traced with an empty cache, so its timings are network measurements; V1's are not.
 const V1_FILES = import.meta.glob("../../research/results/live_v1heur_test.json", { eager: true, import: "default" });
 const V2_FILES = import.meta.glob("../../research/results/live_metrics_v2.json", { eager: true, import: "default" });
+const FIRST_FILES = import.meta.glob("../../research/results/live_metrics.json", { eager: true, import: "default" });
 const V1 = Object.values(V1_FILES)[0] || null;
 export const V2 = Object.values(V2_FILES)[0] || null;
 
@@ -25,6 +26,10 @@ export function thresholdFor(meta) {
   return live && typeof V2?.threshold === "number" ? V2.threshold : SYNTH.threshold;
 }
 
+// The first live run (30 + 30) prompted the rule changes, and some of its controls came back in the test split.
+const firstRun = new Set((Object.values(FIRST_FILES)[0]?.traces || []).map((t) => t.address));
+const seenBefore = (V2?.traces || []).filter((t) => t.group === "control" && firstRun.has(t.address)).length;
+
 // The counts behind recall and precision on the held-out live test split.
 export const COUNTS = V2 ? {
   darklisted: V2.groups.drainer.n,
@@ -33,6 +38,7 @@ export const COUNTS = V2 ? {
   neverSent: V2.classification.receive_only_drainers,
   sentButMissed: V2.classification.fn - V2.classification.receive_only_drainers,
   controls: V2.groups.control.n,
+  controlsSeenBefore: seenBefore,
   falseAlarms: V2.classification.fp,
   flagged: V2.classification.tp + V2.classification.fp,
   precision: V2.classification.precision,

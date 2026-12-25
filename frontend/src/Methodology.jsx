@@ -4,7 +4,7 @@ import { BUNDLED_SAMPLES } from "./api.js";
 import { buildPath, describeFinding, quickestExit } from "./evidence.js";
 import { humanDuration } from "./format.js";
 import { combineScore, pointsAlone, RULE_NAMES, RULES, WEIGHTS } from "./rules.js";
-import { thresholdFor } from "./stats.js";
+import { COUNTS, thresholdFor } from "./stats.js";
 
 // Every threshold, weight and point value on this page comes from rules.js, stats.js or a saved case.
 const REAL = "real_2_008f3db1";
@@ -137,7 +137,7 @@ function RuleRow({ rule, onSample, busy }) {
         {shown && <EvidencePath path={shown.path} report={shown.report} selected={0} showKey={false} title={aside}
           label={`${name}, ${aside}`} note={`${describeFinding(shown.finding, shown.report).summary}.`}
           controls={(
-            <button type="button" className="text-btn" disabled={busy} onClick={() => onSample(rule.caseId)}
+            <button type="button" className="text-btn" aria-disabled={busy || undefined} onClick={() => onSample(rule.caseId)}
                     aria-label={`Open this case: ${spoken}`}>Open this case</button>
           )} />}
         <h3>What it adds</h3>
@@ -241,8 +241,8 @@ export default function Methodology({ onSample, onView, busy }) {
           <div>
             <h3>Why {LINE} is the line</h3>
             <p>A wallet is flagged from {LINE}. That number was chosen on one half of the labelled wallets: the best balance of precision
-              and recall among thresholds that flagged at most {pct(R.thresholdMaxFpr)} of the ordinary wallets, a limit fixed in advance. The other half was
-              kept back for the results.</p>
+              and recall among thresholds that flagged at most {pct(R.thresholdMaxFpr)} of the ordinary wallets, a limit fixed in advance. The results
+              come from the other half{COUNTS?.controlsSeenBefore ? `, although ${COUNTS.controlsSeenBefore} of its ordinary wallets had already been in the first trial run` : ""}.</p>
           </div>
           <div>
             <h3>Why it is fragile</h3>
@@ -269,11 +269,13 @@ export default function Methodology({ onSample, onView, busy }) {
           </div>
           <dl>
             <dt>Limits</dt>
-            <dd>The hosted site traces up to {R.hostedMaxHops} hops, a local copy up to {R.localMaxHops}. A trace started here follows at most {R.apiMaxNodes} addresses
+            <dd>The hosted site traces up to {R.hostedMaxHops} hops, a local copy up to {R.localMaxHops}. A trace started here adds at most {R.apiMaxNodes} addresses
               and stops reading after {R.timeBudgetS} seconds unless its operator changes that. If it runs out of time, addresses or pages, it returns
               what it has and says it is partial.</dd>
             <dt>Listed but not read</dt>
             <dd>Known addresses, burn addresses and, after the traced wallet, contracts. Hubs are read but not followed.</dd>
+            <dt>Never read</dt>
+            <dd>Internal transactions, which is how Etherscan lists ETH sent by a contract, and NFT transfers.</dd>
             <dt>Saved answers</dt>
             <dd>Etherscan replies are saved under the request that produced them: list, address, page, block window and reading order.
               Contract checks are saved too. Saved replies do not expire, so repeating a trace on the same server can miss newer transfers.</dd>

@@ -53,7 +53,7 @@ main:focus, main:focus-visible { outline: none; }
 .logo-line { fill: none; stroke: var(--ink); stroke-width: 2.5; }
 .logo-root { fill: var(--ink); }
 .logo-end { fill: var(--page); stroke: var(--ink); stroke-width: 2.5; }
-.site-nav { display: flex; gap: 28px; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .site-nav button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font-size: 16px; cursor: pointer; }
 .site-nav button:hover { border-bottom-color: var(--rule); }
 .site-nav button[aria-current] { font-weight: 650; border-bottom-color: var(--ink); }
@@ -72,10 +72,12 @@ main:focus, main:focus-visible { outline: none; }
 .btn:hover { background: var(--wash); }
 .btn-main { background: var(--ink); color: var(--page); }
 .btn-main:hover { background: #2B3946; }
-.btn:disabled, .btn[aria-disabled] { cursor: default; opacity: 0.6; }
+.btn[aria-disabled], .btn[aria-disabled]:hover { cursor: default; background: var(--page); color: var(--slate); border-color: var(--line); }
 .text-btn { min-height: 28px; padding: 0; border: 0; background: none; text-align: left; text-decoration: underline; text-decoration-thickness: 1px;
   text-underline-offset: 3px; cursor: pointer; }
 .text-btn:hover { text-decoration-thickness: 2px; }
+.text-btn[aria-disabled] { cursor: default; color: var(--slate); text-decoration: none; }
+.field-hint { margin-top: 6px; font-size: var(--small); line-height: 1.45; color: var(--slate); }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field label { font-size: var(--small); color: var(--slate); line-height: 1.3; }
 .field input, .field select { width: 100%; height: 48px; padding: 0 13px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); }
@@ -87,7 +89,7 @@ main:focus, main:focus-visible { outline: none; }
 .field-address { flex: 1 1 260px; }
 .field-hops { flex: 0 0 104px; }
 .form-error { margin-top: var(--s2); color: var(--critical); font-size: 16px; }
-.form-error-actions { display: inline-flex; gap: var(--s4); margin-left: var(--s2); color: var(--ink); }
+.form-error-actions { display: flex; gap: var(--s4); margin-top: 2px; color: var(--ink); }
 
 /* Severity is always the word; colour only supports it. */
 .sev { font-weight: 600; font-size: var(--small); }
@@ -128,6 +130,7 @@ main:focus, main:focus-visible { outline: none; }
 .path-svg .path-addr, .path-svg .path-amount { font-family: var(--mono); font-size: 12.5px; fill: var(--ink); }
 .path-svg .path-amount { font-weight: 500; }
 .path-svg .path-count { font-family: var(--text); font-size: 13px; }
+.path-svg .path-delay { font-family: var(--text); font-size: 13px; font-weight: 400; fill: var(--slate); }
 .path-svg .path-delay.is-cited { fill: var(--ink); font-weight: 650; }
 .path-svg .path-note { fill: var(--ink); }
 .path-hit { fill: transparent; }
@@ -150,7 +153,7 @@ main:focus, main:focus-visible { outline: none; }
 @media (max-width: 640px) {
   .site-head-row { flex-wrap: wrap; padding-top: 6px; }
   .brand-home { flex-basis: 100%; }
-  .site-nav { gap: 22px; }
+  .site-nav { gap: 0 22px; }
   .trace-fields { flex-wrap: wrap; }
   .field-address { flex-basis: 100%; }
   .trace-fields .btn { flex: 1; }
@@ -166,9 +169,11 @@ main:focus, main:focus-visible { outline: none; }
   .path-line.is-cited, .path-line.is-join { stroke: CanvasText; }
   .logo-root, .path-root { fill: CanvasText; }
   .logo-end, .path-node, .path-foot .path-node { fill: Canvas !important; stroke: CanvasText !important; }
-  .path-stop.is-cited .path-node { stroke: Highlight !important; }
-  .path-marker { stroke: Highlight; opacity: 0.5; }
-  .path-svg text, .path-svg text[class] { fill: CanvasText !important; }
-  .path-stop:focus-visible .path-hit { stroke: Highlight; }
-  .cited-hash { outline: 2px solid Highlight; }
+  .path-stop.is-cited .path-node { stroke-width: 4; }
+  .path-marker { display: none; } /* a much thicker line stands in for the marker */
+  .path-line.is-cited { stroke-width: 6; }
+  .site-nav button[aria-current] { border-bottom: 4px solid CanvasText; }
+  .path-svg text, .path-svg text[class], .path-svg tspan[class] { fill: CanvasText !important; }
+  .path-stop:focus-visible .path-hit { stroke: CanvasText; stroke-width: 3; }
+  .cited-hash { outline: 2px solid CanvasText; }
 }

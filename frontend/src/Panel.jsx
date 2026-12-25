@@ -53,7 +53,7 @@ export function Ref({ value, kind = "address", onChain, n = 4, marked = false, f
 
 function Amount({ value, asset }) {
   const exact = `${value} ${asset}`;
-  return <span className="amount" title={exact}>{fmtAmount(value)} {assetLabel(asset)}</span>;
+  return <span className="amount" title={exact}>{fmtAmount(value)} <span className="amount-asset">{assetLabel(asset)}</span></span>;
 }
 
 function Score({ score, threshold }) {
@@ -125,7 +125,7 @@ function FindingDetail({ f, report, onChain, id }) {
       )}
       {total > rows.length && <p className="small">The command-line report lists every one.</p>}
       <dl className="facts">
-        {d.durationS !== null && <div><dt>Exact time</dt><dd>{exactSeconds(d.durationS)}</dd></div>}
+        {d.durationS !== null && <div><dt>{d.durationOf}</dt><dd>{exactSeconds(d.durationS)}</dd></div>}
         <div><dt>Rule</dt><dd><code>{f.heuristic_id}</code></dd></div>
         <div><dt>Confidence</dt><dd>{f.confidence.toFixed(2)}</dd></div>
         <div><dt>Score on its own</dt><dd>{pointsAlone(f)} of 100</dd></div>
@@ -143,6 +143,7 @@ function Findings({ report, selected, onSelect, onChain }) {
     <section className="findings" aria-labelledby={`${uid}h`}>
       <h3 id={`${uid}h`}>{plural(total, "finding", "findings")}</h3>
       {total > findings.length && <p className="small">Showing {count(findings.length)}, most severe first. The score uses all {count(total)}, and the command-line report lists them.</p>}
+      {onChain && <p className="small">Each finding cites its transactions. If you report this to an exchange or the police, include the hashes, because anyone can check them on Etherscan.</p>}
       <ol className="finding-list">
         {findings.map((f, i) => {
           const d = describeFinding(f, report);
@@ -167,7 +168,7 @@ function Findings({ report, selected, onSelect, onChain }) {
 
 function SourceLink({ url }) {
   const href = safeHttpUrl(url);
-  return href ? <a href={href} target="_blank" rel="noopener noreferrer">{new URL(href).hostname}</a> : null;
+  return href?.startsWith("https:") ? <a href={href} target="_blank" rel="noopener noreferrer">{new URL(href).hostname}</a> : null;
 }
 
 function Notes({ report }) {
@@ -181,13 +182,13 @@ function Notes({ report }) {
       <p>The score rates how money left this wallet, not the wallet&apos;s reputation.
         {report.findings.length > 0 && " A low score is not a clean bill of health."}</p>
       {label && (
-        <p>This wallet is on the {label.flagged_by}, as “{label.list_label}”{Number.isFinite(listed) ? ` (${fmtDay(listed / 1000)})` : ""}.
+        <p>This wallet is on the {label.flagged_by}, as “<bdi>{label.list_label}</bdi>”{Number.isFinite(listed) ? ` (${fmtDay(listed / 1000)})` : ""}.
           {" "}The label is the list&apos;s, not a ChainTrace finding.
-          {(label.reference_urls || []).filter(safeHttpUrl).map((u) => <span key={u}> <SourceLink url={u} /></span>)}</p>
+          {(label.reference_urls || []).filter((u) => safeHttpUrl(u)?.startsWith("https:")).map((u) => <span key={u}> <SourceLink url={u} /></span>)}</p>
       )}
       {own && (
-        <p>Our address list {label ? "also has" : "has"} this wallet as “{own.label}” ({(CATEGORY_NAMES[own.category] || own.category).toLowerCase()}, from{" "}
-          {safeHttpUrl(own.source) ? <SourceLink url={own.source} /> : <span className="breakable">{own.source}</span>}). That is noted, not scored.</p>
+        <p>Our address list {label ? "also has" : "has"} this wallet as “<bdi>{own.label}</bdi>” ({(CATEGORY_NAMES[own.category] || own.category).toLowerCase()}, from{" "}
+          {safeHttpUrl(own.source)?.startsWith("https:") ? <SourceLink url={own.source} /> : <span className="breakable">{own.source}</span>}). That is noted, not scored.</p>
       )}
       {other.map((x) => <p key={x.id}>{readableText(x.description)} This is noted, not scored.</p>)}
     </div>
@@ -244,7 +245,7 @@ function Timeline({ report, selected, onChain }) {
 }
 
 function KnownAddresses({ hits, edges, root, onChain }) {
-  if (!hits.length) return <p className="small">None of the other addresses is on our lists. The list that ships with ChainTrace has no exchange addresses, so money may still have gone to one.</p>;
+  if (!hits.length) return <p className="small">None of the other addresses is on the lists this trace used. The list that ships with ChainTrace has no exchanges and no darklists, so unless more lists were added, money may have gone to one unnoticed.</p>;
   const reached = hits.filter((h) => h.first_exit_tx);
   const routers = hits.filter((h) => !h.first_exit_tx && h.category === "dex"); // never scored, so never given an exit
   const unpaid = hits.filter((h) => !h.first_exit_tx && h.category !== "dex");
@@ -252,12 +253,12 @@ function KnownAddresses({ hits, edges, root, onChain }) {
   const paidIn = (h) => edges.some((e) => e.source === h.address && e.target === root);
   const row = (h) => (
     <li key={h.address}>
-      <span>{CATEGORY_NAMES[h.category] || h.category}: {h.label}</span>
+      <span>{CATEGORY_NAMES[h.category] || h.category}: <bdi>{h.label}</bdi></span>
       <Ref value={h.address} onChain={onChain} />
       <span className="small">
         {h.first_exit_tx && `Hop ${h.hop_depth}. First paid ${fmtDay(h.first_exit_timestamp)}, ${fmtClock(h.first_exit_timestamp)} UTC`}
         {h.first_exit_tx && typeof h.time_from_seed_s === "number" && <span title={exactSeconds(h.time_from_seed_s)}>, {humanDuration(h.time_from_seed_s)} after the first transfer out</span>}
-        {h.first_exit_tx ? ". " : paidIn(h) ? "It paid the traced wallet. " : ""}List: {safeHttpUrl(h.source) ? <SourceLink url={h.source} /> : <span className="breakable">{h.source}</span>}
+        {h.first_exit_tx ? ". " : paidIn(h) ? "It paid the traced wallet. " : ""}List: {safeHttpUrl(h.source)?.startsWith("https:") ? <SourceLink url={h.source} /> : <span className="breakable">{h.source}</span>}
       </span>
     </li>
   );

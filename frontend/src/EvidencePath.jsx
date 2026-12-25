@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { humanDuration, short } from "./format.js";
-import { CATEGORY_NAMES, describeFinding, groupWords, marksFor } from "./evidence.js";
+import { CATEGORY_NAMES, describeFinding, fitAmount, groupWords, marksFor } from "./evidence.js";
+import { textUnits } from "./sanitize.js";
 
 // The one path drawing shared by the overview, workspace and methodology. Text is laid out in real pixels
 // and never scales: wide columns when they fit, otherwise a vertical tree with the same facts.
@@ -10,30 +11,28 @@ const HALF = 47; // half the width of a shortened address
 const END = 54; // room kept at each side for a centred address
 const ROOMY_GAP = 214; // from here an amount and its delay share one line
 const MIN_GAP = 172; // below this the tree reads better
+const MIN_WIDE = 480; // phones always get the tree
 const addr = (id) => short(id, 4);
-const mono = (t) => t.length * MONO;
-const clip = (l, w) => {
-  const t = mono(l.amount) <= w ? l.amount : l.amountShort;
-  return mono(t) <= w ? t : `${t.slice(0, Math.max(3, Math.floor(w / MONO) - 1))}…`;
-};
+const mono = (t) => textUnits(t) * MONO;
+const clip = (l, w) => fitAmount(l, Math.floor(w / MONO));
 const delayText = (l) => (l.delayS === null ? "" : `after ${humanDuration(l.delayS)}`);
-const GAP_TEXT = "no link in this data";
-const amountClass = (t) => (/^\d+ transfers/.test(t) ? "path-amount path-count" : "path-amount"); // a count is not an amount
-const kindOf = (n) => (n.repeat ? "already on this path" : n.entity ? CATEGORY_NAMES[n.entity.category] || "Known" : n.splitOff ? "split off" : null);
+const gapText = (path) => (path.cut ? "no link in this copy" : "no link in this data");
+const amountClass = (t) => (/^\d[\d,]* transfers?$/.test(t) ? "path-amount path-count" : "path-amount"); // a count is not an amount
+const kindOf = (n) => (n.note ? n.note : n.entity ? CATEGORY_NAMES[n.entity.category] || "Known" : n.splitOff ? "split off" : null);
 
 function hopName(col) {
   return col === 0 ? "Traced wallet" : col < 0 ? "Paid in" : `Hop ${col}`;
 }
 
 // ---- Wide: one column per hop, right angles only ----------------------------------------------------
-function wideLayout(path, W) {
+function wideLayout(path, W, forceStack = false) {
   const cols = [...new Set(path.nodes.map((n) => n.col))].sort((a, b) => a - b);
   const first = cols[0];
   const span = Math.max(1, cols[cols.length - 1] - first);
   const left = first === 0 ? 16 : END;
   const gapX = (W - left - END) / span;
   const x = (col) => left + (col - first) * gapX;
-  const stacked = gapX < ROOMY_GAP; // four columns: the delay goes above the amount, in taller rows
+  const stacked = forceStack || gapX < ROOMY_GAP; // a delay that has no room beside its amount goes above it, in taller rows
   const ROW = stacked ? 70 : 56;
   // A word under an address needs its own line, so every row below one moves down.
   const worded = [...new Set(path.nodes.filter(kindOf).map((n) => n.row))];
@@ -58,21 +57,15 @@ function wideLayout(path, W) {
     const room = (merge ? inX : b.x - 12) - start;
     const ty = row.y - 11;
     if (l.gap) {
-      texts.push({ key: l.key, cls: "path-note", x: start, y: ty, t: GAP_TEXT });
+      texts.push({ key: l.key, cls: "path-note", x: start, y: ty, t: gapText(path) });
       continue;
     }
     const amount = clip(l, room);
-    texts.push({ key: `${l.key}a`, link: l.key, cls: amountClass(amount), x: start, y: ty, t: amount, full: l.amount });
     const delay = delayText(l);
-    if (!delay) continue;
-    const beside = mono(amount) + 10 + delay.length * SANS <= room;
-    if (!beside && stacked) {
-      texts.push({ key: `${l.key}d`, link: l.key, cls: "path-delay", t: delay, x: start, y: ty - 16 });
-      continue;
-    }
-    texts.push({ key: `${l.key}d`, link: l.key, cls: "path-delay", t: delay,
-      x: beside ? start + mono(amount) + 10 : row.y === a.y ? Math.max(start, a.x + HALF + 6) : start, // clear of the sender's address
-      y: beside ? ty : row.y + 20 });
+    const beside = !delay || mono(amount) + 10 + delay.length * SANS <= room;
+    if (!beside && !stacked) return wideLayout(path, W, true);
+    texts.push({ key: `${l.key}a`, link: l.key, cls: amountClass(amount), x: start, y: ty, t: amount, full: l.amount, tail: beside ? delay : "" });
+    if (!beside) texts.push({ key: `${l.key}d`, link: l.key, cls: "path-delay", t: delay, x: start, y: ty - 16 });
   }
   const rootLeft = first === 0;
   const nodes = path.nodes.map((n) => {
@@ -101,20 +94,25 @@ function tallLayout(path, W) {
     const tx = x + (n.col === 0 ? 18 : 14);
     nodes.push({ n, x, y: own, tx, ty: own + 4, anchor: "start", again, via: l, key: again ? `${n.key}+${l.from}` : n.key,
       box: { x: x - 11, y: own - 14, w: tx - x + 11 + 2 * HALF, h: 28 } });
-    const note = again ? "same address as above" : n.col < 0 ? "paid in" : kindOf(n);
+    const note = again ? "same address" : n.col < 0 ? "paid in" : kindOf(n);
     let line = own + 4;
     const right = (cls, t, full) => texts.push({ key: `${l.key}${cls}`, link: l.key, cls, x: W - 2, y: line, t, full, anchor: "end" });
-    if (n.col === 0) {
+    if (n.key === `${path.root}@0`) {
       texts.push({ key: "root", cls: "path-head", x: W - 2, y: line, t: hopName(0), anchor: "end" });
     } else if (l) {
       if (l.gap) {
         line += note ? 35 : 18;
-        texts.push({ key: l.key, cls: "path-note", x: tx, y: line, t: GAP_TEXT });
+        texts.push({ key: l.key, cls: "path-note", x: tx, y: line, t: gapText(path) });
       } else {
         if (mono(l.amount) > W - tx - 2 * HALF - 12) line += note ? 35 : 18;
         const amount = clip(l, W - tx);
         right(amountClass(amount), amount, l.amount);
-        if (delayText(l)) { line += note && note.length > 14 && line === own + 4 ? 34 : 17; right("path-delay", delayText(l)); }
+        const delay = delayText(l);
+        if (delay) {
+          const meet = note && line === own + 4 && tx + (note.length + 2) * SANS > W - 2 - delay.length * SANS;
+          line += meet ? 34 : 17;
+          right("path-delay", delay);
+        }
       }
     }
     if (note && line < own + 21) line = own + 21;
@@ -135,11 +133,13 @@ function tallLayout(path, W) {
       segments.push({ key: l.key, gap: l.gap, step: depth, d: `M${from.x} ${l.gap ? from.end ?? from.y : from.y}V${p.y}H${p.x}` });
       if (!l.gap) from.end = p.y; // a gap's dashes start where the recorded transfers stop
     }
-    if (!l) segments.forEach((s) => { if (s.up) s.d = s.d(p.y); });
+    if (!l) segments.forEach((s) => { if (typeof s.d === "function") s.d = s.d(p.y); });
     if (!again) for (const k of outOf(n.key)) walk(byKey.get(k.to), depth + 1, p, k);
     if (depth === 1) y += 8;
   };
   walk(root, 0, null, null);
+  // A payer of the wallet that also paid others starts a small tree of its own.
+  for (const n of path.nodes) if (n.repeat && n.funder && !placed.has(n.key) && outOf(n.key).length) walk(n, 0, null, null);
   return { segments, texts, nodes, heads: [], H: y - 4 };
 }
 
@@ -177,7 +177,7 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
 
   const marks = useMemo(() => marksFor(path, report, selected), [path, report, selected]);
   const columns = new Set(path.nodes.map((n) => n.col)).size;
-  const wide = W >= 640 && W >= END * 2 + (columns - 1) * MIN_GAP;
+  const wide = W >= MIN_WIDE && W >= END * 2 + (columns - 1) * MIN_GAP;
   const plan = useMemo(() => (W ? (wide ? wideLayout(path, W) : tallLayout(path, W)) : null), [path, W, wide]);
 
   const findingOf = (n) => n.subjectOf[0] ?? (selected !== null && n.findings.includes(selected) ? selected : n.findings[0]);
@@ -187,17 +187,19 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
     const i = findingOf(n);
     const f = i === undefined ? null : describeFinding(report.findings[i], report);
     const kind = n.entity ? ` ${CATEGORY_NAMES[n.entity.category] || "Known"}: ${n.entity.label}.` : n.splitOff ? " Split off." : "";
-    const inn = path.links.filter((l) => l.to === n.key).map((l) => (l.gap ? "No link from the traced wallet in this data."
+    const inn = path.links.filter((l) => l.to === n.key).map((l) => (l.gap ? `${path.cut ? "No link from the traced wallet in this copy" : "No link from the traced wallet in this data"}.`
       : `Received ${l.amount} from ${short(idOf(l.from), 4)}${l.delayS === null ? "" : `, ${humanDuration(l.delayS)} after money arrived there`}.`));
-    const paid = n.col < 0 ? path.links.filter((l) => l.from === n.key).map((l) => `Paid ${l.amount} to ${short(idOf(l.to), 4)}.`) : [];
-    const about = f && act ? ` ${n.subjectOf.length ? "" : "Part of: "}${f.rule}${f.address && !n.subjectOf.length ? ` by ${short(f.address, 4)}` : ""}. ${f.summary}. Select this finding.` : "";
-    return `${n.id}, ${hopName(n.col)}.${kind} ${[...inn, ...paid].join(" ")}${about}`.replace(/\s+/g, " ").trim();
+    const paid = n.col < 0 || (n.repeat && n.funder) ? path.links.filter((l) => l.from === n.key).map((l) => `Paid ${l.amount} to ${short(idOf(l.to), 4)}.`) : [];
+    const about = f && act ? ` ${n.subjectOf.length ? "" : "Part of: "}${f.rule}${f.address && !n.subjectOf.length ? ` ${report.findings[i].heuristic_id === "ENTITY_MATCH" ? "at" : "by"} ${short(f.address, 4)}` : ""}. ${f.summary}. Select this finding.` : "";
+    return `${n.id}, ${n.note || hopName(n.col)}.${kind} ${[...inn, ...paid].join(" ")}${about}`.replace(/\s+/g, " ").trim();
   };
   const marked = plan?.segments.filter((s) => marks.links.has(s.key) && !s.gap) || [];
   const steps = [...new Set(marked.map((s) => s.step))].sort((a, b) => a - b);
   const drawClass = (s) => (chosen.current ? ` is-drawn of-${Math.min(3, steps.length)} step-${Math.min(3, steps.indexOf(s.step) + 1)}` : "");
   const joins = path.links.filter((l) => marks.joins.has(l.key));
-  const joinNote = joins.some((l) => l.gap) ? "This data shows no link between this finding and the traced wallet."
+  const joinNote = joins.some((l) => l.gap) ? (path.cut
+    ? `This copy keeps ${path.cut.kept.toLocaleString("en-US")} of ${path.cut.total.toLocaleString("en-US")} transfers. None of them links this finding to the traced wallet.`
+    : "This data shows no link between this finding and the traced wallet.")
     : joins.length ? "The dark line without yellow links this finding to the traced wallet. The finding does not cite those transfers." : null;
   const isInteractive = (n) => Boolean(onSelect) && findingOf(n) !== undefined;
   const hidden = Object.entries(path.hiddenCited);
@@ -233,7 +235,7 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
               </g>
               {plan.texts.map((t) => (
                 <text key={t.key} aria-hidden="true" className={`${t.cls}${t.link && marks.links.has(t.link) ? " is-cited" : ""}`} x={t.x} y={t.y}
-                      textAnchor={t.anchor || "start"}>{t.t}{t.full && t.full !== t.t ? <title>{t.full}</title> : null}</text>
+                      textAnchor={t.anchor || "start"}>{t.t}{t.tail ? <tspan className={`path-delay${marks.links.has(t.link) ? " is-cited" : ""}`} dx="10">{t.tail}</tspan> : null}{t.full && t.full !== t.t ? <title>{t.full}</title> : null}</text>
               ))}
               {plan.nodes.map(({ n, x, y, tx, ty, anchor, box: hit, again, via, key }) => {
                 // In the tree one address can be drawn under several branches; only the cited branch is emphasised.
@@ -241,13 +243,13 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
                   || (!again && marked.some((s) => path.links.find((l) => l.key === s.key).from === n.key)));
                 const act = isInteractive(n) && !again;
                 const pick = (e) => onSelect(findingOf(n), e.currentTarget);
-                const kind = again ? "same address as above" : !wide && n.col < 0 ? "paid in" : kindOf(n);
+                const kind = again ? "same address" : !wide && n.col < 0 ? "paid in" : kindOf(n);
                 return (
                   <g key={key || n.key} className={`path-stop${on ? " is-cited" : ""}${act ? " is-button" : ""}`}
                      {...(act ? { role: "button", tabIndex: 0, "aria-label": nameOf(n, true), "aria-pressed": selected !== null && findingOf(n) === selected,
                        onClick: pick, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } } } : again ? { "aria-hidden": true } : { role: "img", "aria-label": nameOf(n, false) })}
-                     onFocus={() => setFocus(n)} onBlur={() => setFocus(null)}
-                     onMouseEnter={() => setFocus(n)} onMouseLeave={() => setFocus(null)} {...(!act && onSelect ? { onClick: () => setFocus(n) } : {})}>
+                     onFocus={() => setFocus(n)}
+                     onMouseEnter={() => setFocus(n)} {...(!act && onSelect ? { onClick: () => setFocus(n) } : {})}>
                     <rect className="path-hit" x={hit.x} y={hit.y} width={hit.w} height={hit.h} rx="3" />
                     <NodeMark n={n} x={x} y={y} />
                     <text className="path-addr" x={tx} y={ty} textAnchor={anchor}>{addr(n.id)}</text>
@@ -269,8 +271,10 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
               <span><svg width="14" height="14" aria-hidden="true"><rect className="path-root" x="1" y="1" width="12" height="12" /></svg>Traced wallet</span>
               <span><svg width="14" height="14" aria-hidden="true"><circle className="path-node" cx="7" cy="7" r="5.5" /></svg>Address</span>
               {hasEntity && <span><svg width="14" height="14" aria-hidden="true"><rect className="path-node" x="1.5" y="1.5" width="11" height="11" /></svg>Known address</span>}
+              {marked.length > 0 && <span><svg width="26" height="14" aria-hidden="true"><path className="path-marker" d="M0 7H26" /><path className="path-line is-cited" d="M0 7H26" /></svg>Cited by this finding</span>}
             </div>
           )}
+          {showKey && path.links.some((l) => l.delayS !== null) && <p>“After” counts from when the same asset last reached the sender.</p>}
           {onExpand && hidden.length > 0 && (
             <button type="button" className="text-btn" onClick={onExpand}>
               Show {hidden.reduce((t, [, c]) => t + c, 0).toLocaleString("en-US")} other cited addresses

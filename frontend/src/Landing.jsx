@@ -63,13 +63,13 @@ function Proof({ report, index, onView }) {
   const linked = isOnChain(report.case);
   return (
     <section className="page ov-section" aria-labelledby="proof-h">
-      <h2 id="proof-h">How one flag is proven</h2>
+      <h2 id="proof-h">How one finding is checked</h2>
       <p className="proof-which">The rapid exit by <code>{short(f.subject, 4)}</code>, from the case above.</p>
       <div className="proof">
         <div>
           <h3>The rule</h3>
-          <p>{RULE_NAMES[f.heuristic_id]}: an address paid directly by the traced wallet sends at least {percent(RULES.rapidMinShare)} of
-            that money on within {minutes(RULES.rapidWindowS)}.</p>
+          <p>{RULE_NAMES[f.heuristic_id]}: an address paid directly by the traced wallet sends on at least {percent(RULES.rapidMinShare)} of
+            the amount within {minutes(RULES.rapidWindowS)}.</p>
           <p className="quiet">To skip addresses that are only spending their own balance, what leaves may be at most {RULES.rapidMaxRatio} times
             what came in, and at least {percent(RULES.rapidMinShare)} of what came in must be from the traced wallet or a darklisted address.</p>
           <button type="button" className="text-btn" onClick={() => onView("methodology")}>Read all {RULE_COUNT} rules</button>
@@ -85,12 +85,12 @@ function Proof({ report, index, onView }) {
         <div>
           <h3>What it adds to the score</h3>
           <div className="score-rows">
-            <ScoreRow label="This flag alone" score={alone} threshold={threshold} />
+            <ScoreRow label="This finding alone" score={alone} threshold={threshold} />
             <ScoreRow label={`With the other ${others} in this case`} score={report.risk_score} threshold={threshold} />
           </div>
           <p>The upright line is {threshold} of 100, where ChainTrace flags a wallet. {alone < threshold
-            ? "This flag on its own stays below it. The case crosses it only because the others add up."
-            : "This flag is enough to cross it."}</p>
+            ? "This finding on its own stays below it. The case crosses it only because the others add up."
+            : "This finding is enough to cross it."}</p>
           <p className="quiet">A rapid exit is a lead, not proof of theft. Exchange deposit addresses also pass money on quickly.</p>
         </div>
       </div>
@@ -124,21 +124,24 @@ function Results() {
   if (!COUNTS) return null;
   const c = COUNTS;
   return (
-    <section className="page ov-section" id="results" aria-labelledby="results-h">
+    <section className="page ov-section" id="results" tabIndex={-1} aria-labelledby="results-h">
       <h2 id="results-h">It misses most darklisted wallets</h2>
-      <p className="ov-lead">ChainTrace was run live on {c.darklisted + c.controls} real addresses kept aside for testing: {c.darklisted} from
-        public darklists and {c.controls} controls, taken from randomly chosen blocks. Controls leave out contracts, very busy wallets and anything on those lists. A miss is far more likely than a
+      <p className="ov-lead">ChainTrace was run live on {c.darklisted + c.controls} real addresses: {c.darklisted} from public darklists
+        and {c.controls} controls, the senders of the first transaction in randomly chosen blocks. A miss is far more likely than a
         false alarm, so a low score is not a clean bill of health.</p>
+      <p className="ov-how">The threshold was chosen on a separate half of the addresses. {c.controlsSeenBefore} of these controls had also been in the
+        first trial run, which led to changes in the rules. Controls leave out contracts, very busy wallets and anything on the
+        darklists. Both darklists were loaded for the run; without them, expect ChainTrace to find fewer.</p>
       <div className="measures">
         <div>
           <h3>Of {c.darklisted} darklisted wallets, it flagged {c.caught}</h3>
-          <Wallets label={`${c.caught} flagged, ${c.sentButMissed} sent money but were missed, ${c.neverSent} never sent any`} parts={[
+          <Wallets label={`${c.caught} flagged, ${c.sentButMissed} sent money but were missed, ${c.neverSent} sent nothing we could read`} parts={[
             { n: c.caught, cls: "w-hit", text: "flagged" },
             { n: c.sentButMissed, cls: "w-miss", text: "sent money, missed" },
-            { n: c.neverSent, cls: "w-none", text: "never sent any" },
+            { n: c.neverSent, cls: "w-none", text: "sent nothing we could read" },
           ]} />
-          <p><strong>Recall {c.recall.toFixed(2)}.</strong> The wallets that never sent money leave no outgoing trail to follow, so no
-            version of this method can find them.</p>
+          <p><strong>Recall {c.recall.toFixed(2)}.</strong> A wallet with no outgoing transfers we can read leaves no trail to follow, so
+            these rules cannot flag it.</p>
         </div>
         <div>
           <h3>Of {c.flagged} wallets it flagged, {c.caught} were darklisted</h3>
@@ -164,6 +167,7 @@ function Limits({ threshold }) {
     ["It cannot say whose money it was", "An address on the trail can hold other people’s money too. A payment from it to a mixer may not be the stolen money."],
     ["Exchanges are not named", `The list that ships with ChainTrace has no exchange addresses. If you add one, a deposit there scores ${hitAlone("medium")} on its own, still below ${threshold}.`],
     [`One listed address can decide a case`, `A single transfer to a known mixer or darklisted address scores ${hitAlone("critical")}, right on the line at ${threshold}. One wrong label is enough for a wrong flag.`],
+    ["Some ETH moves are not read", "Etherscan lists ETH sent by a contract separately, as internal transactions. ChainTrace does not read those, so some money in or out can be missing."],
     ["It reads Ethereum mainnet only", "A bridge to another chain ends the trail."],
     ["The darklists are a separate download", "Without them, only the mixer and bridges on the shipped list can be matched and scored."],
   ];
@@ -183,8 +187,8 @@ function Compare() {
       "Only if the maker publishes its method. Otherwise you take the flag on trust."],
     ["How many labelled addresses?", "Very few: one mixer, two bridges and some DEX routers, plus public darklists if you download them.",
       "Usually far more. To learn which exchange holds the money, start there."],
-    ["Can someone else get the same score?", "Yes. The same transfers always give the same findings, so another investigator can repeat it.",
-      "Only with access to the same tool and data."],
+    ["Can someone else get the same score?", "Yes, from the same transfers with the same address lists and the same version of the code.",
+      "Only if they can use the same tool."],
   ];
   return (
     <section aria-labelledby="compare-h">
@@ -222,8 +226,8 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
           <h1>Follow stolen Ethereum from one wallet, transaction by transaction.</h1>
           <p className="ov-lead">ChainTrace reads a wallet’s outgoing transfers up to {form.hopChoices.length} hops, checks them
             against {RULE_COUNT} written rules, and cites the transaction behind every flag.</p>
-          <TraceForm {...form}>
-            <button type="button" className="btn hero-open" disabled={form.busy} onClick={() => onSample(realCase.id)}>Open a real case</button>
+          <TraceForm {...form} hint="Paste the address the money was sent to. A hop is one payment onward.">
+            <button type="button" className="btn hero-open" aria-disabled={form.busy || undefined} onClick={() => onSample(realCase.id)}>Open a real case</button>
           </TraceForm>
           <dl className="hero-cases">
             {groups.map(([label, list]) => (
@@ -231,7 +235,7 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
                 <dt>{label}</dt>
                 <dd>
                   <ul>{list.map((c) => (
-                    <li key={c.id}><button type="button" className="text-btn" disabled={form.busy} onClick={() => onSample(c.id)}>{c.name}</button></li>
+                    <li key={c.id}><button type="button" className="text-btn" aria-disabled={form.busy || undefined} onClick={() => onSample(c.id)}>{c.name}</button></li>
                   ))}</ul>
                 </dd>
               </div>

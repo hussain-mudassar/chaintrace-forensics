@@ -121,3 +121,8 @@
   .score-line { stroke: Highlight; }
   .w-miss { fill: GrayText; stroke: GrayText; }
 }
+
+#results:focus { outline: none; }
+.ov-how { margin-top: var(--s3); color: var(--slate); font-size: 16px; }
+
+@media (max-width: 360px) { .runs-live thead th, .runs-live td { white-space: normal; } .runs-live th[scope="row"] { overflow-wrap: anywhere; } }
