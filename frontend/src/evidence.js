@@ -77,7 +77,7 @@ function totalsText(items) {
 const firstTime = (items) => Math.min(...items.map((e) => e.timestamp));
 
 /**
- * @returns {{root, onChain, nodes, links, groups, hiddenCited, capped, cut, notShown}}
+ * @returns {{root, onChain, nodes, links, groups, hiddenCited, reached, capped, cut, notShown}}
  * node: {key, id, col, row, repeat, funder, note, entity, splitOff, findings, subjectOf}   col 0 = traced wallet, -1 = paid in
  * link: {key, from, to, items, amount, amounts, delayS, findings, joined, gap}   from/to are node keys
  * cut: {kept, total} when the data holds only part of the traced transfers, otherwise null
@@ -100,7 +100,7 @@ export function buildPath(report, { finding = null, expanded = false } = {}) {
   const addNode = (id, col, repeat = false, tag = "") => {
     const key = `${id}@${col}${repeat ? "r" : ""}${tag}`;
     if (!nodes.has(key)) {
-      nodes.set(key, { key, id, col, repeat, funder: isFunder(id), note: null, entity: hits.get(id) || null, splitOff: false, findings: [], subjectOf: [] });
+      nodes.set(key, { key, id, col, repeat, funder: isFunder(id), loose: false, note: null, entity: hits.get(id) || null, splitOff: false, findings: [], subjectOf: [] });
     }
     return key;
   };
@@ -157,18 +157,32 @@ export function buildPath(report, { finding = null, expanded = false } = {}) {
   };
   const hasInbound = (key) => [...links.values()].some((l) => l.to === key);
   const asItems = (a, b) => (into.get(b) || []).filter((e) => e.source === a).map((e) => ({ ...e, from: e.source, to: e.target }));
+  const unlinked = new Set();
   for (const start of [...nodes.values()]) {
     let node = start;
     while (node.col > 0 && !(node.repeat && node.funder) && !hasInbound(node.key)) {
       const parent = parentOf(node.id);
       if (parent === null || baseCol(node.id, 0) !== node.col) {
-        addLink(`${root}@0`, node.key, { gap: true });
+        unlinked.add(node.key);
         break;
       }
       const pk = addNode(parent, node.col - 1);
       addLink(pk, node.key, { items: asItems(parent, node.id), joined: true });
       node = nodes.get(pk);
     }
+  }
+
+  // Stops the money reaches from the traced wallet along recorded payments. Someone else who paid such a stop is
+  // only another payer. Anything that hangs on an unlinked address gets a gap.
+  const reached = new Set([`${root}@0`]);
+  for (let size = 0; size !== reached.size;) {
+    size = reached.size;
+    for (const l of links.values()) if (reached.has(l.from)) reached.add(l.to);
+  }
+  for (const key of unlinked) {
+    const out = [...links.values()].filter((l) => l.from === key);
+    if (out.length && out.every((l) => reached.has(l.to)) && !nodes.get(key).subjectOf.length) nodes.get(key).loose = true;
+    else addLink(`${root}@0`, key, { gap: true });
   }
 
   // Lines may meet at one address only when each payer has that single line; otherwise two rows of amounts would
@@ -230,6 +244,7 @@ export function buildPath(report, { finding = null, expanded = false } = {}) {
   const own = new Set([...nodes.values()].filter((n) => !n.repeat).map((n) => n.id));
   for (const n of nodes.values()) {
     if (n.repeat) n.note = n.id === root ? "traced wallet" : n.funder ? "paid in" : own.has(n.id) ? "also on this path" : `seen at hop ${baseCol(n.id, n.col)}`;
+    else if (n.loose && !n.entity) n.note = "another payer";
   }
   const hiddenIds = new Set(Object.values(hiddenCited).flat());
   const byHop = new Map();
@@ -245,7 +260,9 @@ export function buildPath(report, { finding = null, expanded = false } = {}) {
     nodes: [...nodes.values()].sort((a, b) => a.col - b.col || a.row - b.row),
     links: all,
     groups: [...byHop.entries()].sort((a, b) => a[0] - b[0]).map(([hop, ids]) => ({ hop, ids })),
-    hiddenCited: Object.fromEntries(Object.entries(hiddenCited).map(([c, ids]) => [c, ids.length])),
+    // One address can be left out at several stops, or be drawn elsewhere, so stops and addresses differ.
+    hiddenCited: { stops: hiddenIds.size, addresses: [...hiddenIds].filter((id) => ![...nodes.values()].some((n) => n.id === id)).length },
+    reached,
     // A capped response holds only part of what the findings cite, so "not cited" can't be claimed.
     capped: report.findings.some((f) => f.evidence_total > f.evidence.length) || (report.case?.total_findings ?? 0) > report.findings.length,
     cut,
@@ -273,7 +290,7 @@ function limitPerHop(nodes, links, finding) {
   };
   for (const col of cols) {
     const inCol = [...nodes.values()].filter((n) => n.col === col && (col !== 0 || n.repeat));
-    const reachable = inCol.filter((n) => col < 0 || (n.repeat && n.funder)
+    const reachable = inCol.filter((n) => col < 0 || n.loose || (n.repeat && n.funder)
       || [...links.values()].some((l) => l.to === n.key && nodes.has(l.from)));
     const rank = (n) => (way.has(n.key) ? 0 : finding !== null && n.findings.includes(finding) ? 1
       : [...links.values()].some((l) => l.from === n.key) ? 2 : 3);
@@ -428,9 +445,13 @@ export function describeFinding(f, report) {
     const hit = report?.entity_hits.find((h) => h.address === f.subject);
     if (!hit) return base;
     const noun = CATEGORY_NOUNS[hit.category]?.[0] || "a known address";
-    const s = hit.time_from_seed_s;
-    return { ...base, durationS: s, durationOf: "Time since the wallet’s first transfer out", summary: `${f.evidence.some((e) => e.from === report.root) ? "This wallet" : "An address on the trail"} paid ${noun}, listed as “${hit.label}”`
-      + (typeof s === "number" ? `, ${humanDuration(s)} after the wallet’s first transfer out` : "") };
+    const s = hit.time_from_seed_s; // up to the first payment by anyone, so the sentence names that payer
+    const start = Math.min(...f.evidence.map((e) => e.timestamp));
+    const own = f.evidence.filter((e) => e.from === report.root);
+    const byWallet = own.some((e) => e.timestamp === start);
+    return { ...base, durationS: s, durationOf: "Time since the wallet’s first transfer out", summary: `${byWallet ? "This wallet" : "An address on the trail"} paid ${noun}, listed as “${hit.label}”`
+      + (typeof s === "number" ? `, ${humanDuration(s)} after the wallet’s first transfer out` : "")
+      + (own.length && !byWallet ? ". This wallet paid it later" : "") };
   }
   return base;
 }

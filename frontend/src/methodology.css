@@ -59,3 +59,5 @@
 
 @media (max-width: 640px) { .method .text-btn { min-height: 44px; } .method-head .text-btn { min-height: 0; } }
 @media (max-width: 360px) { .method th, .method td { overflow-wrap: anywhere; padding-right: 8px; } }
+.rule-row h2 { scroll-margin-top: 24px; }
+.rule-row h2:focus { outline: none; }

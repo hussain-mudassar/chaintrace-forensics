@@ -34,7 +34,7 @@ export function safeHttpUrl(value) {
 }
 
 // Characters that draw as nothing or as a blank, and the two that assetLabel itself uses as punctuation.
-const UNSEEN = /[\s\p{Cc}\p{Cf}\u034F\u115F\u1160\u17B4\u17B5\u2800\u3164\uFFA0\u00B7\u2026]/gu;
+const UNSEEN = /[\s\p{Cc}\p{Cf}\u034F\u115F\u1160\u17B4\u17B5\u180B-\u180F\u2800\u3164\uFE00-\uFE0F\uFFA0\u00B7\u2026\u{1D159}\u{E0100}-\u{E01EF}]/gu;
 const MAX_SYMBOL = 12;
 /** Width in characters: Chinese, Japanese, Korean and emoji glyphs take two. */
 export function textUnits(text) {

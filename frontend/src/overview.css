@@ -126,3 +126,4 @@
 .ov-how { margin-top: var(--s3); color: var(--slate); font-size: 16px; }
 
 @media (max-width: 360px) { .runs-live thead th, .runs-live td { white-space: normal; } .runs-live th[scope="row"] { overflow-wrap: anywhere; } }
+@media (max-width: 640px) { .proof-rules { min-height: 44px; } }

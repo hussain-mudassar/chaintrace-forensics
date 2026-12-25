@@ -57,8 +57,8 @@ main:focus, main:focus-visible { outline: none; }
 .site-nav button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font-size: 16px; cursor: pointer; }
 .site-nav button:hover { border-bottom-color: var(--rule); }
 .site-nav button[aria-current] { font-weight: 650; border-bottom-color: var(--ink); }
-.away { padding-top: var(--s4); }
-.away p { padding: var(--s3) var(--s4); max-width: none; border: 1px solid var(--line); border-radius: var(--radius); font-size: 16px; overflow-wrap: anywhere; }
+.away { position: sticky; top: 0; z-index: 6; padding-top: var(--s3); }
+.away p { background: var(--page); padding: var(--s3) var(--s4); max-width: none; border: 1px solid var(--line); border-radius: var(--radius); font-size: 16px; overflow-wrap: anywhere; }
 .crash { padding-block: var(--s7); }
 .crash p { margin-block: var(--s4); }
 .site-foot { margin-top: var(--s8); border-top: 1px solid var(--rule); }

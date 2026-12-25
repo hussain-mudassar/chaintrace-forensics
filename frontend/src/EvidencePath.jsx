@@ -20,6 +20,11 @@ const gapText = (path) => (path.cut ? "no link in this copy" : "no link in this 
 const amountClass = (t) => (/^\d[\d,]* transfers?$/.test(t) ? "path-amount path-count" : "path-amount"); // a count is not an amount
 const kindOf = (n) => (n.note ? n.note : n.entity ? CATEGORY_NAMES[n.entity.category] || "Known" : n.splitOff ? "split off" : null);
 
+export const JOIN_NOTE = "The dark line without yellow links this finding to the traced wallet. The finding does not cite those transfers.";
+export const CitedKey = () => (
+  <span><svg width="26" height="14" aria-hidden="true"><path className="path-marker" d="M0 7H26" /><path className="path-line is-cited" d="M0 7H26" /></svg>Cited by this finding</span>
+);
+
 function hopName(col) {
   return col === 0 ? "Traced wallet" : col < 0 ? "Paid in" : `Hop ${col}`;
 }
@@ -57,7 +62,11 @@ function wideLayout(path, W, forceStack = false) {
     const room = (merge ? inX : b.x - 12) - start;
     const ty = row.y - 11;
     if (l.gap) {
-      texts.push({ key: l.key, cls: "path-note", x: start, y: ty, t: gapText(path) });
+      const [t, cut] = [gapText(path), gapText(path).lastIndexOf(" ", 10)];
+      const fits = t.length * SANS <= room;
+      if (!fits && !stacked) return wideLayout(path, W, true);
+      if (!fits) texts.push({ key: `${l.key}1`, cls: "path-note", x: start, y: ty - 16, t: t.slice(0, cut) });
+      texts.push({ key: l.key, cls: "path-note", x: start, y: ty, t: fits ? t : t.slice(cut + 1) });
       continue;
     }
     const amount = clip(l, room);
@@ -104,8 +113,8 @@ function tallLayout(path, W) {
         line += note ? 35 : 18;
         texts.push({ key: l.key, cls: "path-note", x: tx, y: line, t: gapText(path) });
       } else {
-        if (mono(l.amount) > W - tx - 2 * HALF - 12) line += note ? 35 : 18;
         const amount = clip(l, W - tx);
+        if (mono(amount) > W - tx - 2 * HALF - 40) line += note ? 35 : 18; // spare room, for readers who widen the text spacing
         right(amountClass(amount), amount, l.amount);
         const delay = delayText(l);
         if (delay) {
@@ -138,8 +147,8 @@ function tallLayout(path, W) {
     if (depth === 1) y += 8;
   };
   walk(root, 0, null, null);
-  // A payer of the wallet that also paid others starts a small tree of its own.
-  for (const n of path.nodes) if (n.repeat && n.funder && !placed.has(n.key) && outOf(n.key).length) walk(n, 0, null, null);
+  // A payer from outside the trail starts a small tree of its own.
+  for (const n of path.nodes) if ((n.loose || (n.repeat && n.funder)) && !placed.has(n.key) && outOf(n.key).length) walk(n, 0, null, null);
   return { segments, texts, nodes, heads: [], H: y - 4 };
 }
 
@@ -154,9 +163,10 @@ function NodeMark({ n, x, y }) {
  * selected  finding index or null           onSelect  (index) => void; omit it for a still diagram
  * title, aside, controls, note              frame content; `controls` sit in the frame's head
  * onOpenGroup(hop), onExpand()              grouped addresses / hidden cited addresses
+ * onShowFinding()                           back to the finding's hashes, where the page has one column
  */
 export default function EvidencePath({ path, report, selected = null, onSelect, title, aside, controls, note,
-  onOpenGroup, onExpand, showKey = true, label }) {
+  onOpenGroup, onExpand, onShowFinding, showKey = true, label }) {
   const box = useRef(null);
   const [W, setW] = useState(0);
   const [focus, setFocus] = useState(null);
@@ -189,7 +199,7 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
     const kind = n.entity ? ` ${CATEGORY_NAMES[n.entity.category] || "Known"}: ${n.entity.label}.` : n.splitOff ? " Split off." : "";
     const inn = path.links.filter((l) => l.to === n.key).map((l) => (l.gap ? `${path.cut ? "No link from the traced wallet in this copy" : "No link from the traced wallet in this data"}.`
       : `Received ${l.amount} from ${short(idOf(l.from), 4)}${l.delayS === null ? "" : `, ${humanDuration(l.delayS)} after money arrived there`}.`));
-    const paid = n.col < 0 || (n.repeat && n.funder) ? path.links.filter((l) => l.from === n.key).map((l) => `Paid ${l.amount} to ${short(idOf(l.to), 4)}.`) : [];
+    const paid = n.col < 0 || n.loose || (n.repeat && n.funder) ? path.links.filter((l) => l.from === n.key).map((l) => `Paid ${l.amount} to ${short(idOf(l.to), 4)}.`) : [];
     const about = f && act ? ` ${n.subjectOf.length ? "" : "Part of: "}${f.rule}${f.address && !n.subjectOf.length ? ` ${report.findings[i].heuristic_id === "ENTITY_MATCH" ? "at" : "by"} ${short(f.address, 4)}` : ""}. ${f.summary}. Select this finding.` : "";
     return `${n.id}, ${n.note || hopName(n.col)}.${kind} ${[...inn, ...paid].join(" ")}${about}`.replace(/\s+/g, " ").trim();
   };
@@ -197,12 +207,14 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
   const steps = [...new Set(marked.map((s) => s.step))].sort((a, b) => a - b);
   const drawClass = (s) => (chosen.current ? ` is-drawn of-${Math.min(3, steps.length)} step-${Math.min(3, steps.indexOf(s.step) + 1)}` : "");
   const joins = path.links.filter((l) => marks.joins.has(l.key));
-  const joinNote = joins.some((l) => l.gap) ? (path.cut
-    ? `This copy keeps ${path.cut.kept.toLocaleString("en-US")} of ${path.cut.total.toLocaleString("en-US")} transfers. None of them links this finding to the traced wallet.`
+  const partly = path.links.some((l) => marks.links.has(l.key) && path.reached.has(l.to));
+  const joinNote = joins.some((l) => l.gap) ? (partly
+    ? `Part of this finding has no link to the traced wallet in this ${path.cut ? "copy" : "data"}.`
+    : path.cut ? `This copy keeps ${path.cut.kept.toLocaleString("en-US")} of ${path.cut.total.toLocaleString("en-US")} transfers. None of them links this finding to the traced wallet.`
     : "This data shows no link between this finding and the traced wallet.")
-    : joins.length ? "The dark line without yellow links this finding to the traced wallet. The finding does not cite those transfers." : null;
+    : joins.length ? JOIN_NOTE : null;
   const isInteractive = (n) => Boolean(onSelect) && findingOf(n) !== undefined;
-  const hidden = Object.entries(path.hiddenCited);
+  const hidden = path.hiddenCited;
   const hasEntity = path.nodes.some((n) => n.entity);
 
   return (
@@ -271,13 +283,13 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
               <span><svg width="14" height="14" aria-hidden="true"><rect className="path-root" x="1" y="1" width="12" height="12" /></svg>Traced wallet</span>
               <span><svg width="14" height="14" aria-hidden="true"><circle className="path-node" cx="7" cy="7" r="5.5" /></svg>Address</span>
               {hasEntity && <span><svg width="14" height="14" aria-hidden="true"><rect className="path-node" x="1.5" y="1.5" width="11" height="11" /></svg>Known address</span>}
-              {marked.length > 0 && <span><svg width="26" height="14" aria-hidden="true"><path className="path-marker" d="M0 7H26" /><path className="path-line is-cited" d="M0 7H26" /></svg>Cited by this finding</span>}
+              {marked.length > 0 && <CitedKey />}
             </div>
           )}
-          {showKey && path.links.some((l) => l.delayS !== null) && <p>“After” counts from when the same asset last reached the sender.</p>}
-          {onExpand && hidden.length > 0 && (
+          {showKey && path.nodes.length > 1 && <p>A hop is one payment onward from the traced wallet.{path.links.some((l) => l.delayS !== null) ? " “After” counts from when the same asset last reached the sender." : ""}</p>}
+          {onExpand && hidden.stops > 0 && (
             <button type="button" className="text-btn" onClick={onExpand}>
-              Show {hidden.reduce((t, [, c]) => t + c, 0).toLocaleString("en-US")} other cited addresses
+              {hidden.addresses ? `Show ${hidden.addresses.toLocaleString("en-US")} other cited address${hidden.addresses === 1 ? "" : "es"}` : "Show every cited transfer"}
             </button>
           )}
           {onOpenGroup && path.groups.length > 0 && (
@@ -293,6 +305,7 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
           {onSelect && (
             <p className="path-readout">{focus ? <>Full address <code>{focus.id}</code></> : "Select an address to read it in full."}</p>
           )}
+          {onShowFinding && selected !== null && <button type="button" className="text-btn to-finding" onClick={onShowFinding}>Show the finding</button>}
         </figcaption>
       )}
     </figure>

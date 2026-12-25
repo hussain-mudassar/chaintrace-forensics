@@ -41,7 +41,7 @@ const RULE_ROWS = [
       `With fewer than ${R.fanoutMinHistory} other active windows there is no history to compare, so usual is set to one recipient. That is a default, not a measurement.`,
     ],
     except: [
-      "Payments to contracts, exchanges, DEX routers and very busy addresses are not counted.",
+      "Payments to listed exchanges and DEX routers, very busy addresses, and contracts it recognises are not counted. A contract on the last hop can be missed.",
       `More than ${R.fanoutMaxBursts} such bursts from one sender is treated as a habit, such as payouts, and nothing is reported.`,
     ],
     adds: (f) => (
@@ -98,7 +98,7 @@ const RULE_ROWS = [
       "The payer can be any address on the trail, which may hold other people's money too. ChainTrace cannot tell whose money it was.",
     ],
     except: [
-      "The list in the repository covers one mixer, two bridges and some DEX routers. It has no exchange addresses, so exchange matches need a list you add.",
+      "The list in the repository covers four ETH pools of one mixer, two bridges and some DEX routers. It has no exchange addresses, so exchange matches need a list you add.",
       "Darklists are a separate download. Without them, no darklisted address can match.",
       "DEX routers are named but never scored. Nor is a known address that no money was seen to reach.",
     ],
@@ -126,7 +126,7 @@ function RuleRow({ rule, onSample, busy }) {
   return (
     <section className="rule-row" aria-labelledby={`rule-${rule.id}`}>
       <div className="rule-words">
-        <h2 id={`rule-${rule.id}`}>{name}</h2>
+        <h2 id={`rule-${rule.id}`} tabIndex={-1}>{name}</h2>
         <p className="rule-looks">{rule.looks}</p>
         <h3>What it needs</h3>
         <ul>{rule.needs.map((t) => <li key={t}>{t}</li>)}</ul>
@@ -170,7 +170,7 @@ function WorkedExample() {
   const report = sampleData(REAL);
   if (!report) return null;
   const rows = groupEqual(report.findings);
-  const plain = rows.reduce((t, r) => t + r.count * pointsAlone(r.f), 0);
+  const plain = Math.round(rows.reduce((t, r) => t + r.count * 100 * (WEIGHTS[r.f.severity] ?? 0) * r.f.confidence, 0));
   const score = combineScore(report.findings);
   return (
     <div className="method-example">
@@ -188,7 +188,7 @@ function WorkedExample() {
         </tbody>
         <tfoot><tr><th scope="row" colSpan="2">Score</th><td>{score}</td></tr></tfoot>
       </table>
-      <p>Added up, these would make {plain}. Each finding only takes its share of what is left below 100, so the score is {score}.</p>
+      <p>The points shown are rounded. Added up unrounded, they would make about {plain}. Each finding only takes its share of what is left below 100, so the score is {score}.</p>
     </div>
   );
 }
@@ -269,9 +269,9 @@ export default function Methodology({ onSample, onView, busy }) {
           </div>
           <dl>
             <dt>Limits</dt>
-            <dd>The hosted site traces up to {R.hostedMaxHops} hops, a local copy up to {R.localMaxHops}. A trace started here adds at most {R.apiMaxNodes} addresses
+            <dd>The hosted site traces up to {R.hostedMaxHops} hops, a local copy up to {R.localMaxHops}. A trace started here follows money to at most {R.apiMaxNodes} addresses
               and stops reading after {R.timeBudgetS} seconds unless its operator changes that. If it runs out of time, addresses or pages, it returns
-              what it has and says it is partial.</dd>
+              what it has and says it is partial. Reaching the Followed number, or the end of the one-week window, is not reported as partial.</dd>
             <dt>Listed but not read</dt>
             <dd>Known addresses, burn addresses and, after the traced wallet, contracts. Hubs are read but not followed.</dd>
             <dt>Never read</dt>

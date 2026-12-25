@@ -35,6 +35,7 @@ export const COUNTS = V2 ? {
   darklisted: V2.groups.drainer.n,
   caught: V2.classification.tp,
   missed: V2.classification.fn,
+  caughtByList: V2.traces.filter((t) => t.group === "drainer" && t.risk_score >= V2.threshold && t.heuristics.includes("ENTITY_MATCH")).length,
   neverSent: V2.classification.receive_only_drainers,
   sentButMissed: V2.classification.fn - V2.classification.receive_only_drainers,
   controls: V2.groups.control.n,

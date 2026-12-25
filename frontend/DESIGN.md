@@ -59,6 +59,7 @@ production only. `font-display: swap`; fallbacks are `system-ui, sans-serif` and
 | Page headline (h1) | 50px | 33px | 680 | 1.06 | -0.022em |
 | Section heading, verdict (h2) | 30px | 25px | 660 | 1.15 | -0.012em |
 | Sub-heading (h3) | 20px | 19px | 650 | 1.3 | 0 |
+| Results counts / rule details | 24px / 17px | 24px / 17px | 650 | 1.3 | 0 |
 | Score number | 30px | 30px | 700 | 1 | 0 |
 | Lead paragraph | 19px | 17px | 400 | 1.55 | 0 |
 | Body | 17px | 17px | 400 | 1.55 | 0 |
@@ -66,8 +67,8 @@ production only. `font-display: swap`; fallbacks are `system-ui, sans-serif` and
 | Labels inside the path | 12.5-13px | 12.5-13px | 400-650 | n/a | 0 |
 
 Controls, finding rows and secondary paragraphs use 15 or 16px. Nothing renders below 12px, including in the graph at its default zoom. Sentence case everywhere: no all-caps labels.
-Text width is at most 66 characters. Rule IDs are written as words ("Rapid exit"), with the exact ID (`RAPID_EXIT`)
-shown once in the opened finding and once on Methodology.
+Text width is at most `66ch`, about 90 characters of this typeface. Rule IDs are written as words ("Rapid exit"), with the exact ID (`RAPID_EXIT`)
+shown once in the opened finding, beside a link to its explanation, and once on Methodology.
 
 ## 4. Space, borders, motion
 
@@ -87,8 +88,8 @@ shown once in the opened finding and once on Methodology.
 A React SVG component. It lives in `src/EvidencePath.jsx`; its data comes from pure functions in `src/evidence.js`.
 
 ```
-buildPath(report, { finding, expanded }) -> { root, onChain, nodes, links, groups, hiddenCited, capped, notShown }
-<EvidencePath path report selected onSelect title aside controls note onOpenGroup onExpand showKey label />
+buildPath(report, { finding, expanded }) -> { root, onChain, nodes, links, groups, hiddenCited, reached, capped, cut, notShown }
+<EvidencePath path report selected onSelect title aside controls note onOpenGroup onExpand onShowFinding showKey label />
 ```
 
 **Drawing rules**
@@ -104,16 +105,18 @@ buildPath(report, { finding, expanded }) -> { root, onChain, nodes, links, group
 5. **Converging branches join.** In real case 3, eight cited wallets pay the same address. They meet at one node.
    When a payer has other lines too, the shared address is drawn again instead ("also on this path"), so no two amounts share a line.
    Someone who paid the wallet and also paid others gets a second stop, marked "paid in", for those other payments.
+   Someone the wallet never paid, who paid an address on the path, is marked "another payer" and has no line back to the wallet.
 6. **Edges come from `finding.evidence`** (`tx_hash, from, to, asset`), not from `graph.edges`, because live responses can drop
    cited edges from the graph. Highlighting uses that full key. Matching on the hash alone, as today, lights up
    uncited transfers in real case 3.
 7. **Gaps are shown, never invented.** In real case 1 no displayed transfer joins the traced wallet to `0xca55…`. That
-   segment is dashed and reads "no link in this copy", and the footer says how many transfers the copy keeps.
+   segment is dashed and reads "no link in this copy", and the footer says how many transfers the copy keeps. When only part of a finding is unlinked, the footer says "part".
 8. **No recorded payment, no destination.** For an entity hit with no `first_exit_tx` (five of seven in real case 1, the
    only one in real case 3), no payment above zero was seen to reach it after the wallet's first transfer out. It is
    listed in those words, never drawn as a place money went, and only called a payer when a displayed transfer shows it.
 9. **Many branches:** when a hop has more than 10, show 10: the way to the selected finding first, then its other addresses, then those the money moved on from, then the earliest, then
-   "+N other cited addresses", which expands in place.
+   "Show N other cited addresses", which expands in place. N counts addresses not drawn yet. When only repeat stops are
+   hidden it reads "Show every cited transfer".
 10. **Uncited addresses** are grouped per hop as "+N other addresses seen at hop N", which opens the full graph
     at that hop. A hop is where an address was first seen, not proof that money got there.
 11. **Etherscan links only when `case.kind === "real"` or `case.source === "etherscan-v2"`.** Synthetic hashes look valid
@@ -122,7 +125,11 @@ buildPath(report, { finding, expanded }) -> { root, onChain, nodes, links, group
     a caption, and the findings list carries the same facts as text.
 
 13. **A token's contract is never cut.** Names are shortened to 12 characters and blanks show as "?". When a label still does not
-    fit, it drops the name and keeps the contract, then falls back to "1 transfer".
+    fit, it drops the name and keeps the contract, then falls back to "1 transfer". In the token list and an opened finding the contract is a reference of its own, copied and
+    read in full, because two tokens can share both a name and a shortened contract.
+14. **The marker is also said in words:** the key in both graph views, and "In the open finding" on timeline rows.
+15. **A tall figure stays reachable.** When it is taller than the window, "Show it on the path" scrolls to the marked line. In one
+    column, "Show the finding" leads back.
 
 The key sits in the figure's footer strip, outside the drawing, so it cannot cover a node.
 
@@ -225,6 +232,7 @@ Evidence path (vertical tree)
 Timeline -> wallet details -> tokens
 ```
 
+- **A trace that finishes while someone reads another view** leaves them there and shows a notice with a link.
 - **Saved cases** open with the button beside the list, because arrow keys change a closed list.
 - **Verdict:** one sentence built from the score, the threshold and the leading finding. The old "HIGH EXIT RISK" bands go: they
   change at 20, 50 and 75 and ignore the real line at 40. The threshold comes from the live run for real and live

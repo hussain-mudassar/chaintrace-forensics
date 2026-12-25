@@ -72,7 +72,7 @@ function Proof({ report, index, onView }) {
             the amount within {minutes(RULES.rapidWindowS)}.</p>
           <p className="quiet">To skip addresses that are only spending their own balance, what leaves may be at most {RULES.rapidMaxRatio} times
             what came in, and at least {percent(RULES.rapidMinShare)} of what came in must be from the traced wallet or a darklisted address.</p>
-          <button type="button" className="text-btn" onClick={() => onView("methodology")}>Read all {RULE_COUNT} rules</button>
+          <button type="button" className="text-btn proof-rules" onClick={() => onView("methodology")}>Read all {RULE_COUNT} rules</button>
         </div>
         <div>
           <h3>The two transactions</h3>
@@ -127,11 +127,12 @@ function Results() {
     <section className="page ov-section" id="results" tabIndex={-1} aria-labelledby="results-h">
       <h2 id="results-h">It misses most darklisted wallets</h2>
       <p className="ov-lead">ChainTrace was run live on {c.darklisted + c.controls} real addresses: {c.darklisted} from public darklists
-        and {c.controls} controls, the senders of the first transaction in randomly chosen blocks. A miss is far more likely than a
-        false alarm, so a low score is not a clean bill of health.</p>
+        and {c.controls} controls, the senders of the first transaction in randomly chosen blocks. It missed {c.missed} of the
+        darklisted wallets and wrongly flagged {c.falseAlarms} of the controls. A low score is not a clean bill of health.</p>
       <p className="ov-how">The threshold was chosen on a separate half of the addresses. {c.controlsSeenBefore} of these controls had also been in the
         first trial run, which led to changes in the rules. Controls leave out contracts, very busy wallets and anything on the
-        darklists. Both darklists were loaded for the run; without them, expect ChainTrace to find fewer.</p>
+        darklists. Both darklists were loaded for the run, and {c.caughtByList} of the {c.caught} wallets it
+        caught had a listed-address match. A copy without those lists can find fewer.</p>
       <div className="measures">
         <div>
           <h3>Of {c.darklisted} darklisted wallets, it flagged {c.caught}</h3>
@@ -165,6 +166,7 @@ function Limits({ threshold }) {
     ["Slow, plain transfers score 0", "If the money waits, then moves on whole to addresses nobody has listed, no rule fires."],
     ["Money that only arrives is not scored", "The score is about how money leaves. A wallet that collects from many senders and sends almost nothing gets a note, not points."],
     ["It cannot say whose money it was", "An address on the trail can hold other people’s money too. A payment from it to a mixer may not be the stolen money."],
+    ["A flag is not an accusation", "It can fall on a victim’s own wallet. It describes where money went, not who is guilty."],
     ["Exchanges are not named", `The list that ships with ChainTrace has no exchange addresses. If you add one, a deposit there scores ${hitAlone("medium")} on its own, still below ${threshold}.`],
     [`One listed address can decide a case`, `A single transfer to a known mixer or darklisted address scores ${hitAlone("critical")}, right on the line at ${threshold}. One wrong label is enough for a wrong flag.`],
     ["Some ETH moves are not read", "Etherscan lists ETH sent by a contract separately, as internal transactions. ChainTrace does not read those, so some money in or out can be missing."],
@@ -185,7 +187,7 @@ function Compare() {
   const rows = [
     ["Can you read why a wallet was flagged?", `Yes. All ${RULE_COUNT} rules, the weights and the code are public.`,
       "Only if the maker publishes its method. Otherwise you take the flag on trust."],
-    ["How many labelled addresses?", "Very few: one mixer, two bridges and some DEX routers, plus public darklists if you download them.",
+    ["How many labelled addresses?", "Very few: four ETH pools of one mixer, two bridges and some DEX routers, plus public darklists if you download them.",
       "Usually far more. To learn which exchange holds the money, start there."],
     ["Can someone else get the same score?", "Yes, from the same transfers with the same address lists and the same version of the code.",
       "Only if they can use the same tool."],

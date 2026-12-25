@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import cytoscape from "cytoscape";
-import EvidencePath from "./EvidencePath.jsx";
+import EvidencePath, { CitedKey, JOIN_NOTE } from "./EvidencePath.jsx";
 import { Ref } from "./Panel.jsx";
 import { CATEGORY_NAMES, buildPath, groupWords, marksFor, transferKey } from "./evidence.js";
 import { aggregateEdges, fmtAmount, short } from "./format.js";
 import { assetLabel } from "./sanitize.js";
 
 const ROW = 52;
+const MIN_COLUMN = 112; // four columns fit beside the findings on a laptop
 const TEXT = 12.5; // px on screen at the default zoom of 1
 const INK = "#15202B", SLATE = "#4A5863", LINE = "#74818B", PAGE = "#FFFFFF", MARKER = "#FFD94A"; // base.css tokens
 const groupId = (hop) => `group:${hop}`;
@@ -86,7 +87,7 @@ function buildAll(report, open) {
 // Columns are hops. A row sits as near as it can to the addresses that paid it, which keeps lines short.
 function place(shown, edges, width) {
   const cols = [...new Set(shown.map((n) => n.col))].sort((a, b) => a - b);
-  const gap = Math.min(300, Math.max(176, (width - 150) / Math.max(1, cols[cols.length - 1] - cols[0])));
+  const gap = Math.min(300, Math.max(MIN_COLUMN, (width - 124) / Math.max(1, cols[cols.length - 1] - cols[0])));
   const at = new Map();
   const order = [0, ...cols.filter((c) => c > 0), ...cols.filter((c) => c < 0)];
   for (const col of order) {
@@ -110,6 +111,8 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
   const heads = useRef(null);
   const cyRef = useRef(null);
   const backBtn = useRef(null);
+  const groupBox = useRef(null);
+  const hold = useRef(null);
   const [point, setPoint] = useState(null);
   const [width, setWidth] = useState(0);
   const { shown, edges, groups } = useMemo(() => buildAll(report, open.hops), [report, open.hops]);
@@ -132,8 +135,17 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
     const hops = new Set(open.hops);
     const opening = !hops.delete(hop);
     if (opening) hops.add(hop);
+    const button = groupBox.current?.querySelector(`[data-hop="${hop}"]`);
+    hold.current = button && button === document.activeElement ? { button, top: button.getBoundingClientRect().top } : null;
     setOpen({ hops, at: opening ? hop : null });
   };
+
+  // The drawing can grow when a group opens. Keep the pressed button where it was on screen.
+  useLayoutEffect(() => {
+    const h = hold.current;
+    hold.current = null;
+    if (h?.button.isConnected) window.scrollBy(0, h.button.getBoundingClientRect().top - h.top);
+  }, [open]);
 
   useEffect(() => {
     const el = box.current;
@@ -171,8 +183,8 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
     if (!width) return undefined;
     const at = place(shown, edges, width);
     const opened = new Set(shown.filter((n) => !n.cited && !n.size).map((n) => n.id));
-    const name = (n) => (n.size ? `+${n.size} other ${n.size === 1 ? "address" : "addresses"}`
-      : short(n.id, 4));
+    const say = (n) => (n.size ? `+${n.size} other ${n.size === 1 ? "address" : "addresses"}` : short(n.id, 4));
+    const name = (n) => (n.size ? say(n).replace("other ", "other\n") : say(n));
     const word = (n) => (n.size ? null : n.id === report.root ? "Traced wallet" : n.hit ? CATEGORY_NAMES[n.hit.category] || "Known" : null);
     const cy = cytoscape({
       container: box.current,
@@ -185,7 +197,7 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
       layout: { name: "preset" },
       elements: [
         ...shown.map((n) => ({ position: at.get(n.id), data: {
-          id: n.id, col: n.col, cited: n.cited || undefined, size: n.size, name: name(n), say: n.size ? name(n) : short(n.id, 4),
+          id: n.id, col: n.col, cited: n.cited || undefined, size: n.size, name: name(n), say: say(n),
           kind: n.size ? "group" : n.id === report.root ? "root" : n.hit ? "known" : "address",
         } })),
         ...shown.filter(word).map((n) => ({ position: at.get(n.id), data: { id: `word:${n.id}`, kind: "word", name: word(n) } })),
@@ -240,6 +252,7 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
     e.preventDefault();
     cyRef.current.panBy({ x: step[0], y: step[1] });
   };
+  const marks = useMemo(() => marksFor(path, report, selected), [path, report, selected]);
   const total = report.graph.nodes.length;
   const known = shown.some((n) => n.hit);
   const kind = (id) => { const h = report.entity_hits.find((x) => x.address === id); return h && (CATEGORY_NAMES[h.category] || "Known"); };
@@ -280,6 +293,7 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
             <span><svg width="14" height="14" aria-hidden="true"><circle className="path-node" cx="7" cy="7" r="5.5" /></svg>Address</span>
             {known && <span><svg width="14" height="14" aria-hidden="true"><rect className="path-node" x="1.5" y="1.5" width="11" height="11" /></svg>Known address</span>}
             {groups.some((g) => !open.hops.has(g.hop)) && <span><svg width="26" height="14" aria-hidden="true"><rect className="path-group" x="1" y="1" width="24" height="12" /></svg>Group</span>}
+            {marks.keys.size > 0 && <CitedKey />}
             <span className="all-zoom">
               <button type="button" className="text-btn" onClick={() => zoom(0.8)}>Zoom out</button>
               <button type="button" className="text-btn" onClick={() => zoom(1.25)}>Zoom in</button>
@@ -287,15 +301,16 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
             </span>
           </div>
           {groups.length > 0 && (
-            <div className="path-groups">
-              <span>{path.capped ? "Other addresses are grouped:" : "Uncited addresses are grouped:"}</span>
+            <div className="path-groups" ref={groupBox}>
+              <span>{path.capped ? "Other addresses:" : "Uncited addresses:"}</span>
               {groups.map((g) => (
-                <button type="button" key={g.hop} className="text-btn" aria-expanded={open.hops.has(g.hop)} onClick={() => toggle(g.hop)}>
+                <button type="button" key={g.hop} data-hop={g.hop} className="text-btn" aria-expanded={open.hops.has(g.hop)} onClick={() => toggle(g.hop)}>
                   {open.hops.has(g.hop) ? "Group" : "Open"} the {g.ids.length === 1 ? "one" : g.ids.length} {groupWords(g.hop)}
                 </button>
               ))}
             </div>
           )}
+          {path.links.some((l) => marks.joins.has(l.key) && !l.gap) && <p>{JOIN_NOTE}</p>}
           {path.notShown > 0 && <p>{path.notShown.toLocaleString("en-US")} more addresses were seen but are not in the displayed data.</p>}
           <p className="path-readout">{point ? <>{point.text} <code>{point.code}</code></> : "Drag to move. A column is the hop where an address was first seen. Select an address to see its lines."}</p>
         </figcaption>
@@ -343,6 +358,13 @@ function focusInView(el) {
   else el.scrollIntoView({ block: "center" });
 }
 
+// On a narrow screen the finding is further up the page than the path.
+function showFinding() {
+  const head = document.querySelector(".finding.is-open .finding-head");
+  head?.scrollIntoView({ block: "start" });
+  head?.focus({ preventScroll: true });
+}
+
 const allLabel = (n, more) => (more > 0 ? `${n.toLocaleString("en-US")} of ${(n + more).toLocaleString("en-US")} addresses` : `All ${n.toLocaleString("en-US")} addresses`);
 
 export default function Graph({ report, selected, onSelect }) {
@@ -388,7 +410,7 @@ export default function Graph({ report, selected, onSelect }) {
         <AllAddresses report={report} selected={selected} onSelect={onSelect} open={open} setOpen={setOpen} path={path} onBack={() => { refocus.current = true; setOpen(null); }} />
       ) : (
         <EvidencePath path={path} report={report} selected={selected} onSelect={report.findings.length ? onSelect : undefined}
-          title="Evidence path" note={note} onExpand={() => { refocus.current = true; setExpanded(true); }} onOpenGroup={showAll}
+          title="Evidence path" note={note} onExpand={() => { refocus.current = true; setExpanded(true); }} onOpenGroup={showAll} onShowFinding={showFinding}
           controls={(
             <>
               {selected !== null && report.findings.length > 1 && (
