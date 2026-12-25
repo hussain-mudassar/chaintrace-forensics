@@ -104,8 +104,9 @@ buildPath(report, { finding = null }) -> { root, branches, groups, gaps, onChain
    uncited transfers in real case 3.
 7. **Gaps are shown, never invented.** In real case 1 no displayed transfer joins the traced wallet to `0xca55…`. That
    segment is dashed and reads "link not in the displayed data".
-8. **Senders are not destinations.** An entity hit with no `first_exit_tx` (five of seven in real case 1, the only one
-   in real case 3) only paid into the traced wallet. It is listed in words, never drawn as a place money went.
+8. **No recorded payment, no destination.** For an entity hit with no `first_exit_tx` (five of seven in real case 1, the
+   only one in real case 3), no payment above zero was seen to reach it after the wallet's first transfer out. It is
+   listed in those words, never drawn as a place money went, and only called a payer when a displayed transfer shows it.
 9. **Many branches:** when a hop has more than 10, show the 10 in the selected finding or with the highest value, then
    "+N other cited addresses", which expands in place.
 10. **Uncited addresses** are grouped per hop as "+N other addresses (grouped)", which opens the full graph at that hop.

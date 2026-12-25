@@ -55,13 +55,6 @@ export function fmtClock(ts) {
   return new Date(ts * 1000).toISOString().slice(11, 19);
 }
 
-export function riskBand(score) {
-  if (score >= 75) return "critical";
-  if (score >= 50) return "high";
-  if (score >= 20) return "medium";
-  return "low";
-}
-
 // Compact, human-readable amount from an exact decimal string ("12450.5" -> "12.45K").
 // Pure string arithmetic for the magnitude so huge token amounts don't lose digits.
 const UNITS = ["", "K", "M", "B", "T", "Q"];
@@ -180,12 +173,10 @@ export function scopeNote(meta) {
   const b = Array.isArray(meta.busy_addresses) ? meta.busy_addresses.length : 0;
   if (!c && !b) return null;
   const parts = [];
-  if (c) parts.push(`${c} contract${c === 1 ? "" : "s"} (tokens, pools, routers)`);
-  if (b) parts.push(`${b} high-volume address${b === 1 ? "" : "es"}`);
-  return `Not expanded by design: ${parts.join(" and ")}. They are shown as endpoints; findings about high-volume addresses carry low weight.`;
+  if (c) parts.push(`${c} contract${c === 1 ? "" : "s"}, such as a token, pool or router`);
+  if (b) parts.push(`${b} very busy address${b === 1 ? "" : "es"}`);
+  return `Not followed on purpose: ${parts.join("; ")}.${b ? " Patterns from very busy addresses count for little." : ""}`;
 }
-
-export const HOP_TRADEOFF = "2 hops fits the hosted app's serverless time limit; deeper traces (up to 4 hops) run locally or with the CLI.";
 
 // Graph helpers ---------------------------------------------------------------------------------
 

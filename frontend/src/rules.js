@@ -22,13 +22,15 @@ export const RULES = {
   hubConfidence: 0.3,          // backend/heuristics.py:52  HUB_CONFIDENCE
   collectorMinSenders: 10,     // backend/heuristics.py:429 COLLECTOR_MIN_SENDERS
   collectorMaxOutRatio: 0.05,  // backend/heuristics.py:430 COLLECTOR_MAX_OUT_RATIO
-  pagesByHop: [5, 2, 1],       // backend/fetcher.py:76     PAGES_BY_HOP (1,000 rows a page)
+  pagesByHop: [5, 2, 1],       // backend/fetcher.py:76     PAGES_BY_HOP
+  pageRows: 1000,              // backend/fetcher.py:270    page_size, per list
   fanoutByHop: [25, 10],       // backend/fetcher.py:78     FANOUT_BY_HOP
   hopWindowBlocks: 50400,      // backend/fetcher.py:28     HOP_WINDOW_BLOCKS
   timeBudgetS: 35,             // backend/fetcher.py:83     DEFAULT_TIME_BUDGET_S
   apiMaxNodes: 150,            // backend/api.py:48         TRACE_MAX_NODES
   hostedMaxHops: 2,            // backend/fetcher.py:72     HOSTED_MAX_HOPS
   localMaxHops: 4,             // backend/fetcher.py:71     MAX_HOPS
+  thresholdMaxFpr: 0.1,        // backend/heuristics.py:71  tune-split limit when choosing RISK_THRESHOLD
 };
 
 // backend/heuristics.py:60 RISK_WEIGHTS

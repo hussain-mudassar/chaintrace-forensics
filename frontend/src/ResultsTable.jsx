@@ -1,32 +1,55 @@
-import { RESULT_COLUMNS, RESULT_ROWS } from "./stats.js";
+import { RESULT_COLUMNS } from "./stats.js";
 
-// Synthetic | Live v1 (old heuristics) | Live v2 (new heuristics), all from committed result files.
+const RATES = [
+  ["recall", "Recall"],
+  ["precision", "Precision"],
+  ["fpr", "Controls flagged wrongly"],
+  ["f1", "F1, both combined"],
+];
+const LIVE_ROWS = [
+  RATES[0],
+  ["recallWithOutflows", "Recall among wallets that sent money"],
+  ...RATES.slice(1),
+  ["partial", "Traces cut short, controls / darklisted"],
+  ["time", "Median time per trace"],
+];
+const byKey = (k) => RESULT_COLUMNS.find((c) => c.key === k);
+
+// Live runs share one table. The synthetic run never joins it: it measures something else.
 export default function ResultsTable() {
+  const live = [["Current rules", byKey("v2")], ["Previous rules", byKey("v1")]].filter(([, c]) => c);
+  const synth = byKey("synth");
   return (
-    <div className="results-wrap">
-      <table className="results-table">
-        <thead>
-          <tr>
-            <th scope="col" className="mono">Metric</th>
-            {RESULT_COLUMNS.map((c) => (
-              <th scope="col" key={c.key} className={c.key === "v2" ? "is-current" : undefined}>
-                {c.title}
-                <span className="results-sub mono">{c.sub}</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {RESULT_ROWS.map(([k, label]) => (
-            <tr key={k}>
-              <th scope="row">{label}</th>
-              {RESULT_COLUMNS.map((c) => (
-                <td key={c.key} className={`mono${c.key === "v2" ? " is-current" : ""}`}>{c[k]}</td>
-              ))}
+    <div className="runs">
+      {live.length > 0 && (
+        <table className="runs-live">
+          <caption>Live runs on the same {live[0][1].n} addresses</caption>
+          <thead>
+            <tr>
+              <td />
+              {live.map(([name, c]) => <th scope="col" key={c.key}>{name}<span>flags from {c.threshold}</span></th>)}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {LIVE_ROWS.map(([k, label]) => (
+              <tr key={k}>
+                <th scope="row">{label}</th>
+                {live.map(([, c]) => <td key={c.key}>{c[k]}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {synth && (
+        <section className="runs-synth" aria-labelledby="synth-h">
+          <h3 id="synth-h">Synthetic run, not real wallets</h3>
+          <p>{synth.sub.split(" · ")[0]} wallets built from an assumed behaviour model. It shows how
+            the rules behave on patterns made up for the test, so don’t compare it with the live runs.</p>
+          <dl>
+            {RATES.map(([k, label]) => <div key={k}><dt>{label}</dt><dd>{synth[k]}</dd></div>)}
+          </dl>
+        </section>
+      )}
     </div>
   );
 }

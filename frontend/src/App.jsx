@@ -163,12 +163,13 @@ export default function App() {
                   </header>
                   {partial && (
                     <div className="notice" role="note">
-                      <p>{partial} The score covers only what was fetched.</p>
+                      <p>{partial} The same goes for the score.</p>
                     </div>
                   )}
                   <div className="workspace" key={loadSeq}>
-                    <Panel report={report} threshold={thresholdFor(report.case)} selected={selected} onSelect={onSelect} />
+                    <Panel part="lead" report={report} threshold={thresholdFor(report.case)} selected={selected} onSelect={onSelect} />
                     <Graph report={report} selected={selected} onSelect={onSelect} draw={picked} />
+                    <Panel part="rest" report={report} threshold={thresholdFor(report.case)} selected={selected} />
                   </div>
                 </>
               ) : (

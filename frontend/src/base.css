@@ -148,5 +148,7 @@ main:focus, main:focus-visible { outline: none; }
   .field-address { flex-basis: 100%; }
   .trace-fields .btn { flex: 1; }
   .path-frame-head > strong { flex-basis: 100%; }
-  .path-readout { min-height: 2.9em; }
+  /* Two fixed lines: a line that came and went under the pointer would shift the page. */
+  .path-readout { min-height: 3.2em; }
+  .path-readout code { display: block; font-size: 12px; line-height: 1.75; }
 }

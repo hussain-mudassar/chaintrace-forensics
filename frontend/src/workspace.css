@@ -1,9 +1,139 @@
 /* Workspace view. Tokens, controls and the evidence path come from base.css. */
 
-/* Starting point for the builder. */
+/* Case bar: address form and saved cases */
 .case-bar { border-bottom: 1px solid var(--rule); }
 .case-bar-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px var(--s5); padding-block: 14px; }
-.case-bar .trace-form { flex: 1 1 520px; max-width: 760px; }
-.case-picker { flex: 0 1 230px; }
+.case-bar .trace-form { flex: 1 1 520px; max-width: 760px; min-width: 0; }
+.case-picker { flex: 0 1 260px; }
+
+/* What is open now, and the notes that apply to all of it */
+.case-head { padding-top: var(--s5); }
 .case-head h1 { font-size: var(--h3); letter-spacing: 0; line-height: 1.4; }
 .case-head code { font-weight: 400; overflow-wrap: anywhere; }
+.case-head p { margin-top: var(--s1); color: var(--slate); font-size: 16px; }
+.notice { margin-top: var(--s4); padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--radius); }
+.notice p { max-width: 90ch; font-size: 16px; }
+.case-state { padding-block: var(--s7); min-height: 50vh; }
+.case-state h1 { font-size: var(--h2); letter-spacing: -0.012em; line-height: 1.15; }
+.case-state p { margin-top: var(--s3); color: var(--slate); overflow-wrap: anywhere; }
+.case-state .case-state-target { color: var(--ink); }
+.case-list { margin-top: var(--s5); max-width: 460px; border-top: 1px solid var(--rule); }
+.case-list li { border-bottom: 1px solid var(--rule); }
+.case-list button { width: 100%; min-height: 48px; }
+
+/* Layout: one column (verdict, path, the rest), then two on a wide screen */
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-top: var(--s5); }
+.graph-col { min-width: 0; overflow-anchor: none; }
+.panel-rest { display: grid; gap: var(--s6); min-width: 0; }
+.panel-lead { min-width: 0; }
+@media (min-width: 1040px) {
+  .workspace { grid-template: auto 1fr / minmax(0, 1.22fr) minmax(0, 1fr); gap: var(--s6) 48px; }
+  .graph-col { grid-area: 1 / 1 / 3 / 2; align-self: start; position: sticky; top: var(--s4); }
+  .graph-col.is-tall { align-self: end; top: auto; bottom: var(--s4); }
+  .graph-col.is-all { position: static; align-self: start; }
+  .panel-lead { grid-area: 1 / 2; }
+  .panel-rest { grid-area: 2 / 2; }
+}
+
+.panel-lead > p { margin-top: var(--s2); }
+.panel-lead h4, .panel-rest h4 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.4; }
+.small { font-size: var(--small); line-height: 1.45; color: var(--slate); }
+.breakable { overflow-wrap: anywhere; }
+
+/* Score */
+.risk { margin-top: var(--s4); }
+.risk-line { display: flex; align-items: baseline; gap: 7px; }
+.risk-line strong { font-size: 30px; font-weight: 700; line-height: 1; }
+.risk-line span { margin-left: auto; font-size: var(--small); color: var(--slate); }
+.risk-bar { display: block; margin-top: var(--s2); overflow: visible; }
+.risk-track { fill: var(--wash); stroke: var(--line); }
+.risk-fill { fill: var(--slate); }
+.risk-halo { fill: var(--page); }
+.risk-mark { stroke: var(--ink); stroke-width: 2; }
+.risk-bar text { font-size: 13px; fill: var(--slate); }
+.notes { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.notes p { font-size: 15px; line-height: 1.5; color: var(--slate); overflow-wrap: anywhere; }
+.notes a { color: var(--ink); }
+
+/* Findings: ruled rows that open in place */
+.findings { margin-top: var(--s5); }
+.finding-list { margin-top: var(--s2); border-top: 1px solid var(--rule); }
+.findings > .small { margin-top: var(--s1); }
+.finding { border-bottom: 1px solid var(--rule); }
+.finding-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px var(--s3); width: 100%; min-height: 48px; padding: 10px 0;
+  border: 0; background: none; text-align: left; cursor: pointer; }
+.finding-head:hover { background: var(--wash); }
+.finding-name { font-size: 16px; line-height: 1.4; }
+.finding-head .sev { line-height: 1.55; }
+.finding-sum { grid-column: 1 / -1; font-size: 15px; line-height: 1.45; color: var(--slate); overflow-wrap: anywhere; }
+.is-open .finding-sum { color: var(--ink); }
+.finding-detail { display: grid; gap: var(--s2); padding: 2px 0 var(--s4); }
+.finding-detail h4 { margin-top: var(--s2); }
+.finding-subject { font-size: 15px; }
+.finding-detail .text-btn { justify-self: start; font-size: 15px; }
+
+.transfer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px var(--s3); align-items: center; padding: 7px 0; border-top: 1px solid var(--rule); font-size: 15px; position: relative; }
+.transfer-role { font-weight: 650; }
+.transfer-time { text-align: right; font-size: var(--small); color: var(--slate); }
+.transfer-ends { grid-column: 1 / -1; font-size: var(--small); color: var(--slate); }
+.amount { font-family: var(--mono); font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.transfer > .amount { text-align: right; }
+
+/* An address or hash with its copy button. The full value shows when either is focused. */
+.ref { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); max-width: 100%; }
+.ref-text code, code.ref-text { font-size: 14px; }
+.ref-text.is-full { overflow-wrap: anywhere; min-width: 0; }
+.ref .cited-hash { line-height: 1.3; }
+a.ref-text { display: inline-block; min-height: 24px; line-height: 24px; }
+a.ref-text.cited-hash { line-height: 18px; }
+.copy { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius); background: none; cursor: pointer; }
+.copy svg { fill: none; stroke: var(--slate); stroke-width: 1.3; }
+.copy:hover { background: var(--wash); }
+.copy:hover svg { stroke: var(--ink); }
+.copy-state { font-size: 13px; }
+.copy-state:empty { display: none; }
+.ref-full { display: none; }
+.ref:has(:focus-visible) .ref-full { display: block; position: absolute; z-index: 5; top: 100%; left: 0; max-width: 100%; padding: 5px 8px;
+  border: 1px solid var(--ink); background: var(--page); font: 400 13px/1.4 var(--mono); overflow-wrap: anywhere; }
+
+.facts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin-top: var(--s1); font-size: 15px; }
+.facts dt { font-size: var(--small); line-height: 1.35; color: var(--slate); }
+.facts.is-list { display: block; margin-top: var(--s3); border-top: 1px solid var(--rule); }
+.facts.is-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.facts.is-list dd { text-align: right; }
+
+/* Timeline, wallet details, tokens */
+.panel-rest section > .small { margin-top: var(--s1); }
+.day { margin-top: var(--s3); }
+.event { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 0 var(--s2); align-items: center; padding: 7px 0; border-top: 1px solid var(--rule); font-size: 15px; position: relative; }
+.event-time { font-variant-numeric: tabular-nums; }
+.event-ends, .event-flags { grid-column: 2 / -1; font-size: var(--small); color: var(--slate); }
+.panel-rest .text-btn { margin-top: var(--s2); font-size: 15px; }
+.panel-rest section > h4 { margin-top: var(--s4); }
+.known { margin-top: var(--s1); }
+.known li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s3); align-items: start; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 15px; position: relative; overflow-wrap: anywhere; }
+.known li > .small { grid-column: 1 / -1; }
+.token-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s5); margin-top: var(--s3); }
+.token-side li { padding: 5px 0; border-top: 1px solid var(--rule); line-height: 1.4; }
+
+/* All addresses */
+.all-canvas { height: min(560px, 64vh); cursor: grab; }
+.all-canvas:active { cursor: grabbing; }
+.all-zoom { margin-left: auto; }
+.path-key .all-zoom { gap: 14px; }
+.address-list { margin-top: var(--s5); }
+.address-list ul { margin-top: var(--s2); border-top: 1px solid var(--rule); }
+.address-list li { border-bottom: 1px solid var(--rule); padding: 3px 0; }
+
+@media (max-width: 640px) {
+  .case-bar .trace-form, .case-picker { flex: 1 1 100%; }
+  .transfer, .event { padding-block: 9px; }
+  .event { grid-template-columns: minmax(0, 1fr) auto; }
+  .event-time { grid-column: 1; }
+  .event-refs, .event-ends, .event-flags { grid-column: 1 / -1; }
+  .copy { width: 36px; height: 36px; }
+  a.ref-text { min-height: 32px; line-height: 32px; }
+  a.ref-text.cited-hash { min-height: 0; }
+  .token-sides { grid-template-columns: minmax(0, 1fr); }
+  .graph-col .path-frame-foot .text-btn, .graph-col .path-frame-head .text-btn, .panel-rest .text-btn, .finding-detail .text-btn { min-height: 44px; }
+}
