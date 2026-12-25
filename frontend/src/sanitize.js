@@ -33,10 +33,19 @@ export function safeHttpUrl(value) {
   }
 }
 
-/** "USDT:0xdac17f…1ec7" -> "USDT·0xdac1…1ec7"; native "ETH" unchanged. */
+const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+
+/**
+ * "USDT:0xdac17f…1ec7" -> "USDT·0xdac1…1ec7"; native "ETH" unchanged. The key is SYMBOL:contract and a token
+ * may be named "ETH:" or "USDT:0xdac1…", so only the part after the LAST colon is the contract.
+ */
 export function assetLabel(asset) {
-  const [symbol, contract] = String(asset ?? "").split(":");
-  if (!contract) return symbol;
+  const key = String(asset ?? "");
+  const cut = key.lastIndexOf(":");
+  if (cut < 0 || cut === key.length - 1) return key;
+  const contract = key.slice(cut + 1);
+  const name = key.slice(0, cut);
+  const symbol = RTL.test(name) ? `\u2068${name}\u2069` : name; // keeps right-to-left names from reordering the rest
   return `${symbol}·${contract.slice(0, 6)}…${contract.slice(-4)}`;
 }
 

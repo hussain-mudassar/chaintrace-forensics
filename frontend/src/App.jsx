@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Graph from "./Graph.jsx";
 import Panel from "./Panel.jsx";
 import Landing from "./Landing.jsx";
@@ -8,15 +8,21 @@ import Footer from "./Footer.jsx";
 import TraceForm from "./TraceForm.jsx";
 import { BUNDLED_SAMPLES, fetchMaxHops, loadSample, runTrace } from "./api.js";
 import { boundForDisplay, friendlyError, partialSummary, scopeNote } from "./format.js";
+import { verdict } from "./evidence.js";
 import { thresholdFor } from "./stats.js";
 
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
 const REAL_CASE = BUNDLED_SAMPLES.find((s) => s.id === "real_2_008f3db1") || BUNDLED_SAMPLES.find((s) => s.real);
 const TITLES = { landing: "ChainTrace", workspace: "Workspace, ChainTrace", methodology: "Methodology, ChainTrace" };
 
+function about(report) {
+  const n = report.findings.length;
+  return `Score ${report.risk_score} of 100, ${n || "no"} finding${n === 1 ? "" : "s"}`;
+}
+
 // Names used everywhere a case can be opened. Real cases are cached copies; synthetic ones are not on chain.
 const CASES = [...BUNDLED_SAMPLES].sort((a, b) => Number(b.real) - Number(a.real) || (a.id < b.id ? -1 : 1))
-  .map((s) => ({ id: s.id, real: s.real, name: s.real ? s.short : `Synthetic: ${s.short.replace(" → ", " to ")}` }));
+  .map((s) => ({ id: s.id, real: s.real, about: about(s.data), name: s.real ? s.short : `Synthetic: ${s.short.replace(" → ", " to ")}` }));
 
 function CasePicker({ value, onOpen, busy }) {
   return (
@@ -43,10 +49,10 @@ export default function App() {
   const [caseId, setCaseId] = useState(null); // bundled case shown now; null for a live trace
   const [status, setStatus] = useState({ kind: "idle", text: "" }); // idle | busy | ok | error {field?, retry?}
   const [selected, setSelected] = useState(null); // index into report.findings
-  const [picked, setPicked] = useState(false); // the person chose a finding, so the marker may draw
   const [view, setViewRaw] = useState("landing"); // landing | workspace | methodology
   const [loadSeq, setLoadSeq] = useState(0);
   const main = useRef(null);
+  const loading = useRef(false); // one request at a time, whatever was pressed
   const busy = status.kind === "busy";
 
   useEffect(() => {
@@ -55,7 +61,9 @@ export default function App() {
     return () => { live = false; };
   }, []);
 
-  const setView = useCallback((v) => {
+  const target = useRef(null); // a section to land on in the next view
+  const setView = useCallback((v, section) => {
+    target.current = section || null;
     setViewRaw(v);
     window.scrollTo(0, 0);
   }, []);
@@ -64,14 +72,21 @@ export default function App() {
     document.title = TITLES[view];
     if (firstView.current) { firstView.current = false; return; }
     main.current?.focus({ preventScroll: true });
+    if (target.current) document.getElementById(target.current)?.scrollIntoView();
+    target.current = null;
   }, [view]);
+  // A control that vanished while something loaded must not drop the keyboard back to the top of the page.
+  useEffect(() => {
+    if (status.kind !== "idle" && document.activeElement === document.body) main.current?.focus({ preventScroll: true });
+  }, [status, loadSeq]);
 
   const show = useCallback((raw, text, id) => {
     const data = boundForDisplay(raw);
     setReport(data);
     setCaseId(id);
-    setSelected(data.findings.length ? 0 : null);
-    setPicked(false);
+    // Open on a finding of the kind the headline names.
+    const lead = data.findings.findIndex((f) => f.heuristic_id === verdict(data, 0).rule);
+    setSelected(data.findings.length ? Math.max(0, lead) : null);
     setAddress(data.root);
     setHops(Math.min(maxHops, data.case?.max_hops ?? 2));
     setStatus({ kind: "ok", text });
@@ -85,37 +100,51 @@ export default function App() {
 
   async function onTrace(e) {
     e.preventDefault();
-    if (busy) return;
-    const target = address.trim();
-    if (!ADDR_RE.test(target)) {
+    if (loading.current) return;
+    const wallet = address.trim();
+    if (!ADDR_RE.test(wallet)) {
       setStatus({ kind: "error", field: true, text: "Enter a full wallet address: 0x followed by 40 hex characters." });
       return;
     }
-    setStatus({ kind: "busy", text: `Tracing ${target} to ${hops} hop${hops > 1 ? "s" : ""}.` });
+    setStatus({ kind: "busy", text: `Tracing ${wallet} to ${hops} hop${hops > 1 ? "s" : ""}.` });
     setView("workspace");
+    loading.current = true;
     try {
-      const data = await runTrace(target, hops);
+      const data = await runTrace(wallet, hops);
       show(data, `Live trace ${data.case?.partial ? "partly finished" : "finished"}.`, null);
     } catch (err) {
       fail(err);
+    } finally {
+      loading.current = false;
     }
   }
 
   const onSample = useCallback(async (id) => {
+    if (loading.current) return;
+    loading.current = true;
     setStatus({ kind: "busy", text: "Opening the saved case." });
     try {
       const { data } = await loadSample(id);
       show(data, `${CASES.find((c) => c.id === id)?.name ?? "Case"} opened.`, id);
     } catch (err) {
       setStatus({ kind: "error", retry: false, text: err.status === undefined ? friendlyError(-1) : err.message });
+    } finally {
+      loading.current = false;
     }
   }, [show]);
   const openReal = useCallback(() => onSample(REAL_CASE.id), [onSample]);
 
-  const onSelect = useCallback((i) => {
+  // Opening one finding closes another above it. Keep whatever was pressed where it was on screen.
+  const pressed = useRef(null);
+  const onSelect = useCallback((i, el) => {
+    pressed.current = el ? { el, top: el.getBoundingClientRect().top } : null;
     setSelected(i);
-    setPicked(true);
   }, []);
+  useLayoutEffect(() => {
+    const p = pressed.current;
+    pressed.current = null;
+    if (p?.el.isConnected) window.scrollBy(0, p.el.getBoundingClientRect().top - p.top);
+  }, [selected]);
 
   const form = {
     address, hops, setHops, busy, status, onTrace, onOpenReal: openReal,
@@ -138,6 +167,11 @@ export default function App() {
         {view === "landing" && (
           <Landing form={form} cases={CASES} realCase={REAL_CASE} onSample={onSample} onView={setView} />
         )}
+        {view === "methodology" && (busy || status.kind === "error") && (
+          <div className="page away">
+            <p role={busy ? undefined : "alert"}>{status.text} <button type="button" className="text-btn" onClick={() => setView("workspace")}>Go to the workspace</button></p>
+          </div>
+        )}
         {view === "methodology" && <Methodology onSample={onSample} onView={setView} busy={busy} />}
         {view === "workspace" && (
           <>
@@ -158,7 +192,7 @@ export default function App() {
                 <>
                   <header className="case-head">
                     <h1><span>Traced wallet</span> <code>{report.root}</code></h1>
-                    <p>{caseName}{caseId ? (report.case?.kind === "real" ? ", cached copy of a real trace." : ". Generated by a model, not on chain.") : ", read from Etherscan just now."}
+                    <p>{caseName}{caseId ? (report.case?.kind === "real" ? ", cached copy of a real trace." : ". Generated by a model, not on chain.") : " from Etherscan data. Addresses read before on this server may come from saved replies."}
                       {notExpanded ? ` ${notExpanded}` : ""}</p>
                   </header>
                   {partial && (
@@ -168,7 +202,7 @@ export default function App() {
                   )}
                   <div className="workspace" key={loadSeq}>
                     <Panel part="lead" report={report} threshold={thresholdFor(report.case)} selected={selected} onSelect={onSelect} />
-                    <Graph report={report} selected={selected} onSelect={onSelect} draw={picked} />
+                    <Graph report={report} selected={selected} onSelect={onSelect} />
                     <Panel part="rest" report={report} threshold={thresholdFor(report.case)} selected={selected} />
                   </div>
                 </>
@@ -178,7 +212,7 @@ export default function App() {
                   <p>Paste a wallet address above to trace it, or open a saved case.</p>
                   <ul className="case-list">
                     {CASES.map((c) => (
-                      <li key={c.id}><button type="button" className="text-btn" onClick={() => onSample(c.id)}>{c.name}</button></li>
+                      <li key={c.id}><button type="button" className="text-btn" onClick={() => onSample(c.id)}>{c.name}</button><span>{c.about}</span></li>
                     ))}
                   </ul>
                 </section>

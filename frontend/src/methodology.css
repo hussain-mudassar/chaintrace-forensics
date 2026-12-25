@@ -3,7 +3,8 @@
 .method p, .method li, .method dd { max-width: 66ch; }
 .method-head { padding-block: var(--s7) var(--s6); }
 .method-head h1 { font-size: var(--h1); font-weight: 680; line-height: 1.06; letter-spacing: -0.022em; }
-.method-head p { margin-top: var(--s4); font-size: var(--lead); }
+.method-head p { margin-top: var(--s4); font-size: var(--lead); color: var(--slate); }
+.method-head .text-btn { color: var(--ink); }
 
 /* A rule is a ruled row: words, then the drawing that shows it. */
 .rule-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding-block: var(--s6) var(--s7); border-top: 1px solid var(--rule); }
@@ -32,6 +33,8 @@
 .method table { width: 100%; border-collapse: collapse; font-size: var(--small); line-height: 1.45; }
 .method th, .method td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; font-weight: 400; }
 .method th:last-child, .method td:last-child { padding-right: 0; }
+.method .num { text-align: right; padding-left: var(--s3); }
+.method .num + td, .method .num + th { padding-left: var(--s3); }
 .method thead th { color: var(--slate); }
 .method tbody th { font-weight: 600; }
 .method td { font-variant-numeric: tabular-nums; }

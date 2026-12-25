@@ -23,7 +23,7 @@ export default function TraceForm({ address, setAddress, hops, setHops, hopChoic
             {hopChoices.map((h) => <option key={h} value={h}>{h} hop{h > 1 ? "s" : ""}</option>)}
           </select>
         </div>
-        <button type="submit" className="btn btn-main" disabled={busy}>{busy ? "Tracing…" : "Trace wallet"}</button>
+        <button type="submit" className="btn btn-main" aria-disabled={busy || undefined}>{busy ? "Tracing…" : "Trace wallet"}</button>
       </div>
       {error && (
         <p className="form-error" id={`${uid}m`} role="alert">

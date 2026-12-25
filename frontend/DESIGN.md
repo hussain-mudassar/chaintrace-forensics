@@ -1,6 +1,6 @@
 # ChainTrace front end: design direction
 
-Status: approved by the owner. Phase 3 (shared foundation) is built and frozen.
+Status: approved by the owner and built. Sections 2 to 8 describe what is on the branch; the reviews changed some details.
 
 ## 1. The idea
 
@@ -9,7 +9,8 @@ An investigator prints a transfer list, takes a marker, and runs it along the mo
 - **One drawing.** `EvidencePath` draws the traced wallet, the cited addresses and the transfers that join them.
   The overview, workspace and methodology all use it.
 - **One marker.** The path being examined gets a yellow marker stroke. The same marker sits behind its
-  transaction hashes in the findings list. If it is marked, the transaction is cited and can be opened.
+  transaction hashes in the findings list. If it is marked, the transaction is cited and can be opened. Transfers that only
+  join a finding back to the traced wallet are drawn dark without the marker, and a note says they are not cited.
 - **Everything else is quiet.** White page, ink text, thin rules. No other colour competes with the marker.
 
 Users: scam victims, investigators at small exchanges, security researchers. Tone: precise, calm, checkable.
@@ -35,7 +36,7 @@ Users: scam victims, investigators at small exchanges, security researchers. Ton
 - Buttons, links, navigation, charts, focus and the logo never use the marker.
 - **Severity is always the word** (Critical, High, Medium, Low). Colour only supports it.
 - **Address type is a shape plus a word**, never a colour: filled square = traced wallet, open circle = address,
-  open square = known entity, with its category written beside it ("Mixer", "Bridge", "Darklist").
+  open square = known entity, with its category written beside it ("Mixer", "Bridge", "Darklisted").
 - Light theme only. No dark footer: the footer is white with a top rule.
 
 ## 3. Type
@@ -76,8 +77,8 @@ shown once in the opened finding and once on Methodology.
   Findings, results and rules are ruled rows, never cards. No shadows.
 - **Controls:** 48px high, with at least 44px touch targets on mobile. Text links inside rows are at least 24px high.
 - **Focus:** 2px ink outline, 2px offset, on everything focusable, including path nodes.
-- **Motion:** one animation in the whole product. When someone selects a finding, the marker stroke draws from the traced
-  wallet to the last cited address, once, in 500ms. First paint always shows the finished path. With
+- **Motion:** one animation in the whole product. When someone selects a finding, the marker stroke draws from the first
+  to the last cited transfer, once, in 500ms. First paint always shows the finished path. With
   `prefers-reduced-motion` the marker appears complete. Nothing else moves: the view cross-fade goes too.
   A busy trace shows words and a static state, not a spinner.
 
@@ -86,33 +87,35 @@ shown once in the opened finding and once on Methodology.
 A React SVG component. It lives in `src/EvidencePath.jsx`; its data comes from pure functions in `src/evidence.js`.
 
 ```
-buildPath(report, { finding = null }) -> { root, branches, groups, gaps, onChain }
-<EvidencePath path selected onSelect caption headControls footer />
+buildPath(report, { finding, expanded }) -> { root, onChain, nodes, links, groups, hiddenCited, capped, notShown }
+<EvidencePath path report selected onSelect title aside controls note onOpenGroup onExpand showKey label />
 ```
 
 **Drawing rules**
 
 1. **Columns are hops**, left to right. Lines are horizontal and vertical only, so branches never cross at an angle.
 2. **Branches run in time order**, from the earliest transfer to the latest.
-3. **Each segment carries** its amount and, after the first hop, the time since that asset last arrived ("after 59 s").
+3. **Each segment carries** its amount and, after the first hop, the time since that asset last arrived ("after 59 s"),
+   counted from every transfer in the case, drawn or not. With a finding selected, its links show only what it cites.
 4. **Text never scales.** The component measures its container and lays out in real pixels.
-   Below 640px of width it switches to a vertical tree with the same content. Each branch takes three lines: hop 1 address
+   Four columns stack the delay above the amount. When a column gap falls below 172px it switches to a vertical tree with the same content. Each branch takes three lines: hop 1 address
    with its amount, hop 2 address with its amount, then the delay on its own line. Put on one line, they collide at 390px.
 5. **Converging branches join.** In real case 3, eight cited wallets pay the same address. They meet at one node.
 6. **Edges come from `finding.evidence`** (`tx_hash, from, to, asset`), not from `graph.edges`, because live responses can drop
    cited edges from the graph. Highlighting uses that full key. Matching on the hash alone, as today, lights up
    uncited transfers in real case 3.
 7. **Gaps are shown, never invented.** In real case 1 no displayed transfer joins the traced wallet to `0xca55…`. That
-   segment is dashed and reads "link not in the displayed data".
+   segment is dashed and reads "no link in this data".
 8. **No recorded payment, no destination.** For an entity hit with no `first_exit_tx` (five of seven in real case 1, the
    only one in real case 3), no payment above zero was seen to reach it after the wallet's first transfer out. It is
    listed in those words, never drawn as a place money went, and only called a payer when a displayed transfer shows it.
-9. **Many branches:** when a hop has more than 10, show the 10 in the selected finding or with the highest value, then
+9. **Many branches:** when a hop has more than 10, show 10: the selected finding first, then those the money moved on from, then the earliest, then
    "+N other cited addresses", which expands in place.
-10. **Uncited addresses** are grouped per hop as "+N other addresses (grouped)", which opens the full graph at that hop.
+10. **Uncited addresses** are grouped per hop as "+N other addresses seen at hop N", which opens the full graph
+    at that hop. A hop is where an address was first seen, not proof that money got there.
 11. **Etherscan links only when `case.kind === "real"` or `case.source === "etherscan-v2"`.** Synthetic hashes look valid
     but do not exist on chain, so they stay plain text with a copy button.
-12. **Keyboard and screen reader:** each branch is one focusable control with a full sentence as its name. The figure has
+12. **Keyboard and screen reader:** each address in a finding is one focusable control; its name says who paid it, how much and how soon. The figure has
     a caption, and the findings list carries the same facts as text.
 
 The key sits in the figure's footer strip, outside the drawing, so it cannot cover a node.
@@ -181,7 +184,7 @@ Limits, comparison, paper, code
 - Recall and precision have the same size and weight, and recall comes first. Results appear here once and nowhere else.
 - Limits, in plain words: slow movers score 0; wallets that never sent money cannot be found; an exchange deposit alone stays
   below 40; Ethereum mainnet only; one mixer or darklist hit reaches exactly 40.
-- Comparison: three rows (can you read the method, how much labelled data, which chains) and no vendor names. It says plainly that
+- Comparison: three rows (can you read the method, how much labelled data, whether a result can be repeated) and no vendor names. It says plainly that
   closed tools usually have far more labelled data. The repo has no source for claims about any named vendor.
 
 ## 7. Workspace
@@ -221,7 +224,7 @@ Timeline -> wallet details -> tokens
   cases, and from the synthetic run for synthetic ones.
 - **Selecting a finding** marks its exact path and shows its transactions. The path and the list control each other.
 - **All addresses** switches the same frame to the Cytoscape graph. It opens at a readable zoom and pans instead of
-  shrinking. Hops with many addresses start grouped.
+  shrinking. Hops with many addresses start grouped, and an opened address shows its lines only when selected.
 - **Durations** read "49 days 11 h", with "4,276,479 seconds" on hover, focus and in the opened row. The backend sentence is
   reformatted for display, never edited at the source.
 - **Addresses** show first 4 and last 4 characters. The full string is on focus, in the opened row and on copy.
@@ -324,7 +327,8 @@ The audit found these on screen now. The redesign fixes them in the front end on
 | Methodology | `Methodology.jsx`, `methodology.css` |
 
 **Phase 5, lead:** delete `FlowCanvas.jsx` once `Landing.jsx` no longer imports it, and other dead code.
-`api.js`, `sanitize.js` and `exportReport.js` do not change.
+`api.js` and `exportReport.js` do not change. `sanitize.js` has one security fix, found in review: `assetLabel` read a token
+named `ETH:` as real ETH. The contract is now taken after the last colon.
 
 **Constraints for every builder**
 

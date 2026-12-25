@@ -3,7 +3,7 @@ import { RESULT_COLUMNS } from "./stats.js";
 const RATES = [
   ["recall", "Recall"],
   ["precision", "Precision"],
-  ["fpr", "Controls flagged wrongly"],
+  ["fpr", "Controls flagged"],
   ["f1", "F1, both combined"],
 ];
 const LIVE_ROWS = [

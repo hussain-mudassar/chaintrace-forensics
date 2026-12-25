@@ -35,8 +35,8 @@
 .score-row p { display: flex; justify-content: space-between; align-items: baseline; max-width: none; }
 .score-row strong { font-size: 20px; }
 .score-row svg, .wallets { display: block; }
-.score-track { fill: var(--wash); }
-.score-fill { fill: var(--ink); }
+.score-track { fill: var(--wash); stroke: var(--line); }
+.score-fill { fill: var(--slate); }
 .score-line { stroke: var(--ink); stroke-width: 2; }
 
 /* Results */
@@ -79,9 +79,8 @@
 .compare tbody th { padding-top: var(--s3); border-top: 1px solid var(--rule); font-weight: 650; }
 .compare tbody td { padding-top: var(--s1); padding-bottom: var(--s4); font-size: 16px; line-height: 1.45; }
 
-.ov-check ul { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-top: var(--s2); }
-.ov-check p { margin-top: var(--s3); color: var(--slate); }
-.ov-check a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.ov-check { margin-top: var(--s5); }
+.ov-check a { font-weight: 600; }
 
 /* Laptops: a narrower text column keeps the path wide enough for its columns. */
 @media (min-width: 1280px) and (max-width: 1380px) {
@@ -114,4 +113,11 @@
   .hero-cases > div { grid-template-columns: 104px minmax(0, 1fr); }
   .proof-moves dl { padding-left: 0; }
   .runs-live th, .runs-live td { padding-left: var(--s3); font-size: 15px; }
+}
+
+@media (forced-colors: active) {
+  .score-track, .w-none { fill: Canvas; stroke: CanvasText; }
+  .score-fill, .w-hit { fill: CanvasText; stroke: CanvasText; }
+  .score-line { stroke: Highlight; }
+  .w-miss { fill: GrayText; stroke: GrayText; }
 }

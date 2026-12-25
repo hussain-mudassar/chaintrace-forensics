@@ -46,20 +46,33 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 // "22 Oct 2017" and "21:17:21", both UTC.
 export function fmtDay(ts) {
-  if (ts === null || ts === undefined) return "unknown";
-  const d = new Date(ts * 1000);
+  const d = new Date((ts ?? NaN) * 1000);
+  if (Number.isNaN(d.getTime())) return "unknown";
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 export function fmtClock(ts) {
-  if (ts === null || ts === undefined) return "";
-  return new Date(ts * 1000).toISOString().slice(11, 19);
+  const d = new Date((ts ?? NaN) * 1000);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(11, 19);
+}
+
+/** "1E-7" -> "0.0000001": the backend writes very small and very large amounts with an exponent. */
+export function plainDecimal(value) {
+  const s = String(value ?? "").trim();
+  const m = /^(-?)(\d+)(?:\.(\d+))?[eE]([+-]?\d{1,3})$/.exec(s);
+  if (!m) return s;
+  const [, sign, int, frac = "", exp] = m;
+  const digits = int + frac;
+  const point = int.length + Number(exp);
+  if (point <= 0) return `${sign}0.${"0".repeat(-point)}${digits}`;
+  const padded = digits.padEnd(point, "0");
+  return `${sign}${padded.slice(0, point)}${padded.length > point ? `.${padded.slice(point)}` : ""}`;
 }
 
 // Compact, human-readable amount from an exact decimal string ("12450.5" -> "12.45K").
 // Pure string arithmetic for the magnitude so huge token amounts don't lose digits.
 const UNITS = ["", "K", "M", "B", "T", "Q"];
 export function fmtAmount(value) {
-  const s = String(value ?? "").trim();
+  const s = plainDecimal(value);
   const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(s);
   if (!m) return s.length > 16 ? `${s.slice(0, 15)}…` : s;
   const [, sign, intRaw, frac = ""] = m;
@@ -80,7 +93,7 @@ export function fmtAmount(value) {
 // Sort asset->amount map by magnitude (ETH first on ties) without float loss on big integers.
 export function rankAmounts(map) {
   const mag = (v) => {
-    const [i = "0", f = ""] = String(v).replace(/^-/, "").split(".");
+    const [i = "0", f = ""] = plainDecimal(v).replace(/^-/, "").split(".");
     return [i.replace(/^0+/, "").length, Number(`0.${i.replace(/^0+/, "")}${f}` || 0)];
   };
   return Object.entries(map || {}).sort(([a, x], [b, y]) => {
@@ -125,7 +138,7 @@ export function boundForDisplay(report) {
 // Plain-language messages for API failures; a bare status code is never shown.
 export function friendlyError(status, detail = "") {
   const d = String(detail || "").toLowerCase();
-  if (status === 0) return "Can't reach the trace API. The sample cases below still work offline.";
+  if (status === 0) return "Can't reach the trace API. The saved cases still work offline.";
   if (status === 503) return "Live tracing isn't configured on this server (no Etherscan API key). Load a sample case, or run the API locally with ETHERSCAN_API_KEY set.";
   if (status === 422 || status === 400) {
     if (d.includes("hops")) return "Hops must be 1 or 2 on this server.";
@@ -173,7 +186,7 @@ export function scopeNote(meta) {
   const b = Array.isArray(meta.busy_addresses) ? meta.busy_addresses.length : 0;
   if (!c && !b) return null;
   const parts = [];
-  if (c) parts.push(`${c} contract${c === 1 ? "" : "s"}, such as a token, pool or router`);
+  if (c) parts.push(`${c} contract${c === 1 ? "" : "s"} or burn address${c === 1 ? "" : "es"}`);
   if (b) parts.push(`${b} very busy address${b === 1 ? "" : "es"}`);
   return `Not followed on purpose: ${parts.join("; ")}.${b ? " Patterns from very busy addresses count for little." : ""}`;
 }

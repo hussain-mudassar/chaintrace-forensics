@@ -90,32 +90,46 @@ function Transfer({ e, onChain, label, marked }) {
 
 const FIRST_TRANSFERS = 8;
 
+// On a narrow screen the path is further down the page than the finding.
+function showOnPath() {
+  const figure = document.getElementById("evidence-path");
+  (figure?.querySelector(".path-line.is-cited") || figure)?.scrollIntoView({ block: "center" });
+  figure?.focus({ preventScroll: true });
+}
+
 function FindingDetail({ f, report, onChain, id }) {
   const [all, setAll] = useState(false);
   const d = describeFinding(f, report);
-  const total = f.evidence_total > f.evidence.length ? f.evidence_total : f.evidence.length;
-  const shown = all ? f.evidence : f.evidence.slice(0, FIRST_TRANSFERS);
-  const said = readableText(f.description);
+  // In a peeling chain one transfer leaves one step and enters the next: one row, both roles.
+  const rows = [...f.evidence.reduce((m, e) => {
+    const k = transferKey(e);
+    if (m.has(k)) m.get(k).roles.push(roleWord(e.role));
+    else m.set(k, { e, roles: [roleWord(e.role)] });
+    return m;
+  }, new Map()).values()];
+  const total = f.evidence_total > f.evidence.length ? f.evidence_total : rows.length;
+  const shown = all ? rows : rows.slice(0, FIRST_TRANSFERS);
   return (
     <div className="finding-detail" id={id}>
       {f.subject && <p className="finding-subject">{f.subject === report.root ? "Traced wallet" : "Address"} <Ref value={f.subject} onChain={onChain} full /></p>}
-      <h4>{total > f.evidence.length ? `First ${count(f.evidence.length)} of ${count(total)} cited transfers` : `${plural(total, "cited transfer", "cited transfers")}`}</h4>
+      <button type="button" className="text-btn to-path" onClick={() => showOnPath()}>Show it on the path</button>
+      <h4>{total > rows.length ? `First ${count(rows.length)} of ${count(total)} cited transfers` : `${plural(total, "cited transfer", "cited transfers")}`}</h4>
       <ul className="transfers">
-        {shown.map((e, i) => <Transfer key={`${transferKey(e)}${e.role}${i}`} e={e} onChain={onChain} label={roleWord(e.role)} marked />)}
+        {shown.map(({ e, roles }) => <Transfer key={transferKey(e)} e={e} onChain={onChain} marked
+          label={[...new Set(roles)].map((r, i) => (i ? r.toLowerCase() : r)).join(", ")} />)}
       </ul>
-      {f.evidence.length > FIRST_TRANSFERS && (
+      {rows.length > FIRST_TRANSFERS && (
         <button type="button" className="text-btn" onClick={() => setAll(!all)} aria-expanded={all}>
-          {all ? `Show only the first ${FIRST_TRANSFERS}` : `Show ${count(f.evidence.length - FIRST_TRANSFERS)} more`}
+          {all ? `Show only the first ${FIRST_TRANSFERS}` : `Show ${count(rows.length - FIRST_TRANSFERS)} more`}
         </button>
       )}
-      {total > f.evidence.length && <p className="small">The command-line report lists every one.</p>}
+      {total > rows.length && <p className="small">The command-line report lists every one.</p>}
       <dl className="facts">
         {d.durationS !== null && <div><dt>Exact time</dt><dd>{exactSeconds(d.durationS)}</dd></div>}
         <div><dt>Rule</dt><dd><code>{f.heuristic_id}</code></dd></div>
         <div><dt>Confidence</dt><dd>{f.confidence.toFixed(2)}</dd></div>
         <div><dt>Score on its own</dt><dd>{pointsAlone(f)} of 100</dd></div>
       </dl>
-      {said !== d.summary && <p className="small">In the report: {said}</p>}
     </div>
   );
 }
@@ -136,7 +150,7 @@ function Findings({ report, selected, onSelect, onChain }) {
           return (
             <li key={i} className={open ? "finding is-open" : "finding"}>
               <button type="button" className="finding-head" aria-expanded={open} aria-controls={open ? `${uid}${i}` : undefined}
-                      onClick={() => onSelect(open ? null : i)}>
+                      onClick={(e) => onSelect(open ? null : i, e.currentTarget)}>
                 <span className="finding-name"><strong>{d.rule}</strong>{d.address && (d.address === report.root
                   ? <> by the traced wallet</> : <> {f.heuristic_id === "ENTITY_MATCH" ? "at" : "by"} <code>{short(d.address, 4)}</code></>)}</span>
                 <span className={`sev sev-${f.severity}`}>{f.severity[0].toUpperCase() + f.severity.slice(1)}</span>
@@ -167,7 +181,7 @@ function Notes({ report }) {
       <p>The score rates how money left this wallet, not the wallet&apos;s reputation.
         {report.findings.length > 0 && " A low score is not a clean bill of health."}</p>
       {label && (
-        <p>{label.flagged_by} lists this wallet as “{label.list_label}”{Number.isFinite(listed) ? ` (${fmtDay(listed / 1000)})` : ""}.
+        <p>This wallet is on the {label.flagged_by}, as “{label.list_label}”{Number.isFinite(listed) ? ` (${fmtDay(listed / 1000)})` : ""}.
           {" "}The label is the list&apos;s, not a ChainTrace finding.
           {(label.reference_urls || []).filter(safeHttpUrl).map((u) => <span key={u}> <SourceLink url={u} /></span>)}</p>
       )}
@@ -230,7 +244,7 @@ function Timeline({ report, selected, onChain }) {
 }
 
 function KnownAddresses({ hits, edges, root, onChain }) {
-  if (!hits.length) return <p className="small">No mixer, bridge, exchange or darklisted address was found among the other addresses we read.</p>;
+  if (!hits.length) return <p className="small">None of the other addresses is on our lists. The list that ships with ChainTrace has no exchange addresses, so money may still have gone to one.</p>;
   const reached = hits.filter((h) => h.first_exit_tx);
   const routers = hits.filter((h) => !h.first_exit_tx && h.category === "dex"); // never scored, so never given an exit
   const unpaid = hits.filter((h) => !h.first_exit_tx && h.category !== "dex");
@@ -249,10 +263,10 @@ function KnownAddresses({ hits, edges, root, onChain }) {
   );
   return (
     <>
-      {reached.length > 0 && <><h4>Known addresses the money reached</h4><ul className="known">{reached.map(row)}</ul></>}
+      {reached.length > 0 && <><h4>Known addresses paid on this trail</h4><ul className="known">{reached.map(row)}</ul></>}
       {unpaid.length > 0 && (
         <>
-          <h4>Known addresses the money was not seen to reach</h4>
+          <h4>Known addresses seen, but not paid</h4>
           <p className="small">They appear in the transfers we read, but no payment above zero went to {unpaid.length === 1 ? "this address" : "them"} after
             the wallet&apos;s first transfer out. Nothing here is scored.</p>
           <ul className="known">{unpaid.map(row)}</ul>

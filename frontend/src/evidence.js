@@ -4,7 +4,7 @@
 // Links come from finding.evidence, never from graph.edges, because a live response can cap a cited
 // transfer out of the graph. graph.edges is used only to join a cited address back to the traced
 // wallet, and when it can't, the link is marked as a gap. Nothing is invented.
-import { fmtAmount, humanDuration, readableText } from "./format.js";
+import { fmtAmount, humanDuration, plainDecimal, readableText } from "./format.js";
 import { assetLabel } from "./sanitize.js";
 import { RULES, RULE_NAMES } from "./rules.js";
 
@@ -30,7 +30,7 @@ export function transferKey(e) {
 
 /** Exact sum of decimal strings (token amounts overflow floats). */
 export function sumDecimals(values) {
-  const parts = values.map((v) => /^(\d+)(?:\.(\d+))?$/.exec(String(v ?? "").trim())).filter(Boolean);
+  const parts = values.map((v) => /^(\d+)(?:\.(\d+))?$/.exec(plainDecimal(v))).filter(Boolean);
   const scale = Math.max(0, ...parts.map((m) => (m[2] || "").length));
   const total = parts.reduce((t, m) => t + BigInt(m[1] + (m[2] || "").padEnd(scale, "0")), 0n);
   if (!scale) return total.toString();
@@ -59,8 +59,9 @@ const firstTime = (items) => Math.min(...items.map((e) => e.timestamp));
 
 /**
  * @returns {{root, onChain, nodes, links, groups, hiddenCited, notShown}}
- * node: {key, id, col, row, repeat, entity, findings, subjectOf}   col 0 = traced wallet, -1 = paid in
+ * node: {key, id, col, row, repeat, entity, splitOff, findings, subjectOf}   col 0 = traced wallet, -1 = paid in
  * link: {key, from, to, items, amount, amountShort, delayS, findings, joined, gap}   from/to are node keys
+ * With a finding selected, its links show only the transfers that finding cites.
  */
 export function buildPath(report, { finding = null, expanded = false } = {}) {
   const root = report.root;
@@ -78,7 +79,7 @@ export function buildPath(report, { finding = null, expanded = false } = {}) {
   const addNode = (id, col, repeat = false) => {
     const key = `${id}@${col}${repeat ? "r" : ""}`;
     if (!nodes.has(key)) {
-      nodes.set(key, { key, id, col, repeat, entity: hits.get(id) || null, findings: [], subjectOf: [] });
+      nodes.set(key, { key, id, col, repeat, entity: hits.get(id) || null, splitOff: false, findings: [], subjectOf: [] });
     }
     return key;
   };
@@ -104,6 +105,7 @@ export function buildPath(report, { finding = null, expanded = false } = {}) {
         link.items.push(e);
       }
       if (!link.findings.includes(i)) link.findings.push(i);
+      if (i === finding && e.role === "peel") nodes.get(to).splitOff = true;
       for (const n of [nodes.get(from), nodes.get(to)]) {
         if (!n.findings.includes(i)) n.findings.push(i);
         if (n.id === f.subject && !n.repeat && !n.subjectOf.includes(i)) n.subjectOf.push(i);
@@ -155,18 +157,27 @@ export function buildPath(report, { finding = null, expanded = false } = {}) {
 
   const hiddenCited = expanded ? {} : limitPerHop(nodes, links, finding);
   const all = [...links.values()];
+  const chosen = new Set((report.findings[finding]?.evidence || []).map(transferKey));
+  // Every transfer in the case that could have brought money to an address, drawn or not.
+  const arrivedAt = new Map();
+  for (const e of [...report.graph.edges.map((x) => ({ ...x, to: x.target })), ...report.findings.flatMap((f) => f.evidence)]) {
+    if (!(Number(e.value) > 0) || e.is_error) continue;
+    if (!arrivedAt.has(e.to)) arrivedAt.set(e.to, []);
+    arrivedAt.get(e.to).push(e);
+  }
   for (const l of all) {
     l.items.sort((a, b) => a.timestamp - b.timestamp || (a.tx_hash < b.tx_hash ? -1 : 1));
-    l.amount = l.items.length ? amountText(l.items) : "";
-    l.amountShort = l.items.length > 1 ? `${l.items.length} transfers` : l.amount;
+    const own = l.items.filter((e) => chosen.has(transferKey(e)));
+    const items = own.length ? own : l.items;
+    l.amount = items.length ? amountText(items) : "";
+    l.amountShort = items.length > 1 ? `${items.length} transfers` : l.amount;
     l.delayS = null;
     const src = nodes.get(l.from);
     if (!l.gap && l.items.length && src.col > 0) {
       // Time since the same asset last arrived; unrelated assets say nothing about this money.
-      const outAt = firstTime(l.items);
-      const assets = new Set(l.items.filter((e) => e.timestamp === outAt).map((e) => e.asset));
-      const arrivals = all.filter((x) => x.to === l.from && !x.gap)
-        .flatMap((x) => x.items.filter((e) => assets.has(e.asset)).map((e) => e.timestamp)).filter((t) => t <= outAt);
+      const outAt = firstTime(items);
+      const assets = new Set(items.filter((e) => e.timestamp === outAt).map((e) => e.asset));
+      const arrivals = (arrivedAt.get(src.id) || []).filter((e) => assets.has(e.asset) && e.timestamp <= outAt).map((e) => e.timestamp);
       if (arrivals.length) l.delayS = outAt - Math.max(...arrivals);
     }
   }
@@ -188,6 +199,8 @@ export function buildPath(report, { finding = null, expanded = false } = {}) {
     links: all,
     groups: [...byHop.entries()].sort((a, b) => a[0] - b[0]).map(([hop, ids]) => ({ hop, ids })),
     hiddenCited: Object.fromEntries(Object.entries(hiddenCited).map(([c, ids]) => [c, ids.length])),
+    // A capped response holds only part of what the findings cite, so "not cited" can't be claimed.
+    capped: report.findings.some((f) => f.evidence_total > f.evidence.length) || (report.case?.total_findings ?? 0) > report.findings.length,
     notShown: Math.max(0, (report.case?.total_nodes_traced ?? 0) - report.graph.nodes.length),
   };
 }
@@ -268,9 +281,17 @@ function assignRows(nodes, links, rootKey) {
   for (const n of nodes.values()) n.row -= top;
 }
 
-/** Everything one finding marks: its links, the joins back to the traced wallet, and its exact transfers. */
+/** The words after "+7 other addresses". A hop is where an address was first seen, not proof that money got there. */
+export function groupWords(hop) {
+  return hop === 0 ? "that paid in" : `seen at hop ${hop}`;
+}
+
+/**
+ * Everything one finding marks: the links it cites, its nodes and its exact transfers. `joins` are the uncited
+ * links that lead back to the traced wallet; they are drawn dark but never get the marker.
+ */
 export function marksFor(path, report, index) {
-  const marks = { links: new Set(), nodes: new Set(), keys: new Set() };
+  const marks = { links: new Set(), joins: new Set(), nodes: new Set(), keys: new Set() };
   const f = index === null || index === undefined ? null : report.findings[index];
   if (!f) return marks;
   f.evidence.forEach((e) => marks.keys.add(transferKey(e)));
@@ -279,8 +300,8 @@ export function marksFor(path, report, index) {
   const queue = [...cited];
   while (queue.length) {
     const l = queue.shift();
-    if (marks.links.has(l.key)) continue;
-    marks.links.add(l.key);
+    if (marks.links.has(l.key) || marks.joins.has(l.key)) continue;
+    (l.findings.includes(index) ? marks.links : marks.joins).add(l.key);
     marks.nodes.add(l.from);
     marks.nodes.add(l.to);
     const from = path.nodes.find((n) => n.key === l.from);
@@ -330,7 +351,9 @@ export function describeFinding(f, report) {
   if (f.heuristic_id === "RAPID_EXIT") {
     const s = exitDelay(f);
     if (s === null) return base;
-    return { ...base, durationS: s, summary: `${totalsText(role("seed_inflow"))} in, ${totalsText(role("exit"))} out after ${humanDuration(s)}` };
+    const inOut = `${totalsText(role("seed_inflow"))} in, ${totalsText(role("exit"))} out`;
+    return { ...base, durationS: s, summary: role("exit").length === 1 ? `${inOut} after ${humanDuration(s)}`
+      : `${inOut}. The first of it left ${humanDuration(s)} after money arrived` };
   }
   if (f.heuristic_id === "FANOUT" && !/ bursts? to /.test(f.description)) {
     const items = role("split_out");
@@ -339,21 +362,24 @@ export function describeFinding(f, report) {
   }
   if (f.heuristic_id === "PEELING_CHAIN") {
     const steps = role("forward").length;
-    return { ...base, summary: `${plural(steps, "step", "steps")}: most of the money moved on each time, ${totalsText(role("peel"))} split off`
-      + (f.continues_beyond_depth ? ". It may continue past the last hop read" : "") };
+    return { ...base, summary: `${steps === 1 ? "One step: most of the money moved on" : `${steps} steps: most of the money moved on each time`}, ${totalsText(role("peel"))} split off`
+      + (f.continues_beyond_depth ? ". It may continue past the last hop of this trace" : "") };
   }
   if (f.heuristic_id === "ENTITY_MATCH") {
     const hit = report?.entity_hits.find((h) => h.address === f.subject);
     if (!hit) return base;
     const noun = CATEGORY_NOUNS[hit.category]?.[0] || "a known address";
     const s = hit.time_from_seed_s;
-    return { ...base, durationS: s, summary: `Money reached ${noun}, listed as “${hit.label}”`
-      + (typeof s === "number" ? `, ${humanDuration(s)} after the first transfer out` : "") };
+    return { ...base, durationS: s, summary: `${f.evidence.some((e) => e.from === report.root) ? "This wallet" : "An address on the trail"} paid ${noun}, listed as “${hit.label}”`
+      + (typeof s === "number" ? `, ${humanDuration(s)} after the wallet’s first transfer out` : "") };
   }
   return base;
 }
 
-/** The verdict: {flagged, headline, detail}. One plain sentence about the leading finding. */
+/**
+ * The verdict: {flagged, headline, detail, rule}. One plain sentence about the leading kind of finding, and that
+ * kind's rule ID. It says who paid whom, never whose money it was: an address on the trail may hold other people's.
+ */
 export function verdict(report, threshold) {
   const flagged = report.risk_score >= threshold;
   const fs = report.findings;
@@ -366,24 +392,38 @@ export function verdict(report, threshold) {
   const count = report.case?.total_findings > fs.length ? null : (id) => fs.filter((f) => f.heuristic_id === id).length;
   const some = (id) => fs.some((f) => f.heuristic_id === id);
   const n = (id, one, many) => (count ? plural(count(id), one, many) : `At least ${plural(fs.filter((f) => f.heuristic_id === id).length, one, many)}`);
+  const rule = ["ENTITY_MATCH", "RAPID_EXIT", "PEELING_CHAIN", "FANOUT"].find(some) || fs[0].heuristic_id;
+  const same = fs.filter((f) => f.heuristic_id === rule);
   let lead;
-  if (some("ENTITY_MATCH")) {
-    const ids = new Set(fs.filter((f) => f.heuristic_id === "ENTITY_MATCH").map((f) => f.subject));
-    const hits = report.entity_hits.filter((h) => ids.has(h.address));
-    const cat = ["darklist", "mixer", "bridge", "cex"].filter((c) => hits.some((h) => h.category === c));
-    const words = cat.map((c) => {
-      const k = hits.filter((h) => h.category === c).length;
-      return k === 1 ? CATEGORY_NOUNS[c][0] : `${k} ${CATEGORY_NOUNS[c][1]}`;
-    });
-    lead = `Money reached ${words.join(" and ") || "a known address"}.`;
-  } else if (some("RAPID_EXIT")) {
-    lead = `${n("RAPID_EXIT", "address", "addresses")} passed this money on within ${humanDuration(RULES.rapidWindowS).replace(" min", " minutes")}.`;
-  } else if (some("PEELING_CHAIN")) {
-    lead = "The money moved on in a chain, with a little split off at each step.";
+  if (rule === "ENTITY_MATCH") {
+    const wordsFor = (list) => {
+      const hits = report.entity_hits.filter((h) => list.some((f) => f.subject === h.address));
+      return ["darklist", "mixer", "bridge", "cex"].filter((c) => hits.some((h) => h.category === c)).map((c) => {
+        const k = hits.filter((h) => h.category === c).length;
+        return k === 1 ? CATEGORY_NOUNS[c][0] : `${k} ${CATEGORY_NOUNS[c][1]}`;
+      }).join(" and ") || "a known address";
+    };
+    const direct = same.filter((f) => f.evidence.some((e) => e.from === report.root));
+    const later = same.filter((f) => !direct.includes(f));
+    const payers = new Set(later.flatMap((f) => f.evidence.map((e) => e.from))).size;
+    const who = payers > 1 ? "addresses" : "an address";
+    const first = wordsFor(direct), then = wordsFor(later);
+    lead = !later.length ? `This wallet paid ${first}.`
+      : !direct.length ? `${who[0].toUpperCase()}${who.slice(1)} on this trail paid ${then}.`
+        : `This wallet paid ${first}, and ${who} on its trail paid ${then === first && !/\d/.test(then) ? "another" : then}.`;
+  } else if (rule === "RAPID_EXIT") {
+    lead = `${n(rule, "address", "addresses")} paid by this wallet sent at least half of it on within ${RULES.rapidWindowS / 60} minutes.`;
+  } else if (rule === "PEELING_CHAIN") {
+    lead = same.every((f) => f.evidence.filter((e) => e.role === "forward").length === 1)
+      ? "One address passed most of its money on and split off some of the rest. One step is not yet a chain."
+      : "Most of the money moved on in a chain, with some split off at each step.";
+  } else if (rule === "FANOUT") {
+    lead = same.some((f) => f.subject === report.root) ? "This wallet split money between several addresses in a short burst."
+      : "One address in this trace paid several others in a short burst.";
   } else {
-    lead = "The money was split between several addresses in a short burst.";
+    lead = "";
   }
   return flagged
-    ? { flagged, headline: `Flagged. ${lead}`, detail: "" }
-    : { flagged, headline: `Not flagged, but worth checking. ${lead}`, detail: "The findings below are leads to check, not a verdict." };
+    ? { flagged, rule, headline: `Flagged. ${lead}`.trim(), detail: "" }
+    : { flagged, rule, headline: `Not flagged, but worth checking. ${lead}`.trim(), detail: "The findings below are leads to check, not a verdict." };
 }

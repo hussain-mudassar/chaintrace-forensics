@@ -45,7 +45,7 @@ const RULE_ROWS = [
       `More than ${R.fanoutMaxBursts} such bursts from one sender is treated as a habit, such as payouts, and nothing is reported.`,
     ],
     adds: (f) => (
-      <><Sev level="medium" />, or <Sev level="high" /> from {R.fanoutHighAt} recipients. Confidence rises with each extra recipient.
+      <><Sev level="medium" />, or <Sev level="high" /> from {R.fanoutHighAt} recipients. Confidence rises with each extra recipient, up to {R.maxConfidence}.
         The one shown is {LEVELS[f.severity].toLowerCase()} at confidence {f.confidence}: {pointsAlone(f)} points alone.</>
     ),
   },
@@ -60,11 +60,11 @@ const RULE_ROWS = [
       "Fresh means the address had not received anything earlier in this trace. It may still have a history ChainTrace did not read.",
     ],
     except: [
-      "A single step is reported only when it ends on the last hop read, where the chain may continue unseen. It is then low.",
+      "A single step is reported only when it ends on the last hop of the trace, where the chain may continue unseen. It is then low.",
       "A chain that reaches a known address, such as a bridge, ends there.",
     ],
     adds: (f) => (
-      <><Sev level="medium" />, or <Sev level="high" /> from {R.peelHighAt} steps. Confidence rises with each step.
+      <><Sev level="medium" />, or <Sev level="high" /> from {R.peelHighAt} steps. Confidence rises with each step, up to {R.maxConfidence}.
         The one shown is {LEVELS[f.severity].toLowerCase()} at confidence {f.confidence}: {pointsAlone(f)} points alone.</>
     ),
   },
@@ -83,7 +83,7 @@ const RULE_ROWS = [
       "Money sent back to the traced wallet, as in a swap, does not count.",
     ],
     adds: () => (
-      <>Always <Sev level="medium" />, because exchange deposit addresses do the same thing. {alone("medium", R.rapidFastConfidence)} points
+      <><Sev level="medium" />, never higher, because exchange deposit addresses do the same thing. {alone("medium", R.rapidFastConfidence)} points
         alone if the money left within {mins(R.rapidFastS)}, otherwise {alone("medium", R.rapidSlowConfidence)}.</>
     ),
   },
@@ -91,13 +91,14 @@ const RULE_ROWS = [
     id: "ENTITY_MATCH",
     caseId: "case1_approval_drain_tornado",
     pick: first("ENTITY_MATCH"),
-    looks: "Money reaches an address that is already on a list of known services or darklisted wallets.",
+    looks: "The wallet, or an address on its trail, pays one that is already on a list of known services or darklisted wallets.",
     needs: [
       "The address is in the entity list ChainTrace was installed with.",
       "At least one transfer reached it at or after the traced wallet's first payment out. The label is the list's, not a judgement by ChainTrace.",
+      "The payer can be any address on the trail, which may hold other people's money too. ChainTrace cannot tell whose money it was.",
     ],
     except: [
-      "The list in the repository covers a few mixers, bridges and DEX routers. It has no exchange addresses, so exchange matches need a list you add.",
+      "The list in the repository covers one mixer, two bridges and some DEX routers. It has no exchange addresses, so exchange matches need a list you add.",
       "Darklists are a separate download. Without them, no darklisted address can match.",
       "DEX routers are named but never scored. Nor is a known address that no money was seen to reach.",
     ],
@@ -148,10 +149,10 @@ function RuleRow({ rule, onSample, busy }) {
 }
 
 const WEIGHT_USES = {
-  critical: "Money reached a mixer or a darklisted address",
-  high: `Money reached a bridge, a fan-out to ${R.fanoutHighAt} or more, a peeling chain of ${R.peelHighAt} or more steps`,
+  critical: "A payment to a mixer or a darklisted address",
+  high: `A payment to a bridge, a fan-out to ${R.fanoutHighAt} or more, a peeling chain of ${R.peelHighAt} or more steps`,
   medium: "Rapid exit, a smaller fan-out, a shorter peeling chain, an exchange",
-  low: "A single peeling step at the last hop, or a pattern from a very busy address",
+  low: "A single peeling step at the end of the trace, or a pattern from a very busy address",
 };
 
 // Findings that weigh the same share one line, in report order.
@@ -205,7 +206,8 @@ export default function Methodology({ onSample, onView, busy }) {
       <header className="method-head">
         <h1>How a flag is made</h1>
         <p>Four rules read the transfers that left a wallet. Every finding cites the transactions behind it, and the findings
-          combine into one score. You can check each step yourself.</p>
+          combine into one score. The overview shows{" "}
+          <button type="button" className="text-btn" onClick={() => onView("landing", "results")}>how often they are right</button>.</p>
       </header>
 
       {RULE_ROWS.map((rule) => <RuleRow key={rule.id} rule={rule} onSample={onSample} busy={busy} />)}
@@ -225,10 +227,10 @@ export default function Methodology({ onSample, onView, busy }) {
               of whatever is still left below 100. Each further finding adds less than it would alone.</p>
             <p className="method-formula"><code>score = 100 × (1 − (1 − w₁c₁)(1 − w₂c₂)…)</code></p>
             <table>
-              <thead><tr><th scope="col">Severity</th><th scope="col">Weight</th><th scope="col">Given to</th></tr></thead>
+              <thead><tr><th scope="col">Severity</th><th scope="col" className="num">Weight</th><th scope="col">Given to</th></tr></thead>
               <tbody>
                 {Object.entries(WEIGHTS).map(([level, w]) => (
-                  <tr key={level}><th scope="row"><Sev level={level} /></th><td>{w.toFixed(2)}</td><td>{WEIGHT_USES[level]}</td></tr>
+                  <tr key={level}><th scope="row"><Sev level={level} /></th><td className="num">{w.toFixed(2)}</td><td>{WEIGHT_USES[level]}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -255,10 +257,10 @@ export default function Methodology({ onSample, onView, busy }) {
         <div className="method-split">
           <div>
             <table>
-              <thead><tr><th scope="col">Address</th><th scope="col">What is read</th><th scope="col">Pages</th><th scope="col">Followed</th></tr></thead>
+              <thead><tr><th scope="col">Address</th><th scope="col">What is read</th><th scope="col" className="num">Pages</th><th scope="col" className="num">Followed</th></tr></thead>
               <tbody>
                 {READS.map(([who, what, pages, followed]) => (
-                  <tr key={who}><th scope="row">{who}</th><td>{what}</td><td>{pages}</td><td>{followed}</td></tr>
+                  <tr key={who}><th scope="row">{who}</th><td>{what}</td><td className="num">{pages}</td><td className="num">{followed}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -267,7 +269,7 @@ export default function Methodology({ onSample, onView, busy }) {
           </div>
           <dl>
             <dt>Limits</dt>
-            <dd>The hosted site traces up to {R.hostedMaxHops} hops, a local copy up to {R.localMaxHops}. A trace started here covers at most {R.apiMaxNodes} addresses
+            <dd>The hosted site traces up to {R.hostedMaxHops} hops, a local copy up to {R.localMaxHops}. A trace started here follows at most {R.apiMaxNodes} addresses
               and stops reading after {R.timeBudgetS} seconds unless its operator changes that. If it runs out of time, addresses or pages, it returns
               what it has and says it is partial.</dd>
             <dt>Listed but not read</dt>
@@ -290,12 +292,6 @@ export default function Methodology({ onSample, onView, busy }) {
             <Fragment key={id}><dt>{title}</dt><dd>{text} <span className="rule-id">Appears as <code>{id}</code></span></dd></Fragment>
           ))}
         </dl>
-      </section>
-
-      <section className="method-split method-side" aria-labelledby="method-next">
-        <h2 id="method-next">How often the rules are right</h2>
-        <p>The overview shows how many darklisted wallets they caught, how many they missed, and how many ordinary wallets they
-          flagged by mistake. <button type="button" className="text-btn" onClick={() => onView("landing")}>See the results</button></p>
       </section>
     </div>
   );

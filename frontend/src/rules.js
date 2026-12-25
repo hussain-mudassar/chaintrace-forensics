@@ -7,6 +7,7 @@ export const RULES = {
   fanoutMinHistory: 3,         // backend/heuristics.py:31  FANOUT_MIN_HISTORY
   fanoutMaxBursts: 2,          // backend/heuristics.py:35  FANOUT_MAX_BURSTS
   fanoutHighAt: 8,             // backend/heuristics.py:220 "high" if n >= 8
+  maxConfidence: 0.95,         // backend/heuristics.py:221, :302 cap for fan-outs and peeling chains
   peelMinRatio: 0.8,           // backend/heuristics.py:21  PEEL_MIN_RATIO
   peelMaxRatio: 0.98,          // backend/heuristics.py:22  PEEL_MAX_RATIO
   peelMinSteps: 2,             // backend/heuristics.py:23  PEEL_MIN_STEPS

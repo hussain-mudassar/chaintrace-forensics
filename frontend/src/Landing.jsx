@@ -124,7 +124,7 @@ function Results() {
   if (!COUNTS) return null;
   const c = COUNTS;
   return (
-    <section className="page ov-section" aria-labelledby="results-h">
+    <section className="page ov-section" id="results" aria-labelledby="results-h">
       <h2 id="results-h">It misses most darklisted wallets</h2>
       <p className="ov-lead">ChainTrace was run live on {c.darklisted + c.controls} real addresses kept aside for testing: {c.darklisted} from
         public darklists and {c.controls} controls, taken from randomly chosen blocks. Controls leave out contracts, very busy wallets and anything on those lists. A miss is far more likely than a
@@ -144,24 +144,28 @@ function Results() {
           <h3>Of {c.flagged} wallets it flagged, {c.caught} were darklisted</h3>
           <Wallets label={`${c.caught} darklisted, ${c.falseAlarms} controls`} parts={[
             { n: c.caught, cls: "w-hit", text: "darklisted" },
-            { n: c.falseAlarms, cls: "w-miss", text: "controls, flagged wrongly" },
+            { n: c.falseAlarms, cls: "w-miss", text: "controls, counted as false alarms" },
           ]} />
           <p><strong>Precision {c.precision.toFixed(2)}.</strong> Only {c.flagged} wallets stand behind this number, and about half the
             sample was darklisted. Among everyday wallets far fewer are, so expect a larger share of false alarms.</p>
         </div>
       </div>
       <ResultsTable />
+      <p className="ov-check">Check these numbers: <Outside href={PAPER_URL}>read the paper (PDF)</Outside> or{" "}
+        <Outside href={REPO_URL}>the code and run files</Outside>.</p>
     </section>
   );
 }
 
 function Limits({ threshold }) {
   const rows = [
-    ["Slow, plain transfers score 0", "If the money waits, then moves in ordinary amounts to addresses nobody has listed, no rule fires."],
-    ["Money that only arrives is invisible", "The score is about how money leaves. A wallet that collects and never sends has nothing to score."],
+    ["Slow, plain transfers score 0", "If the money waits, then moves on whole to addresses nobody has listed, no rule fires."],
+    ["Money that only arrives is not scored", "The score is about how money leaves. A wallet that collects from many senders and sends almost nothing gets a note, not points."],
+    ["It cannot say whose money it was", "An address on the trail can hold other people’s money too. A payment from it to a mixer may not be the stolen money."],
     ["Exchanges are not named", `The list that ships with ChainTrace has no exchange addresses. If you add one, a deposit there scores ${hitAlone("medium")} on its own, still below ${threshold}.`],
     [`One listed address can decide a case`, `A single transfer to a known mixer or darklisted address scores ${hitAlone("critical")}, right on the line at ${threshold}. One wrong label is enough for a wrong flag.`],
-    ["The darklists are a separate download", "Without them, only the mixers and bridges on the shipped list can be matched and scored."],
+    ["It reads Ethereum mainnet only", "A bridge to another chain ends the trail."],
+    ["The darklists are a separate download", "Without them, only the mixer and bridges on the shipped list can be matched and scored."],
   ];
   return (
     <section aria-labelledby="limits-h">
@@ -176,10 +180,11 @@ function Limits({ threshold }) {
 function Compare() {
   const rows = [
     ["Can you read why a wallet was flagged?", `Yes. All ${RULE_COUNT} rules, the weights and the code are public.`,
-      "Not in full. If the method is not published, you take the flag on trust."],
-    ["How many labelled addresses?", "Few: some mixers, bridges and DEX routers, plus public darklists if you download them.",
+      "Only if the maker publishes its method. Otherwise you take the flag on trust."],
+    ["How many labelled addresses?", "Very few: one mixer, two bridges and some DEX routers, plus public darklists if you download them.",
       "Usually far more. To learn which exchange holds the money, start there."],
-    ["Which chains?", "Ethereum mainnet only. A bridge ends the trail.", "It varies. Check before you rely on one."],
+    ["Can someone else get the same score?", "Yes. The same transfers always give the same findings, so another investigator can repeat it.",
+      "Only with access to the same tool and data."],
   ];
   return (
     <section aria-labelledby="compare-h">
@@ -201,12 +206,7 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
   const report = realCase.data;
   const start = useMemo(() => quickestExit(report), [report]);
   const [selected, setSelected] = useState(start);
-  const [picked, setPicked] = useState(false);
   const path = useMemo(() => buildPath(report, { finding: selected }), [report, selected]);
-  const pick = (i) => {
-    setSelected(i);
-    setPicked(true);
-  };
   const name = cases.find((c) => c.id === realCase.id)?.name;
   const finding = selected === null ? null : report.findings[selected];
   // The worked example follows the path above whenever a rapid exit is marked there.
@@ -238,7 +238,7 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
             ))}
           </dl>
         </div>
-        <EvidencePath path={path} report={report} selected={selected} onSelect={pick} draw={picked}
+        <EvidencePath path={path} report={report} selected={selected} onSelect={setSelected}
           title={`One wallet’s money, ${days.length === 1 ? days[0] : `${days[0]} to ${days[days.length - 1]}`}`}
           aside={`${name ?? "Real case"}, cached copy`}
           note={<>
@@ -251,14 +251,6 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
       <div className="page ov-section ov-pair">
         <Limits threshold={COUNTS?.threshold ?? thresholdFor(report.case)} />
         <Compare />
-      </div>
-      <div className="page ov-section ov-check">
-        <h2>Check these results</h2>
-        <p>The results are read from the run files in the repository, and the case from its saved trace. The paper explains how the runs were done.</p>
-        <ul>
-          <li><Outside href={PAPER_URL}>Read the paper (PDF)</Outside></li>
-          <li><Outside href={REPO_URL}>Read the code</Outside></li>
-        </ul>
       </div>
     </>
   );

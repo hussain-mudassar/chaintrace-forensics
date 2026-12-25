@@ -57,6 +57,10 @@ main:focus, main:focus-visible { outline: none; }
 .site-nav button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font-size: 16px; cursor: pointer; }
 .site-nav button:hover { border-bottom-color: var(--rule); }
 .site-nav button[aria-current] { font-weight: 650; border-bottom-color: var(--ink); }
+.away { padding-top: var(--s4); }
+.away p { padding: var(--s3) var(--s4); max-width: none; border: 1px solid var(--line); border-radius: var(--radius); font-size: 16px; overflow-wrap: anywhere; }
+.crash { padding-block: var(--s7); }
+.crash p { margin-block: var(--s4); }
 .site-foot { margin-top: var(--s8); border-top: 1px solid var(--rule); }
 .site-foot-row { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); align-items: center; justify-content: space-between; padding-block: var(--s5); font-size: 15px; }
 .site-foot ul { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
@@ -68,7 +72,7 @@ main:focus, main:focus-visible { outline: none; }
 .btn:hover { background: var(--wash); }
 .btn-main { background: var(--ink); color: var(--page); }
 .btn-main:hover { background: #2B3946; }
-.btn:disabled { cursor: default; opacity: 0.6; }
+.btn:disabled, .btn[aria-disabled] { cursor: default; opacity: 0.6; }
 .text-btn { min-height: 28px; padding: 0; border: 0; background: none; text-align: left; text-decoration: underline; text-decoration-thickness: 1px;
   text-underline-offset: 3px; cursor: pointer; }
 .text-btn:hover { text-decoration-thickness: 2px; }
@@ -81,7 +85,7 @@ main:focus, main:focus-visible { outline: none; }
 .field input[aria-invalid] { border-color: var(--critical); border-width: 2px; padding: 0 12px; }
 .trace-fields { display: flex; gap: 10px; align-items: flex-end; }
 .field-address { flex: 1 1 260px; }
-.field-hops { flex: 0 0 96px; }
+.field-hops { flex: 0 0 104px; }
 .form-error { margin-top: var(--s2); color: var(--critical); font-size: 16px; }
 .form-error-actions { display: inline-flex; gap: var(--s4); margin-left: var(--s2); color: var(--ink); }
 
@@ -112,7 +116,7 @@ main:focus, main:focus-visible { outline: none; }
 
 .path-line, .path-gap, .path-marker { fill: none; }
 .path-line { stroke: var(--line); stroke-width: 1.25; }
-.path-line.is-cited { stroke: var(--ink); stroke-width: 2.25; }
+.path-line.is-cited, .path-line.is-join { stroke: var(--ink); stroke-width: 2.25; }
 .path-gap { stroke: var(--slate); stroke-width: 1.5; stroke-dasharray: 4 5; }
 .path-marker { stroke: var(--marker); stroke-width: 13; stroke-linejoin: round; }
 .path-root { fill: var(--ink); }
@@ -123,6 +127,7 @@ main:focus, main:focus-visible { outline: none; }
 .path-svg .path-head { font-weight: 500; }
 .path-svg .path-addr, .path-svg .path-amount { font-family: var(--mono); font-size: 12.5px; fill: var(--ink); }
 .path-svg .path-amount { font-weight: 500; }
+.path-svg .path-count { font-family: var(--text); font-size: 13px; }
 .path-svg .path-delay.is-cited { fill: var(--ink); font-weight: 650; }
 .path-svg .path-note { fill: var(--ink); }
 .path-hit { fill: transparent; }
@@ -133,10 +138,12 @@ main:focus, main:focus-visible { outline: none; }
 
 /* The one animation: the marker runs from the traced wallet to the last cited address. */
 @media (prefers-reduced-motion: no-preference) {
-  .path-marker.is-drawn { stroke-dasharray: 1; animation: run-marker 250ms linear backwards; }
-  .path-marker.step-1 { animation-delay: 250ms; }
-  .path-marker.step-2 { animation-delay: 500ms; }
-  .path-marker.step-3 { animation-delay: 750ms; }
+  .path-marker.is-drawn { stroke-dasharray: 1; animation: run-marker 500ms linear backwards; }
+  .path-marker.of-2 { animation-duration: 250ms; }
+  .path-marker.of-3 { animation-duration: 167ms; }
+  .path-marker.of-2.step-2 { animation-delay: 250ms; }
+  .path-marker.of-3.step-2 { animation-delay: 167ms; }
+  .path-marker.of-3.step-3 { animation-delay: 333ms; }
   @keyframes run-marker { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 }
 
@@ -151,4 +158,17 @@ main:focus, main:focus-visible { outline: none; }
   /* Two fixed lines: a line that came and went under the pointer would shift the page. */
   .path-readout { min-height: 3.2em; }
   .path-readout code { display: block; font-size: 12px; line-height: 1.75; }
+}
+
+/* High contrast modes: SVG keeps its own colours unless told otherwise. */
+@media (forced-colors: active) {
+  .logo-line, .path-line, .path-gap { stroke: CanvasText; }
+  .path-line.is-cited, .path-line.is-join { stroke: CanvasText; }
+  .logo-root, .path-root { fill: CanvasText; }
+  .logo-end, .path-node, .path-foot .path-node { fill: Canvas !important; stroke: CanvasText !important; }
+  .path-stop.is-cited .path-node { stroke: Highlight !important; }
+  .path-marker { stroke: Highlight; opacity: 0.5; }
+  .path-svg text, .path-svg text[class] { fill: CanvasText !important; }
+  .path-stop:focus-visible .path-hit { stroke: Highlight; }
+  .cited-hash { outline: 2px solid Highlight; }
 }
