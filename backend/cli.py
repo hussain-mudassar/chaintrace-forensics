@@ -62,6 +62,9 @@ def render_summary(result: TraceResult) -> str:
         lines.append(f"PARTIAL TRACE         : stop_reason={m['stop_reason']}, {m['elapsed_s']}s, "
                      f"{m['nodes_expanded']} expanded, {m['nodes_not_expanded']} not expanded "
                      f"({m['hubs_not_expanded']} hub(s))")
+    if result.internal_status in ("failed", "timed_out"):
+        lines.append(f"INCOMPLETE            : internal transactions {result.internal_status.replace('_', ' ')}; "
+                     "ETH sent by contract code may be missing")
     for h in sorted(hops):
         lines.append(f"  hop {h}               : {hops[h]} address(es) expanded")
     lines.append("=" * 64)
@@ -92,13 +95,13 @@ async def run_trace(
     cache_path: str,
     api_key: str | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
-    rate_per_sec: float = 4.0,
+    rate_per_sec: float | None = None,
     is_terminal: Callable[[str], bool] | None = None,
 ) -> TraceResult:
     cache = ResponseCache(cache_path)
     try:
         async with EtherscanFetcher(
-            api_key=api_key, cache=cache, transport=transport, rate_per_sec=rate_per_sec
+            api_key=api_key, cache=cache, transport=transport, rate_per_sec=rate_per_sec, read_internal=True
         ) as f:
             return await f.trace(address, max_hops=hops, is_terminal=is_terminal)
     finally:

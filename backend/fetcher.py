@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import math
 import os
 import re
+import threading
 import unicodedata
 import time
+import weakref
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from typing import Any
 
@@ -19,9 +23,25 @@ import networkx as nx
 from backend.cache import ResponseCache
 from backend.heuristics import HUB_MIN_OUT_TRANSFERS
 
+log = logging.getLogger(__name__)
+
 ETHERSCAN_V2_URL = "https://api.etherscan.io/v2/api"
 DEFAULT_CHAIN_ID = 1
-ENDPOINTS: tuple[str, ...] = ("txlist", "tokentx")
+INTERNAL_ACTION = "txlistinternal"
+ENDPOINTS: tuple[str, ...] = ("txlist", "tokentx", INTERNAL_ACTION)
+# Deepest hop whose internal transactions (ETH moved by contract code) are read. Only addresses with
+# code send them, and hop >= 1 contracts are not expanded, so deeper reads would cost a request per address for
+# inflows only.
+INTERNAL_MAX_HOP = 0
+# The internal list is optional: it may use this share of the time left when a hop starts, so a slow
+# or failing endpoint cannot use up the time needed for the hops after it.
+INTERNAL_TIME_SHARE = 0.5
+INTERNAL_STATUSES = ("not_read", "ok", "timed_out", "failed")  # least to most severe
+# Call types that move ETH. "suicide" is Etherscan's name for a self-destruct, which pays the
+# contract's balance to its beneficiary. The other known types move none: a delegatecall only repeats
+# its caller's value, and a callcode pays the caller itself.
+_INTERNAL_MOVES = frozenset({"call", "create", "create2", "suicide", "selfdestruct"})
+_INTERNAL_IGNORED = frozenset({"delegatecall", "staticcall", "callcode"})
 # Hop >= 1 addresses are read from the block where traced funds reached them, up to this many
 # blocks later (~7 days at 12 s): what happens to the seed's funds, not the address's whole life.
 # Rows beyond the window are out of scope by design, so they do not make a trace partial.
@@ -37,6 +57,8 @@ WEI_PER_ETH = Decimal(10) ** 18
 ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 TX_HASH_RE = re.compile(r"^0x[0-9a-fA-F]{1,64}$")
 HEX_RE = re.compile(r"^0x[0-9a-fA-F]*$")
+TRACE_ID_RE = re.compile(r"^[0-9]{1,6}(_[0-9]{1,6}){0,1100}$")  # EVM call depth is at most 1,024
+NO_ROWS_RE = re.compile(r"No (internal )?transactions found")
 UINT_RE = re.compile(r"^[0-9]{1,78}$")  # uint256 has at most 78 decimal digits
 MAX_RESPONSE_BYTES = 20 * 1024 * 1024
 MAX_SYMBOL_LEN = 24
@@ -72,7 +94,7 @@ MAX_HOPS = 4  # hard ceiling for any trace (CLI and local API); same node/time b
 HOSTED_MAX_HOPS = 2  # serverless deployments (Vercel) stay at 2 hops to fit the function time limit
 
 # Live fetch budget, indexed by hop depth (the last entry applies to deeper hops).
-# Each page is up to 1,000 rows per endpoint (txlist, tokentx).
+# Each page is up to 1,000 rows per endpoint (txlist, tokentx, and txlistinternal where it is read).
 PAGES_BY_HOP: tuple[int, ...] = (5, 2, 1)
 # Counterparties expanded per address, indexed by the expanding address's hop.
 FANOUT_BY_HOP: tuple[int, ...] = (25, 10)
@@ -94,6 +116,25 @@ def default_time_budget() -> float:
     return val if 0 < val <= 3600 else DEFAULT_TIME_BUDGET_S
 
 
+DEFAULT_RATE_PER_SEC = 4.0
+MIN_RATE_PER_SEC, MAX_RATE_PER_SEC = 0.5, 20.0
+
+
+def default_rate_per_sec() -> float:
+    """``CHAINTRACE_RATE_PER_SEC`` clamped to 0.5..20 requests/s; 4.0 if unset or not a positive number."""
+    raw = os.getenv("CHAINTRACE_RATE_PER_SEC", "").strip()
+    if not raw:
+        return DEFAULT_RATE_PER_SEC
+    try:
+        val = float(raw)
+    except ValueError:
+        val = 0.0
+    if not (math.isfinite(val) and val > 0):
+        log.warning("ignoring invalid CHAINTRACE_RATE_PER_SEC; using %s", DEFAULT_RATE_PER_SEC)
+        return DEFAULT_RATE_PER_SEC
+    return min(MAX_RATE_PER_SEC, max(MIN_RATE_PER_SEC, val))
+
+
 def _budget(table: tuple[int, ...], hop: int) -> int:
     return table[min(hop, len(table) - 1)]
 
@@ -110,10 +151,11 @@ class Transfer:
     value: Decimal  # human units (ETH or token units, decimals applied)
     asset: str  # "ETH" or token symbol
     contract: str | None  # token contract, None for ETH
-    kind: str  # "txlist" | "tokentx"
+    kind: str  # "txlist" | "tokentx" | "txlistinternal"
     is_error: bool
     hop: int  # depth of the address whose history produced this transfer
     to_contract: bool = False  # a normal tx carrying calldata: the recipient is a contract
+    trace_id: str = ""  # internal transfers only: position in the transaction's call tree
 
 
 @dataclass
@@ -137,6 +179,7 @@ class TraceResult:
     nodes_expanded: int = 0  # addresses whose history was fetched
     elapsed_s: float = 0.0
     time_budget_s: float = DEFAULT_TIME_BUDGET_S
+    internal_status: str = "not_read"  # INTERNAL_STATUSES: outcome of the optional internal-transaction list
 
     @property
     def stop_reason(self) -> str | None:
@@ -172,23 +215,40 @@ class TraceResult:
             "terminal_not_fetched": len(self.skipped),
             "contracts_not_expanded": len(self.contracts),
             "root_saturated": self.root_saturated,
+            "internal_status": self.internal_status,
         }
 
 
 class RateLimiter:
-    """Simple async limiter enforcing a minimum interval between requests."""
+    """Minimum interval between requests, first come first served.
 
-    def __init__(self, rate_per_sec: float = 4.0) -> None:
+    One instance may be shared by many fetchers. An ``asyncio.Lock`` belongs to one event loop, so
+    each loop gets its own queue and the last request time is guarded by a thread lock: requests
+    served on different loops or threads still share a single rate.
+    """
+
+    def __init__(self, rate_per_sec: float = DEFAULT_RATE_PER_SEC) -> None:
         self.interval = 1.0 / rate_per_sec if rate_per_sec > 0 else 0.0
-        self._lock = asyncio.Lock()
-        self._last = 0.0
+        self._queues: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = weakref.WeakKeyDictionary()
+        self._guard = threading.Lock()
+        self._last = float("-inf")
+
+    def _claim(self) -> float:
+        """Take the next slot and return 0, or return the seconds to wait before trying again."""
+        with self._guard:
+            now = time.monotonic()
+            wait = self._last + self.interval - now
+            if wait > 0:
+                return wait
+            self._last = now
+            return 0.0
 
     async def acquire(self) -> None:
-        async with self._lock:
-            wait = self._last + self.interval - time.monotonic()
-            if wait > 0:
+        with self._guard:
+            queue = self._queues.setdefault(asyncio.get_running_loop(), asyncio.Lock())
+        async with queue:
+            while (wait := self._claim()) > 0:
                 await asyncio.sleep(wait)
-            self._last = time.monotonic()
 
 
 class MalformedRow(ValueError):
@@ -211,6 +271,46 @@ def _addr_field(raw: dict[str, Any], key: str) -> str:
     if not is_address(val):
         raise MalformedRow(f"bad {key}")
     return str(val).lower()
+
+
+def _parse_internal(raw: object, hop: int) -> Transfer | None:
+    """A ``txlistinternal`` row as a transfer, or None if it moved no ETH between two addresses.
+
+    Reverted rows are kept with ``is_error`` set, like reverted transactions. Self-destruct payouts
+    are ordinary transfers: the ETH really leaves the contract.
+    """
+    if not isinstance(raw, dict):
+        raise MalformedRow("row is not an object")
+    call_type, trace_id = raw.get("type") or "call", raw.get("traceId") or ""
+    if not isinstance(call_type, str):
+        raise MalformedRow("bad type")
+    if call_type in _INTERNAL_IGNORED:
+        return None
+    if call_type not in _INTERNAL_MOVES:
+        raise MalformedRow("bad type")
+    if trace_id != "" and not (isinstance(trace_id, str) and TRACE_ID_RE.fullmatch(trace_id)):
+        raise MalformedRow("bad traceId")
+    t = _parse_transfer(raw, INTERNAL_ACTION, hop)
+    if not t.to_addr:
+        raise MalformedRow("missing recipient")
+    if t.value == 0 or t.from_addr == t.to_addr:
+        return None
+    # a created address is a contract by definition; nothing is known about other recipients
+    return replace(t, trace_id=trace_id, to_contract=call_type.startswith("create"))
+
+
+def merge_internal(history: list[Transfer], internal: list[Transfer]) -> list[Transfer]:
+    """``history`` plus internal transfers, never counting a transaction's own top-level payment twice.
+
+    Etherscan lists only calls below the top level. If a row still repeats a normal transaction's
+    sender, recipient and value, it is that payment and is dropped. Internal rows of a transaction
+    known to have reverted moved nothing, whatever their own flag says.
+    """
+    top = {(t.tx_hash, t.from_addr, t.to_addr, t.value) for t in history if t.kind == "txlist"}
+    reverted = {t.tx_hash for t in history if t.kind == "txlist" and t.is_error}
+    extra = [replace(t, is_error=True) if t.tx_hash in reverted else t for t in internal
+             if (t.tx_hash, t.from_addr, t.to_addr, t.value) not in top]
+    return sorted(history + extra, key=_transfer_key)
 
 
 def _parse_transfer(raw: object, kind: str, hop: int) -> Transfer:
@@ -259,24 +359,33 @@ def _parse_transfer(raw: object, kind: str, hop: int) -> Transfer:
 
 
 class EtherscanFetcher:
-    """Fetches txlist/tokentx histories through the SQLite cache."""
+    """Fetches address histories through the SQLite cache.
+
+    ``read_internal`` adds the internal-transaction list for addresses up to ``INTERNAL_MAX_HOP``.
+    Pass one ``limiter`` to several fetchers to keep them under a single request rate; it then
+    replaces ``rate_per_sec`` (default ``CHAINTRACE_RATE_PER_SEC`` or 4.0).
+    """
 
     def __init__(
         self,
         api_key: str | None = None,
         cache: ResponseCache | None = None,
         chain_id: int = DEFAULT_CHAIN_ID,
-        rate_per_sec: float = 4.0,
+        rate_per_sec: float | None = None,
         page_size: int = 1000,
         max_pages: int = 10,
         max_retries: int = 5,
         backoff_base: float = 1.0,
         transport: httpx.AsyncBaseTransport | None = None,
+        limiter: RateLimiter | None = None,
+        read_internal: bool = False,
     ) -> None:
         self.api_key = api_key if api_key is not None else os.getenv("ETHERSCAN_API_KEY", "")
         self.cache = cache if cache is not None else ResponseCache()
         self.chain_id = chain_id
-        self.limiter = RateLimiter(rate_per_sec)
+        self.limiter = limiter if limiter is not None else RateLimiter(
+            default_rate_per_sec() if rate_per_sec is None else rate_per_sec)
+        self.read_internal = read_internal
         self.page_size = page_size
         self.max_pages = max_pages
         self.max_retries = max_retries
@@ -345,7 +454,7 @@ class EtherscanFetcher:
             if data.get("status") == "1" and isinstance(result, list):
                 return result
             message = str(data.get("message", ""))[:200]
-            if isinstance(result, list) and message.startswith("No transactions found"):
+            if isinstance(result, list) and NO_ROWS_RE.match(message):
                 return []
             if "rate limit" in str(result).lower():
                 last_error = "rate limited"
@@ -456,6 +565,33 @@ class EtherscanFetcher:
                     self.rows_rejected += 1
         return sorted(out, key=_transfer_key), full_tx or full_tok
 
+    async def fetch_internal(self, address: str, hop: int = 0, max_pages: int | None = None,
+                             startblock: int = 0, endblock: int | None = None, desc: bool = False,
+                             timeout_s: float | None = None) -> tuple[list[Transfer], bool, str]:
+        """Internal ETH transfers, whether the page cap was hit, and an ``INTERNAL_STATUSES`` value.
+
+        This list is optional: an upstream error or a timeout is reported in the status, not raised,
+        and no rows are returned (pages already read stay cached for the next run).
+        """
+        try:
+            rows, full = await asyncio.wait_for(
+                self.fetch_all(INTERNAL_ACTION, address, max_pages, startblock, endblock, desc), timeout_s)
+        except asyncio.TimeoutError:
+            return [], False, "timed_out"
+        except EtherscanError as exc:
+            log.warning("internal transactions not read for %s: %s", address, redact(str(exc), self.api_key))
+            return [], False, "failed"
+        out: list[Transfer] = []
+        for r in rows:
+            try:
+                t = _parse_internal(r, hop)
+            except MalformedRow:
+                self.rows_rejected += 1
+                continue
+            if t is not None:
+                out.append(t)
+        return sorted(out, key=_transfer_key), full, "ok"
+
     async def fetch_transfers(self, address: str, hop: int = 0) -> list[Transfer]:
         return (await self.fetch_history(address, hop))[0]
 
@@ -472,6 +608,9 @@ class EtherscanFetcher:
         Live budget, per hop:
 
         * pages per endpoint follow ``PAGES_BY_HOP`` (5 / 2 / 1);
+        * with ``read_internal``, internal transactions are read up to hop
+          ``INTERNAL_MAX_HOP`` (the root), under the same page budget; if that
+          list fails, the trace goes on and ``internal_status`` says so;
         * hop >= 1 addresses are fetched from the block where traced funds
           reached them (``startblock``), not their whole history;
         * counterparties are ranked by their share of the sender's outflow
@@ -511,7 +650,7 @@ class EtherscanFetcher:
         result.hop_of[root] = 0
         entry_block: dict[str, int] = {root: 0}
         frontier = [root]
-        seen_tx: set[tuple[str, str, str, str, str]] = set()
+        seen_tx: set[tuple[str, str, str, str, str, str]] = set()
         for hop in range(0, max_hops):
             fetch = [a for a in frontier if a == root or not (is_terminal and is_terminal(a))]
             result.skipped.extend(a for a in frontier if a not in fetch)
@@ -546,19 +685,32 @@ class EtherscanFetcher:
 
             tasks = {a: asyncio.ensure_future(self.fetch_history(a, hop, pages, *_window(a)))
                      for a in fetch}
-            _done, pending = await asyncio.wait(tasks.values(), timeout=remaining)
-            for task in pending:
-                task.cancel()
-            if pending:
-                await asyncio.gather(*pending, return_exceptions=True)
-                result.time_exhausted = True
+            internal_tasks = {a: asyncio.ensure_future(
+                self.fetch_internal(a, hop, pages, *_window(a), timeout_s=remaining * INTERNAL_TIME_SHARE))
+                for a in fetch} if self.read_internal and hop <= INTERNAL_MAX_HOP else {}
             completed: list[tuple[str, tuple[list[Transfer], bool]]] = []
-            for a in fetch:  # input order, not completion order: deterministic graph
-                task = tasks[a]
-                if task in pending:
-                    result.unexpanded.append(a)
-                else:
-                    completed.append((a, task.result()))  # re-raises upstream errors
+            try:
+                _done, pending = await asyncio.wait(tasks.values(), timeout=remaining)
+                for task in pending:
+                    task.cancel()
+                if pending:
+                    await asyncio.gather(*pending, return_exceptions=True)
+                    result.time_exhausted = True
+                for a in fetch:  # input order, not completion order: deterministic graph
+                    task = tasks[a]
+                    if task in pending:
+                        result.unexpanded.append(a)
+                    else:
+                        completed.append((a, task.result()))  # re-raises upstream errors
+                for i, (a, (transfers, saturated)) in enumerate(completed):
+                    if a in internal_tasks:  # ends by itself within its own timeout
+                        extra, full, status = await internal_tasks[a]
+                        completed[i] = (a, (merge_internal(transfers, extra), saturated or full))
+                        result.internal_status = max(result.internal_status, status, key=INTERNAL_STATUSES.index)
+            finally:  # also when a required list failed or the whole trace was cancelled
+                for extra_task in internal_tasks.values():
+                    extra_task.cancel()  # no effect on finished tasks
+                await asyncio.gather(*internal_tasks.values(), return_exceptions=True)
             result.nodes_expanded += len(completed)
             next_frontier: list[str] = []
             for addr, (transfers, saturated) in completed:
@@ -567,13 +719,16 @@ class EtherscanFetcher:
                 total: dict[str, Decimal] = {}
                 first_block: dict[str, int] = {}
                 for t in transfers:
-                    key = (t.tx_hash, t.kind, t.from_addr, t.to_addr, str(t.value))
+                    key = (t.tx_hash, t.kind, t.from_addr, t.to_addr, str(t.value), t.trace_id)
                     if key in seen_tx:
                         continue
                     seen_tx.add(key)
                     result.transfers.append(t)
+                    edge_key = f"{t.tx_hash}:{t.kind}:{t.asset}"
+                    if t.kind == INTERNAL_ACTION:  # one transaction can pay the same address many times
+                        edge_key = f"{edge_key}:{t.trace_id}:{t.value}"
                     result.graph.add_edge(
-                        t.from_addr, t.to_addr, key=f"{t.tx_hash}:{t.kind}:{t.asset}",
+                        t.from_addr, t.to_addr, key=edge_key,
                         tx_hash=t.tx_hash, timestamp=t.timestamp, value=str(t.value),
                         asset=t.asset, hop=hop, is_error=t.is_error, to_contract=t.to_contract,
                     )
@@ -630,8 +785,9 @@ class EtherscanFetcher:
         return result
 
 
-def _transfer_key(t: Transfer) -> tuple[int, int, str, str, str]:
-    return (t.timestamp, t.block_number, t.tx_hash, t.kind, t.asset)
+def _transfer_key(t: Transfer) -> tuple[int, int, str, str, str, tuple[int, ...]]:
+    return (t.timestamp, t.block_number, t.tx_hash, t.kind, t.asset,
+            tuple(int(p) for p in t.trace_id.split("_") if p))
 
 
 @dataclass(frozen=True)
@@ -651,8 +807,8 @@ def summarize(address: str, transfers: Iterable[Transfer]) -> AddressSummary:
     relevant = [t for t in transfers if address in (t.from_addr, t.to_addr)]
     hashes = {t.tx_hash for t in relevant}
     cps = {t.to_addr if t.from_addr == address else t.from_addr for t in relevant} - {address, ""}
-    eth_out = sum((t.value for t in relevant if t.kind == "txlist" and t.from_addr == address and not t.is_error), Decimal(0))
-    eth_in = sum((t.value for t in relevant if t.kind == "txlist" and t.to_addr == address and not t.is_error), Decimal(0))
+    eth_out = sum((t.value for t in relevant if t.kind != "tokentx" and t.from_addr == address and not t.is_error), Decimal(0))
+    eth_in = sum((t.value for t in relevant if t.kind != "tokentx" and t.to_addr == address and not t.is_error), Decimal(0))
     tok_out: dict[str, Decimal] = {}
     for t in relevant:
         if t.kind == "tokentx" and t.from_addr == address:
