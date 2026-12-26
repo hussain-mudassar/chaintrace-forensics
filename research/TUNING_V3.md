@@ -47,6 +47,8 @@ The first two missed groups (14 wallets) cannot be found by any rule about outgo
 
 ## 4. What was tried
 
+Measured with the first version of the rule; section 6 has the final one.
+
 | Candidate | Darklisted | Active controls | Quiet controls | Decision |
 |---|---|---|---|---|
 | Collect and sweep: 3+ senders, one recipient, ETH | 16/50 | 0/45 | 1/100 | **added** as `COLLECT_SWEEP` |
@@ -57,10 +59,10 @@ The first two missed groups (14 wallets) cannot be found by any rule about outgo
 | Token pull | 0/50 | 5 of all 48 | not run | rejected: no darklisted wallet showed it |
 | Seed pass-through, short life | - | - | - | rejected: describes many ordinary one-use wallets |
 
-Five-fold cross-validation (20 repeats) that saw only the split's own controls always preferred the looser "2+ senders" version
-(recall 0.47, false-positive rate 0.04). Only the quiet wallets showed what that version costs. The strict version gives up that
-recall on purpose. The recipient must not be a contract, a hub or a known entity, so that a deposit address
-forwarding to its exchange is not flagged.
+Five-fold cross-validation (20 repeats) that saw only the split's own controls nearly always chose "2+ senders, up to two
+recipients" (recall 0.47, false-positive rate 0.04, the wallet flagged by older rules included). Only the quiet wallets
+showed that this version flags one in ten of them. The strict version gives up that recall on purpose. The recipient
+must not be a contract, a hub or a known entity, so that a deposit address forwarding to its exchange is not flagged.
 
 **Scoring change.** Repeated fan-out, peeling or rapid-exit findings now count once per rule, except rapid exits by
 recipients of one unusual fan-out of the traced wallet. A quiet wallet that pays exchange deposit addresses used to
@@ -74,10 +76,34 @@ higher threshold, so it stays at **40**.
 | Tune, threshold 40, clean labels | Caught | False alarms, active | False alarms, quiet |
 |---|---|---|---|
 | Old rules | 1/50 | 1/45 | 7/100 |
-| New rules | 16/50 | 1/45 | 2/100 |
+| New rules, first version | 16/50 | 1/45 | 2/100 |
 
 These numbers were used to choose the rule, so they are optimistic. Only the held-out result counts. The old-rules
 figure for quiet wallets was scored on graphs traced by the current code.
 
 **Known weakness.** Anyone who collects ETH from three or more people and sends it to one ordinary wallet looks the
 same: a group gift, a small shop, or an exchange deposit address whose exchange wallet was not recognised as busy.
+
+## 6. Corrections after an independent review, before the held-out run
+
+A reviewer who did not write the code found cases where the rule fired without knowing enough. Fixed, each with a test:
+
+- The recipient must have been looked at (code and history read). Before, an unread address passed as ordinary.
+- No finding if the wallet's own history is incomplete (page cap reached, or internal transactions not read).
+- The main ETH recipient is always looked at, even if junk tokens fill the list of recipients.
+- The recipient does not count as one of the three senders.
+- One 95% test (sent on to the address, of all ETH collected) replaces two that multiplied to 90%.
+- Rapid exits count separately only if the traced wallet's own payments form the fan-out.
+
+| Final version, threshold 40, clean labels | Caught | False alarms, active | False alarms, quiet |
+|---|---|---|---|
+| Old rules | 1/50 | 1/45 | 7/100 |
+| **New rules** | **17/50** | **1/45** | **1/100** |
+| New rules with 2+ senders | not used: 2 more hits | 1 more | 3 more |
+
+F1 is 0.500 from 25 to 40, so the threshold stays at 40. Cross-validation of the sender count with both control groups
+gave recall 0.35 and a false-positive rate of 0.04; it chose 2 senders in 78 of 100 folds and 3 in 22. Three was kept
+for the fewer false alarms. Misses: 14 wallets where nothing of value left, 1 with tokens only, 10 paid by one or two
+senders, 8 split over several recipients.
+
+No rule, label or threshold changes after this point.

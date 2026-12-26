@@ -649,6 +649,8 @@ class EtherscanFetcher:
         result = TraceResult(root=root, max_hops=max_hops, time_budget_s=budget)
         result.hop_of[root] = 0
         entry_block: dict[str, int] = {root: 0}
+        wallets: set[str] = set()  # hop >= 1 addresses known to hold no contract code
+        read: set[str] = set()     # addresses whose history was read
         frontier = [root]
         seen_tx: set[tuple[str, str, str, str, str, str]] = set()
         for hop in range(0, max_hops):
@@ -668,6 +670,7 @@ class EtherscanFetcher:
                             if t not in pend and not t.cancelled() and t.exception() is None}
                     burns += [a for a in fetch if code.get(a)]
                     fetch = [a for a in fetch if not code.get(a)]  # unknown -> fetched as a wallet
+                    wallets.update(a for a in fetch if a in code)
                 result.contracts.extend(burns)
             if not fetch:
                 break
@@ -712,6 +715,7 @@ class EtherscanFetcher:
                     extra_task.cancel()  # no effect on finished tasks
                 await asyncio.gather(*internal_tasks.values(), return_exceptions=True)
             result.nodes_expanded += len(completed)
+            read.update(a for a, _ in completed)
             next_frontier: list[str] = []
             for addr, (transfers, saturated) in completed:
                 count: dict[str, int] = {}
@@ -752,7 +756,14 @@ class EtherscanFetcher:
                     if s_ > share.get(cp, Decimal(-1)):
                         share[cp] = s_
                 fanout = max_fanout if max_fanout is not None else _budget(FANOUT_BY_HOP, hop)
-                ranked = sorted(count, key=lambda a: (-share.get(a, Decimal(0)), -count[a], a))[:fanout]
+                ranked = sorted(count, key=lambda a: (-share.get(a, Decimal(0)), -count[a], a))
+                if addr == root:  # junk tokens each "sent" to one address must not push out the main ETH recipient
+                    eth = [a for a in ranked if (a, "ETH") in sent]
+                    if eth:
+                        top_eth = max(eth, key=lambda a: sent[(a, "ETH")])
+                        ranked.remove(top_eth)
+                        ranked.insert(0, top_eth)
+                ranked = ranked[:fanout]
                 for i, cp in enumerate(ranked):
                     if len(result.hop_of) >= max_nodes:
                         result.truncated = True
@@ -782,6 +793,10 @@ class EtherscanFetcher:
         contract_set = set(result.contracts)
         for node, h in result.hop_of.items():
             result.graph.add_node(node, hop=h, hub=node in hub_set, contract=node in contract_set)
+        for node in result.graph.nodes:  # "ordinary wallet" is only known for an address that was looked at
+            result.graph.nodes[node]["checked"] = node in read and (node in wallets or node == root)
+        result.graph.graph["root_incomplete"] = (result.root_saturated
+                                                 or result.internal_status in ("failed", "timed_out"))
         return result
 
 

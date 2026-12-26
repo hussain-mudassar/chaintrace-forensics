@@ -248,7 +248,7 @@ def _f1_at(scored: list[tuple[str, int]], threshold: int) -> dict[str, Any]:
 
 
 # what compute_risk_score reads from a finding
-SCORED_FIELDS: tuple[str, ...] = ("heuristic_id", "severity", "confidence", "hop_depth", "subject", "evidence")
+SCORED_FIELDS: tuple[str, ...] = ("heuristic_id", "severity", "confidence", "evidence")
 
 
 def sensitivity(cases: list[tuple[str, list[dict[str, Any]]]]) -> dict[str, Any]:

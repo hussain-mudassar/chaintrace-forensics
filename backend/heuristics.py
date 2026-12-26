@@ -58,7 +58,7 @@ HUB_CONFIDENCE = 0.3
 # misses showed it (research/TUNING_V3.md). ETH only: on the tune controls, tokens that came from many
 # senders also left to one place, through ordinary swaps.
 SWEEP_MIN_SENDERS = 3
-SWEEP_MIN_SHARE = Decimal("0.95")  # of the ETH received that left, and of the ETH sent that went to one address
+SWEEP_MIN_SHARE = Decimal("0.95")  # of the ETH received, sent on to the one address
 SWEEP_MAX_RATIO = Decimal("1.05")  # more out than in means the history read is incomplete: do not judge
 
 # ---- Risk scoring: the single source of truth for weights ----------------------------------
@@ -83,7 +83,7 @@ RISK_WEIGHTS: dict[str, float] = {
 # Tune sweep (5..95): F1 peaks at 5 (0.454) with FPR 0.56; under FPR <= 0.10 the best is 40
 # (precision 0.917, recall 0.22, F1 0.355, FPR 0.022). With 40, one confident critical hit
 # (darklist or mixer exit) still detects on its own; a bridge (25) or a lead needs corroboration.
-# Checked again after COLLECT_SWEEP and LEAD_RULES, with clean labels: F1 is flat from 25 to 40 (0.478, tune
+# Checked again after COLLECT_SWEEP and LEAD_RULES, with clean labels: F1 is flat from 25 to 40 (0.500, tune
 # false-positive rate 0.022); the tie goes to the higher value (research/TUNING_V3.md). The recall above came
 # mostly from darklisted counterparties, which are the answer key; without them the old rules caught 1 of 50.
 RISK_THRESHOLD = 40
@@ -534,13 +534,17 @@ def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
 
 def detect_collect_sweep(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
                          registry: EntityRegistry | None = None) -> list[Finding]:
-    """The traced wallet collects ETH from >= 3 senders and sends >= 95% of it to one ordinary address.
+    """The traced wallet collects ETH from >= 3 others and sends >= 95% of it on to one ordinary address.
 
-    Only the traced wallet is judged: it is the only one whose whole history is read. Money that arrived
-    after the last payment to that address is not counted. The address must not be a contract, a hub or a
-    known entity: a deposit address forwarding to its exchange looks the same up to that point.
+    Only the traced wallet is judged, and only if its history was read in full. Money that arrived after
+    the last payment to that address is not counted, and the address itself is not counted as a sender.
+    The address must not be a contract, a hub or a known entity: a deposit address forwarding to its
+    exchange looks the same up to that point. In a live trace it must have been looked at (``checked``),
+    which needs at least 2 hops; an address nobody looked at is never assumed to be ordinary.
     """
     root = root.lower()
+    if graph.graph.get("root_incomplete"):
+        return []
     eth = [e for e in edges if e.asset == "ETH" and e.value > 0 and e.from_addr != e.to_addr and e.to_addr]
     paid: dict[str, Decimal] = defaultdict(Decimal)
     for e in eth:
@@ -549,24 +553,25 @@ def detect_collect_sweep(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     if not paid:
         return []
     dest = min(paid, key=lambda a: (-paid[a], a))
-    if (is_hub(graph, dest, out_counts(edges)) or (dest in graph and graph.nodes[dest].get("contract"))
+    seen = graph.nodes[dest] if dest in graph else {}
+    if (is_hub(graph, dest, out_counts(edges)) or seen.get("contract") or seen.get("checked") is False
             or any(e.to_contract for e in edges if e.to_addr == dest)
             or (registry is not None and registry.lookup(dest) is not None)):
         return []
-    last = max(e.timestamp for e in eth if (e.from_addr, e.to_addr) == (root, dest))
+    sweeps = [e for e in eth if (e.from_addr, e.to_addr) == (root, dest)]
+    last = max(e.timestamp for e in sweeps)
     ins = [e for e in eth if e.to_addr == root and e.timestamp <= last]
     total_in = sum((e.value for e in ins), Decimal(0))
     total_out = sum((e.value for e in eth if e.from_addr == root and e.timestamp <= last), Decimal(0))
-    senders = len({e.from_addr for e in ins})
-    if (senders < SWEEP_MIN_SENDERS or not SWEEP_MIN_SHARE * total_in <= total_out <= SWEEP_MAX_RATIO * total_in
-            or paid[dest] < SWEEP_MIN_SHARE * sum(paid.values(), Decimal(0))):
+    senders = len({e.from_addr for e in ins} - {dest})
+    if (senders < SWEEP_MIN_SENDERS or total_out > SWEEP_MAX_RATIO * total_in
+            or paid[dest] < SWEEP_MIN_SHARE * total_in):
         return []
-    sweeps = [e for e in eth if (e.from_addr, e.to_addr) == (root, dest)]
     return [Finding(
         "COLLECT_SWEEP", "critical", 0.99,
         f"{root} collected {total_in} ETH from {senders} senders and sent {paid[dest]} ETH "
         f"in {len(sweeps)} transfer(s) to one address, {dest}",
-        0, [e.evidence("collected") for e in ins] + [e.evidence("sweep") for e in sweeps], root)]
+        0, [e.evidence("sweep") for e in sweeps] + [e.evidence("collected") for e in ins], root)]
 
 
 def _totals(edges: list[Edge]) -> dict[str, Decimal]:
@@ -666,14 +671,19 @@ def compute_risk_score(findings: list[Finding], weights: dict[str, float] | None
     """Diminishing-returns combination of findings (each of LEAD_RULES once), bounded 0..100, order-independent."""
     w = RISK_WEIGHTS if weights is None else weights
     findings = list(findings)
-    split_to = {e["to"] for f in findings
-                if getattr(f, "heuristic_id", "") == "FANOUT" and f.hop_depth == 0 for e in f.evidence}
+    split = {(e["tx_hash"], e["from"], e["to"]) for f in findings
+             if getattr(f, "heuristic_id", "") == "FANOUT" for e in f.evidence}
+
+    def in_split(f: Finding) -> bool:
+        """The traced wallet's payment behind this rapid exit is itself part of a reported fan-out."""
+        return any(e["role"] == "seed_inflow" and (e["tx_hash"], e["from"], e["to"]) in split for e in f.evidence)
+
     parts: list[float] = []
     strongest: dict[str, float] = {}
     for f in findings:
         p = min(1.0, max(0.0, w[f.severity] * f.confidence))
         rule = getattr(f, "heuristic_id", "")
-        if rule in LEAD_RULES and not (rule == "RAPID_EXIT" and split_to and f.subject in split_to):
+        if rule in LEAD_RULES and not (rule == "RAPID_EXIT" and split and in_split(f)):
             strongest[rule] = max(p, strongest.get(rule, 0.0))
         else:
             parts.append(p)
