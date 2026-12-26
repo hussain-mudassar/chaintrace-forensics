@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import TraceForm from "./TraceForm.jsx";
-import Eclipse from "./Eclipse.jsx";
+import Eclipse, { EclipseArt } from "./Eclipse.jsx";
 import EvidencePath from "./EvidencePath.jsx";
 import ResultsTable from "./ResultsTable.jsx";
 import { buildPath, describeFinding, exitDelay, isOnChain, quickestExit } from "./evidence.js";
@@ -211,6 +211,13 @@ function Compare() {
 
 export default function Landing({ form, cases, realCase, onSample, onView }) {
   const report = realCase.data;
+  const [exact, setExact] = useState(false);
+  const trace = useRef(null);
+  const toTrace = () => {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    trace.current.querySelector("input").focus({ preventScroll: true });
+    trace.current.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  };
   const start = useMemo(() => quickestExit(report), [report]);
   const [selected, setSelected] = useState(start);
   const path = useMemo(() => buildPath(report, { finding: selected }), [report, selected]);
@@ -224,19 +231,26 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
 
   return (
     <>
-      <div className="hero">
-        <div className="page hero-row">
-        <div className="hero-words">
-          <h1 className="dots">{["Follow stolen", "Ethereum from", "one wallet,", "transaction by", "transaction."].map((line) => <span key={line}>{line} </span>)}</h1>
+      <section className="hero" aria-labelledby="hero-h">
+        <div className="page hero-words">
+          <h1 id="hero-h" className="dots"><span>Follow </span><span>the trail.</span></h1>
+          <p>Trace stolen Ethereum, transaction by transaction.</p>
+          <button type="button" className="btn btn-main" onClick={toTrace}>Trace a wallet</button>
+        </div>
+        <EclipseArt report={report} />
+      </section>
+
+      <section className="page trace" ref={trace} aria-labelledby="trace-h">
+        <div className="trace-words">
+          <h2 id="trace-h" className="dots">Trace</h2>
           <p className="ov-lead">ChainTrace reads a wallet’s outgoing transfers up to {form.hopChoices.length} hops, checks them
             against {RULE_COUNT} written rules, and cites the transaction behind every flag.</p>
-          <TraceForm {...form} hint="Paste the address the money was sent to. A hop is one payment onward.">
-            <button type="button" className="btn hero-open" aria-disabled={form.busy || undefined} onClick={() => onSample(realCase.id)}>Open a real case</button>
-          </TraceForm>
         </div>
-        <Eclipse report={report} name={name ?? "Real case"} selected={selected} onSelect={setSelected} busy={form.busy}
-          onOpen={(i) => onSample(realCase.id, i)} />
-          <dl className="hero-cases">
+        <div className="trace-side">
+          <TraceForm {...form} hint="Paste the address the money was sent to. A hop is one payment onward.">
+            <button type="button" className="btn trace-open" aria-disabled={form.busy || undefined} onClick={() => onSample(realCase.id)}>Open a real case</button>
+          </TraceForm>
+          <dl className="trace-cases">
             {groups.map(([label, list]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -249,8 +263,14 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
             ))}
           </dl>
         </div>
-      </div>
-      <div className="page hero-path">
+      </section>
+
+      <section className="page case" aria-labelledby="case-h">
+        <h2 id="case-h" className="dots">The case</h2>
+        <Eclipse report={report} name={name ?? "Real case"} selected={selected} onSelect={setSelected} busy={form.busy}
+          onOpen={(i) => onSample(realCase.id, i)} />
+        <button type="button" className="text-btn case-more" aria-expanded={exact} onClick={() => setExact(!exact)}>{exact ? "Hide the exact path" : "Show the exact path"}</button>
+        {exact && (
         <EvidencePath path={path} report={report} selected={selected} onSelect={setSelected}
           title={`One wallet’s money, ${days.length === 1 ? days[0] : `${days[0]} to ${days[days.length - 1]}`}`}
           aside={`${name ?? "Real case"}, cached copy`}
@@ -258,7 +278,8 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
             {said && <>Marked: {said.rule.toLowerCase()} by <code>{short(said.address, 4)}</code>. {said.summary}. </>}
             {report.case?.attribution && "The traced wallet is on a public darklist. That label is the list’s, not a ChainTrace finding."}
           </>} />
-      </div>
+        )}
+      </section>
       {proven !== null && <Proof report={report} index={proven} onView={onView} />}
       <Results />
       <div className="page ov-section ov-pair">

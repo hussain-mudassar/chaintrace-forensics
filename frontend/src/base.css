@@ -57,22 +57,19 @@ main:focus, main:focus-visible { outline: none; }
 /* Header and footer */
 .site-head { border-bottom: 1px solid var(--rule); background: var(--page); }
 .site-head-row { display: flex; align-items: stretch; min-height: 72px; }
-.brand-home { display: inline-flex; align-items: center; gap: 12px; padding: 0 32px 0 var(--gutter); border: 0; border-right: 1px solid var(--rule); background: none; cursor: pointer; }
+.brand-home { display: inline-flex; align-items: center; gap: 12px; padding: 0 32px 0 var(--gutter); border: 0; background: none; cursor: pointer; }
 .wordmark { font-family: var(--dots); font-variation-settings: "ROND" 0; font-size: 25px; font-weight: 900; line-height: 1; }
 .logo { display: block; }
 .logo-rim { fill: var(--accent); }
 .logo-disc { fill: var(--disc); }
 .logo-ray { fill: var(--ink); }
-.site-nav { display: flex; flex: 1; justify-content: flex-end; gap: 0 36px; padding: 0 36px; }
+.site-nav { display: flex; flex: 1; justify-content: flex-end; gap: 0 36px; padding: 0 var(--gutter); }
 .site-nav button { position: relative; min-height: 44px; padding: 0; border: 0; background: none; color: var(--slate); font-size: 16px; cursor: pointer; }
 .site-nav button::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .site-nav button:hover { color: var(--ink); }
 .site-nav button:hover::after { transform: scaleX(1); height: 1px; }
 .site-nav button[aria-current] { color: var(--ink); font-weight: 650; }
 .site-nav button[aria-current]::after { transform: scaleX(1); height: 3px; }
-.site-profiles { display: flex; align-items: center; gap: 10px; padding: 0 var(--gutter) 0 32px; border-left: 1px solid var(--rule); }
-.site-profiles a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); font-size: 15px; font-weight: 600; text-decoration: none; }
-.site-profiles a:hover { border-color: var(--ink); background: var(--wash); }
 .away { position: sticky; top: 0; z-index: 6; padding-top: var(--s3); }
 .away p { background: var(--page); padding: var(--s3) var(--s4); max-width: none; border: 1px solid var(--line); border-radius: var(--radius); font-size: 16px; overflow-wrap: anywhere; }
 .crash { padding-block: var(--s7); }
@@ -170,18 +167,13 @@ main:focus, main:focus-visible { outline: none; }
 @media (max-width: 1040px) {
   .brand-home { gap: 9px; padding-right: 20px; }
   .wordmark { font-size: 22px; }
-  .site-nav { gap: 0 22px; padding: 0 20px; }
-  .site-profiles { gap: 8px; padding-left: 20px; }
-  .site-profiles a { padding: 0 11px; }
-}
+  .site-nav { gap: 0 26px; }
+    }
 @media (max-width: 640px) {
   .site-head-row { flex-wrap: wrap; }
-  .brand-home { flex: 1; gap: 8px; min-height: 52px; padding-right: 8px; border-right: 0; }
+  .brand-home { flex: 1; gap: 8px; min-height: 52px; padding-right: 8px; }
   .wordmark { font-size: 21px; }
-  .site-profiles { gap: 16px; padding-left: 8px; border-left: 0; }
-  .site-profiles a { padding: 0; border: 0; text-decoration: underline; text-decoration-thickness: 1px; }
-  .site-profiles a:hover { background: none; text-decoration-thickness: 2px; }
-  .site-nav { order: 3; flex-basis: 100%; justify-content: space-between; gap: 0 12px; padding: 0 var(--gutter); border-top: 1px solid var(--rule); }
+        .site-nav { order: 3; flex-basis: 100%; justify-content: space-between; gap: 0 12px; padding: 0 var(--gutter); border-top: 1px solid var(--rule); }
   .trace-fields { flex-wrap: wrap; }
   .field-address { flex-basis: 100%; }
   .trace-fields .btn { flex: 1; }
