@@ -20,7 +20,7 @@ const gapText = (path) => (path.cut ? "no link in this copy" : "no link in this 
 const amountClass = (t) => (/^\d[\d,]* transfers?$/.test(t) ? "path-amount path-count" : "path-amount"); // a count is not an amount
 const kindOf = (n) => (n.note ? n.note : n.entity ? CATEGORY_NAMES[n.entity.category] || "Known" : n.splitOff ? "split off" : null);
 
-export const JOIN_NOTE = "The dark line without yellow links this finding to the traced wallet. The finding does not cite those transfers.";
+export const JOIN_NOTE = "The bright line without a band links this finding to the traced wallet. The finding does not cite those transfers.";
 export const CitedKey = () => (
   <span><svg width="26" height="14" aria-hidden="true"><path className="path-marker" d="M0 7H26" /><path className="path-line is-cited" d="M0 7H26" /></svg>Cited by this finding</span>
 );
@@ -171,7 +171,7 @@ export default function EvidencePath({ path, report, selected = null, onSelect, 
   const [W, setW] = useState(0);
   const [focus, setFocus] = useState(null);
   const uid = useId();
-  // The marker is drawn along the path once per choice, never on first paint or on coming back to a view.
+  // The band is drawn along the path once per choice, never on first paint or on coming back to a view.
   const last = useRef(selected);
   const chosen = useRef(false);
   if (last.current !== selected) { last.current = selected; chosen.current = true; }

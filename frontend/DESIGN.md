@@ -1,6 +1,6 @@
 # ChainTrace front end: design direction
 
-Status: **Phase 2, waiting for the owner's approval.** The header, the hero, the logo and the colour tokens are built.
+Status: **Phase 2 approved; Phases 3 to 6 under way.** The header, the hero, the logo and the colour tokens are built.
 Everything else inherits the tokens but is not designed yet. The earlier white-page direction is retired. Its rules about data,
 honesty, accessibility, security and testing are kept in sections 7 to 10.
 

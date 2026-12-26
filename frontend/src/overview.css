@@ -14,7 +14,6 @@
 /* Trace: what it does on the left, the form and the saved cases on the right */
 .trace, .case { padding-top: var(--s8); scroll-margin-top: 0; }
 .trace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: var(--s7); }
-.trace h2, .case h2 { font-size: clamp(40px, 4.4vw, 64px); line-height: 0.95; }
 .trace-words .ov-lead { margin-top: var(--s5); }
 .trace-open { margin-top: var(--s4); }
 .trace-cases { margin-top: var(--s6); font-size: 16px; }
