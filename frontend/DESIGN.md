@@ -1,8 +1,7 @@
 # ChainTrace front end: design direction
 
-Status: **Phase 2 approved; Phases 3 to 6 under way.** The header, the hero, the logo and the colour tokens are built.
-Everything else inherits the tokens but is not designed yet. The earlier white-page direction is retired. Its rules about data,
-honesty, accessibility, security and testing are kept in sections 7 to 10.
+Status: built on `redesign/forum`. The earlier white-page direction is retired. Its rules about data, honesty, accessibility, security and
+testing are kept in sections 7 to 10.
 
 ## 1. The idea
 
@@ -73,6 +72,7 @@ Fonts live in `public/`: Vite turns small imported fonts into `data:` URIs, whic
 ## 4. Space, rules, controls
 
 - **Spacing:** 4, 8, 12, 16, 24, 40, 64, 96. Content is 1328px at most. Gutter 56px at 1440, 32px at 768, 18px at 390.
+- **Grid:** 12 columns with 24px gaps. On the overview every second column starts on it. Sections are 128px apart; limits is a full-width `--panel` band.
 - **Corners** are square everywhere. **Rules** are 1px. Sections, rows and panes are divided by rules, not boxed as cards.
 - **Controls** are 48px high, with touch targets of at least 44px on phones. The main button is khaki with black text; others are outlined.
 - **Header:** the mark and the three views, 72px, opaque and not sticky, because the workspace positions itself against the top of the window. On
@@ -113,7 +113,7 @@ the eclipse. No form, links, labels, captions or controls, and generous empty sp
 | Its angle | When the wallet paid. Clockwise from the first payment, one turn = 30 minutes. The uneven gaps are real |
 | Length of the inner and outer half | Amount received, amount sent on, on one scale. The glow at its foot follows the first |
 | The two open circles | The two addresses, hop 1 and hop 2 |
-| Order of the light | The real order, 130 times faster. Light waits at hop 1 for as long as the money did, on that scale |
+| Order of the light | The real order, 130 times faster in The case and 390 times in the hero. Light reaches hop 2 after the real delay, on that scale |
 
 **What is decoration, kept faint:** the thin rim that closes the disc, a low even glow behind it, and a fixed grain inside the light. There are no stars.
 The dither (8 by 8 Bayer, 2px cells, six tones from `--page` to `--ink`) is a rendering style, not data.
@@ -144,12 +144,11 @@ Nothing fades or slides in on load or on scroll: first paint shows final content
 5. More than 10 branches in a hop fold behind "Show N other cited addresses". Uncited addresses are grouped per hop.
 6. Etherscan links only for real or live cases. Synthetic hashes stay plain text.
 7. Each address is one focusable control whose name says who paid it, how much and how soon.
-8. The highlight is also said in words: the key, and "In the open finding" in the timeline. `JOIN_NOTE` describes the line by its look, so its colour words change with the
-   theme in Phase 3.
+8. The highlight is also said in words: the key, and "In the open finding" in the timeline. `JOIN_NOTE` describes the line by its look, so its words must match the theme.
 
 ## 8. Views
 
-**Overview:** hero; trace; the case; how one finding is proven; results on the ivory section; what was built; limits; comparison; about the maker.
+**Overview:** hero; trace; the case; how one finding is checked; results on the ivory section; what was built; limits; comparison; about the maker.
 
 - Each section makes one point, in short text. A number or explanation appears in one section only; others link to it.
 - "About the maker" carries the GitHub and LinkedIn buttons.
@@ -186,4 +185,5 @@ behind data. `.graph-col` stays a direct child of `.workspace`, no ancestor gets
 - No inline `style=`. Computed sizes use SVG attributes. All CSS files load on every view, so class names need a prefix.
 - Cytoscape cannot read CSS variables. The colours at the top of `Graph.jsx` must match section 2.
 - The dev server sends no CSP. Check the production build with the headers from `vercel.json`.
-- Numbers are imported from `stats.js`, `rules.js` or a saved case, never typed.
+- Numbers are imported from `stats.js`, `rules.js` or a saved case. The few that nothing exports (pipeline limits, test, review and page counts) are constants in
+  `Landing.jsx`, each with its source line.

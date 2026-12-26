@@ -112,7 +112,8 @@ export default function App() {
   }, [setView, maxHops]);
 
   const fail = (err) => setStatus({
-    kind: "error", retry: true, text: err.status === undefined ? friendlyError(-1) : err.message,
+    // Away: the form with the message is below the first screen, or on another view.
+    kind: "error", retry: true, away: viewNow.current !== "workspace", text: err.status === undefined ? friendlyError(-1) : err.message,
   });
 
   async function onTrace(e) {
@@ -185,7 +186,7 @@ export default function App() {
       <main ref={main} tabIndex={-1} className={`view view-${view}`} aria-busy={busy}>
         {(status.away || (view !== "workspace" && busy && status.trace) || (view === "methodology" && (busy || status.kind === "error"))) && (
           <div className="page away">
-            <p role={status.kind === "error" ? "alert" : undefined}>{status.text} <button type="button" className="text-btn" onClick={() => setView("workspace")}>Go to the workspace</button></p>
+            <p role={status.kind === "error" && view !== "landing" ? "alert" : undefined}>{status.text} <button type="button" className="text-btn" onClick={() => setView("workspace")}>Go to the workspace</button></p>
           </div>
         )}
         {view === "landing" && (

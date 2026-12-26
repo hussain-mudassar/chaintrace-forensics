@@ -68,7 +68,7 @@ function Proof({ report, index, onView }) {
   return (
     <section className="page ov-section" aria-labelledby="proof-h">
       <div className="ov-head">
-        <h2 id="proof-h" className="dots">How one finding is proven</h2>
+        <h2 id="proof-h" className="dots">How one finding is checked</h2>
         <p className="proof-which">The rapid exit by <code>{short(f.subject, 4)}</code>, from the case above.</p>
       </div>
       <div className="proof">
@@ -188,7 +188,7 @@ const PIPE = {
   addressHex: 40,        // backend/fetcher.py:37   ADDRESS_RE
   requestsPerSecond: 4,  // backend/fetcher.py:269  rate_per_sec
   attempts: 5,           // backend/fetcher.py:272  max_retries
-  responseMb: 20,        // backend/fetcher.py:36   MAX_RESPONSE_BYTES
+  responseMb: 20,        // backend/fetcher.py:41   MAX_RESPONSE_BYTES
   tracesPerMinute: 10,   // backend/api.py:50       RATE_LIMIT
   tracesAtOnce: 2,       // backend/api.py:49       MAX_CONCURRENT_TRACES
 };
@@ -313,7 +313,7 @@ function Built({ threshold }) {
   const simulated = RESULT_COLUMNS.find((c) => c.key === "synth").sub.split(" ")[0];
   const work = [
     [TESTS.all, "automated tests", `${TESTS.security} of them are on security. They run without an Etherscan key.`, "Read the security tests", file("tests/test_security.py")],
-    [REVIEW_FINDINGS, "findings in an internal review", "Each one has a recorded fix. It was not a penetration test.", "Read the review", file("SECURITY_AUDIT.md")],
+    [REVIEW_FINDINGS, "security issues found in an internal review", "Each has a recorded fix, and the review lists what is still open. It was not a penetration test.", "Read the review", file("SECURITY_AUDIT.md")],
     ...(requests ? [[requests.toLocaleString("en-US"), "Etherscan requests in the live test", "Real addresses. Every trace is in the results file.", "Open the live results", file("research/results/live_metrics_v2.json")]] : []),
     [simulated, "simulated wallets in the synthetic benchmark", "Never mixed with the live test. One fixed seed, so every run gives the same results.", "Open the synthetic results", file("research/results/summary_stats.json"), true],
     [PAPER_PAGES, "pages in the paper", "The method, its limits and both evaluations.", "Read the paper (PDF)", PAPER_URL],
@@ -330,9 +330,9 @@ function Built({ threshold }) {
             <Stage id="address" name="Address">It must be 0x and <strong>{PIPE.addressHex} hex characters</strong>, or nothing is requested.</Stage>
             <Stage id="cache" name="Cache">A page already in <strong>SQLite</strong> skips the next two steps.</Stage>
             <Stage id="limiter" name="Rate limiter">At most <strong>{PIPE.requestsPerSecond} requests a second</strong>, and {PIPE.attempts} attempts with growing pauses.</Stage>
-            <Stage id="etherscan" name="Etherscan V2">Three questions: ETH sent, tokens sent, and is this a contract?</Stage>
-            <Stage id="validation" name="Validation">Replies stop at <strong>{PIPE.responseMb} MB</strong>. Malformed rows are skipped and counted.</Stage>
-            <Stage id="trace" name="Breadth-first trace">Up to <strong>{first} recipients</strong>, then {later} from each. It stops at {RULES.timeBudgetS} seconds or {RULES.apiMaxNodes} addresses.</Stage>
+            <Stage id="etherscan" name="Etherscan V2"><strong>Three questions</strong>: its transactions, its token transfers and, for later addresses, is it a contract?</Stage>
+            <Stage id="validation" name="Validation">A reply over <strong>{PIPE.responseMb} MB</strong> is refused. Malformed rows are skipped and counted.</Stage>
+            <Stage id="trace" name="Breadth-first trace">Up to <strong>{first} recipients</strong>, then {later} from each. It follows at most {RULES.apiMaxNodes} addresses, for {RULES.timeBudgetS} seconds.</Stage>
           </ol>
           <div className="pipe-skip" aria-hidden="true"><span>already stored</span></div>
           <div className="pipe-loop" aria-hidden="true"><span>next address</span></div>
@@ -341,9 +341,9 @@ function Built({ threshold }) {
           <ol role="list" start={7}>
             <Stage id="graph" name="Graph">Each transfer keeps its <strong>hash</strong>, time, amount, asset and hop.</Stage>
             <Stage id="rules" name={`${RULE_COUNT === 4 ? "Four" : RULE_COUNT} rules`}>A finding that cites <strong>no transfer</strong> is dropped.</Stage>
-            <Stage id="score" name="Score" threshold={threshold}>From 0 to 100, added up with <strong>diminishing returns</strong>.</Stage>
+            <Stage id="score" name="Score" threshold={threshold}>From 0 to 100. Each further finding <strong>adds less</strong>.</Stage>
             <Stage id="report" name="Report"><strong>One format</strong> for the command line, the API and the saved cases.</Stage>
-            <Stage id="api" name="API"><strong>{PIPE.tracesPerMinute} traces a minute</strong> per client, {PIPE.tracesAtOnce} at a time.</Stage>
+            <Stage id="api" name="API">Checked before a trace starts: <strong>{PIPE.tracesPerMinute} a minute</strong> per client and {PIPE.tracesAtOnce} at once, on each server.</Stage>
             <Stage id="page" name="This page">Shows up to <strong>{UI_LIMITS.nodes} addresses</strong> and {UI_LIMITS.edges} transfers. The score uses every finding.</Stage>
           </ol>
         </div>
@@ -375,11 +375,13 @@ function Limits({ threshold }) {
     ["The darklists are a separate download", "Without them, only the mixer and bridges on the shipped list can be matched and scored."],
   ];
   return (
-    <section className="page ov-section" aria-labelledby="limits-h">
+    <section className="limits-band" aria-labelledby="limits-h">
+      <div className="page">
       <h2 id="limits-h" className="dots">What it cannot tell you</h2>
       <dl className="limits">
         {rows.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}
       </dl>
+      </div>
     </section>
   );
 }
@@ -418,9 +420,9 @@ function Maker() {
         <p className="maker-name">Mudassar Hussain</p>
         <p className="ov-lead">BS Cybersecurity student at <span className="maker-school">PAF-IAST</span>, Pakistan.</p>
         <dl className="maker-who">
-          <div><dt>What the maker did</dt><dd>Chose the problem and the scope, set the requirements, reviewed and merged every change, and is responsible
+          <div><dt>What the maker did</dt><dd>Chose the problem and the scope, set the requirements, reviewed and merged every pull request, and is responsible
             for the paper’s claims.</dd></div>
-          <div><dt>What Claude Code did</dt><dd>Claude Code, Anthropic’s coding agent, gave substantial help and wrote most of the implementation.</dd></div>
+          <div><dt>What Claude Code did</dt><dd>Claude Code, Anthropic’s coding agent, gave substantial help: most of the implementation, the tests, the security review write-up and the paper draft.</dd></div>
         </dl>
         <ul className="maker-links">
           {links.map(([label, href, main]) => (
@@ -472,7 +474,7 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
         </div>
         <div className="trace-side">
           <TraceForm {...form} hint="Paste the address the money was sent to. A hop is one payment onward.">
-            <button type="button" className="btn trace-open" aria-disabled={form.busy || undefined} onClick={() => onSample(realCase.id)}>Open a real case</button>
+            <button type="button" className="text-btn trace-open" aria-disabled={form.busy || undefined} onClick={() => onSample(realCase.id)}>Open a real case</button>
           </TraceForm>
           <dl className="trace-cases">
             {groups.map(([label, list]) => (
@@ -480,7 +482,7 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
                 <dt>{label}</dt>
                 <dd>
                   <ul>{list.map((c) => (
-                    <li key={c.id}><button type="button" className="text-btn" aria-disabled={form.busy || undefined} onClick={() => onSample(c.id)}>{c.name}</button></li>
+                    <li key={c.id}><button type="button" className="text-btn" aria-disabled={form.busy || undefined} onClick={() => onSample(c.id)}>{c.name}</button><span>{c.about}</span></li>
                   ))}</ul>
                 </dd>
               </div>
@@ -492,15 +494,16 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
       <section className="page case" aria-labelledby="case-h">
         <h2 id="case-h" className="dots">The case</h2>
         <Eclipse report={report} name={name ?? "Real case"} selected={selected} onSelect={setSelected} busy={form.busy}
-          onOpen={(i) => onSample(realCase.id, i)} />
-        <button type="button" className="text-btn case-more" aria-expanded={exact} onClick={() => setExact(!exact)}>{exact ? "Hide the exact path" : "Show the exact path"}</button>
+          onOpen={(i) => onSample(realCase.id, i)}>
+          <button type="button" className="text-btn" aria-expanded={exact} onClick={() => setExact(!exact)}>{exact ? "Hide the exact path" : "Show the exact path"}</button>
+        </Eclipse>
+        {report.case?.attribution && <p className="case-label">The traced wallet is on a public darklist. That label is the list’s, not a ChainTrace finding.</p>}
         {exact && (
         <EvidencePath path={path} report={report} selected={selected} onSelect={setSelected}
           title={`One wallet’s money, ${days.length === 1 ? days[0] : `${days[0]} to ${days[days.length - 1]}`}`}
           aside={`${name ?? "Real case"}, cached copy`}
           note={<>
             {said && <>Marked: {said.rule.toLowerCase()} by <code>{short(said.address, 4)}</code>. {said.summary}. </>}
-            {report.case?.attribution && "The traced wallet is on a public darklist. That label is the list’s, not a ChainTrace finding."}
           </>} />
         )}
       </section>

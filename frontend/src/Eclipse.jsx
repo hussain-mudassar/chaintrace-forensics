@@ -84,14 +84,20 @@ function useLight({ eclipse, end, box, canvas, chosen = -1, auto = false, speed 
     const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }) : null;
     io?.observe(box.current);
     document.addEventListener("visibilitychange", wake);
+    wake();
+    return () => { cancelAnimationFrame(frame); io?.disconnect(); document.removeEventListener("visibilitychange", wake); };
+  }, [state, eclipse, speed, box, canvas]);
+
+  // Reduced motion can be turned on at any moment: finish the picture and take the button away.
+  useEffect(() => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const stop = () => { if (calm.matches) { run.current.t = Infinity; setMoves(false); setState("done"); } };
     calm.addEventListener("change", stop);
-    wake();
-    return () => { cancelAnimationFrame(frame); io?.disconnect(); document.removeEventListener("visibilitychange", wake); calm.removeEventListener("change", stop); };
-  }, [state, eclipse, speed, box, canvas]);
+    return () => calm.removeEventListener("change", stop);
+  }, []);
 
   const press = () => {
+    if (still()) return;
     if (state === "playing") { setState("paused"); return; }
     if (state === "done") run.current.t = 0;
     setState("playing");
@@ -128,7 +134,7 @@ export function EclipseArt({ report }) {
  * The traced wallet as an eclipse. The disc is the wallet and each ray is one payment out of it, clockwise by time.
  * The canvas is only light: the SVG over it carries the same rays, so nothing is lost where no canvas is drawn.
  */
-export default function Eclipse({ report, name, selected, onSelect, onOpen, busy }) {
+export default function Eclipse({ report, name, selected, onSelect, onOpen, busy, children }) {
   const eclipse = useMemo(() => buildEclipse(report), [report]);
   const box = useRef(null);
   const canvas = useRef(null);
@@ -151,12 +157,12 @@ export default function Eclipse({ report, name, selected, onSelect, onOpen, busy
           <svg className="eclipse-rays" width={size.w} height={size.h} viewBox={`${-size.w / 2} ${-size.h / 2} ${size.w} ${size.h}`} role="group"
                aria-label="Payments out of the traced wallet, in time order">
             <circle className="eclipse-disc" r={m.disc} />
-            <g className="eclipse-wallet" aria-hidden="true" textAnchor="middle">
+            {m.disc >= 80 && <g className="eclipse-wallet" aria-hidden="true" textAnchor="middle">
               <text className="eclipse-small" y={-m.disc * 0.4}>Traced wallet</text>
               <text className="eclipse-total" y={m.disc * 0.06}>{fmtAmount(total)}</text>
               <text className="eclipse-small" y={m.disc * 0.3}>{assetLabel(asset)} out in {humanDuration(spanS)}</text>
               <text className="eclipse-addr" y={m.disc * 0.54}>{short(report.root, 4)}</text>
-            </g>
+            </g>}
             {rays.map((r, i) => {
               const inner = m.disc + m.leg * r.inShare, tip = inner + m.leg * r.outShare;
               const [x0, y0] = point(r.angle, m.disc), [x1, y1] = point(r.angle, inner), [x2, y2] = point(r.angle, tip);
@@ -187,6 +193,7 @@ export default function Eclipse({ report, name, selected, onSelect, onOpen, busy
       </div>
       <figcaption className="eclipse-foot">
         <div className="eclipse-about">
+          {end > 0 && m.disc < 80 && <p className="eclipse-said">Traced wallet <code>{short(report.root, 4)}</code>: <strong>{fmtAmount(total)} {assetLabel(asset)}</strong> out in {humanDuration(spanS)}.</p>}
           <p id="eclipse-t"><strong>{name}, cached copy.</strong> {days}</p>
           <p>Each ray is one payment out of the wallet, then the payment that followed. Clockwise by time, one turn is {TURN_S / 60} minutes.
             A longer ray is a larger amount. The time shown is how long the money waited.</p>
@@ -201,8 +208,9 @@ export default function Eclipse({ report, name, selected, onSelect, onOpen, busy
           ) : <p>Select a ray to read its address, amount and delay.</p>}
         </div>
         <div className="eclipse-acts">
-          <button type="button" className="text-btn" aria-disabled={busy || chosen < 0 || undefined} onClick={() => { if (chosen >= 0) onOpen(selected); }}>Open this finding</button>
+          <button type="button" className="btn" aria-disabled={busy || chosen < 0 || undefined} onClick={() => { if (chosen >= 0) onOpen(selected); }}>Open this finding</button>
           {moves && <button type="button" className="text-btn" onClick={press}>{state === "playing" ? "Pause the light" : state === "paused" ? "Resume the light" : "Replay in real order"}</button>}
+          {children}
         </div>
       </figcaption>
     </figure>

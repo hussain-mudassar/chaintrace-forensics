@@ -94,7 +94,7 @@ function drawFanout(W, dots) {
       <rect x={x0} y={top} width={x1 - x0} height={y(Math.max(R.fanoutMinRecipients, R.fanoutBaselineRatio * usual)) - top} fill={dots} />
       <Path d={`M${x0} ${base}V${top}M${x1} ${base}V${top}`} />
       <Path d={`M${x0} ${top + 8}V${top}H${x1}V${top + 8}`} cls="is-on" />
-      <T x={x0} y={top - 14} n={humanDuration(R.fanoutWindowS)}>{wide ? "window, from its first payment" : null}</T>
+      <T x={x0} y={top - 14} n={humanDuration(R.fanoutWindowS)}>{wide ? (x1 - x0 > 320 ? "window, from its first payment" : "from its first payment") : null}</T>
       {level(R.fanoutMinRecipients)}{level(R.fanoutBaselineRatio * usual)}{level(R.fanoutHighAt)}
       <Path d={`M0 ${y(usual)}H${x1}`} cls="is-usual" />
       <T x={0} y={y(R.fanoutHighAt) - 9} n={`${R.fanoutHighAt}+`} cls="dg-high">High</T>
@@ -112,7 +112,7 @@ function drawFanout(W, dots) {
         </g>
       ))}
       {Array.from({ length: R.fanoutHighAt }, (_, k) => {
-        const x = x0 + step * (k + 0.5) + (k % 3 - 1) * step * 0.16; // payments are not evenly spaced
+        const x = k ? x0 + step * (k + 0.5) + (k % 3 - 1) * step * 0.16 : x0; // payments are not evenly spaced
         return <g key={k}><Path d={`M${x} ${base}V${y(k + 1)}`} cls="is-on" /><Dot x={x} y={y(k + 1)} on r={wide ? 6.5 : 5} /></g>;
       })}
       <Dot x={8} y={base} on r={7} />
@@ -394,7 +394,7 @@ const RULE_ROWS = [
     id: "RAPID_EXIT",
     draw: drawRapid,
     label: `Drawing of the rule. Time runs for ${mins(R.rapidWindowS)} after an address is paid. The money it sends out in that time is added up. The total has to end between ${pct(R.rapidMinShare)} of the traced wallet's payment and ${R.rapidMaxRatio} times everything that came in. At least ${pct(R.rapidMinShare)} of what came in must be from the traced wallet or a darklisted address. Confidence is higher if the first payment leaves within ${mins(R.rapidFastS)}.`,
-    caption: "Height is the amount, in one asset. The payments shown are an example.",
+    caption: "Height is the amount, in one asset. The payments shown are an example, with no darklisted money.",
     caseId: REAL,
     pick: quickestExit,
     looks: "An address paid by the traced wallet passes the money on almost at once.",
@@ -416,7 +416,7 @@ const RULE_ROWS = [
     id: "ENTITY_MATCH",
     draw: drawEntity,
     label: `Drawing of the rule. The traced wallet, or any address on its trail, pays an address on the entity list. What that adds alone, in points: ${LISTED.map(([name, level]) => `${name.toLowerCase()} ${level ? `${alone(level, ENTITY)}, ${LEVELS[level].toLowerCase()}` : "is named but never scored"}`).join("; ")}. A wallet is flagged from ${LINE}.`,
-    caption: "Bars are the points one match adds alone. The transfer that reaches the listed address is the one cited.",
+    caption: "Bars are the points one match adds alone. The wallet itself can pay one too. The transfer that reaches the listed address is the one cited.",
     caseId: "case1_approval_drain_tornado",
     pick: first("ENTITY_MATCH"),
     looks: "The wallet, or an address on its trail, pays one that is already on a list of known services or darklisted wallets.",
@@ -529,7 +529,7 @@ function ScoreDrawing() {
   if (!report) return null;
   return (
     <Drawing draw={drawScore(report.findings)} label={`Drawing of the worked example. ${report.findings.map((f, i) => `${RULE_NAMES[f.heuristic_id]} brings the score to ${combineScore(report.findings.slice(0, i + 1))}`).join(". ")}. A wallet is flagged from ${LINE}.`}>
-      <strong>Real case 2, finding by finding.</strong> The steps shrink because less is left below 100. The order does not change the score.
+      <strong>Real case 2, finding by finding.</strong> Each step takes a share of what is left below 100, and a less confident finding takes less. The order does not change the score.
     </Drawing>
   );
 }
@@ -554,8 +554,8 @@ export default function Methodology({ onSample, onView, busy }) {
       {RULE_ROWS.map((rule) => <RuleRow key={rule.id} rule={rule} onSample={onSample} busy={busy} />)}
 
       <section className="method-split method-side" aria-labelledby="method-hub">
-        <h2 id="method-hub" className="dots">Very busy addresses count for less</h2>
-        <p>An address with {num(R.hubMinOut)} or more outgoing transfers, or more history than the trace reads, is treated as a hub.
+        <h2 id="method-hub" className="dots">Hubs count for less</h2>
+        <p>An address with {num(R.hubMinOut)} or more outgoing transfers, or one whose history fills every page the trace reads, is treated as a hub.
           Fan-outs, peeling chains and rapid exits from a hub are lowered to <Sev level="low" />, with confidence of at
           most {R.hubConfidence}. Entity matches keep their weight, and the traced wallet itself is never lowered.</p>
       </section>

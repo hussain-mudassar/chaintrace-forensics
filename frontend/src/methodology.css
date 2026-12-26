@@ -2,7 +2,7 @@
 .method p, .method li, .method dd { max-width: 66ch; }
 .method-head { padding-block: var(--s7) var(--s6); }
 .method-head h1 { font-size: clamp(46px, 6.6vw, 104px); line-height: 0.92; max-width: 11ch; }
-.method h2.dots { max-width: 20ch; }
+.method h2.dots { max-width: 24ch; }
 .method-head { display: grid; gap: var(--s5) var(--s7); }
 .method-head p { font-size: var(--lead); color: var(--slate); }
 .method-head .text-btn { color: var(--ink); }
@@ -15,7 +15,7 @@
 /* The drawings. Dotted ground = where the rule reports. Ivory = cited, khaki = not. */
 .dg { min-width: 0; }
 .dg-box { min-height: 60px; }
-.dg svg { display: block; }
+.dg svg { display: block; overflow: visible; }
 .dg figcaption { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font-size: var(--small); line-height: 1.45; color: var(--slate); }
 .dg figcaption strong { color: var(--ink); }
 .dg text { font-family: var(--text); font-size: 13.5px; fill: var(--slate); }
@@ -89,6 +89,7 @@
   .rule-head, .method-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
 }
 @media (min-width: 1000px) {
+  .rule-head { grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); }
   .rule-row { grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--s7); }
   .rule-head { grid-column: 1 / -1; }
   .rule-row > .dg, .rule-proof { grid-column: 1; }
