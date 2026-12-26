@@ -33,10 +33,36 @@ export function safeHttpUrl(value) {
   }
 }
 
-/** "USDT:0xdac17f…1ec7" -> "USDT·0xdac1…1ec7"; native "ETH" unchanged. */
+// Characters that draw as nothing or as a blank, and the two that assetLabel itself uses as punctuation.
+const UNSEEN = /[\s\p{Cc}\p{Cf}\u034F\u115F\u1160\u17B4\u17B5\u180B-\u180F\u2800\u3164\uFE00-\uFE0F\uFFA0\u00B7\u2026\u{1D159}\u{E0100}-\u{E01EF}]/gu;
+const MAX_SYMBOL = 12;
+/** Width in characters: Chinese, Japanese, Korean and emoji glyphs take two. */
+export function textUnits(text) {
+  return [...String(text)].reduce((n, c) => n + (c.codePointAt(0) >= 0x1100 ? 2 : 1), 0);
+}
+function safeSymbol(raw) {
+  let out = "";
+  for (const c of raw.replace(UNSEEN, "?")) {
+    if (textUnits(out + c) > MAX_SYMBOL) return `${out}…`;
+    out += c;
+  }
+  return out;
+}
+
+const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+
+/**
+ * "USDT:0xdac17f…1ec7" -> "USDT·0xdac1…1ec7"; native "ETH" unchanged. The key is SYMBOL:contract and a token
+ * may be named "ETH:" or "USDT:0xdac1…", so only the part after the LAST colon is the contract. The name is
+ * shortened and its blanks are shown as "?", so it can't push the contract out of sight or imitate one.
+ */
 export function assetLabel(asset) {
-  const [symbol, contract] = String(asset ?? "").split(":");
-  if (!contract) return symbol;
+  const key = String(asset ?? "");
+  const cut = key.lastIndexOf(":");
+  if (cut < 0 || cut === key.length - 1) return safeSymbol(key);
+  const contract = key.slice(cut + 1);
+  const name = safeSymbol(key.slice(0, cut));
+  const symbol = RTL.test(name) ? `\u2068${name}\u2069` : name; // keeps right-to-left names from reordering the rest
   return `${symbol}·${contract.slice(0, 6)}…${contract.slice(-4)}`;
 }
 

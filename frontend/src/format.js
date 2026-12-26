@@ -16,20 +16,63 @@ export function fmtDuration(s) {
   return `${h}h ${Math.floor((s % 3600) / 60)}m`;
 }
 
-export const SEVERITY_ORDER = ["critical", "high", "medium", "low"];
+// "59 s", "1 min 37 s", "1 h 30 min", "49 days 11 h": whole units, rounded down.
+export function humanDuration(s) {
+  const n = Math.floor(Number(s));
+  if (s === null || s === undefined || !Number.isFinite(n) || n < 0) return "unknown";
+  const two = (a, unitA, b, unitB) => (b ? `${a} ${unitA} ${b} ${unitB}` : `${a} ${unitA}`);
+  if (n < 60) return `${n} s`;
+  if (n < 3600) return two(Math.floor(n / 60), "min", n % 60, "s");
+  if (n < 86400) return two(Math.floor(n / 3600), "h", Math.floor((n % 3600) / 60), "min");
+  const d = Math.floor(n / 86400);
+  return two(d, d === 1 ? "day" : "days", Math.floor((n % 86400) / 3600), "h");
+}
 
-export function riskBand(score) {
-  if (score >= 75) return "critical";
-  if (score >= 50) return "high";
-  if (score >= 20) return "medium";
-  return "low";
+export function exactSeconds(s) {
+  const n = Number(s);
+  if (s === null || s === undefined || !Number.isFinite(n)) return "";
+  return `${n.toLocaleString("en-US")} second${n === 1 ? "" : "s"}`;
+}
+
+// Backend descriptions carry raw seconds ("4276479s after first seed outflow"). Only the four
+// phrasings the detectors write are touched, so amounts and token symbols can't be altered.
+export function readableText(text) {
+  return String(text ?? "")
+    .replace(/\b(\d+)s (later|after)\b/g, (_, n, w) => `${humanDuration(Number(n))} ${w}`)
+    .replace(/\bwithin (\d+)s\b/g, (_, n) => `within ${humanDuration(Number(n))}`);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// "22 Oct 2017" and "21:17:21", both UTC.
+export function fmtDay(ts) {
+  const d = new Date((ts ?? NaN) * 1000);
+  if (Number.isNaN(d.getTime())) return "unknown";
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+export function fmtClock(ts) {
+  const d = new Date((ts ?? NaN) * 1000);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(11, 19);
+}
+
+/** "1E-7" -> "0.0000001": the backend writes very small and very large amounts with an exponent. */
+export function plainDecimal(value) {
+  const s = String(value ?? "").trim();
+  const m = /^(-?)(\d+)(?:\.(\d+))?[eE]([+-]?\d{1,3})$/.exec(s);
+  if (!m) return s;
+  const [, sign, int, frac = "", exp] = m;
+  const digits = int + frac;
+  const point = int.length + Number(exp);
+  if (point <= 0) return `${sign}0.${"0".repeat(-point)}${digits}`;
+  const padded = digits.padEnd(point, "0");
+  return `${sign}${padded.slice(0, point)}${padded.length > point ? `.${padded.slice(point)}` : ""}`;
 }
 
 // Compact, human-readable amount from an exact decimal string ("12450.5" -> "12.45K").
 // Pure string arithmetic for the magnitude so huge token amounts don't lose digits.
 const UNITS = ["", "K", "M", "B", "T", "Q"];
 export function fmtAmount(value) {
-  const s = String(value ?? "").trim();
+  const s = plainDecimal(value);
   const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(s);
   if (!m) return s.length > 16 ? `${s.slice(0, 15)}…` : s;
   const [, sign, intRaw, frac = ""] = m;
@@ -50,7 +93,7 @@ export function fmtAmount(value) {
 // Sort asset->amount map by magnitude (ETH first on ties) without float loss on big integers.
 export function rankAmounts(map) {
   const mag = (v) => {
-    const [i = "0", f = ""] = String(v).replace(/^-/, "").split(".");
+    const [i = "0", f = ""] = plainDecimal(v).replace(/^-/, "").split(".");
     return [i.replace(/^0+/, "").length, Number(`0.${i.replace(/^0+/, "")}${f}` || 0)];
   };
   return Object.entries(map || {}).sort(([a, x], [b, y]) => {
@@ -95,7 +138,7 @@ export function boundForDisplay(report) {
 // Plain-language messages for API failures; a bare status code is never shown.
 export function friendlyError(status, detail = "") {
   const d = String(detail || "").toLowerCase();
-  if (status === 0) return "Can't reach the trace API. The sample cases below still work offline.";
+  if (status === 0) return "Can't reach the trace API. The saved cases still work offline.";
   if (status === 503) return "Live tracing isn't configured on this server (no Etherscan API key). Load a sample case, or run the API locally with ETHERSCAN_API_KEY set.";
   if (status === 422 || status === 400) {
     if (d.includes("hops")) return "Hops must be 1 or 2 on this server.";
@@ -107,7 +150,7 @@ export function friendlyError(status, detail = "") {
       : "Rate limit reached (10 traces a minute). Wait a minute, or open a cached case.";
   }
   if (status === 504) return "The trace took too long to finish. Try 1 hop, or open a cached case.";
-  if (status === 502) return "Etherscan didn't answer properly. Try again in a moment.";
+  if (status === 502) return "Etherscan didn't answer properly. Wait a moment before trying once more.";
   if (status === 413 || status === 411) return "The request was rejected as malformed.";
   return "The trace failed unexpectedly. Try again, or open a cached case.";
 }
@@ -133,7 +176,8 @@ export function partialSummary(meta) {
     ? "this address's own history is longer than the page budget (only its most recent transfers were read)"
     : STOP_TEXT[meta.stop_reason] || "a budget was reached";
   return `Partial trace: stopped after ${secs}, ${n.toLocaleString()} address${n === 1 ? "" : "es"} not expanded`
-    + (hubs ? ` (${hubs} hub${hubs === 1 ? "" : "s"})` : "") + ` — ${why}. Findings cover only what was fetched.`;
+    + (hubs ? ` (${hubs} hub${hubs === 1 ? "" : "s"})` : "") + ` — ${why}. Findings cover only what was fetched.`
+    + (meta.root_saturated && !why.startsWith("this address") ? " This address's own history was also cut: only its most recent transfers were read." : "");
 }
 
 // Addresses left unexpanded on purpose (not a gap): contracts and high-volume hubs. Null if none.
@@ -143,16 +187,15 @@ export function scopeNote(meta) {
   const b = Array.isArray(meta.busy_addresses) ? meta.busy_addresses.length : 0;
   if (!c && !b) return null;
   const parts = [];
-  if (c) parts.push(`${c} contract${c === 1 ? "" : "s"} (tokens, pools, routers)`);
-  if (b) parts.push(`${b} high-volume address${b === 1 ? "" : "es"}`);
-  return `Not expanded by design: ${parts.join(" and ")}. They are shown as endpoints; findings about high-volume addresses carry low weight.`;
+  if (c) parts.push(`${c} contract${c === 1 ? "" : "s"} or burn address${c === 1 ? "" : "es"}`);
+  if (b) parts.push(`${b} very busy address${b === 1 ? "" : "es"}`);
+  return `Not followed on purpose: ${parts.join("; ")}.${b ? " Patterns from very busy addresses count for little." : ""}`;
 }
-
-export const HOP_TRADEOFF = "2 hops fits the hosted app's serverless time limit; deeper traces (up to 4 hops) run locally or with the CLI.";
 
 // Graph helpers ---------------------------------------------------------------------------------
 
-// One edge per (source, target): amounts summed per asset, every tx hash kept for highlighting.
+// One edge per (source, target): amounts summed per asset, every tx hash kept, and one exact key per
+// transfer (hash|from|to|asset) for highlighting: a hash alone can cover several transfers.
 // Label like "6.4 ETH + 12.5K USDT·0xdac1…1ec7" (labelFor formats one asset amount).
 export function aggregateEdges(edges, labelFor) {
   const groups = new Map();
@@ -160,10 +203,11 @@ export function aggregateEdges(edges, labelFor) {
     const key = `${e.source}->${e.target}`;
     let g = groups.get(key);
     if (!g) {
-      g = { id: key, source: e.source, target: e.target, hop: e.hop, txs: [], totals: new Map() };
+      g = { id: key, source: e.source, target: e.target, hop: e.hop, txs: [], keys: [], totals: new Map() };
       groups.set(key, g);
     }
     g.txs.push(e.tx_hash);
+    g.keys.push(`${e.tx_hash}|${e.source}|${e.target}|${e.asset}`);
     g.hop = Math.min(g.hop, e.hop);
     const v = Number(e.value);
     g.totals.set(e.asset, (g.totals.get(e.asset) || 0) + (Number.isFinite(v) ? v : 0));
@@ -173,7 +217,7 @@ export function aggregateEdges(edges, labelFor) {
       .sort((a, b) => (a[0] === "ETH" ? -1 : b[0] === "ETH" ? 1 : b[1] - a[1]))
       .map(([asset, v]) => labelFor(String(v), asset));
     const shown = parts.slice(0, 2).join(" + ") + (parts.length > 2 ? ` +${parts.length - 2} more` : "");
-    return { id: g.id, source: g.source, target: g.target, hop: g.hop, txs: g.txs, count: g.txs.length,
+    return { id: g.id, source: g.source, target: g.target, hop: g.hop, txs: g.txs, keys: g.keys, count: g.txs.length,
       display: g.txs.length > 1 ? `${shown} (${g.txs.length} tx)` : shown };
   });
 }

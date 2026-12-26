@@ -1,231 +1,248 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Graph from "./Graph.jsx";
 import Panel from "./Panel.jsx";
 import Landing from "./Landing.jsx";
-import BrandBar from "./BrandBar.jsx";
-import { prefersReducedMotion, transitionView } from "./motion.js";
-import { BUNDLED_SAMPLES, fetchMaxHops, loadSample, runTrace } from "./api.js";
-import { HOP_TRADEOFF, boundForDisplay, partialSummary, scopeNote } from "./format.js";
 import Methodology from "./Methodology.jsx";
+import BrandBar from "./BrandBar.jsx";
 import Footer from "./Footer.jsx";
+import TraceForm from "./TraceForm.jsx";
+import { BUNDLED_SAMPLES, fetchMaxHops, loadSample, runTrace } from "./api.js";
+import { boundForDisplay, friendlyError, partialSummary, scopeNote } from "./format.js";
+import { verdict } from "./evidence.js";
+import { RULES } from "./rules.js";
+import { thresholdFor } from "./stats.js";
 
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
+const REAL_CASE = BUNDLED_SAMPLES.find((s) => s.id === "real_2_008f3db1") || BUNDLED_SAMPLES.find((s) => s.real);
+const TITLES = { landing: "ChainTrace", workspace: "Workspace, ChainTrace", methodology: "Methodology, ChainTrace" };
 
+function about(report) {
+  const n = report.findings.length;
+  return `Score ${report.risk_score} of 100, ${n || "no"} finding${n === 1 ? "" : "s"}`;
+}
 
-// In-page scroll on the overview (no routes); null scrolls to the top.
-function scrollToId(id) {
-  const behavior = prefersReducedMotion() ? "auto" : "smooth";
-  const el = id ? document.getElementById(id) : null;
-  if (el) el.scrollIntoView({ behavior, block: "start" });
-  else window.scrollTo({ top: 0, behavior });
+// Names used everywhere a case can be opened. Real cases are cached copies; synthetic ones are not on chain.
+const CASES = [...BUNDLED_SAMPLES].sort((a, b) => Number(b.real) - Number(a.real) || (a.id < b.id ? -1 : 1))
+  .map((s) => ({ id: s.id, real: s.real, about: about(s.data), name: s.real ? s.short : `Synthetic: ${s.short.replace(" → ", " to ")}` }));
+
+// Choosing only selects: with the menu closed, the arrow keys step through it, and each step would open a case.
+function CasePicker({ value, seq, onOpen, busy }) {
+  const [choice, setChoice] = useState(value || "");
+  useEffect(() => setChoice(value || ""), [value, seq]);
+  return (
+    <form className="case-picker" onSubmit={(e) => { e.preventDefault(); if (choice) onOpen(choice); }}>
+      <div className="field">
+        <label htmlFor="case-picker">Saved cases</label>
+        <select id="case-picker" value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">Choose a case</option>
+          <optgroup label="Real, cached">
+            {CASES.filter((c) => c.real).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </optgroup>
+          <optgroup label="Synthetic, not on chain">
+            {CASES.filter((c) => !c.real).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </optgroup>
+        </select>
+      </div>
+      <button type="submit" className="btn" aria-disabled={busy || !choice || undefined}>Open</button>
+    </form>
+  );
 }
 
 export default function App() {
   const [address, setAddress] = useState("");
   const [hops, setHops] = useState(2);
-  const [report, setReport] = useState(null);
-  const [status, setStatus] = useState({ kind: "idle", text: "Enter a wallet address or load a sample case." });
-  const [openFinding, setOpenFinding] = useState(null);
-  const [hoverTx, setHoverTx] = useState(null);
-  const [hoverFinding, setHoverFinding] = useState(null);
-  const [selectedNode, setSelectedNode] = useState(null);
-  const [view, setViewRaw] = useState("landing");
-  const [loadSeq, setLoadSeq] = useState(0);
-  const setView = useCallback((v) => transitionView(() => {
-    setViewRaw(v);
-    window.scrollTo(0, 0);
-  }), []);
-  const busy = status.kind === "busy";
   const [maxHops, setMaxHops] = useState(2);
+  const [report, setReport] = useState(null);
+  const [caseId, setCaseId] = useState(null); // bundled case shown now; null for a live trace
+  const [status, setStatus] = useState({ kind: "idle", text: "" }); // idle | busy | ok | error {field?, retry?}
+  const [selected, setSelected] = useState(null); // index into report.findings
+  const [view, setViewRaw] = useState("landing"); // landing | workspace | methodology
+  const [loadSeq, setLoadSeq] = useState(0);
+  const main = useRef(null);
+  const loading = useRef(false); // one request at a time, whatever was pressed
+  const busy = status.kind === "busy";
+
   useEffect(() => {
     let live = true;
     fetchMaxHops().then((n) => { if (live) setMaxHops(n); });
     return () => { live = false; };
   }, []);
-  const hopChoices = Array.from({ length: maxHops }, (_, i) => i + 1);
 
-  const show = useCallback((raw, text) => {
+  const target = useRef(null); // a section to land on in the next view
+  const setView = useCallback((v, section) => {
+    target.current = section || null;
+    setViewRaw(v);
+    window.scrollTo(0, 0);
+  }, []);
+  const viewNow = useRef(view);
+  viewNow.current = view;
+  useEffect(() => {
+    if (view === "workspace") setStatus((s) => (s.away ? { ...s, away: false } : s));
+  }, [view]);
+  const firstView = useRef(true);
+  useEffect(() => {
+    document.title = TITLES[view];
+    if (firstView.current) { firstView.current = false; return; }
+    main.current?.focus({ preventScroll: true });
+    const section = target.current && document.getElementById(target.current);
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView();
+    target.current = null;
+  }, [view]);
+  // A control that vanished while something loaded must not drop the keyboard back to the top of the page.
+  useEffect(() => {
+    if (status.kind !== "idle" && document.activeElement === document.body) main.current?.focus({ preventScroll: true });
+  }, [status, loadSeq]);
+
+  const show = useCallback((raw, text, id, asked) => {
     const data = boundForDisplay(raw);
     setReport(data);
-    setOpenFinding(null);
-    setHoverFinding(null);
-    setSelectedNode(null);
-    setAddress(data.root);
-    setHops(Math.min(maxHops, data.case?.max_hops ?? 2));
-    setStatus({ kind: "ok", text });
+    setCaseId(id);
+    // Open on a finding of the kind the headline names.
+    const lead = data.findings.findIndex((f) => f.heuristic_id === verdict(data, 0).rule);
+    setSelected(data.findings.length ? Math.max(0, lead) : null);
+    // Whatever was typed while this trace ran is the next search, so it stays.
+    setAddress((now) => (asked && now.trim() !== asked ? now : data.root));
+    if (!asked) setHops(Math.min(maxHops, data.case?.max_hops ?? 2));
+    // Someone who moved to another view while the trace ran stays there and gets a notice.
+    const away = Boolean(asked) && viewNow.current !== "workspace";
+    setStatus({ kind: "ok", text, away });
     setLoadSeq((n) => n + 1);
-    setView("workspace");
+    if (!away) setView("workspace");
   }, [setView, maxHops]);
+
+  const fail = (err) => setStatus({
+    kind: "error", retry: true, text: err.status === undefined ? friendlyError(-1) : err.message,
+  });
 
   async function onTrace(e) {
     e.preventDefault();
-    if (!ADDR_RE.test(address.trim())) {
-      setStatus({ kind: "error", text: "Address must be 0x followed by 40 hex characters." });
+    if (loading.current) return;
+    const wallet = address.trim();
+    if (!ADDR_RE.test(wallet)) {
+      setStatus({ kind: "error", field: true, text: "Enter a full wallet address: 0x followed by 40 hex characters." });
       return;
     }
-    setStatus({ kind: "busy", text: `Tracing ${address.trim()} to ${hops} hop(s)…` });
+    setStatus({ kind: "busy", trace: true, text: `Tracing ${wallet} to ${hops} hop${hops > 1 ? "s" : ""}.` });
+    setView("workspace");
+    loading.current = true;
     try {
-      const data = await runTrace(address, hops);
-      const c = data.case || {};
-      const nodes = c.total_nodes_traced ?? data.graph.nodes.length;
-      const edges = c.total_edges_traced ?? data.graph.edges.length;
-      show(data, `Live trace ${c.partial ? "(partial)" : "complete"} · ${nodes.toLocaleString()} addresses · ${edges.toLocaleString()} transfers`
-        + (c.display_truncated ? " · showing the most relevant subset" : ""));
+      const data = await runTrace(wallet, hops);
+      show(data, `Live trace ${data.case?.partial ? "partly finished" : "finished"}.`, null, wallet);
     } catch (err) {
-      setStatus({ kind: "error", text: err.message });
+      fail(err);
+    } finally {
+      loading.current = false;
     }
   }
 
-  async function onSample(id) {
-    setStatus({ kind: "busy", text: "Loading sample case…" });
+  const onSample = useCallback(async (id) => {
+    if (loading.current) return;
+    loading.current = true;
+    setStatus({ kind: "busy", text: "Opening the saved case." });
     try {
-      const { data, source } = await loadSample(id);
-      const kind = data.case?.kind === "real" ? "real incident (cached)" : "synthetic sample";
-      show(data, `${data.case?.title ?? id} · ${kind}${source === "bundled" ? " (offline copy)" : ""}`);
+      const { data } = await loadSample(id);
+      show(data, `${CASES.find((c) => c.id === id)?.name ?? "Case"} opened.`, id);
     } catch (err) {
-      setStatus({ kind: "error", text: err.message });
+      setStatus({ kind: "error", retry: false, text: err.status === undefined ? friendlyError(-1) : err.message });
+    } finally {
+      loading.current = false;
     }
-  }
+  }, [show]);
+  const openReal = useCallback(() => onSample(REAL_CASE.id), [onSample]);
 
-  const highlight = useMemo(() => {
-    const txs = new Set();
-    const nodes = new Set();
-    if (report && openFinding !== null && report.findings[openFinding]) {
-      const f = report.findings[openFinding];
-      f.evidence.forEach((e) => txs.add(e.tx_hash));
-      if (f.subject) nodes.add(f.subject);
-    }
-    if (hoverFinding) {
-      hoverFinding.evidence.forEach((e) => txs.add(e.tx_hash));
-      if (hoverFinding.subject) nodes.add(hoverFinding.subject);
-    }
-    if (hoverTx) txs.add(hoverTx);
-    return { txs, nodes };
-  }, [report, openFinding, hoverTx, hoverFinding]);
+  // Opening one finding closes another above it. Keep whatever was pressed where it was on screen.
+  const pressed = useRef(null);
+  const onSelect = useCallback((i, el) => {
+    pressed.current = el ? { el, top: el.getBoundingClientRect().top } : null;
+    setSelected(i);
+  }, []);
+  useLayoutEffect(() => {
+    const p = pressed.current;
+    pressed.current = null;
+    if (p?.el.isConnected) window.scrollBy(0, p.el.getBoundingClientRect().top - p.top);
+  }, [selected]);
 
-  // Three views only, switched by state: "landing" (Overview), "workspace", "methodology".
-  const viewNav = (
-    <nav className="nav-links view-nav" aria-label="Views">
-      {[["landing", "Overview"], ["workspace", "Workspace"], ["methodology", "Methodology"]].map(([v, label]) => (
-        <button key={v} type="button" aria-current={view === v ? "page" : undefined}
-                className={view === v ? "current" : ""}
-                disabled={v === "workspace" && !report && view !== "workspace"}
-                title={v === "workspace" && !report ? "Run a trace or open a sample first" : undefined}
-                onClick={() => setView(v)}>
-          {label}
-        </button>
-      ))}
-    </nav>
-  );
+  const form = {
+    address, hops, setHops, busy, status, onTrace, onOpenReal: openReal,
+    hopChoices: Array.from({ length: maxHops }, (_, i) => i + 1),
+    setAddress: (v) => {
+      setAddress(v);
+      if (status.kind === "error") setStatus({ kind: "idle", text: "" });
+    },
+  };
 
-  if (view === "methodology") {
-    return (
-      <div className="landing-shell">
-        <BrandBar className="landing-nav" onHome={() => setView("landing")}>
-          {viewNav}
-        </BrandBar>
-        <Methodology
-          onOverview={() => setView("landing")}
-          onSample={() => onSample(BUNDLED_SAMPLES[0].id)}
-          busy={busy}
-        />
-        <Footer />
-      </div>
-    );
-  }
-
-  if (view === "landing") {
-    return (
-      <div className="landing-shell">
-        <div className="announce" role="note">
-          <span className="announce-tag">ChainTrace</span>
-          <span>Multi-hop Ethereum fund-flow tracing &amp; laundering motif detection</span>
-        </div>
-        <BrandBar className="landing-nav" onHome={() => scrollToId(null)}>
-          {viewNav}
-          {report
-            ? <button className="pill pill-ink" onClick={() => setView("workspace")}>Open case →</button>
-            : <button className="pill pill-ink" onClick={() => onSample(BUNDLED_SAMPLES[0].id)} disabled={busy}>Open a sample →</button>}
-        </BrandBar>
-        <Landing
-          address={address} setAddress={setAddress} hops={hops} setHops={setHops}
-          onTrace={onTrace} onSample={onSample} busy={busy} status={status} hopChoices={hopChoices}
-          onResume={report ? () => setView("workspace") : null}
-        />
-        <Footer />
-      </div>
-    );
-  }
+  const caseName = caseId ? CASES.find((c) => c.id === caseId)?.name : "Live trace";
+  const partial = partialSummary(report?.case);
+  const paid = report?.seed_profile?.unique_recipients ?? 0;
+  const leftOut = report?.case?.source === "etherscan-v2" && paid > RULES.fanoutByHop[0]; // the reply has no field for this limit
+  const notExpanded = scopeNote(report?.case);
 
   return (
     <div className="app">
-      <BrandBar className="topbar" onHome={() => setView("landing")}>
-        <button className="overview-btn" onClick={() => setView("landing")}>← OVERVIEW</button>
-        <form className="trace-form" onSubmit={onTrace}>
-          <input
-            className="addr-input"
-            placeholder="0x… wallet address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            spellCheck={false}
-            aria-label="Wallet address"
-          />
-          <select value={hops} onChange={(e) => setHops(Number(e.target.value))} aria-label="Hops"
-                  title={HOP_TRADEOFF}>
-            {hopChoices.map((h) => <option key={h} value={h}>{h} HOP{h > 1 ? "S" : ""}</option>)}
-          </select>
-          <button className={`primary${busy ? " is-busy" : ""}`} type="submit" disabled={busy}>
-            {busy ? <><span className="spinner" aria-hidden="true" />TRACING…</> : "RUN TRACE"}
-          </button>
-        </form>
-        <div className="samples">
-          <span className="label">SAMPLES</span>
-          {BUNDLED_SAMPLES.map((s) => (
-            <button key={s.id} onClick={() => onSample(s.id)} disabled={busy}
-                    title={`${s.kind} case`} className={s.real ? "is-real" : ""}>
-              <span className="kind-tag">{s.real ? "REAL" : "SYNTH"}</span>{s.short}
-            </button>
-          ))}
-        </div>
-        <button className="overview-btn" onClick={() => setView("methodology")}>METHODOLOGY</button>
-      </BrandBar>
-
-      <div className={`statusbar ${status.kind}`} role="status">
-        <span className="dot" /> {status.text}
-        {busy && <span className="progress" aria-hidden="true"><i /></span>}
-      </div>
-
-      {partialSummary(report?.case) && (
-        <div className="partial-banner" role="alert">
-          <strong>PARTIAL</strong> {partialSummary(report.case)}
-        </div>
-      )}
-      {scopeNote(report?.case) && <div className="scope-note">{scopeNote(report.case)}</div>}
-
-      <main className={`split${busy ? " is-busy" : ""}`} aria-busy={busy}>
-        {report ? (
-          <>
-            <Graph report={report} highlight={highlight} onSelectNode={setSelectedNode} />
-            <Panel
-              key={loadSeq}
-              report={report}
-              openFinding={openFinding}
-              setOpenFinding={setOpenFinding}
-              onHoverTx={setHoverTx}
-              onHoverFinding={setHoverFinding}
-              selectedNode={selectedNode}
-            />
-          </>
-        ) : (
-          <div className="splash">
-            <pre>{`> chaintrace trace <address> --hops 2
-  fund-flow graph · laundering heuristics · entity attribution
-
-  no case loaded — run a trace or load a sample case above`}</pre>
+      <BrandBar view={view} onView={setView} />
+      <p className="sr-only" role="status">{status.kind === "busy" || status.kind === "ok" ? status.text : ""}</p>
+      <main ref={main} tabIndex={-1} className={`view view-${view}`} aria-busy={busy}>
+        {(status.away || (view !== "workspace" && busy && status.trace) || (view === "methodology" && (busy || status.kind === "error"))) && (
+          <div className="page away">
+            <p role={status.kind === "error" ? "alert" : undefined}>{status.text} <button type="button" className="text-btn" onClick={() => setView("workspace")}>Go to the workspace</button></p>
           </div>
         )}
+        {view === "landing" && (
+          <Landing form={form} cases={CASES} realCase={REAL_CASE} onSample={onSample} onView={setView} />
+        )}
+        {view === "methodology" && <Methodology onSample={onSample} onView={setView} busy={busy} />}
+        {view === "workspace" && (
+          <>
+            <div className="case-bar">
+              <div className="page case-bar-row">
+                <TraceForm {...form} />
+                <CasePicker value={caseId} seq={loadSeq} onOpen={onSample} busy={busy} />
+              </div>
+            </div>
+            <div className="page">
+              {busy ? (
+                <section className="case-state is-busy">
+                  <h1>{status.trace ? "Reading transfers from Etherscan" : "Opening the case"}</h1>
+                  <p className="case-state-target">{status.text}</p>
+                  {status.trace && <p>This can take up to a minute. A trace that runs out of time still returns what it read.</p>}
+                </section>
+              ) : report ? (
+                <>
+                  <header className="case-head">
+                    <h1><span>Traced wallet</span> <code>{report.root}</code></h1>
+                    <p>{caseName}{caseId ? (report.case?.kind === "real" ? ", cached copy of a real trace." : ". Generated by a model, not on chain.") : " from Etherscan data. Addresses read before on this server may come from saved replies."}
+                      {report.case?.kind === "real" ? " Both public darklists were loaded, so a trace without them can score lower." : ""}
+                      {notExpanded ? ` ${notExpanded}` : ""}
+                      {leftOut ? ` It paid ${paid.toLocaleString("en-US")} addresses. Only ${RULES.fanoutByHop[0]} are followed, those with the largest share first.` : ""}</p>
+                  </header>
+                  {partial && (
+                    <div className="notice" role="note">
+                      <p>{partial} The same goes for the score.</p>
+                    </div>
+                  )}
+                  <div className="workspace" key={loadSeq}>
+                    <Panel part="lead" report={report} threshold={thresholdFor(report.case)} selected={selected} onSelect={onSelect} onRule={(id) => setView("methodology", `rule-${id}`)} />
+                    <Graph report={report} selected={selected} onSelect={onSelect} />
+                    <Panel part="rest" report={report} threshold={thresholdFor(report.case)} selected={selected} />
+                  </div>
+                </>
+              ) : (
+                <section className="case-state">
+                  <h1>No case open yet</h1>
+                  <p>Paste a wallet address above to trace it, or open a saved case.</p>
+                  <ul className="case-list">
+                    {CASES.map((c) => (
+                      <li key={c.id}><button type="button" className="text-btn" onClick={() => onSample(c.id)}>{c.name}</button><span>{c.about}</span></li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+          </>
+        )}
       </main>
-      <Footer compact />
+      <Footer />
     </div>
   );
 }

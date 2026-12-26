@@ -99,29 +99,30 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   origins; `*` is ignored), `CHAINTRACE_ENABLE_DOCS=1` (otherwise `/docs` and `/openapi.json` are off).
 
 ## Frontend (frontend/)
-- Warm editorial theme: Ink `#111111`, Cream `#F3EEE3` (borders `#E2DBD0`/`#D5CCC0`), Burnt Orange
-  `#D9541E` for CTAs, highlights and accents only. Severity/role colours (crit `#B42318`, high `#B45309`,
-  med `#7A6A00`, bridge `#1D5FA8`) stay distinct from the orange. Bold grotesk + italic serif accent,
-  monospace for hashes. No inline styles in components.
-- Top bar: address, hops 1..max_hops from `/api/health`, Run Trace, sample buttons (SYNTH / REAL tags), METHODOLOGY (no export buttons in the UI;
-  `exportReport.js` stays for the sanitization tests). Graph on the left
-  (breadthfirst from the seed); right panel has the risk gauge, findings, entities and timeline.
+- Evidence-file theme, specified in `frontend/DESIGN.md`: white page `#FFFFFF`, ink `#15202B`, slate `#4A5863`, line
+  `#74818B`. Marker yellow `#FFD94A` is only for transactions cited by the selected finding and their hashes. Severity is
+  always a word, never colour alone. Atkinson Hyperlegible Next, with its Mono for addresses, hashes and amounts, both
+  self-hosted in `public/fonts/`. Radius 3px, ruled rows, no cards or shadows. No inline styles in components.
+- Workspace bar: address, hops 1..max_hops from `/api/health`, Trace wallet, saved-case list with an Open button (no export
+  buttons in the UI; `exportReport.js` stays for the sanitization tests). `EvidencePath.jsx` on the left opens on the cited path;
+  "Show all addresses" opens the full Cytoscape graph. Right: verdict, score with its threshold, findings, timeline, wallet
+  details, tokens. In one column (below 1040px) verdict and findings come before the path.
 - Dev server proxies `/api` to :8000; on Vercel the API is same-origin (`VITE_API_BASE` unset). Samples are bundled from
   `../data/samples`, so they work offline.
 - Token assets display via `assetLabel()` (`USDT·0xdac1…1ec7`).
-- Opens on `Landing.jsx`: ink announcement bar, two-column hero (headline with animated orange
-  underline, trace form, sample pills; framed `FlowCanvas.jsx` with floating stats/timeline cards),
-  stack strip, 4-step pipeline, benchmark band labelled SYNTHETIC / live validation pending.
-  A trace or sample switches to the workspace; logo / ← OVERVIEW returns.
+- Opens on `Landing.jsx`: headline, trace form and "Open a real case" beside the real path of `real_2_008f3db1`; then how one
+  finding is checked, the results once (live and synthetic kept apart), limits, a comparison with closed tools, and links.
+  A trace or sample switches to the workspace; the logo or the Overview tab returns.
 - Logo: `Logo.jsx` + `public/chaintrace-mark.svg`, favicon `public/favicon.svg` (+ `favicon-32.png`).
 - Three views only, switched by `view` state: Overview (`landing`), `workspace`, `methodology`
-  (motifs, seed indicators, BFS bounds, cache, SYNTHETIC benchmark). `Footer.jsx` on every view:
-  "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`). `BrandBar.jsx` is the shared 72px cream strip (38px animated mark).
-  Motion lives in `motion.js` (useReducedMotion, View Transitions) and CSS; animate transform/opacity
-  only, gate everything on prefers-reduced-motion. No entrance animations, tilt, marquee or count-ups:
-  first paint shows final content; address box + sample buttons are above the fold at 390px.
+  (the four rules with diagrams, scoring, BFS bounds, cache, unscored notes). `Footer.jsx` on every view:
+  "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`). `BrandBar.jsx` is the shared white header.
+  The one animation is the marker drawing along the path when a finding is selected (CSS, gated on
+  prefers-reduced-motion). No entrance animations, tilt, marquee or count-ups: first paint shows final content;
+  the address box and "Open a real case" are above the fold at 390px.
 - Graph: parallel edges are merged per (source, target) with per-asset totals (`aggregateEdges`),
-  laid out left-to-right by hop (`hopLayout`, preset positions); >15 edges → labels on hover/highlight.
+  in columns by hop; uncited addresses are grouped per hop until opened. Path data comes from `evidence.js` and is matched on
+  `tx_hash|from|to|asset`, never on the hash alone. Rule constants shown in the UI live in `rules.js`, with their backend lines.
 
 ## Security invariants (SECURITY_AUDIT.md) — keep these when changing code
 - Validate addresses with `^0x[0-9a-fA-F]{40}$` (`fetcher.is_address`, use `fullmatch`) at every
