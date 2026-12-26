@@ -164,7 +164,7 @@ Nothing fades or slides in on load or on scroll: first paint shows final content
 behind data. `.graph-col` stays a direct child of `.workspace`, no ancestor gets `overflow: hidden`, and the 1040px breakpoint stays the same in `workspace.css`,
 `Graph.jsx` and `Panel.jsx`. Busy, invalid, failed, partial, empty, no-findings and no-activity states keep their present words.
 
-**Methodology:** the four rules, each with one accurate diagram checked against `rules.js`; score; limits of a trace; unscored notes.
+**Methodology:** the five rules, each with one accurate diagram checked against `rules.js`; score; limits of a trace; unscored notes.
 
 ## 9. Files and ownership
 

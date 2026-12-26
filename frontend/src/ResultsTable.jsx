@@ -10,14 +10,12 @@ const LIVE_ROWS = [
   RATES[0],
   ["recallWithOutflows", "Recall among wallets that sent money"],
   ...RATES.slice(1),
-  ["partial", "Traces cut short, controls / darklisted"],
-  ["time", "Median time per trace"],
 ];
 const byKey = (k) => RESULT_COLUMNS.find((c) => c.key === k);
 
 // Live runs share one table. The synthetic run never joins it: it measures something else.
 export default function ResultsTable() {
-  const live = [["Current rules", byKey("v2")], ["Previous rules", byKey("v1")]].filter(([, c]) => c);
+  const live = [["Current version", byKey("new")], ["Previous version", byKey("old")]].filter(([, c]) => c);
   const synth = byKey("synth");
   return (
     <div className="runs">
@@ -40,7 +38,7 @@ export default function ResultsTable() {
             ))}
           </tbody>
         </table>
-        {live.length > 1 && <p className="runs-traded">The current rules raise far fewer false alarms, and they also catch fewer darklisted wallets.</p>}
+        {live.length > 1 && <p className="runs-traded">The same unseen wallets, run once. Neither version was given the darklists as labels.</p>}
         </div>
       )}
       {synth && (

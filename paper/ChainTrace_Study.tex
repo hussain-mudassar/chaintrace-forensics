@@ -18,7 +18,7 @@
 \IEEEauthorblockA{Department of Cybersecurity\\
 Pak-Austria Fachhochschule: Institute of Applied Sciences and Technology (PAF-IAST)\\
 Rawalpindi, Pakistan\\
-\href{mailto:mudassarhusssain4028@gmail.com}{mudassarhusssain4028@gmail.com}\\
+\href{mailto:mudassarhussain4028@gmail.com}{mudassarhussain4028@gmail.com}\\
 GitHub: \url{https://github.com/hussain-mudassar}\\
 LinkedIn: \url{https://www.linkedin.com/in/mudassar-hussain-500163394/}}}
 
@@ -30,22 +30,20 @@ funds within minutes through splitting, peeling chains, mixers, bridges and exch
 Investigators need tooling that reconstructs these flows and explains \emph{why} an address is
 suspicious with exact, checkable evidence. We present ChainTrace, an open-source pipeline
 that ingests Ethereum transaction histories through a rate-limited, locally cached Etherscan API~V2
-client, builds a multi-hop directed transfer multigraph, and applies four deterministic
-heuristics---rapid fan-out, peeling chain, rapid exit and known-entity match---each of which emits
+client, builds a multi-hop directed transfer multigraph, and applies five deterministic
+heuristics---rapid fan-out, peeling chain, rapid exit, collect and sweep, and known-entity match---each of which emits
 transaction hashes, timestamps, amounts and hop depth as evidence. Findings are combined into a
 bounded risk score and a chronological timeline, served through a REST API and an interactive
-graph dashboard. We evaluate the pipeline on a deterministic \emph{synthetic} benchmark of 30
-drainer and 30 control wallets generated from an assumed behaviour model. At a risk threshold of
-40 and a two-hop horizon the engine reaches a precision of 1.000, recall of 0.433 and F1 of 0.605;
-the median simulated drainer that exits reaches a mixer, bridge or exchange 14.1 minutes after its
-first outflow. The misses expose concrete gaps---exchange-only exits, slow, evasive drainers and
-exits beyond two hops---that
-motivate future work. Because the benchmark is synthetic, these numbers characterise the
-implementation, not real-world prevalence. On real addresses the original heuristics flagged
-88\% of sampled control wallets. Revising fan-out and rapid exit on a tune split and fixing the
-threshold there, the held-out test split (50 darklisted, 49 controls) gives a precision of 0.800 and
-a false-positive rate of 0.041, but a recall of only 0.160 (F1 0.267, against 0.262 before): the
-engine is now conservative, and 13 of the 50 darklisted addresses never sent funds out at all.
+graph dashboard. We compare the previous and the current version once on 400 real addresses that were
+set aside before tuning: 200 darklisted addresses and 200 controls. Neither version sees the darklists,
+which are the ground truth. Recall rises from 0.055 to 0.285 (95\% interval 0.227--0.351), precision
+from 0.379 to 0.905, and the false-positive rate falls from 0.090 to 0.030. Most of the gain comes from
+one new rule: a wallet that collects ether from three or more senders and passes at least 95\% of it to
+one ordinary address. The engine still misses about seven in ten darklisted addresses, and 53 of the 200
+never sent any funds that can be read. We also report that an earlier recall of 0.160 was inflated,
+because the detector had been given the darklists as labels. On a separate \emph{synthetic} benchmark of
+60 wallets from an assumed behaviour model, precision is 1.000 and recall 0.600; those numbers
+characterise the implementation, not real-world prevalence.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -69,12 +67,12 @@ need. Its contributions are:
 \begin{itemize}
 \item a cached, rate-limited ingestion engine that reconstructs native-ETH and ERC-20 flows up to
 two hops from a seed address into a directed multigraph;
-\item four formally specified, deterministic laundering heuristics whose findings carry exact
+\item five formally specified, deterministic laundering heuristics whose findings carry exact
 transaction-level evidence, combined into a bounded risk score and timeline;
 \item an entity-attribution layer that loads public darklists~\cite{mewlists,forta} and a seed set
-of mixer and bridge contracts, each verified against its project's published sources;
-\item a reproducible benchmark and figure pipeline, evaluated here on a synthetic cohort, with all
-code, data and figures released.
+of mixer, privacy-tool and bridge contracts, each with a public source;
+\item a held-out live comparison that is pinned in advance and scored once, and a reproducible synthetic
+benchmark, with all code, data and figures released.
 \end{itemize}
 
 \section{Threat Model \& System Architecture}
@@ -94,7 +92,8 @@ ChainTrace is a Python~3.11 system built from five modules.
 \textbf{Cache:} an SQLite store keyed by (endpoint, address, page) with optional time-to-live, so
 repeated investigations never re-query the API.
 \textbf{Fetcher:} an asynchronous \texttt{httpx} client for the Etherscan API~V2
-\texttt{txlist} and \texttt{tokentx} endpoints~\cite{etherscan}, limited to four requests per
+\texttt{txlist} and \texttt{tokentx} endpoints~\cite{etherscan} and, for the seed only,
+\texttt{txlistinternal} (ether moved by contracts), limited to four requests per
 second with exponential back-off on rate-limit responses. A breadth-first trace expands the
 seed's outgoing counterparties up to $H\in\{1,2\}$ hops (default 2). The seed keeps at most 25
 counterparties and each hop-1 address at most 10, ranked by their share of the sender's outflow and
@@ -168,6 +167,22 @@ With $\delta$ the shortest delay, $c_f=0.9$ if $\delta\le120$\,s, else $0.75$. S
 medium: quick forwards are also what exchange deposit addresses do, so on its own a rapid exit is a
 lead (Section~\ref{sec:live}).
 
+\subsection{Collect and sweep}\label{sec:sweep}
+A phishing or drainer collection wallet gathers ether from its victims and is then emptied into one
+address. Only the seed is judged, because only its history is read from both sides. Let $z$ be the address that
+receives the most ether from $s$, $\tm_z$ the time of the last such payment, and $I=\{e\in\mathrm{In}(s):
+a(e)=\text{ETH},\ \tm(e)\le\tm_z\}$. The finding is reported if at least three distinct addresses other
+than $z$ appear as senders in $I$, and
+\begin{equation}
+\sum_{e\in\mathrm{Out}(s),\,\mathrm{dst}(e)=z}\!\!\!\val(e)\ \ge\ 0.95\sum_{e\in I}\val(e),
+\end{equation}
+where the ether sent up to $\tm_z$ may be at most $1.05$ times $\sum_{I}\val(e)$. Address $z$ must have
+been read in the trace and must not be a contract, a hub or a known entity, since an exchange deposit
+address forwarding to its exchange looks the same up to that point. Nothing is reported if the seed's
+history is incomplete. Severity is critical with $c_f=0.99$; the evidence is every collected and every
+swept transfer. Tokens are excluded: on the tuning controls, tokens from many senders left through
+ordinary swaps.
+
 \subsection{Known-entity match}
 For each traced address $v\ne s$ in the entity registry with category $\kappa(v)$, let
 $t_0=\min_{e\in\mathrm{Out}(s)}\tm(e)$ and let $e^{*}$ be the earliest inflow to $v$ with
@@ -186,12 +201,14 @@ pools no longer exhaust the page budget.
 
 \subsection{Risk score and timeline}
 With severity weights $w(\text{critical})=0.40$, $w(\text{high})=0.25$, $w(\text{medium})=0.12$ and
-$w(\text{low})=0.05$, each finding contributes $p_f=w(\sigma_f)\,c_f$ and the case risk is
+$w(\text{low})=0.05$, each counted finding contributes $p_f=w(\sigma_f)\,c_f$ and the case risk is
 \begin{equation}
 R=\mathrm{round}\Bigl(100\Bigl(1-\prod_{f}\bigl(1-p_f\bigr)\Bigr)\Bigr)\in[0,100].
 \end{equation}
-Findings combine with diminishing returns: one confident mixer hit gives 40, two give 64 rather than
-saturating. The weights encode one decision each: a critical exit (mixer, darklist) is decisive on
+Several fan-outs, peeling chains or rapid exits are one habit seen many times, so only the strongest
+finding of each of these rules is counted. The exception is a rapid exit whose incoming payment belongs to a
+reported fan-out: a coordinated split, where each exit counts. Findings combine with diminishing returns: one confident mixer hit gives 40, two give 64 rather than
+saturating. The weights encode one decision each: a critical finding (mixer, darklist, collect and sweep) is decisive on
 its own ($\mathrm{round}(39.6)=40$), a high signal (bridge, unusual $\ge8$-way fan-out, $\ge3$-step
 peel) needs one more signal, a medium signal (CEX deposit, rapid exit) needs corroboration, and a low
 lead never decides. The weights are hand-set; the detection threshold $R\ge40$ was chosen on the
@@ -204,9 +221,9 @@ sorted by timestamp, then hash, sender and recipient.
 
 \section{Evaluation \& Findings (Synthetic and Live)}
 \subsection{Methodology}
-The benchmark has two modes that share one output schema. The \emph{live} mode traces darklisted
-addresses from the registry against a sampled control list (Section~\ref{sec:live}). The
-\emph{synthetic} mode, reported first, uses a seeded generator (seed 20261210) builds 30 drainer and 30 control wallets. Drainer archetypes are
+The evaluation has two parts. The \emph{live} part traces darklisted
+addresses against sampled controls (Section~\ref{sec:live}). The
+\emph{synthetic} part, reported first, uses a seeded generator (seed 20261210) that builds 30 drainer and 30 control wallets. Drainer archetypes are
 split-to-mixer (10), peel-to-bridge (5), direct or relayed CEX deposit (6), hand-off to another
 darklisted wallet (4) and slow evasive holding (5). Control archetypes are retail spending (19),
 CEX user (7), DeFi swap plus bridge (2) and payroll batch (2). Timing follows log-normal
@@ -218,12 +235,11 @@ heuristics. A wallet is \emph{detected} when $R\ge40$. Mixer and bridge exits us
 contract addresses; CEX deposits and secondary darklist entries are synthetic labels.
 
 \subsection{Detection performance}
-Table~\ref{tab:results} summarises the cohorts. At $R\ge40$ the engine detects 13 of 30 drainers
-and none of the 30 controls, giving a precision of 1.000, recall of 0.433, F1 of 0.605 and accuracy
-of 0.717. Mean risk is 27.0 for drainers versus 5.5 for controls (medians 20 and 0). Against the
-earlier threshold of 25, the two controls that used a bridge (score 25) are no longer flagged;
-recall is unchanged. The four darklist hand-offs score exactly 40 and are detected only because
-$39.6$ rounds up.
+Table~\ref{tab:results} summarises the cohorts. At $R\ge40$ the engine detects 18 of 30 drainers
+and none of the 30 controls, giving a precision of 1.000, recall of 0.600, F1 of 0.750 and accuracy
+of 0.800. Mean risk is 33.0 for drainers versus 5.5 for controls (medians 40 and 0). Before the
+collect-and-sweep rule, which fires on five of the simulated drainers, recall was 0.433. The four darklist
+hand-offs score exactly 40 and are detected only because $39.6$ rounds up.
 
 \begin{table}[t]
 \caption{Synthetic benchmark results ($n=60$, threshold $R\ge40$).}
@@ -234,17 +250,18 @@ $39.6$ rounds up.
 Metric & Drainer & Control\\
 \midrule
 Wallets & 30 & 30\\
-Detected & 13 (43.3\%) & 0 (0.0\%)\\
-Mean / median risk score & 27.0 / 20 & 5.5 / 0\\
+Detected & 18 (60.0\%) & 0 (0.0\%)\\
+Mean / median risk score & 33.0 / 40 & 5.5 / 0\\
 Wallets reaching an exit & 15 (50.0\%) & 9 (30.0\%)\\
 Median time to first exit & 14.1 min & 27{,}205 min\\
 Mean / max hop depth & 1.60 / 2 & 1.00 / 1\\
 Rapid fan-out & 33.3\% & 6.7\%\\
 Peeling chain & 16.7\% & 0.0\%\\
 Rapid exit & 16.7\% & 0.0\%\\
+Collect and sweep & 16.7\% & 0.0\%\\
 Known-entity hit & 63.3\% & 30.0\%\\
 \midrule
-Precision / Recall / F1 & \multicolumn{2}{c}{1.000 / 0.433 / 0.605}\\
+Precision / Recall / F1 & \multicolumn{2}{c}{1.000 / 0.600 / 0.750}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -281,32 +298,30 @@ bridge beyond hop~2 and are therefore not attributed.
 \subsection{Heuristic firing and failure analysis}
 Fig.~\ref{fig:motif} compares how often each heuristic fires. Known-entity matches are the most
 frequent signal in both cohorts (63.3\% vs.\ 30.0\%), so an entity hit alone separates the
-cohorts poorly. The structural heuristics are more specific: rapid exits and peeling chains never fire on controls,
-and fan-out fires on 6.7\% of controls (the payroll batches). The rapid-exit rate fell from 20.0\%
-to 16.7\% with the value-share rule: one split-to-mixer mule forwards only 26\% of its inflow
-within ten minutes and no longer counts as a pass-through. At $H=2$ a peel-to-bridge drainer
+cohorts poorly. The structural heuristics are more specific: rapid exits, peeling chains and collect and sweep never fire on controls,
+and fan-out fires on 6.7\% of controls (the payroll batches). At $H=2$ a peel-to-bridge drainer
 shows only one peel step (its first sweep forwards 99\%, above the 98\% bound), so the detector
 reports it at low severity as a chain that \emph{continues beyond the traced depth}: a lead for the
-analyst that does not cross the threshold alone. The 17
-false negatives fall into four groups (Table~\ref{tab:misses}). (i) Six CEX-exit drainers: a CEX hit alone scores
+analyst that does not cross the threshold alone. The 12
+false negatives fall into four groups (Table~\ref{tab:misses}). (i) Four CEX-exit drainers: a CEX hit alone scores
 $\mathrm{round}(100\times0.12\times0.99)=12$, and adding a medium rapid exit only lifts the score to 20, so
 the medium CEX weight under-rates a common cash-out path. (ii) All five slow, evasive drainers,
-which wait days and move funds to fresh wallets, trigger no heuristic at all. (iii) All five
+which wait days and move funds to fresh wallets, trigger no heuristic at all. (iii) Two
 peel-to-bridge drainers: only one peel step and no bridge fall inside two hops; each is flagged as
 continuing beyond the traced depth. (iv) One split-to-mixer drainer fans out to mules that never deposit into a
 mixer, leaving a single medium fan-out finding (score 7).
 
 \begin{table}[t]
-\caption{Synthetic false negatives by reason ($R<40$, 17 of 30 drainers).}
+\caption{Synthetic false negatives by reason ($R<40$, 12 of 30 drainers).}
 \label{tab:misses}
 \centering
 \begin{tabular}{@{}lr@{}}
 \toprule
 Reason & Misses\\
 \midrule
-CEX-only exit (weight below threshold) & 6\\
 Slow drainer (no heuristic fires) & 5\\
-Exit beyond traced depth (bridge past hop 2) & 5\\
+CEX-only exit (weight below threshold) & 4\\
+Exit beyond traced depth (bridge past hop 2) & 2\\
 Mules reach no mixer within depth & 1\\
 \bottomrule
 \end{tabular}
@@ -322,10 +337,10 @@ F1 at $R\ge40$ with confusion counts. Synthetic benchmark.}
 
 \subsection{Sensitivity of threshold and weights}\label{sec:sens}
 Rescoring the same findings (Table~\ref{tab:sens}) shows that $R\ge40$ sits on a knife edge. At
-$R\ge25$ recall is the same (0.433) but the two bridge-only controls are flagged (F1 0.578); at
-$R\ge55$ recall falls to 0.200 (F1 0.333). Scaling the critical weight (or all weights) by $0.8$
-drops the lone darklist and mixer hits below 40, so recall falls to 0.233 and F1 to 0.378;
-changing the high, medium or low weight alone, or raising any weight by 20\%, leaves F1 at 0.605.
+$R\ge25$ recall is the same (0.600) but the two bridge-only controls are flagged (F1 0.720); at
+$R\ge55$ recall falls to 0.200 (F1 0.333). Scaling the critical weight by $0.8$
+drops lone critical findings below 40, so recall falls to 0.300 and F1 to 0.462 (all weights: 0.267 and 0.421);
+changing the high, medium or low weight alone, or raising any weight by 20\%, leaves F1 at 0.750.
 A single critical hit therefore decides detection by rounding; we report this rather than move
 the threshold, which was fixed on the live tune split.
 
@@ -337,76 +352,83 @@ the threshold, which was fixed on the live tune split.
 \toprule
 Setting & Precision & Recall & F1\\
 \midrule
-$R\ge25$ & 0.867 & 0.433 & 0.578\\
-$R\ge40$ (default) & 1.000 & 0.433 & 0.605\\
+$R\ge25$ & 0.900 & 0.600 & 0.720\\
+$R\ge40$ (default) & 1.000 & 0.600 & 0.750\\
 $R\ge55$ & 1.000 & 0.200 & 0.333\\
-Critical weight $\times0.8$, $R\ge40$ & 1.000 & 0.233 & 0.378\\
-All weights $\times0.8$, $R\ge40$ & 1.000 & 0.233 & 0.378\\
-All weights $\times1.2$, $R\ge40$ & 1.000 & 0.433 & 0.605\\
+Critical weight $\times0.8$, $R\ge40$ & 1.000 & 0.300 & 0.462\\
+All weights $\times0.8$, $R\ge40$ & 1.000 & 0.267 & 0.421\\
+All weights $\times1.2$, $R\ge40$ & 1.000 & 0.600 & 0.750\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Live run on real addresses}\label{sec:live}
-\textbf{Data and protocol.} The live mode traces addresses through Etherscan API~V2 with the deployed
-budgets (two hops, 35\,s, 150 nodes). Positives are a seeded sample of 100 darklisted
-addresses~\cite{mewlists,forta}. Controls are the senders of the first transaction in blocks drawn
-with fixed seeds from blocks 19\,000\,000--21\,000\,000, kept if they hold no code, have sent fewer
-than 5\,000 transactions and are not in the registry (97 kept). Both sets are split 50/50 into a
-\emph{tune} and a \emph{test} split with a fixed seed. A first run of the original heuristics
-(30 + 30 addresses) was weak (precision 0.235, recall 0.267, F1 0.250): fan-out fired on 90\% and
-rapid exit on 87\% of controls, and 87\% of control traces were partial. All changes in
-Section~III (sender baselines for fan-out, the value-share rule and medium cap for rapid exit, hubs,
-DEX routers, unexpanded contracts, newest-first and windowed fetching) and the threshold were
-decided on the tune split only. The threshold rule was fixed in advance: the highest tune F1 among
-thresholds whose tune false-positive rate is at most 10\%, which selects $R\ge40$
-(Fig.~\ref{fig:sweep}; tune precision 0.917, recall 0.220). The test split was then traced once,
-with an empty cache, so its timings are network measurements.
+\textbf{A flaw in earlier results.} An earlier test on 50 darklisted addresses and 49 controls gave a recall of 0.160
+and a precision of 0.800. The detector had been given the darklists~\cite{mewlists,forta} as entity
+labels, and the same lists supplied the positives. A wallet's own label never counted, but a listed
+counterparty did, and 5 of the 8 detections had such a match. We therefore treat that recall as inflated. All
+results below use only the shipped label file, which holds no darklist entry.
+
+\textbf{Tuning.} Rules were changed on a tune split of 50 darklisted addresses and 48 controls, of which
+three hubs were left out. With clean labels the previous rules detected one of the 50. Because these
+controls are very active wallets, we also drew 100 quiet ones (1--100 sent transactions). Collect and
+sweep (Section~\ref{sec:sweep}) fired on 17 of the 50 darklisted addresses, none of the 45 active and
+one of the 100 quiet controls. A looser version (two senders, up to two recipients) fired on 23, but also on
+10 quiet controls, and was rejected. The threshold rule was fixed in advance: the highest tune F1
+among thresholds with a false-positive rate of at most 10\%, ties to the higher value. F1 is 0.500 from
+$R\ge25$ to $R\ge40$, so the threshold stays at 40 (Fig.~\ref{fig:sweep}).
+
+\textbf{Held-out protocol.} Before tuning we set aside 200 darklisted addresses, with at most one per named
+campaign, and 200 controls: senders of the first transaction in random blocks, 100 from blocks
+4--16 million and 100 from 19--21 million. Controls hold no code, have sent fewer than 5\,000
+transactions, are not hubs and are on neither list. A committed manifest fixed the addresses, both code versions,
+their label files, the thresholds and the trace settings (two hops, 35\,s, 150 nodes). Both versions then
+traced the same addresses once. No trace failed.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig4_threshold_sweep.png}
 \caption{Precision, recall, F1 and false-positive rate against the risk threshold on the live
-tune split only ($n=98$ addresses, 95 traced). The threshold of 40 is the best F1 with FPR $\le10\%$.}
+tune split only (50 darklisted, 45 controls), clean labels, final rules.}
 \label{fig:sweep}
 \end{figure}
 
-\textbf{Result.} Table~\ref{tab:live} compares the synthetic benchmark, the original heuristics
-re-run on the test split (v1, $R\ge25$) and the revised heuristics (v2, $R\ge40$). The false-positive
-rate falls from 0.878 to 0.041 and precision rises from 0.246 to 0.800, but recall falls from 0.280
-to 0.160, so F1 barely moves (0.262 to 0.267). The revised engine is conservative: it is usually
-right when it flags, and it misses most darklisted addresses. Thirteen of the 50 darklisted test
-addresses never sent funds out; an outgoing-risk score cannot detect them, and recall among the 37
-with outflows is 0.216. Both remaining false positives (risk 57 and 67) arise from several medium
-rapid-exit findings adding up, the pattern of exchange deposit addresses. Of the 14 darklisted
-addresses v1 flagged, v2 keeps 8 and adds none; five of the six lost ones rested mainly on rapid
-exits, now a medium lead. Partial traces fell from 90\% to 8\% for controls and from 18\% to 6\%
-for darklisted addresses; none hit the time budget. The median time per trace is 6.4\,s (controls
-10.8\,s, max 32.4\,s; darklisted 2.0\,s, max 29.3\,s). On the test split, too, F1 peaks at a low
-threshold (0.37 at $R\ge5$, false-positive rate 0.51); the threshold was not changed after the test
-run.
-
 \begin{table}[t]
 \centering
-\caption{Synthetic vs.\ live detection, two hops. Live columns use the held-out test split
-(50 darklisted + 49 controls).}
+\caption{Held-out live test, scored once: 200 darklisted addresses and 200 controls, two hops, $R\ge40$.
+Wilson 95\% intervals in brackets.}
 \label{tab:live}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcc@{}}
 \toprule
- & Synthetic & Live v1 & Live v2\\
- & $R\ge40$ & old, $R\ge25$ & new, $R\ge40$\\
+ & Previous & Current\\
 \midrule
-Precision & 1.000 & 0.246 & 0.800\\
-Recall & 0.433 & 0.280 & 0.160\\
-F1 & 0.605 & 0.262 & 0.267\\
-False-positive rate & 0.000 & 0.878 & 0.041\\
-Partial (ctrl / dark) & n/a & 90\% / 18\% & 8\% / 6\%\\
-Median time / trace & n/a & n/m$^{\dagger}$ & 6.4\,s\\
+TP / FN & 11 / 189 & 57 / 143\\
+FP / TN & 18 / 182 & 6 / 194\\
+Recall & 0.055 & 0.285\\
+ & {\footnotesize [0.031, 0.096]} & {\footnotesize [0.227, 0.351]}\\
+Precision & 0.379 & 0.905\\
+ & {\footnotesize [0.227, 0.560]} & {\footnotesize [0.807, 0.956]}\\
+False-positive rate & 0.090 & 0.030\\
+ & {\footnotesize [0.058, 0.138]} & {\footnotesize [0.014, 0.064]}\\
+F1 & 0.096 & 0.433\\
+Recall, with outflows (147) & 0.075 & 0.388\\
 \bottomrule
-\multicolumn{4}{@{}l}{\footnotesize $^{\dagger}$Not measured: v1 timings came partly from a warm cache.}
 \end{tabular}
 \end{table}
+
+\textbf{Result.} Table~\ref{tab:live} gives the outcome. Recall rises by 0.230 (paired bootstrap 95\%
+interval 0.160 to 0.305; exact McNemar $p<0.001$) and the false-positive rate falls by 0.060 (0.020 to
+0.100; $p=0.012$). The new version detects 55 addresses the previous one missed and loses 9 it had
+found. Collect and sweep fired on 53 of the 57 detected addresses and on 3 of the 6 flagged controls. The
+false-positive rate is 0.030 in both block ranges; for the previous version it was 0.150 on the older
+one. A secondary run of the previous code with the new labels reached a recall of 0.075, so most of
+the gain comes from code. The seven labels of the privacy tools RAILGUN and Privacy Pools detected no darklisted address and
+caused one false positive.
+
+\textbf{Misses.} Of the 143 missed addresses, 53 have no outgoing transfer that can be read, which an outgoing-risk score
+cannot detect. The other 90 did send funds. On the tune split such misses were mostly wallets paid by one or two senders, or
+wallets that split the money over several recipients.
 
 \section{Limitations \& Future Work}
 \textbf{Synthetic evaluation.} The reported metrics describe the engine's behaviour on generated
@@ -414,20 +436,22 @@ data whose archetype mix and timing are our assumptions; they do not estimate re
 detection rates. Because the same author wrote the generator and the heuristics, the two share
 assumptions (fan-out windows, peel ratios, exit timing), so synthetic scores partly measure that
 agreement and overstate real-world performance. The live mode samples darklisted
-seeds~\cite{mewlists,forta} against a documented control list and reports time per trace,
-partial-trace rate and per-heuristic firing rates (Section~\ref{sec:live}); its 99-address test
-split leaves wide uncertainty (one address moves recall by 0.02).
+seeds~\cite{mewlists,forta} against documented controls (Section~\ref{sec:live}). Half of that sample is
+darklisted; where few wallets are bad, precision would be lower.
+\textbf{Reliance on one rule.} Collect and sweep accounts for nearly all detections. A group gift, a small
+shop or an unrecognised exchange deposit address can show the same pattern, and an adversary who
+knows the rule can split the funds.
 \textbf{Live control selection.} Controls are first-in-block transaction senders, a seeded and
-reproducible sample that nevertheless leans toward active wallets (bots, heavy users); the live
-false-positive rate is therefore likely pessimistic for typical wallets. Etherscan name tags are
+reproducible sample that nevertheless leans toward active wallets (bots, heavy users); quiet wallets
+were checked only during tuning, so the false-positive rate for typical wallets is not established. Etherscan name tags are
 not available through the free API, so a control could still be an exchange or service address.
-\textbf{Receive-only addresses.} About a quarter of darklisted addresses (13 of 50 on test) never
-sent funds out; an outgoing-risk score cannot find them, and only the unscored seed profile
+\textbf{Receive-only addresses.} About a quarter of darklisted addresses (53 of 200) never
+sent funds that can be read; an outgoing-risk score cannot find them, and only the unscored seed profile
 (collector indicator) surfaces them.
 \textbf{Label noise.} Darklist entries are community- and Etherscan-sourced phishing tags, not
 verified drainer attributions; some are stale or mislabelled, and a live run inherits that noise.
-\textbf{Label coverage.} The verified entity seed covers Tornado Cash ETH pools and the Across
-and Hop bridges only; real CEX deposit attribution needs exchange-clustering
+\textbf{Label coverage.} The entity seed covers Tornado Cash, RAILGUN and Privacy Pools contracts and the Across
+and Hop bridges; real CEX deposit attribution needs exchange-clustering
 heuristics or curated labels.
 \textbf{Trace horizon.} Live traces stop at two hops, with 25/10 counterparties per hop and fixed
 page budgets, trading completeness for latency and API budget; exits deeper than the horizon, as in
@@ -438,16 +462,17 @@ critical hit rounds to exactly the threshold. Calibrating them on labelled data,
 dormancy heuristic for slow drainers, and treating approvals (\texttt{Approval} events) as
 first-class evidence would address the observed false negatives.
 \textbf{Scope.} The system covers Ethereum mainnet only; cross-chain continuation after a bridge,
-internal transactions and NFT transfers are not yet traced.
+internal transactions of addresses after the seed, and NFT transfers are not traced.
 
 \section{Conclusion}
 ChainTrace shows that a small set of deterministic, formally specified heuristics can turn
 raw Ethereum histories into evidence-backed case reports that an analyst can verify transaction by
 transaction. On a synthetic benchmark the engine separates drainer from control wallets with
-high precision (1.000) but low recall (0.433) at two hops. On real addresses, revisions decided on
-a tune split cut the held-out false-positive rate from 0.878 to 0.041 at the cost of recall (0.160),
-leaving F1 unchanged (0.267); the failure analysis points to specific gaps in exit weighting,
-receive-only addresses and temporal coverage. The full pipeline---ingestion, heuristics,
+high precision (1.000) and a recall of 0.600 at two hops. On 400 held-out real addresses, scored once and
+without the darklists as labels, the current version raises recall from 0.055 to 0.285 and precision
+from 0.379 to 0.905 while the false-positive rate falls from 0.090 to 0.030. It still misses most
+darklisted addresses, so a low score is not a clean bill of health; receive-only addresses, slow
+movement and split payments are the main gaps. The full pipeline---ingestion, heuristics,
 API, dashboard, benchmark and figures---is open source and reproducible from a single seed.
 
 \begin{thebibliography}{9}

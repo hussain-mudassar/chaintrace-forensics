@@ -16,9 +16,10 @@
     "description": "Address flagged by MyEtherWallet ethereum-lists darklist. Traced live from Etherscan to 2 hop(s) and cached for offline use.",
     "display_truncated": true,
     "dropped_by_node_budget": 0,
-    "elapsed_s": 9.3,
+    "elapsed_s": 7.7,
     "hub_addresses": [],
     "hubs_not_expanded": 0,
+    "internal_status": "ok",
     "kind": "real",
     "max_hops": 2,
     "nodes_expanded": 6,
@@ -33,10 +34,10 @@
     "time_budget_s": 35.0,
     "title": "Real incident (cached): Fake airdrop site asking for private keys",
     "tool": "ChainTrace",
-    "total_edges_traced": 316,
-    "total_findings": 2,
-    "total_nodes_traced": 174,
-    "total_timeline_events": 21,
+    "total_edges_traced": 318,
+    "total_findings": 3,
+    "total_nodes_traced": 175,
+    "total_timeline_events": 121,
     "truncated": false,
     "unexpanded_by_time": 0
   },
@@ -143,6 +144,518 @@
     }
   ],
   "findings": [
+    {
+      "confidence": 0.99,
+      "continues_beyond_depth": false,
+      "description": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747 collected 38.155222058568149596 ETH from 90 senders and sent 36.7 ETH in 1 transfer(s) to one address, 0x17eb2b714fbcf486b72dae876c40b0776296162d",
+      "evidence": [
+        {
+          "asset": "ETH",
+          "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "hop": 0,
+          "role": "sweep",
+          "timestamp": 1521146767,
+          "to": "0x17eb2b714fbcf486b72dae876c40b0776296162d",
+          "tx_hash": "0x53e272e88338492721ca48290be4788a5a06c71dc41b05bec603a1a8cf883f6d",
+          "value": "36.7"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x97425ba35ffcbe298007684d8b8ecf0053895055",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517019863,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xc1802b2dce6b8dd6b539bba16d6724f47e52d3a37a5b26ffedd98e93c45025aa",
+          "value": "0.45001719"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xd316b4460508e9a52c865c6bff1e4687891ed9a5",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517021797,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x79fb7e372f6fff8664ee8cf4da21b10ea94a9b8761573af6a3c2aa791a2b18b6",
+          "value": "0.007375465"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xc131bf91eb9dfac2468c775160062d619f5e2dc8",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517023526,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x261b3472b1c3b3c03175b1a93c538d72a2e85734906773caf5bae9e92e18dc40",
+          "value": "0.099408049"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xe882c84a765af770b5778062eb9fea2417f5f09d",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517025970,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x22da5219348ef1a6d931ff186b0ddabb3395049a0386e6986fc96d0edf552ac3",
+          "value": "0.0069218006"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x37713726b81d4bc6374bb773d0882e574c64f529",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517056079,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x15ba1883ae50247c4d05c52b88e6e51e93c39a8497ab06018fdb0a97775d3c67",
+          "value": "0.00454700617985"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xcbb240ad8beb648773d78d966caaee46d45add3a",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517057137,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xb8a7330af45b7be8155e4ffe437110ce912cb7986632b3160faa6d4ee66d5f26",
+          "value": "0.002305"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x783ef42c62abda8d0b58e5a5ebc8b56df881aab9",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517058494,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x7a235eae4b276f3d807554902f3a05e0183c147118d7768fcbb5e46fe4d660d7",
+          "value": "0.00368456"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xc90873d0c4b07db2327676d3b3f2add807d5fc0e",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517060992,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xd3e26b0a15a76c1fda5ee297924c7a46b75811588fb363f6193a4b87285fe51f",
+          "value": "0.014260725"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x826ccd88f961dbfa9eef7cec1c0a82ceb64f864f",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517061337,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xb2adabcc09ebbe4580e1f157dc89b44710e3159976d84426cc61a8ac12891459",
+          "value": "0.007022248"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x2962bb5a15f4774476d8d4b3f94db1539e8ebe20",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517061435,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x7676ccb0acc9a12e6f802a4009c9a487bc441153b7e7562e871828e22b1da36c",
+          "value": "0.004986792395150745"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x9cc85ef6d1dddcb1c395aca56db192af135294cb",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517062500,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xc6454bd6219b30203c6419c3b5dd8b684d14f6df29907cb51279908f25bb60a8",
+          "value": "0.009136672"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xfffa5f2b2cb0b916ef69cc23cacf02f34abd0a79",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517067252,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xf1df92e16295368daf93e3cf793359f6ba8ef2d3e2e567f1ea424879b3e6a333",
+          "value": "0.008120528"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x62f23211f09b9e439b4ab514e4142ead4991faea",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517067331,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x3d1878db5ac72eada5e9c624b5b0f4d8639723403aa0e89f0783e2a3b460c25d",
+          "value": "0.000840829585192"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xdf6566692e597ceb8f401d721e287b1a62651b38",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517068035,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xa23c9d72193911e11b062f31005f2d574464402acf2d3ce57f85572277bd0cf7",
+          "value": "0.0025691"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x919472357f08bfb22bc47e99aaf0a9c99194b334",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517068592,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xe4f3069276f60dc8fcaffc7770b2c099ac2399c40fc2edddf79040e1a0cc8fda",
+          "value": "0.015204317"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x6a6d3ad2b576516f52dc5e5e4b6458a2d7914e09",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517069285,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xbdb18fec791f56cb84d8473de8c592ad6fecef59625f05314c9b539009827ae4",
+          "value": "0.00383638"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x482d140f0f4d17d72b4df35a9fc5d8fa1b566d4c",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517069401,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xa44bd7b7e65e89ce39e0426e269a7c18cdafde091eca8560b0796876f1560e6e",
+          "value": "0.006012194018881536"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x7d2521c17b768fa22560bc71c95e828ab986b486",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517069845,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x370f441cad847a2563662b53096d96349edd104a67914afb2b2c9aec73374216",
+          "value": "0.002730586"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x0ffb8b325dd67a34119be53ff70d7a3a9d677e2d",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517070179,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xdc2e45ba74b4cd261d813a70586b8ab7d5f4a56085b04f4a7d3b802695e48e93",
+          "value": "0.001460891645723629"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x72600a26e89b64896f23fd079967941da4c10441",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517070247,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xee5fd71e1ab41d59426d14faa252743c6661e5ac3d1683123ea354bee6029369",
+          "value": "0.001282017521790364"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x78e73722d2986ef54cd3c9a263444c82188bac19",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517070591,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xb10e7bfdca2833033f91a469837890f98e571cef6116878862e2f11b145fedb9",
+          "value": "0.002925"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xc0b910deaa8a25f8fb727552c3cadc6bfd3e95fe",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517070721,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x5723215224333aa1fbda1152ba3f59ffc190c7e4a920c7fd20d4c3edb5b2580d",
+          "value": "0.00324"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x62e5087852981ae3346d7e44fc1a83da5db77b48",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517070945,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x6bf844f130b4e48db81496d08f4d8cac953f76e68177617faf6e05be5509fc18",
+          "value": "0.00328325"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x5fa902ccfea8ee6a29d1cdb32e01d49369666060",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517071050,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x9129ece5f5381537778d3cdd54d84baba714f1217d85606f0020fdefd5c67571",
+          "value": "0.000784077"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x36320819e5492452789aaf66b060ba6e4202fa20",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517078479,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x9be5ee614cd1016f5c5024c282098b4948e714056d268b0315947e5c004ff976",
+          "value": "0.0131077188"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xa2f88b10fe8291c4907b79d8af0b946c97ce6ba0",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517098392,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x95df039bd8b241ccc7ed2b659cfd4d9a65f1bb3f0e770a531a3fe3706c437bab",
+          "value": "0.00707923"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xbdeb0b5d707ba7694e05e5ba0f05cfeb5950714f",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517099289,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x954477a9cc47992008628267c94fb69d62200ff6c517efe2df9a214042d2fa8c",
+          "value": "3.4"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xbdeb0b5d707ba7694e05e5ba0f05cfeb5950714f",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517099403,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x7615cc2e350d31b9725382afb9b4ceda752f7bd096da978ac714d404081c4041",
+          "value": "0.132733876"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x1a2a864723ff5eee18c6bcd85e7f9c47492f80e9",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517101174,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x786c616a1a989170eeea2b3a2e9712a06cc4d74d0de6dc9f70495185f26fd9f8",
+          "value": "0.00609211"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xa2fa687bf95b2be32f953ec1e1896d0ef7341c52",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517104095,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x4e7a98494c3580ee494ea887d5d52dd95b86f705294f78dfaeba6a3bc146a5c3",
+          "value": "0.00802972"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xb7b2fa2d316afe5a65de14442d7cc37b48743b52",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517111398,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xb76ddb5da12fc40119528feb16ec4a3a60171cf480c6a4362014b716514f64ed",
+          "value": "0.00800857"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x59396cf6accc97e159ca7532c20f60f4950a2608",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517119922,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x239ac072a056ddf35228229bf52ddf25117cb3eca57007b43441223b06e7f934",
+          "value": "0.033056542"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xfd0d7e0d1a9e95350b89a181f703d73c8fe2e558",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517123837,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xc75913287a4e2426c331db36dd9d496a8d04330bd62957f5e5c61767b97bf01e",
+          "value": "0.255548288"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x77eab55b037db758da1ea31b08eb8e4fd07610ed",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517131509,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xaacb76683afc5d22ce5d8e3012c5e7e47591c29edf236a70d897182ddaf01118",
+          "value": "0.02541422"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x202435b39a986b65b46595e8ff5b7e29d1c7e5d8",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517131901,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x7a54dd5d634029d7ad6486315532c847e9c3d9d65f6c672104a4f1693a52840c",
+          "value": "0.4"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xfff6e65de5beabd1e0d58effc362728186dac2a2",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517132623,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x8f1e3e081d3f5fea41d86ffb75da78ab305e4be6308d72a595b6f74154679125",
+          "value": "0.007361965"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x202435b39a986b65b46595e8ff5b7e29d1c7e5d8",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517132642,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x84ec700ba05177e8e9012b1bdecc5a59ff83c6a2d6ab8de3448a4dc8ba5fd961",
+          "value": "0.010147348"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xa8bfcffe9755e82bfbeaa8f280e35024db3d0eeb",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517133871,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x9ad79b3992016995e80ffc98bad12d5d0b25d11e311d5926f5ef8c9fcb18e76c",
+          "value": "0.00332005"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xeddd7c8728833d3d849edc657c3eceda86a15eba",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517134216,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x17e0afead71ad45feccfc5052c2da7e8331a76f7290f8b76b441917b96525969",
+          "value": "0.0056855346"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x75b17cc9da3d4e540f866974c1b52ebbc51a5c14",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517135045,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x1260dae7cfdc7177caa12209e5a1da34de48eb42a563dd363c59db3ad03570f1",
+          "value": "0.002064865542763657"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xe2300e390c0d207950bd8dae1f8bd22cfa3f9614",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517135459,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x5c853370f95b6472fa0125748f72f89b9097ca1b0e01c64ef6d54e076091671f",
+          "value": "0.00711"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x5120f34e2e52a7dfcfa66a0102988660d2a71365",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517135531,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xb30f3ade8a2f3b5c25dd8c0f10f4deaefb5e3691eadbc5f0421f2fcf1c6f5d81",
+          "value": "0.002605039"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x9f2ef0f37195da4830452478a000c57eed6e9cb0",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517136320,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0xa68d9f12e9a483db5c243b7009ac362f6c6ab3b87a990f1a47e28a33be8ac90a",
+          "value": "0.001985417489042032"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x8c78209cc19136d1c568af389541b5f4544b159f",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517136624,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x7b5f6379534db6af60cb30fcf1ed0f3683d6de621da186b68987113c33b7b3b7",
+          "value": "0.00807382"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x5a3b227802df516a096a5390b076f144325bf800",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517137049,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x81ffc4d36ab2a1070ec4e49a0e15294c5e70ea6289bd5b2fc81f79c150a55437",
+          "value": "0.00327442"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xffabd5cc8d2f35b0e4216bcc376efb1f12f48d0b",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517138144,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x92021c82aa0e36d0f8f20e6da4c15c3f221592d311b0611b7bdc3f488a406e8a",
+          "value": "0.024675152387178613"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xd728c168b6c0b91a415963265e00fe891e85bd04",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517140839,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x25b3557e644f27109983b40f9122061a3a108447810bd6a9fa1e0397ff79cd18",
+          "value": "0.2"
+        },
+        {
+          "asset": "ETH",
+          "from": "0x773702718f3ff69dd1ecd1f2c12f876de666167c",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517141316,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x047492631b955d784b613a14e56b4b4b531b8a89ea65e73d01592f582aba5e27",
+          "value": "0.007329176"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xd728c168b6c0b91a415963265e00fe891e85bd04",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517141806,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x5c33716a1c0998f5bd9ab37fb99097cc359b8962113f2e119e5de3c07505bc87",
+          "value": "0.004890823900590092"
+        }
+      ],
+      "evidence_total": 100,
+      "heuristic_id": "COLLECT_SWEEP",
+      "hop_depth": 0,
+      "severity": "critical",
+      "subject": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747"
+    },
     {
       "confidence": 0.99,
       "continues_beyond_depth": false,
@@ -389,6 +902,26 @@
         "value": "0.45001719"
       },
       {
+        "asset": "GTO:0xc5bbae50781be1669306b9e001eff57a2957b09d",
+        "hop": 0,
+        "id": "0xb806d9496cde282e43a0c94e9778184c8d135be088416ec45b33e84c8d837474:0xd316b4460508e9a52c865c6bff1e4687891ed9a5:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:GTO:0xc5bbae50781be1669306b9e001eff57a2957b09d:2",
+        "source": "0xd316b4460508e9a52c865c6bff1e4687891ed9a5",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517021720,
+        "tx_hash": "0xb806d9496cde282e43a0c94e9778184c8d135be088416ec45b33e84c8d837474",
+        "value": "5342"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x79fb7e372f6fff8664ee8cf4da21b10ea94a9b8761573af6a3c2aa791a2b18b6:0xd316b4460508e9a52c865c6bff1e4687891ed9a5:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:3",
+        "source": "0xd316b4460508e9a52c865c6bff1e4687891ed9a5",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517021797,
+        "tx_hash": "0x79fb7e372f6fff8664ee8cf4da21b10ea94a9b8761573af6a3c2aa791a2b18b6",
+        "value": "0.007375465"
+      },
+      {
         "asset": "OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b",
         "hop": 0,
         "id": "0x143adfdd37e50da2228375aaaf4c6b1208685fd761c9fc848322f58727954c29:0xc131bf91eb9dfac2468c775160062d619f5e2dc8:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b:4",
@@ -407,6 +940,36 @@
         "timestamp": 1517023526,
         "tx_hash": "0x261b3472b1c3b3c03175b1a93c538d72a2e85734906773caf5bae9e92e18dc40",
         "value": "0.099408049"
+      },
+      {
+        "asset": "OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b",
+        "hop": 0,
+        "id": "0x64a559c0871b08f4e602754bde8cba2c6ef05ae5b891ab8d85f47664999d286b:0xe882c84a765af770b5778062eb9fea2417f5f09d:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b:6",
+        "source": "0xe882c84a765af770b5778062eb9fea2417f5f09d",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517025803,
+        "tx_hash": "0x64a559c0871b08f4e602754bde8cba2c6ef05ae5b891ab8d85f47664999d286b",
+        "value": "9970"
+      },
+      {
+        "asset": "SPHTX:0x3833dda0aeb6947b98ce454d89366cba8cc55528",
+        "hop": 0,
+        "id": "0x91bb757e6f88ced670ecb75bef2199844a16de78b61157b28fac62ccaab4eec9:0xe882c84a765af770b5778062eb9fea2417f5f09d:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:SPHTX:0x3833dda0aeb6947b98ce454d89366cba8cc55528:7",
+        "source": "0xe882c84a765af770b5778062eb9fea2417f5f09d",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517025883,
+        "tx_hash": "0x91bb757e6f88ced670ecb75bef2199844a16de78b61157b28fac62ccaab4eec9",
+        "value": "181"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x22da5219348ef1a6d931ff186b0ddabb3395049a0386e6986fc96d0edf552ac3:0xe882c84a765af770b5778062eb9fea2417f5f09d:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:8",
+        "source": "0xe882c84a765af770b5778062eb9fea2417f5f09d",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517025970,
+        "tx_hash": "0x22da5219348ef1a6d931ff186b0ddabb3395049a0386e6986fc96d0edf552ac3",
+        "value": "0.0069218006"
       },
       {
         "asset": "WRC:0x72adadb447784dd7ab1f472467750fc485e4cb2d",
@@ -439,6 +1002,16 @@
         "value": "0.002305"
       },
       {
+        "asset": "XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69",
+        "hop": 0,
+        "id": "0xa75119e10823ecf1863b03cf6554e6743c26378d96970563d8f8e10a5e6bfa46:0xc90873d0c4b07db2327676d3b3f2add807d5fc0e:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69:14",
+        "source": "0xc90873d0c4b07db2327676d3b3f2add807d5fc0e",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517060917,
+        "tx_hash": "0xa75119e10823ecf1863b03cf6554e6743c26378d96970563d8f8e10a5e6bfa46",
+        "value": "53.084789676422278409"
+      },
+      {
         "asset": "ETH",
         "hop": 0,
         "id": "0xd3e26b0a15a76c1fda5ee297924c7a46b75811588fb363f6193a4b87285fe51f:0xc90873d0c4b07db2327676d3b3f2add807d5fc0e:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:15",
@@ -447,6 +1020,46 @@
         "timestamp": 1517060992,
         "tx_hash": "0xd3e26b0a15a76c1fda5ee297924c7a46b75811588fb363f6193a4b87285fe51f",
         "value": "0.014260725"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0xb2adabcc09ebbe4580e1f157dc89b44710e3159976d84426cc61a8ac12891459:0x826ccd88f961dbfa9eef7cec1c0a82ceb64f864f:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:16",
+        "source": "0x826ccd88f961dbfa9eef7cec1c0a82ceb64f864f",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517061337,
+        "tx_hash": "0xb2adabcc09ebbe4580e1f157dc89b44710e3159976d84426cc61a8ac12891459",
+        "value": "0.007022248"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x7676ccb0acc9a12e6f802a4009c9a487bc441153b7e7562e871828e22b1da36c:0x2962bb5a15f4774476d8d4b3f94db1539e8ebe20:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:17",
+        "source": "0x2962bb5a15f4774476d8d4b3f94db1539e8ebe20",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517061435,
+        "tx_hash": "0x7676ccb0acc9a12e6f802a4009c9a487bc441153b7e7562e871828e22b1da36c",
+        "value": "0.004986792395150745"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0xc6454bd6219b30203c6419c3b5dd8b684d14f6df29907cb51279908f25bb60a8:0x9cc85ef6d1dddcb1c395aca56db192af135294cb:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:18",
+        "source": "0x9cc85ef6d1dddcb1c395aca56db192af135294cb",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517062500,
+        "tx_hash": "0xc6454bd6219b30203c6419c3b5dd8b684d14f6df29907cb51279908f25bb60a8",
+        "value": "0.009136672"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0xf1df92e16295368daf93e3cf793359f6ba8ef2d3e2e567f1ea424879b3e6a333:0xfffa5f2b2cb0b916ef69cc23cacf02f34abd0a79:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:20",
+        "source": "0xfffa5f2b2cb0b916ef69cc23cacf02f34abd0a79",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517067252,
+        "tx_hash": "0xf1df92e16295368daf93e3cf793359f6ba8ef2d3e2e567f1ea424879b3e6a333",
+        "value": "0.008120528"
       },
       {
         "asset": "ETH",
@@ -461,12 +1074,32 @@
       {
         "asset": "ETH",
         "hop": 0,
+        "id": "0xa44bd7b7e65e89ce39e0426e269a7c18cdafde091eca8560b0796876f1560e6e:0x482d140f0f4d17d72b4df35a9fc5d8fa1b566d4c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:28",
+        "source": "0x482d140f0f4d17d72b4df35a9fc5d8fa1b566d4c",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517069401,
+        "tx_hash": "0xa44bd7b7e65e89ce39e0426e269a7c18cdafde091eca8560b0796876f1560e6e",
+        "value": "0.006012194018881536"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
         "id": "0x9be5ee614cd1016f5c5024c282098b4948e714056d268b0315947e5c004ff976:0x36320819e5492452789aaf66b060ba6e4202fa20:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:37",
         "source": "0x36320819e5492452789aaf66b060ba6e4202fa20",
         "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "timestamp": 1517078479,
         "tx_hash": "0x9be5ee614cd1016f5c5024c282098b4948e714056d268b0315947e5c004ff976",
         "value": "0.0131077188"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x95df039bd8b241ccc7ed2b659cfd4d9a65f1bb3f0e770a531a3fe3706c437bab:0xa2f88b10fe8291c4907b79d8af0b946c97ce6ba0:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:39",
+        "source": "0xa2f88b10fe8291c4907b79d8af0b946c97ce6ba0",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517098392,
+        "tx_hash": "0x95df039bd8b241ccc7ed2b659cfd4d9a65f1bb3f0e770a531a3fe3706c437bab",
+        "value": "0.00707923"
       },
       {
         "asset": "ETH",
@@ -479,6 +1112,16 @@
         "value": "3.4"
       },
       {
+        "asset": "AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466",
+        "hop": 0,
+        "id": "0xc03e30b7bc3ba93fd7594bb68d0655aed979a0fa2c2f7df22d49a8de7fc71e81:0xbdeb0b5d707ba7694e05e5ba0f05cfeb5950714f:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466:41",
+        "source": "0xbdeb0b5d707ba7694e05e5ba0f05cfeb5950714f",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517099361,
+        "tx_hash": "0xc03e30b7bc3ba93fd7594bb68d0655aed979a0fa2c2f7df22d49a8de7fc71e81",
+        "value": "50.647"
+      },
+      {
         "asset": "ETH",
         "hop": 0,
         "id": "0x7615cc2e350d31b9725382afb9b4ceda752f7bd096da978ac714d404081c4041:0xbdeb0b5d707ba7694e05e5ba0f05cfeb5950714f:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:42",
@@ -489,14 +1132,74 @@
         "value": "0.132733876"
       },
       {
+        "asset": "AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466",
+        "hop": 0,
+        "id": "0x1cb52a2db36e1e85ce515c14c96bedcc90e93db458e5242ddfd22c01f9adf659:0x1a2a864723ff5eee18c6bcd85e7f9c47492f80e9:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466:43",
+        "source": "0x1a2a864723ff5eee18c6bcd85e7f9c47492f80e9",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517101077,
+        "tx_hash": "0x1cb52a2db36e1e85ce515c14c96bedcc90e93db458e5242ddfd22c01f9adf659",
+        "value": "38.01005"
+      },
+      {
+        "asset": "SETH:0x78b039921e84e726eb72e7b1212bb35504c645ca",
+        "hop": 0,
+        "id": "0x49f831a27f25b43dbe368cefc3f71b2eee4b4e99bcf95b28ddadf0efa87c58cd:0x1a2a864723ff5eee18c6bcd85e7f9c47492f80e9:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:SETH:0x78b039921e84e726eb72e7b1212bb35504c645ca:44",
+        "source": "0x1a2a864723ff5eee18c6bcd85e7f9c47492f80e9",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517101128,
+        "tx_hash": "0x49f831a27f25b43dbe368cefc3f71b2eee4b4e99bcf95b28ddadf0efa87c58cd",
+        "value": "64.400000000000009333"
+      },
+      {
         "asset": "ETH",
         "hop": 0,
-        "id": "0x08def6a4eb3683076245ef5bbcb384f818cea8c4e866fe7fc824a1af079bd980:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:ETH:50",
-        "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
-        "target": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "timestamp": 1517116595,
-        "tx_hash": "0x08def6a4eb3683076245ef5bbcb384f818cea8c4e866fe7fc824a1af079bd980",
-        "value": "1"
+        "id": "0x786c616a1a989170eeea2b3a2e9712a06cc4d74d0de6dc9f70495185f26fd9f8:0x1a2a864723ff5eee18c6bcd85e7f9c47492f80e9:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:45",
+        "source": "0x1a2a864723ff5eee18c6bcd85e7f9c47492f80e9",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517101174,
+        "tx_hash": "0x786c616a1a989170eeea2b3a2e9712a06cc4d74d0de6dc9f70495185f26fd9f8",
+        "value": "0.00609211"
+      },
+      {
+        "asset": "ICX:0xb5a5f22694352c15b00323844ad545abb2b11028",
+        "hop": 0,
+        "id": "0xf18012e481ece0944a44df0a115fea5f8c3544a82c6019007c186e1dd3a497ad:0xa2fa687bf95b2be32f953ec1e1896d0ef7341c52:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ICX:0xb5a5f22694352c15b00323844ad545abb2b11028:46",
+        "source": "0xa2fa687bf95b2be32f953ec1e1896d0ef7341c52",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517104014,
+        "tx_hash": "0xf18012e481ece0944a44df0a115fea5f8c3544a82c6019007c186e1dd3a497ad",
+        "value": "60.16688"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x4e7a98494c3580ee494ea887d5d52dd95b86f705294f78dfaeba6a3bc146a5c3:0xa2fa687bf95b2be32f953ec1e1896d0ef7341c52:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:47",
+        "source": "0xa2fa687bf95b2be32f953ec1e1896d0ef7341c52",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517104095,
+        "tx_hash": "0x4e7a98494c3580ee494ea887d5d52dd95b86f705294f78dfaeba6a3bc146a5c3",
+        "value": "0.00802972"
+      },
+      {
+        "asset": "OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b",
+        "hop": 0,
+        "id": "0x0f462938a770ddbfa8223430d669c43c3b164081c63f50dfe0909a89d92f725d:0xb7b2fa2d316afe5a65de14442d7cc37b48743b52:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b:48",
+        "source": "0xb7b2fa2d316afe5a65de14442d7cc37b48743b52",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517111375,
+        "tx_hash": "0x0f462938a770ddbfa8223430d669c43c3b164081c63f50dfe0909a89d92f725d",
+        "value": "5626.74"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0xb76ddb5da12fc40119528feb16ec4a3a60171cf480c6a4362014b716514f64ed:0xb7b2fa2d316afe5a65de14442d7cc37b48743b52:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:49",
+        "source": "0xb7b2fa2d316afe5a65de14442d7cc37b48743b52",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517111398,
+        "tx_hash": "0xb76ddb5da12fc40119528feb16ec4a3a60171cf480c6a4362014b716514f64ed",
+        "value": "0.00800857"
       },
       {
         "asset": "ETH",
@@ -507,16 +1210,6 @@
         "timestamp": 1517119922,
         "tx_hash": "0x239ac072a056ddf35228229bf52ddf25117cb3eca57007b43441223b06e7f934",
         "value": "0.033056542"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xf6b58317fb1f09790388b67da3847da361f3db67a01009b54d86352d5300782b:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xfd0d7e0d1a9e95350b89a181f703d73c8fe2e558:ETH:53",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xfd0d7e0d1a9e95350b89a181f703d73c8fe2e558",
-        "timestamp": 1517123694,
-        "tx_hash": "0xf6b58317fb1f09790388b67da3847da361f3db67a01009b54d86352d5300782b",
-        "value": "0.01"
       },
       {
         "asset": "ETH",
@@ -559,6 +1252,26 @@
         "value": "6569.5"
       },
       {
+        "asset": "INT:0x0b76544f6c413a555f309bf76260d1e02377c02a",
+        "hop": 0,
+        "id": "0xab4992c2e4af16defec9635640c9c831daf12351ad2f402e9e487d8e17404a09:0xfff6e65de5beabd1e0d58effc362728186dac2a2:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:INT:0x0b76544f6c413a555f309bf76260d1e02377c02a:59",
+        "source": "0xfff6e65de5beabd1e0d58effc362728186dac2a2",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517132577,
+        "tx_hash": "0xab4992c2e4af16defec9635640c9c831daf12351ad2f402e9e487d8e17404a09",
+        "value": "997"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x8f1e3e081d3f5fea41d86ffb75da78ab305e4be6308d72a595b6f74154679125:0xfff6e65de5beabd1e0d58effc362728186dac2a2:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:60",
+        "source": "0xfff6e65de5beabd1e0d58effc362728186dac2a2",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517132623,
+        "tx_hash": "0x8f1e3e081d3f5fea41d86ffb75da78ab305e4be6308d72a595b6f74154679125",
+        "value": "0.007361965"
+      },
+      {
         "asset": "ETH",
         "hop": 0,
         "id": "0x84ec700ba05177e8e9012b1bdecc5a59ff83c6a2d6ab8de3448a4dc8ba5fd961:0x202435b39a986b65b46595e8ff5b7e29d1c7e5d8:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:61",
@@ -567,6 +1280,36 @@
         "timestamp": 1517132642,
         "tx_hash": "0x84ec700ba05177e8e9012b1bdecc5a59ff83c6a2d6ab8de3448a4dc8ba5fd961",
         "value": "0.010147348"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x17e0afead71ad45feccfc5052c2da7e8331a76f7290f8b76b441917b96525969:0xeddd7c8728833d3d849edc657c3eceda86a15eba:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:63",
+        "source": "0xeddd7c8728833d3d849edc657c3eceda86a15eba",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517134216,
+        "tx_hash": "0x17e0afead71ad45feccfc5052c2da7e8331a76f7290f8b76b441917b96525969",
+        "value": "0.0056855346"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x5c853370f95b6472fa0125748f72f89b9097ca1b0e01c64ef6d54e076091671f:0xe2300e390c0d207950bd8dae1f8bd22cfa3f9614:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:65",
+        "source": "0xe2300e390c0d207950bd8dae1f8bd22cfa3f9614",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517135459,
+        "tx_hash": "0x5c853370f95b6472fa0125748f72f89b9097ca1b0e01c64ef6d54e076091671f",
+        "value": "0.00711"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x7b5f6379534db6af60cb30fcf1ed0f3683d6de621da186b68987113c33b7b3b7:0x8c78209cc19136d1c568af389541b5f4544b159f:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:68",
+        "source": "0x8c78209cc19136d1c568af389541b5f4544b159f",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517136624,
+        "tx_hash": "0x7b5f6379534db6af60cb30fcf1ed0f3683d6de621da186b68987113c33b7b3b7",
+        "value": "0.00807382"
       },
       {
         "asset": "XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69",
@@ -599,6 +1342,16 @@
         "value": "0.2"
       },
       {
+        "asset": "ICX:0xb5a5f22694352c15b00323844ad545abb2b11028",
+        "hop": 0,
+        "id": "0x51e1851618d7b0c6ac284a3a9d6ecaad950c993915693ec74d6fba826b4453cd:0x773702718f3ff69dd1ecd1f2c12f876de666167c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ICX:0xb5a5f22694352c15b00323844ad545abb2b11028:77",
+        "source": "0x773702718f3ff69dd1ecd1f2c12f876de666167c",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517141229,
+        "tx_hash": "0x51e1851618d7b0c6ac284a3a9d6ecaad950c993915693ec74d6fba826b4453cd",
+        "value": "201.2"
+      },
+      {
         "asset": "OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b",
         "hop": 0,
         "id": "0x2f820626edfb8cbfa3fd9232be3ea8e53cc5d3185b838774722cf9a5b87ac03b:0xd728c168b6c0b91a415963265e00fe891e85bd04:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b:78",
@@ -607,6 +1360,16 @@
         "timestamp": 1517141290,
         "tx_hash": "0x2f820626edfb8cbfa3fd9232be3ea8e53cc5d3185b838774722cf9a5b87ac03b",
         "value": "4896.52"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x047492631b955d784b613a14e56b4b4b531b8a89ea65e73d01592f582aba5e27:0x773702718f3ff69dd1ecd1f2c12f876de666167c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:79",
+        "source": "0x773702718f3ff69dd1ecd1f2c12f876de666167c",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517141316,
+        "tx_hash": "0x047492631b955d784b613a14e56b4b4b531b8a89ea65e73d01592f582aba5e27",
+        "value": "0.007329176"
       },
       {
         "asset": "BTRM:0xae72146eb535607ee79f5d8834303ea18751845f",
@@ -637,6 +1400,56 @@
         "timestamp": 1517141806,
         "tx_hash": "0x5c33716a1c0998f5bd9ab37fb99097cc359b8962113f2e119e5de3c07505bc87",
         "value": "0.004890823900590092"
+      },
+      {
+        "asset": "INT:0x0b76544f6c413a555f309bf76260d1e02377c02a",
+        "hop": 0,
+        "id": "0x5afa6179720f355393d48536875fbfe5a92eb7861685e828f6c5c0ef42229883:0xf75f63cea5913369bce7c6f32210c078871e2058:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:INT:0x0b76544f6c413a555f309bf76260d1e02377c02a:84",
+        "source": "0xf75f63cea5913369bce7c6f32210c078871e2058",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517149412,
+        "tx_hash": "0x5afa6179720f355393d48536875fbfe5a92eb7861685e828f6c5c0ef42229883",
+        "value": "82"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x8904306c2c22bb5fe2673ba966ae812d0e3505314b86702ef61207f6b1ad5592:0xf75f63cea5913369bce7c6f32210c078871e2058:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:85",
+        "source": "0xf75f63cea5913369bce7c6f32210c078871e2058",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517149453,
+        "tx_hash": "0x8904306c2c22bb5fe2673ba966ae812d0e3505314b86702ef61207f6b1ad5592",
+        "value": "0.007361965"
+      },
+      {
+        "asset": "OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b",
+        "hop": 0,
+        "id": "0xc9f32607bb6f9d9d11839484b7466bbedd899abb86ea53ae22d9d75fdfb35354:0xf7e0b587f1676d05a181342e82a957b218be5e47:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b:87",
+        "source": "0xf7e0b587f1676d05a181342e82a957b218be5e47",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517151105,
+        "tx_hash": "0xc9f32607bb6f9d9d11839484b7466bbedd899abb86ea53ae22d9d75fdfb35354",
+        "value": "5590.7092"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x8136fb62102d5e32b109b00242f7797f72dbeab780119097dae3d2b1121ce617:0xf7e0b587f1676d05a181342e82a957b218be5e47:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:88",
+        "source": "0xf7e0b587f1676d05a181342e82a957b218be5e47",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517151229,
+        "tx_hash": "0x8136fb62102d5e32b109b00242f7797f72dbeab780119097dae3d2b1121ce617",
+        "value": "0.00800857"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x656d1a6f5d0310af918e9e5bd1e478f05fbff7b206d843c3f67c947235f062b6:0xd74c85815763eb7876db13fbc2bcf43148cd2792:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:89",
+        "source": "0xd74c85815763eb7876db13fbc2bcf43148cd2792",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517154545,
+        "tx_hash": "0x656d1a6f5d0310af918e9e5bd1e478f05fbff7b206d843c3f67c947235f062b6",
+        "value": "0.007617505"
       },
       {
         "asset": "ETH",
@@ -699,16 +1512,6 @@
         "value": "4800"
       },
       {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xc6726bb0d46939788d601ee547b05d8a23cba6489a565f011496ca5cd2abffb2:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x849c03b33cf468c4708d22e2901c74f6c001c07c:ETH:98",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
-        "timestamp": 1517155891,
-        "tx_hash": "0xc6726bb0d46939788d601ee547b05d8a23cba6489a565f011496ca5cd2abffb2",
-        "value": "0.01"
-      },
-      {
         "asset": "OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b",
         "hop": 0,
         "id": "0x7fd20365ba525384dfb03c31f7479965ffe627b4b6de98f580578df61d7ccdc4:0x849c03b33cf468c4708d22e2901c74f6c001c07c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b:99",
@@ -730,26 +1533,6 @@
       },
       {
         "asset": "ETH",
-        "hop": 1,
-        "id": "0x8529afa3c0c47296041a3407fa287a6c1938de1b3f4af6a68662a176828c619d:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x849c03b33cf468c4708d22e2901c74f6c001c07c:ETH:101",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
-        "timestamp": 1517156882,
-        "tx_hash": "0x8529afa3c0c47296041a3407fa287a6c1938de1b3f4af6a68662a176828c619d",
-        "value": "0.005"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xa801b29bff0f1aacdc6eb628cb7f6aa47e1c2094e46cccf29b4b6adebc040f42:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x849c03b33cf468c4708d22e2901c74f6c001c07c:ETH:102",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
-        "timestamp": 1517156974,
-        "tx_hash": "0xa801b29bff0f1aacdc6eb628cb7f6aa47e1c2094e46cccf29b4b6adebc040f42",
-        "value": "0.05"
-      },
-      {
-        "asset": "ETH",
         "hop": 0,
         "id": "0xb11b98279ff7d0483c89a58e32f68a4a21b66f79b08d05a00ee065c46007caf4:0x849c03b33cf468c4708d22e2901c74f6c001c07c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:103",
         "source": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
@@ -757,16 +1540,6 @@
         "timestamp": 1517157565,
         "tx_hash": "0xb11b98279ff7d0483c89a58e32f68a4a21b66f79b08d05a00ee065c46007caf4",
         "value": "0.049271124"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x37f6033fd88be49d356d77066e862b96ddb1a82c2aa2371d0575480ef6cb903a:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x4493bcd73b943f3b8a81d5a4402345c232717132:ETH:106",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x4493bcd73b943f3b8a81d5a4402345c232717132",
-        "timestamp": 1517171606,
-        "tx_hash": "0x37f6033fd88be49d356d77066e862b96ddb1a82c2aa2371d0575480ef6cb903a",
-        "value": "0.01"
       },
       {
         "asset": "CND:0xd4c435f5b09f855c3317c8524cb1f586e42795fa",
@@ -820,16 +1593,6 @@
       },
       {
         "asset": "ETH",
-        "hop": 1,
-        "id": "0x8f268054757a9a4f3d2e127b3c17bed695f9b5fa73014594ac71e86d628f32e6:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x849c03b33cf468c4708d22e2901c74f6c001c07c:ETH:112",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
-        "timestamp": 1517176946,
-        "tx_hash": "0x8f268054757a9a4f3d2e127b3c17bed695f9b5fa73014594ac71e86d628f32e6",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
         "hop": 0,
         "id": "0xa0a1b0a640742022488ebc80c531b22597bd8757e4a75ce001918c73c2d2bddb:0x849c03b33cf468c4708d22e2901c74f6c001c07c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:113",
         "source": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
@@ -847,16 +1610,6 @@
         "timestamp": 1517177763,
         "tx_hash": "0xe030a3cdca25abac06921b2bbf3bd1282e42631e8d4ce95c56ef30318dc33e98",
         "value": "1.041459"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x1ca7c2f49efc902677e29f445e0f97c2213e2e9c0a7a6b1c9a3d004524636352:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x5adb7ce9626b4cf0b21ec955b5ef56c0f06682e1:ETH:115",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x5adb7ce9626b4cf0b21ec955b5ef56c0f06682e1",
-        "timestamp": 1517193000,
-        "tx_hash": "0x1ca7c2f49efc902677e29f445e0f97c2213e2e9c0a7a6b1c9a3d004524636352",
-        "value": "0.01"
       },
       {
         "asset": "OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b",
@@ -880,16 +1633,6 @@
       },
       {
         "asset": "ETH",
-        "hop": 1,
-        "id": "0x6facd3a15caabb3bfbdab915a11e4ae9360da2ef5c544d8e699383d6f94c9d63:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x849c03b33cf468c4708d22e2901c74f6c001c07c:ETH:118",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
-        "timestamp": 1517193360,
-        "tx_hash": "0x6facd3a15caabb3bfbdab915a11e4ae9360da2ef5c544d8e699383d6f94c9d63",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
         "hop": 0,
         "id": "0xf5cc535aef60cf6ef3cfb31471e2e382b11d45d307f7b11b9b132c531ad60faa:0x849c03b33cf468c4708d22e2901c74f6c001c07c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:119",
         "source": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
@@ -897,6 +1640,26 @@
         "timestamp": 1517193826,
         "tx_hash": "0xf5cc535aef60cf6ef3cfb31471e2e382b11d45d307f7b11b9b132c531ad60faa",
         "value": "0.007783446"
+      },
+      {
+        "asset": "AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466",
+        "hop": 0,
+        "id": "0x657c6fdbda58d8685fcb2152186a211eb715fdf96e500417637723c622c1b8ad:0x25995fd3b968e351b137d9dad404ff729095ec9c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466:121",
+        "source": "0x25995fd3b968e351b137d9dad404ff729095ec9c",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517206478,
+        "tx_hash": "0x657c6fdbda58d8685fcb2152186a211eb715fdf96e500417637723c622c1b8ad",
+        "value": "21.11769"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x0d94f698076a622d97dde396a4a8c198104d2e9e94efa2ef87de7a0b2cfe64af:0x25995fd3b968e351b137d9dad404ff729095ec9c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:122",
+        "source": "0x25995fd3b968e351b137d9dad404ff729095ec9c",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517206542,
+        "tx_hash": "0x0d94f698076a622d97dde396a4a8c198104d2e9e94efa2ef87de7a0b2cfe64af",
+        "value": "0.0035009"
       },
       {
         "asset": "ETH",
@@ -911,22 +1674,22 @@
       {
         "asset": "ETH",
         "hop": 0,
+        "id": "0xe40d927b7b3373c730cc4797133c52cc04b0d58aff2d5943dfa03b0fd3f66983:0x62d7ef1a6a0afead98e830a58cd9eab4b0c4445d:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:125",
+        "source": "0x62d7ef1a6a0afead98e830a58cd9eab4b0c4445d",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517222817,
+        "tx_hash": "0xe40d927b7b3373c730cc4797133c52cc04b0d58aff2d5943dfa03b0fd3f66983",
+        "value": "0.002703984"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
         "id": "0x84bb7d47199f136c0ce2fb5226c7c30db118cb0088d00d44428d22d52d2bd6af:0x09097d9bb8f1721116cf69203226d5557cdf3c7b:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:126",
         "source": "0x09097d9bb8f1721116cf69203226d5557cdf3c7b",
         "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "timestamp": 1517232555,
         "tx_hash": "0x84bb7d47199f136c0ce2fb5226c7c30db118cb0088d00d44428d22d52d2bd6af",
         "value": "3.66410179"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x2047ec42b562ba28f31c9f08ce865d87396c0875f55f34664e77b9043f988248:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x0fba69b62a3c758bc5719ca3391521e644699f5e:ETH:127",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x0fba69b62a3c758bc5719ca3391521e644699f5e",
-        "timestamp": 1517237885,
-        "tx_hash": "0x2047ec42b562ba28f31c9f08ce865d87396c0875f55f34664e77b9043f988248",
-        "value": "0.02"
       },
       {
         "asset": "SPHTX:0x3833dda0aeb6947b98ce454d89366cba8cc55528",
@@ -991,12 +1754,42 @@
       {
         "asset": "ETH",
         "hop": 0,
+        "id": "0xe01f8bb356340dfa112903bbc1f8b8f60d324d70a2d93c64e18f5c8a647f1997:0x1565117d157476ffa8df31a314c743ee3f52dffe:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:135",
+        "source": "0x1565117d157476ffa8df31a314c743ee3f52dffe",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517247755,
+        "tx_hash": "0xe01f8bb356340dfa112903bbc1f8b8f60d324d70a2d93c64e18f5c8a647f1997",
+        "value": "0.00258"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
         "id": "0x8cd2efde803c97050540c69044e23faa4793964dfa4182c1bdc252b73f02a150:0x0a7468f3db65cbaaa23a5f1b93ce68903052ed47:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:136",
         "source": "0x0a7468f3db65cbaaa23a5f1b93ce68903052ed47",
         "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "timestamp": 1517280068,
         "tx_hash": "0x8cd2efde803c97050540c69044e23faa4793964dfa4182c1bdc252b73f02a150",
         "value": "0.29244827"
+      },
+      {
+        "asset": "INT:0x0b76544f6c413a555f309bf76260d1e02377c02a",
+        "hop": 0,
+        "id": "0x92c555a7885d3165113698a6908ccd8c1f6498aa9411e085efcab63861f84be7:0xffa27d44a269f6c96168c9174ef6f7a1081e388f:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:INT:0x0b76544f6c413a555f309bf76260d1e02377c02a:139",
+        "source": "0xffa27d44a269f6c96168c9174ef6f7a1081e388f",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517290654,
+        "tx_hash": "0x92c555a7885d3165113698a6908ccd8c1f6498aa9411e085efcab63861f84be7",
+        "value": "237.6"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x16eaf4848863370981f28d5256ecb79cbb14d8136078a59637960fac6c632252:0xffa27d44a269f6c96168c9174ef6f7a1081e388f:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:140",
+        "source": "0xffa27d44a269f6c96168c9174ef6f7a1081e388f",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517290731,
+        "tx_hash": "0x16eaf4848863370981f28d5256ecb79cbb14d8136078a59637960fac6c632252",
+        "value": "0.005882764"
       },
       {
         "asset": "ETH",
@@ -1007,6 +1800,26 @@
         "timestamp": 1517294303,
         "tx_hash": "0xe27e0912bb1202d5c69030b5b8ed35dcb4b104b6dd7097b0672f043590cbd4cc",
         "value": "0.7094432435"
+      },
+      {
+        "asset": "XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69",
+        "hop": 0,
+        "id": "0x65b9cbc688633bf79e86386e46574bb1e74bbab0b30bed3d799f5357bb9d7ab0:0x51fab68c43e9999eb48c3ebd5673c382fbd2ba38:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69:144",
+        "source": "0x51fab68c43e9999eb48c3ebd5673c382fbd2ba38",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517305964,
+        "tx_hash": "0x65b9cbc688633bf79e86386e46574bb1e74bbab0b30bed3d799f5357bb9d7ab0",
+        "value": "467.74"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x7746a5fb677747fc09f6828a7b64572cc950292def9b0707f9c12e309cbf6576:0x51fab68c43e9999eb48c3ebd5673c382fbd2ba38:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:145",
+        "source": "0x51fab68c43e9999eb48c3ebd5673c382fbd2ba38",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517306124,
+        "tx_hash": "0x7746a5fb677747fc09f6828a7b64572cc950292def9b0707f9c12e309cbf6576",
+        "value": "0.00207281"
       },
       {
         "asset": "ETH",
@@ -1030,16 +1843,6 @@
       },
       {
         "asset": "ETH",
-        "hop": 1,
-        "id": "0x0a87f5287730a720a86c498bafd2065d360e1b5f781d36fb06087bee1970275d:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x849c03b33cf468c4708d22e2901c74f6c001c07c:ETH:149",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
-        "timestamp": 1517317093,
-        "tx_hash": "0x0a87f5287730a720a86c498bafd2065d360e1b5f781d36fb06087bee1970275d",
-        "value": "0.005"
-      },
-      {
-        "asset": "ETH",
         "hop": 0,
         "id": "0xdb176f83324f9000419d6e839a78bb78ffd3d0a614f55e7939f8fb965f884290:0x849c03b33cf468c4708d22e2901c74f6c001c07c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:150",
         "source": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
@@ -1050,13 +1853,13 @@
       },
       {
         "asset": "ETH",
-        "hop": 1,
-        "id": "0xd2f8e52cbf7ffa6945968b3bd7154faba6567c6f3021f6a767b7125b79dd63e4:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x3ebcf20ec0ce370b8574eddcfbd4c2d2c725d31b:ETH:152",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x3ebcf20ec0ce370b8574eddcfbd4c2d2c725d31b",
-        "timestamp": 1517324751,
-        "tx_hash": "0xd2f8e52cbf7ffa6945968b3bd7154faba6567c6f3021f6a767b7125b79dd63e4",
-        "value": "0.01"
+        "hop": 0,
+        "id": "0xfae503a0ec33bda6d9bdef70f8bfdf473c8a337392b4b21bb439baa5cc132bc0:0xd1287eeddc18d1ec7751fb491451e4f6b8ed15f6:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:151",
+        "source": "0xd1287eeddc18d1ec7751fb491451e4f6b8ed15f6",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517324274,
+        "tx_hash": "0xfae503a0ec33bda6d9bdef70f8bfdf473c8a337392b4b21bb439baa5cc132bc0",
+        "value": "0.00895"
       },
       {
         "asset": "ARTIS:0x082e13494f12ebb7206fbf67e22a6e1975a1a669",
@@ -1089,24 +1892,14 @@
         "value": "0.00716824"
       },
       {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x8ea520e698d4907fb1e9ddbcca97b4752a73e7897dc3b61d71c8b7e87b03b7ae:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x21475249f1794dce1afff19a54e250701bbaa32d:ETH:156",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x21475249f1794dce1afff19a54e250701bbaa32d",
-        "timestamp": 1517326705,
-        "tx_hash": "0x8ea520e698d4907fb1e9ddbcca97b4752a73e7897dc3b61d71c8b7e87b03b7ae",
-        "value": "0.02"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x81c11d3e36e903e014c4b82588fe9d9f393b032af2aa23432601e661cb5c4ae8:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x25cbc982634450a0aa4edb3e077a0e408264274c:ETH:157",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x25cbc982634450a0aa4edb3e077a0e408264274c",
-        "timestamp": 1517327072,
-        "tx_hash": "0x81c11d3e36e903e014c4b82588fe9d9f393b032af2aa23432601e661cb5c4ae8",
-        "value": "0.01"
+        "asset": "CRPTC:0x80a7e048f37a50500351c204cb407766fa3bae7f",
+        "hop": 0,
+        "id": "0xe791e20833145cb8e8a84a7d5273098bbbbab4a5a6109ba8a699b5d52dcc383a:0x25cbc982634450a0aa4edb3e077a0e408264274c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:CRPTC:0x80a7e048f37a50500351c204cb407766fa3bae7f:158",
+        "source": "0x25cbc982634450a0aa4edb3e077a0e408264274c",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517327125,
+        "tx_hash": "0xe791e20833145cb8e8a84a7d5273098bbbbab4a5a6109ba8a699b5d52dcc383a",
+        "value": "85.1014"
       },
       {
         "asset": "ETH",
@@ -1179,14 +1972,34 @@
         "value": "0.049681087"
       },
       {
+        "asset": "AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466",
+        "hop": 0,
+        "id": "0xa172c599c7b8248248ebce0758b5f83d6950718cabcc1580e4a542fe4a63faed:0x311d4326102247135be3887d506a6663a13aa6f3:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466:166",
+        "source": "0x311d4326102247135be3887d506a6663a13aa6f3",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517350095,
+        "tx_hash": "0xa172c599c7b8248248ebce0758b5f83d6950718cabcc1580e4a542fe4a63faed",
+        "value": "1294.65944"
+      },
+      {
         "asset": "ETH",
-        "hop": 1,
-        "id": "0x31c4d30a4d0d8dd808352eb4edba711ff3af6a9c6a88ecfa1a02f0eecd311be6:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x4945b3e856c30f655d6dca49e18e27054506e4c8:ETH:168",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x4945b3e856c30f655d6dca49e18e27054506e4c8",
-        "timestamp": 1517350165,
-        "tx_hash": "0x31c4d30a4d0d8dd808352eb4edba711ff3af6a9c6a88ecfa1a02f0eecd311be6",
-        "value": "0.01"
+        "hop": 0,
+        "id": "0x9f7bf613ccb80797d69de919dbec5c304eef3c7548b76b756c5971412d613ca5:0x311d4326102247135be3887d506a6663a13aa6f3:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:167",
+        "source": "0x311d4326102247135be3887d506a6663a13aa6f3",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517350151,
+        "tx_hash": "0x9f7bf613ccb80797d69de919dbec5c304eef3c7548b76b756c5971412d613ca5",
+        "value": "0.007813011"
+      },
+      {
+        "asset": "CRPTC:0x80a7e048f37a50500351c204cb407766fa3bae7f",
+        "hop": 0,
+        "id": "0xca5761c3b9a9c15fa4fffb6f82a9c8bd01d0ff8e6b9a90c931437947ef143d39:0x4945b3e856c30f655d6dca49e18e27054506e4c8:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:CRPTC:0x80a7e048f37a50500351c204cb407766fa3bae7f:169",
+        "source": "0x4945b3e856c30f655d6dca49e18e27054506e4c8",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517351071,
+        "tx_hash": "0xca5761c3b9a9c15fa4fffb6f82a9c8bd01d0ff8e6b9a90c931437947ef143d39",
+        "value": "90.74"
       },
       {
         "asset": "ETH",
@@ -1197,6 +2010,26 @@
         "timestamp": 1517351622,
         "tx_hash": "0xbfc016935f5aaa14f47d532269f9a26686ca86caca3e440e38559bfde9690986",
         "value": "0.008529194"
+      },
+      {
+        "asset": "AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466",
+        "hop": 0,
+        "id": "0xe58979ef9152ffebf398fe31366e0715ee1730047d30892a3cba74c4a350fc0a:0xdee16b4bd5e5f22516a56edfb90a2b49f32333db:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466:172",
+        "source": "0xdee16b4bd5e5f22516a56edfb90a2b49f32333db",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517363979,
+        "tx_hash": "0xe58979ef9152ffebf398fe31366e0715ee1730047d30892a3cba74c4a350fc0a",
+        "value": "257.89684"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0xa9a7380f4d99b052a034a29e933d0c55847a649e91dda5373b039e538d07719e:0xdee16b4bd5e5f22516a56edfb90a2b49f32333db:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:173",
+        "source": "0xdee16b4bd5e5f22516a56edfb90a2b49f32333db",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517364033,
+        "tx_hash": "0xa9a7380f4d99b052a034a29e933d0c55847a649e91dda5373b039e538d07719e",
+        "value": "0.007648402"
       },
       {
         "asset": "ETH",
@@ -1210,16 +2043,6 @@
       },
       {
         "asset": "ETH",
-        "hop": 1,
-        "id": "0xa75d830c0095ed03eabad5f68e2d32bb374fc2dcc8b65c3ab38bee560a628b65:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xc797970f109b1bbf948b1771f0eee72dc37b1248:ETH:175",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xc797970f109b1bbf948b1771f0eee72dc37b1248",
-        "timestamp": 1517392043,
-        "tx_hash": "0xa75d830c0095ed03eabad5f68e2d32bb374fc2dcc8b65c3ab38bee560a628b65",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
         "hop": 0,
         "id": "0xad5c1cfe112d8d1619eb682d529a7088de81a6135ac70316c9e0934d79fb36a9:0xc797970f109b1bbf948b1771f0eee72dc37b1248:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:176",
         "source": "0xc797970f109b1bbf948b1771f0eee72dc37b1248",
@@ -1227,16 +2050,6 @@
         "timestamp": 1517392394,
         "tx_hash": "0xad5c1cfe112d8d1619eb682d529a7088de81a6135ac70316c9e0934d79fb36a9",
         "value": "0.00865333"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xc5bd5e9b92ce7ce82735e6daa6fa4c6bdd248830e0a9e8c26709eeca068ee996:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x4d6784a9a3aeed850e58df5da4cc07e8ea57b445:ETH:177",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x4d6784a9a3aeed850e58df5da4cc07e8ea57b445",
-        "timestamp": 1517394077,
-        "tx_hash": "0xc5bd5e9b92ce7ce82735e6daa6fa4c6bdd248830e0a9e8c26709eeca068ee996",
-        "value": "0.01"
       },
       {
         "asset": "DTA:0x69b148395ce0015c13e36bffbad63f49ef874e03",
@@ -1257,16 +2070,6 @@
         "timestamp": 1517394468,
         "tx_hash": "0x6615f0dde639e9d367fb5652a0466a8919ae25202da3cb8c8096183e15ff4515",
         "value": "0.00823264"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x4667c06a0e4aa464f0a55eb14d8540a77ff6e57a63565cd516422a649dd0512f:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xc02471b3b22da5a65d20c8800d8032bd06706384:ETH:181",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xc02471b3b22da5a65d20c8800d8032bd06706384",
-        "timestamp": 1517395514,
-        "tx_hash": "0x4667c06a0e4aa464f0a55eb14d8540a77ff6e57a63565cd516422a649dd0512f",
-        "value": "0.01"
       },
       {
         "asset": "ARTIS:0x082e13494f12ebb7206fbf67e22a6e1975a1a669",
@@ -1299,6 +2102,26 @@
         "value": "0.00760774"
       },
       {
+        "asset": "VEN:0xd850942ef8811f2a866692a623011bde52a462c1",
+        "hop": 0,
+        "id": "0x4378a4f2d769c765f13f75e6aa0697345cfa31e1ebc5b0a95c94ddc498beca00:0xef92d0ad572329ece7de40283823d2ec92a273e9:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:VEN:0xd850942ef8811f2a866692a623011bde52a462c1:187",
+        "source": "0xef92d0ad572329ece7de40283823d2ec92a273e9",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517410075,
+        "tx_hash": "0x4378a4f2d769c765f13f75e6aa0697345cfa31e1ebc5b0a95c94ddc498beca00",
+        "value": "18.879"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0xe93d083c7757d8db80f1c6e1a4888c6fc3854778cad0d04334a9f73ab661d1bd:0xef92d0ad572329ece7de40283823d2ec92a273e9:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:188",
+        "source": "0xef92d0ad572329ece7de40283823d2ec92a273e9",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1517410159,
+        "tx_hash": "0xe93d083c7757d8db80f1c6e1a4888c6fc3854778cad0d04334a9f73ab661d1bd",
+        "value": "0.00817687"
+      },
+      {
         "asset": "ETH",
         "hop": 0,
         "id": "0xafc8a674e7473135c8df6b9cef7205147cc93eb42bc4c9d9b41175c5f0c444ac:0x0cc03046e6dbcda6b3e304e03149df16b3af632f:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:190",
@@ -1309,16 +2132,6 @@
         "value": "0.011462266798977636"
       },
       {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x8237ef4785e0cf81e5ad3d3cf9be8139f3a39eb81fefd0412a85f40f7de14a6f:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x9cb9039333728a854738ed174eb3c6ad97a7673e:ETH:191",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x9cb9039333728a854738ed174eb3c6ad97a7673e",
-        "timestamp": 1517410995,
-        "tx_hash": "0x8237ef4785e0cf81e5ad3d3cf9be8139f3a39eb81fefd0412a85f40f7de14a6f",
-        "value": "0.01"
-      },
-      {
         "asset": "XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69",
         "hop": 0,
         "id": "0xc00e29b1ff6867c93757c2fdefe742634c1fc35a94494e0411d90d9119901429:0x9cb9039333728a854738ed174eb3c6ad97a7673e:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69:192",
@@ -1327,16 +2140,6 @@
         "timestamp": 1517411168,
         "tx_hash": "0xc00e29b1ff6867c93757c2fdefe742634c1fc35a94494e0411d90d9119901429",
         "value": "917.49091286024103457"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x9cce22966ccf5780ddca5a0f08ea0c7aa5c121d422034400475512ed1db736da:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x16caa6bd7e2b34374dcb653633740ac5655de8de:ETH:193",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x16caa6bd7e2b34374dcb653633740ac5655de8de",
-        "timestamp": 1517411214,
-        "tx_hash": "0x9cce22966ccf5780ddca5a0f08ea0c7aa5c121d422034400475512ed1db736da",
-        "value": "0.01"
       },
       {
         "asset": "INT:0x0b76544f6c413a555f309bf76260d1e02377c02a",
@@ -1390,348 +2193,38 @@
       },
       {
         "asset": "ETH",
-        "hop": 1,
-        "id": "0x78f16126c251bf263fab3aa9cc27c2b79fb1e0cc177509c797fb5704f83c0da1:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x374ea232ab96fbb5c06e68105ea52188962449b8:ETH:201",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x374ea232ab96fbb5c06e68105ea52188962449b8",
-        "timestamp": 1517425280,
-        "tx_hash": "0x78f16126c251bf263fab3aa9cc27c2b79fb1e0cc177509c797fb5704f83c0da1",
-        "value": "0.0127509"
+        "hop": 0,
+        "id": "0x030d2dd4f8bf7123f5aa22eca7f95d8b6355e93caba4d1f459f2f2d9764be115:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208:ETH:247",
+        "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "target": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208",
+        "timestamp": 1521134879,
+        "tx_hash": "0x030d2dd4f8bf7123f5aa22eca7f95d8b6355e93caba4d1f459f2f2d9764be115",
+        "value": "0"
       },
       {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xef68fa134418e737783035557f05ac9d491954e0d0cc269be52ff1ca199bb462:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x6f992e99c8fb7ac467b75b0d7bf019739be36de5:ETH:202",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x6f992e99c8fb7ac467b75b0d7bf019739be36de5",
-        "timestamp": 1517478924,
-        "tx_hash": "0xef68fa134418e737783035557f05ac9d491954e0d0cc269be52ff1ca199bb462",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x02b6b8a17383b01dc66eece84367782c0b709f044123ed3fa0ac2aa5a9d64539:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x2ec496ffca70fcf8ecd76d79a2d588a67154dbe4:ETH:203",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x2ec496ffca70fcf8ecd76d79a2d588a67154dbe4",
-        "timestamp": 1517479936,
-        "tx_hash": "0x02b6b8a17383b01dc66eece84367782c0b709f044123ed3fa0ac2aa5a9d64539",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xb57827a2a6e978be142010b99254c93a47fa386a848615a2a80d0f56994935a9:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x29f12aef122ff87249647f4e09df054469ad05c3:ETH:204",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x29f12aef122ff87249647f4e09df054469ad05c3",
-        "timestamp": 1517481209,
-        "tx_hash": "0xb57827a2a6e978be142010b99254c93a47fa386a848615a2a80d0f56994935a9",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x5a137762025c844aebac6a3c278eab17134bf651b75fb76669e8e0b174fdb453:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xcb137c195b5e7c80a09be105e2e7ce452aea9eba:ETH:205",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xcb137c195b5e7c80a09be105e2e7ce452aea9eba",
-        "timestamp": 1517482087,
-        "tx_hash": "0x5a137762025c844aebac6a3c278eab17134bf651b75fb76669e8e0b174fdb453",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x0a2e9cbd9d3d8cfb21ccf0f59ebc31c8619d4eebb96d952fe3de75fec5297d45:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x312a33b645728fb0da4f9d5762c457cbce74fbe8:ETH:206",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x312a33b645728fb0da4f9d5762c457cbce74fbe8",
-        "timestamp": 1517499715,
-        "tx_hash": "0x0a2e9cbd9d3d8cfb21ccf0f59ebc31c8619d4eebb96d952fe3de75fec5297d45",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xe22e1049ff8a49eaa09298b32be5bb4b11c277a9d203b2b2e4481cc573090028:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x3881fcb1914ea8394f51e9949f1a73be3f443139:ETH:207",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x3881fcb1914ea8394f51e9949f1a73be3f443139",
-        "timestamp": 1517506506,
-        "tx_hash": "0xe22e1049ff8a49eaa09298b32be5bb4b11c277a9d203b2b2e4481cc573090028",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x050346064c7052c439d01e08fb0eeb9bef6c2b6b3c40c170c4838fb0563d6693:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x518cb9c4b9d18fd0456542dc70da13a0e5feb1a5:ETH:208",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x518cb9c4b9d18fd0456542dc70da13a0e5feb1a5",
-        "timestamp": 1517522662,
-        "tx_hash": "0x050346064c7052c439d01e08fb0eeb9bef6c2b6b3c40c170c4838fb0563d6693",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x5d529f793523543017043928ae577b3bcec6cff78bb014771d75b5eae9853261:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xa255cf7543e18c6b4b665fc663feab190e3c52b6:ETH:209",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xa255cf7543e18c6b4b665fc663feab190e3c52b6",
-        "timestamp": 1517524025,
-        "tx_hash": "0x5d529f793523543017043928ae577b3bcec6cff78bb014771d75b5eae9853261",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xb68db98e56409f1e87dd1fd78b794962a34079400bb0ad4f11e5424c4a0050b5:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x56ad92d9d6f54a45dc0c81534237418fb3aa31ac:ETH:210",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x56ad92d9d6f54a45dc0c81534237418fb3aa31ac",
-        "timestamp": 1517547166,
-        "tx_hash": "0xb68db98e56409f1e87dd1fd78b794962a34079400bb0ad4f11e5424c4a0050b5",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x506cc4086428a54e5473467a8fe4e74e188a1ee385ccf2d13058a7ef35934387:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x509babc6a7611fd69dd76fdf4f7b2674a04531be:ETH:211",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x509babc6a7611fd69dd76fdf4f7b2674a04531be",
-        "timestamp": 1517555551,
-        "tx_hash": "0x506cc4086428a54e5473467a8fe4e74e188a1ee385ccf2d13058a7ef35934387",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x2eb5cbef030310ac9f7249d8f591d4c1f7a34a298607d49a7159643e86afcbb3:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xb2d6ece7d8f53e8d022fe847fa5deea3ce70dda5:ETH:212",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xb2d6ece7d8f53e8d022fe847fa5deea3ce70dda5",
-        "timestamp": 1517567909,
-        "tx_hash": "0x2eb5cbef030310ac9f7249d8f591d4c1f7a34a298607d49a7159643e86afcbb3",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x1206380f740f0028479654f4d199f8e1873faca0c68fbd46c7e59390c4a261e6:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x68727331e4d91bb01dd3076f18ddb5dab5569e9d:ETH:213",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x68727331e4d91bb01dd3076f18ddb5dab5569e9d",
-        "timestamp": 1517590100,
-        "tx_hash": "0x1206380f740f0028479654f4d199f8e1873faca0c68fbd46c7e59390c4a261e6",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x1ad388a2566c84a943399ddf64df8c533e300d78152f089440c54efc5adff1a0:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xc328a93436696c3e55f1b9f72dadcf974d5e759a:ETH:214",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xc328a93436696c3e55f1b9f72dadcf974d5e759a",
-        "timestamp": 1517625591,
-        "tx_hash": "0x1ad388a2566c84a943399ddf64df8c533e300d78152f089440c54efc5adff1a0",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xec834d2e32550dc0fde1cd1c938c7e77fb55ce37bde85fbb90a403c4f1f02b61:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x803cdacc7ce0af991393cbf93b1887db91f7f0ad:ETH:215",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x803cdacc7ce0af991393cbf93b1887db91f7f0ad",
-        "timestamp": 1517645808,
-        "tx_hash": "0xec834d2e32550dc0fde1cd1c938c7e77fb55ce37bde85fbb90a403c4f1f02b61",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x8b0541ec9ee4fcdfa15b4dcb6b64020122de960cdbb5e454ac7d0407abaf6cc3:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x024f062eb62aa98b028c3b8c14cde391872c8d01:ETH:216",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x024f062eb62aa98b028c3b8c14cde391872c8d01",
-        "timestamp": 1517650171,
-        "tx_hash": "0x8b0541ec9ee4fcdfa15b4dcb6b64020122de960cdbb5e454ac7d0407abaf6cc3",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x46e5bad061a7b8d5e3cda8f155785cb15a004ec2b8c519800f3406d934c4ac51:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x024f062eb62aa98b028c3b8c14cde391872c8d01:ETH:217",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x024f062eb62aa98b028c3b8c14cde391872c8d01",
-        "timestamp": 1517650418,
-        "tx_hash": "0x46e5bad061a7b8d5e3cda8f155785cb15a004ec2b8c519800f3406d934c4ac51",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xb9769365f5bc14e2adc46c089ffc9dd9d85e88a1593c5413fd19f73676bdb644:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x25914dd50e9c12cdbda3d81fe1aed123cd529680:ETH:218",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x25914dd50e9c12cdbda3d81fe1aed123cd529680",
-        "timestamp": 1517654334,
-        "tx_hash": "0xb9769365f5bc14e2adc46c089ffc9dd9d85e88a1593c5413fd19f73676bdb644",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x89a69a7548959344f8b5bfa49e3ffd2a01331d780b2d778232200a77379329e7:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x264b09a49e97ed8dd310816577f2de6ae22af5f4:ETH:219",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x264b09a49e97ed8dd310816577f2de6ae22af5f4",
-        "timestamp": 1517654832,
-        "tx_hash": "0x89a69a7548959344f8b5bfa49e3ffd2a01331d780b2d778232200a77379329e7",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xbfb657e1d443aca70e21ab38613a43cc4bc95a8f62d07f12be3bbd67585ecbc0:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xca6dc769aabe65b6c59e8f86442913795a98bb32:ETH:220",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xca6dc769aabe65b6c59e8f86442913795a98bb32",
-        "timestamp": 1517655050,
-        "tx_hash": "0xbfb657e1d443aca70e21ab38613a43cc4bc95a8f62d07f12be3bbd67585ecbc0",
-        "value": "0.015"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x74d4219f1c093bb4920a9f8d9248726208b2f13be9761abd749e2543e9a99aa6:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x7ce4790c6d9eb0454458250bfeb43cca4b57e10d:ETH:221",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x7ce4790c6d9eb0454458250bfeb43cca4b57e10d",
-        "timestamp": 1517655771,
-        "tx_hash": "0x74d4219f1c093bb4920a9f8d9248726208b2f13be9761abd749e2543e9a99aa6",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x2eec2ca3c2355f770f7acee3f80275797e74cc6c9d071647da63ac9ebbf3c989:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x2f797340b330b561f8f54d9c4ae8087b8510f2a8:ETH:222",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x2f797340b330b561f8f54d9c4ae8087b8510f2a8",
-        "timestamp": 1517671427,
-        "tx_hash": "0x2eec2ca3c2355f770f7acee3f80275797e74cc6c9d071647da63ac9ebbf3c989",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x94493095a8eacffd64c5ea6851e97dca3f7dd600290d47124d24f0d80a0c12a4:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xa71b55b0a46d7070fedd3d8a596143e81104237e:ETH:223",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xa71b55b0a46d7070fedd3d8a596143e81104237e",
-        "timestamp": 1517682870,
-        "tx_hash": "0x94493095a8eacffd64c5ea6851e97dca3f7dd600290d47124d24f0d80a0c12a4",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x4a4dc17308f8f16d3c6fb786ba02a9f3bf8ff5557859e721a4b9b69c570caaec:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xbe910dce031c9e11305b150bcfb72d9d80fed142:ETH:224",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xbe910dce031c9e11305b150bcfb72d9d80fed142",
-        "timestamp": 1517685088,
-        "tx_hash": "0x4a4dc17308f8f16d3c6fb786ba02a9f3bf8ff5557859e721a4b9b69c570caaec",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x275fbfcb74f9601e6d9911081d2d4d2eb91b2db8269ea751cabee9bfa9784223:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xa289fa6c9162b0bf87fe85010cb738ffc6619540:ETH:225",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xa289fa6c9162b0bf87fe85010cb738ffc6619540",
-        "timestamp": 1517732271,
-        "tx_hash": "0x275fbfcb74f9601e6d9911081d2d4d2eb91b2db8269ea751cabee9bfa9784223",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xe0c9cad7ac12eb8d562ab66096bf4e6f81208267e8a66b9e169116822873ac0f:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x8e2351dee4af044cdcb7c80426da6f41f7458314:ETH:227",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x8e2351dee4af044cdcb7c80426da6f41f7458314",
-        "timestamp": 1517741787,
-        "tx_hash": "0xe0c9cad7ac12eb8d562ab66096bf4e6f81208267e8a66b9e169116822873ac0f",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x91b67e99e1905778d150b78f5fcf74658f0074fbdc84952489fc1e4dfb619c3b:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xc38892363c1b5678a540fc0337dcd1b1c80a6d9c:ETH:229",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xc38892363c1b5678a540fc0337dcd1b1c80a6d9c",
-        "timestamp": 1517747636,
-        "tx_hash": "0x91b67e99e1905778d150b78f5fcf74658f0074fbdc84952489fc1e4dfb619c3b",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xdeea6cd1010a173da2b3964d22c929c4057cd41c7abb24272b7eaecf3977a874:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x37713726b81d4bc6374bb773d0882e574c64f529:ETH:233",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x37713726b81d4bc6374bb773d0882e574c64f529",
-        "timestamp": 1517800283,
-        "tx_hash": "0xdeea6cd1010a173da2b3964d22c929c4057cd41c7abb24272b7eaecf3977a874",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x84280c55a050e94ab9da1b48ce786e605a43626fff289b16f77821c81fbc1760:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x1c434de8907557821d39a4d43a37eb79e4474dc3:ETH:234",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x1c434de8907557821d39a4d43a37eb79e4474dc3",
-        "timestamp": 1517805334,
-        "tx_hash": "0x84280c55a050e94ab9da1b48ce786e605a43626fff289b16f77821c81fbc1760",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x659be5c318e17488f9a2841be0ab540794aa8fae379d6415aa3ef2cdb1fbc875:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x1c434de8907557821d39a4d43a37eb79e4474dc3:ETH:235",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x1c434de8907557821d39a4d43a37eb79e4474dc3",
-        "timestamp": 1517805435,
-        "tx_hash": "0x659be5c318e17488f9a2841be0ab540794aa8fae379d6415aa3ef2cdb1fbc875",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x918f39f200e0082cf2e7a5e861e5fbc8c336c50387fc2e2feeb14dd2085ecd5a:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x024f062eb62aa98b028c3b8c14cde391872c8d01:ETH:236",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x024f062eb62aa98b028c3b8c14cde391872c8d01",
-        "timestamp": 1517820635,
-        "tx_hash": "0x918f39f200e0082cf2e7a5e861e5fbc8c336c50387fc2e2feeb14dd2085ecd5a",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x6cfc49e24b334337eac45408ad33468914e54cb2ca34150cce557688ac9496a6:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xcbb240ad8beb648773d78d966caaee46d45add3a:ETH:237",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xcbb240ad8beb648773d78d966caaee46d45add3a",
-        "timestamp": 1517821543,
-        "tx_hash": "0x6cfc49e24b334337eac45408ad33468914e54cb2ca34150cce557688ac9496a6",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0xbf9dcad9877ad60945faa9eb7a834bd5b3a5ad4f928e47e832aa29cf2463d6dd:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0xa6147a41bf513d67d85184ab88f9d4d44ae6c9e0:ETH:240",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0xa6147a41bf513d67d85184ab88f9d4d44ae6c9e0",
-        "timestamp": 1517828932,
-        "tx_hash": "0xbf9dcad9877ad60945faa9eb7a834bd5b3a5ad4f928e47e832aa29cf2463d6dd",
-        "value": "0.01"
-      },
-      {
-        "asset": "ETH",
-        "hop": 1,
-        "id": "0x1ca8d008d9fa36de4e5a41aa6f0888a2c535b6a88e5962b79ad5ffef53528ebe:0x5188b5b4b936966f61209f2e4f5d2c381d5a5427:0x6b1ec7b39c2782bf7224d0d4d3b9451750339da0:ETH:242",
-        "source": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "target": "0x6b1ec7b39c2782bf7224d0d4d3b9451750339da0",
-        "timestamp": 1517849111,
-        "tx_hash": "0x1ca8d008d9fa36de4e5a41aa6f0888a2c535b6a88e5962b79ad5ffef53528ebe",
-        "value": "0.01"
+        "asset": "EXRN:0xe469c4473af82217b30cf17b10bcdb6c8c796e75",
+        "hop": 0,
+        "id": "0x030d2dd4f8bf7123f5aa22eca7f95d8b6355e93caba4d1f459f2f2d9764be115:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208:EXRN:0xe469c4473af82217b30cf17b10bcdb6c8c796e75:248",
+        "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "target": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208",
+        "timestamp": 1521134879,
+        "tx_hash": "0x030d2dd4f8bf7123f5aa22eca7f95d8b6355e93caba4d1f459f2f2d9764be115",
+        "value": "10000000"
       },
       {
         "asset": "ETH",
         "hop": 0,
-        "id": "0x53e272e88338492721ca48290be4788a5a06c71dc41b05bec603a1a8cf883f6d:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x17eb2b714fbcf486b72dae876c40b0776296162d:ETH:251",
+        "id": "0x8cd5155f44fc16e0c5c8218672274782f0a9079995b1d1a94d804778f5eed796:0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:ETH:249",
+        "source": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208",
+        "target": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "timestamp": 1521135414,
+        "tx_hash": "0x8cd5155f44fc16e0c5c8218672274782f0a9079995b1d1a94d804778f5eed796",
+        "value": "0.599176"
+      },
+      {
+        "asset": "ETH",
+        "hop": 0,
+        "id": "0x53e272e88338492721ca48290be4788a5a06c71dc41b05bec603a1a8cf883f6d:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x17eb2b714fbcf486b72dae876c40b0776296162d:ETH:252",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x17eb2b714fbcf486b72dae876c40b0776296162d",
         "timestamp": 1521146767,
@@ -1741,7 +2234,7 @@
       {
         "asset": "OMG:0xd26114cd6ee289accf82350c8d8487fedb8a0c07",
         "hop": 1,
-        "id": "0x47e6fb34105d30bb6b4b6e797d356571d2e266d38f176e03212f8b80cb2414f1:0xcc66ea7ef61a67df02afb18706c68a5f30b22300:0x17eb2b714fbcf486b72dae876c40b0776296162d:OMG:0xd26114cd6ee289accf82350c8d8487fedb8a0c07:252",
+        "id": "0x47e6fb34105d30bb6b4b6e797d356571d2e266d38f176e03212f8b80cb2414f1:0xcc66ea7ef61a67df02afb18706c68a5f30b22300:0x17eb2b714fbcf486b72dae876c40b0776296162d:OMG:0xd26114cd6ee289accf82350c8d8487fedb8a0c07:253",
         "source": "0xcc66ea7ef61a67df02afb18706c68a5f30b22300",
         "target": "0x17eb2b714fbcf486b72dae876c40b0776296162d",
         "timestamp": 1521147135,
@@ -1751,7 +2244,7 @@
       {
         "asset": "ETH",
         "hop": 1,
-        "id": "0xb0a24ec571610e9f91a862b26f8bd49c21964859e705a37e3c99b12ea5278be2:0xcc66ea7ef61a67df02afb18706c68a5f30b22300:0x17eb2b714fbcf486b72dae876c40b0776296162d:ETH:253",
+        "id": "0xb0a24ec571610e9f91a862b26f8bd49c21964859e705a37e3c99b12ea5278be2:0xcc66ea7ef61a67df02afb18706c68a5f30b22300:0x17eb2b714fbcf486b72dae876c40b0776296162d:ETH:254",
         "source": "0xcc66ea7ef61a67df02afb18706c68a5f30b22300",
         "target": "0x17eb2b714fbcf486b72dae876c40b0776296162d",
         "timestamp": 1521147236,
@@ -1761,7 +2254,7 @@
       {
         "asset": "AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466",
         "hop": 0,
-        "id": "0x909d505ef43e138cd0ab5b8d4459e0c3c5c4c74658728298366d8896defc26a5:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466:254",
+        "id": "0x909d505ef43e138cd0ab5b8d4459e0c3c5c4c74658728298366d8896defc26a5:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466:255",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521393074,
@@ -1771,7 +2264,7 @@
       {
         "asset": "CND:0xd4c435f5b09f855c3317c8524cb1f586e42795fa",
         "hop": 0,
-        "id": "0x6c6f9e2531c397f4427db4003edde5793d438790fee6f8a1109c10ebac111a3b:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:CND:0xd4c435f5b09f855c3317c8524cb1f586e42795fa:256",
+        "id": "0x6c6f9e2531c397f4427db4003edde5793d438790fee6f8a1109c10ebac111a3b:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:CND:0xd4c435f5b09f855c3317c8524cb1f586e42795fa:257",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521396070,
@@ -1781,7 +2274,7 @@
       {
         "asset": "CRPTC:0x80a7e048f37a50500351c204cb407766fa3bae7f",
         "hop": 0,
-        "id": "0xe61e75f10363e8de133fb8ffadb618a3add50da7e53bb2a9a75db063c9cbb2b0:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:CRPTC:0x80a7e048f37a50500351c204cb407766fa3bae7f:258",
+        "id": "0xe61e75f10363e8de133fb8ffadb618a3add50da7e53bb2a9a75db063c9cbb2b0:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:CRPTC:0x80a7e048f37a50500351c204cb407766fa3bae7f:259",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521396611,
@@ -1791,7 +2284,7 @@
       {
         "asset": "RDN:0x255aa6df07540cb5d3d297f0d0d4d84cb52bc8e6",
         "hop": 0,
-        "id": "0x3a75511088dc49c455edab53256a039912993944653ebc4f9d25751dfcca551b:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:RDN:0x255aa6df07540cb5d3d297f0d0d4d84cb52bc8e6:261",
+        "id": "0x3a75511088dc49c455edab53256a039912993944653ebc4f9d25751dfcca551b:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:RDN:0x255aa6df07540cb5d3d297f0d0d4d84cb52bc8e6:262",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521396709,
@@ -1801,7 +2294,7 @@
       {
         "asset": "REQ:0x8f8221afbb33998d8584a2b05749ba73c37a938a",
         "hop": 0,
-        "id": "0x86584416ae07e89f3a91a2b2fccc7620d226f423dde1b054a0ece58041a7471b:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:REQ:0x8f8221afbb33998d8584a2b05749ba73c37a938a:262",
+        "id": "0x86584416ae07e89f3a91a2b2fccc7620d226f423dde1b054a0ece58041a7471b:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:REQ:0x8f8221afbb33998d8584a2b05749ba73c37a938a:263",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521399285,
@@ -1811,7 +2304,7 @@
       {
         "asset": "VEN:0xd850942ef8811f2a866692a623011bde52a462c1",
         "hop": 0,
-        "id": "0x97dc24006f2337be2b25c3654c04cd59345433be73aab650e61b61cbbd6a077f:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:VEN:0xd850942ef8811f2a866692a623011bde52a462c1:264",
+        "id": "0x97dc24006f2337be2b25c3654c04cd59345433be73aab650e61b61cbbd6a077f:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:VEN:0xd850942ef8811f2a866692a623011bde52a462c1:265",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521399565,
@@ -1821,7 +2314,7 @@
       {
         "asset": "WAX:0x39bb259f66e1c59d5abef88375979b4d20d98022",
         "hop": 0,
-        "id": "0x83b2ea0a44f9ea028a57486319cbc86bea47b0017c6ef805e86d7151e12880bd:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:WAX:0x39bb259f66e1c59d5abef88375979b4d20d98022:267",
+        "id": "0x83b2ea0a44f9ea028a57486319cbc86bea47b0017c6ef805e86d7151e12880bd:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:WAX:0x39bb259f66e1c59d5abef88375979b4d20d98022:268",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521400014,
@@ -1831,7 +2324,7 @@
       {
         "asset": "XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69",
         "hop": 0,
-        "id": "0x09269a2e92a6c7d3065351e6357535eae1d1e14e16ad31c3daefea1eeb76364b:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69:268",
+        "id": "0x09269a2e92a6c7d3065351e6357535eae1d1e14e16ad31c3daefea1eeb76364b:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69:269",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521401040,
@@ -1841,7 +2334,7 @@
       {
         "asset": "TRAC:0xaa7a9ca87d3694b5755f213b5d04094b8d0f0a6f",
         "hop": 0,
-        "id": "0xc885c8f514e0567c2eddf9a1e0dbdbd08e844278719dabca57457c39fcbfefdb:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:TRAC:0xaa7a9ca87d3694b5755f213b5d04094b8d0f0a6f:270",
+        "id": "0xc885c8f514e0567c2eddf9a1e0dbdbd08e844278719dabca57457c39fcbfefdb:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:TRAC:0xaa7a9ca87d3694b5755f213b5d04094b8d0f0a6f:271",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521401200,
@@ -1851,7 +2344,7 @@
       {
         "asset": "OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b",
         "hop": 0,
-        "id": "0x4b45c3a35ad6fc0bf168185dc1abd23d0a7248eb3662ce700fdca58536b4a591:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b:273",
+        "id": "0x4b45c3a35ad6fc0bf168185dc1abd23d0a7248eb3662ce700fdca58536b4a591:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b:274",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521401355,
@@ -1861,7 +2354,7 @@
       {
         "asset": "ARTIS:0x082e13494f12ebb7206fbf67e22a6e1975a1a669",
         "hop": 0,
-        "id": "0x75e97656d6605a9e48d37c2e924c7a774bf89c98aaf432bc55c4138ac77e6dc3:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:ARTIS:0x082e13494f12ebb7206fbf67e22a6e1975a1a669:275",
+        "id": "0x75e97656d6605a9e48d37c2e924c7a774bf89c98aaf432bc55c4138ac77e6dc3:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:ARTIS:0x082e13494f12ebb7206fbf67e22a6e1975a1a669:276",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521401595,
@@ -1871,7 +2364,7 @@
       {
         "asset": "DTA:0x69b148395ce0015c13e36bffbad63f49ef874e03",
         "hop": 0,
-        "id": "0x4a4c070a04f0dfb2af4332f8a72f6a4da46154da125cce571d72a32cef02da3c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:DTA:0x69b148395ce0015c13e36bffbad63f49ef874e03:276",
+        "id": "0x4a4c070a04f0dfb2af4332f8a72f6a4da46154da125cce571d72a32cef02da3c:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:DTA:0x69b148395ce0015c13e36bffbad63f49ef874e03:277",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521401951,
@@ -1881,7 +2374,7 @@
       {
         "asset": "TBAR:0xee8bd1502c3e9f6c543781467c01592ac51cfbb8",
         "hop": 0,
-        "id": "0x06e01210fe2e76968f787ad4a90203cd759817ac9be346df391691622665f6d4:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:TBAR:0xee8bd1502c3e9f6c543781467c01592ac51cfbb8:278",
+        "id": "0x06e01210fe2e76968f787ad4a90203cd759817ac9be346df391691622665f6d4:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:TBAR:0xee8bd1502c3e9f6c543781467c01592ac51cfbb8:279",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521402074,
@@ -1891,7 +2384,7 @@
       {
         "asset": "SPHTX:0x3833dda0aeb6947b98ce454d89366cba8cc55528",
         "hop": 0,
-        "id": "0xb65d053f42cff9437595811e6108670b9a826b3040514ba1f27867985020c16a:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:SPHTX:0x3833dda0aeb6947b98ce454d89366cba8cc55528:281",
+        "id": "0xb65d053f42cff9437595811e6108670b9a826b3040514ba1f27867985020c16a:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:SPHTX:0x3833dda0aeb6947b98ce454d89366cba8cc55528:282",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521402379,
@@ -1901,7 +2394,7 @@
       {
         "asset": "GTO:0xc5bbae50781be1669306b9e001eff57a2957b09d",
         "hop": 0,
-        "id": "0x6428eca5cf11924425b0da61fa355cf54851ada7808fa402efcd51d1213fc98d:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:GTO:0xc5bbae50781be1669306b9e001eff57a2957b09d:282",
+        "id": "0x6428eca5cf11924425b0da61fa355cf54851ada7808fa402efcd51d1213fc98d:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:GTO:0xc5bbae50781be1669306b9e001eff57a2957b09d:283",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521402468,
@@ -1911,7 +2404,7 @@
       {
         "asset": "SETH:0x78b039921e84e726eb72e7b1212bb35504c645ca",
         "hop": 0,
-        "id": "0x037a2285c95292758dbe31900172cda2a4af3297a57a6bdfd3aa6062cbffff82:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:SETH:0x78b039921e84e726eb72e7b1212bb35504c645ca:284",
+        "id": "0x037a2285c95292758dbe31900172cda2a4af3297a57a6bdfd3aa6062cbffff82:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:SETH:0x78b039921e84e726eb72e7b1212bb35504c645ca:285",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521402577,
@@ -1921,7 +2414,7 @@
       {
         "asset": "WRC:0x72adadb447784dd7ab1f472467750fc485e4cb2d",
         "hop": 0,
-        "id": "0x5582a02c12bc7f5cc5ab9caf426910be86fa0668317ef7f1e6dea18278a365d6:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:WRC:0x72adadb447784dd7ab1f472467750fc485e4cb2d:286",
+        "id": "0x5582a02c12bc7f5cc5ab9caf426910be86fa0668317ef7f1e6dea18278a365d6:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:WRC:0x72adadb447784dd7ab1f472467750fc485e4cb2d:287",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521402705,
@@ -1931,7 +2424,7 @@
       {
         "asset": "INT:0x0b76544f6c413a555f309bf76260d1e02377c02a",
         "hop": 0,
-        "id": "0x040f953186eb0214119930755fe1fdfaba08bbf031b9b6fa7595abd00a023f9e:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:INT:0x0b76544f6c413a555f309bf76260d1e02377c02a:289",
+        "id": "0x040f953186eb0214119930755fe1fdfaba08bbf031b9b6fa7595abd00a023f9e:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:INT:0x0b76544f6c413a555f309bf76260d1e02377c02a:290",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521403358,
@@ -1939,9 +2432,29 @@
         "value": "8809"
       },
       {
+        "asset": "EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0",
+        "hop": 0,
+        "id": "0x9e7b5d9d19dfa0c1c7fb8f63a00c79743e9c53a120f4ebe6877f34f64fb42b24:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0xca550872f9b569dd891b3547a26db4e1f2645af3:EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0:293",
+        "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+        "target": "0xca550872f9b569dd891b3547a26db4e1f2645af3",
+        "timestamp": 1521404803,
+        "tx_hash": "0x9e7b5d9d19dfa0c1c7fb8f63a00c79743e9c53a120f4ebe6877f34f64fb42b24",
+        "value": "19.7098416"
+      },
+      {
+        "asset": "EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0",
+        "hop": 1,
+        "id": "0x7544b21399f449a734ee14b4bb680819dca7d180d69aee38265cd97e7de51342:0x660d30d1fbafdc88a1951370cbe2b3094dbf224b:0xca550872f9b569dd891b3547a26db4e1f2645af3:EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0:294",
+        "source": "0x660d30d1fbafdc88a1951370cbe2b3094dbf224b",
+        "target": "0xca550872f9b569dd891b3547a26db4e1f2645af3",
+        "timestamp": 1521404810,
+        "tx_hash": "0x7544b21399f449a734ee14b4bb680819dca7d180d69aee38265cd97e7de51342",
+        "value": "68.75"
+      },
+      {
         "asset": "ETH",
         "hop": 0,
-        "id": "0x208aea8eb2fccb77f7e9dcde3fd5d85aaabab034ab2142cd6f744f97ef16ffae:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:ETH:297",
+        "id": "0x208aea8eb2fccb77f7e9dcde3fd5d85aaabab034ab2142cd6f744f97ef16ffae:0x0059b14e35dab1b4eee1e2926c7a5660da66f747:0x446593015e30bacdef625f76bcd84d2d2a0a0461:ETH:298",
         "source": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "target": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
         "timestamp": 1521405323,
@@ -1951,7 +2464,7 @@
       {
         "asset": "EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0",
         "hop": 1,
-        "id": "0x6ab1c7ff249ab2b4df7078067faaddbb4d91f4601e853344a2bc643065a97a83:0xa6ab57d5da194d5f8892cd84473d2527a2ed4e40:0xca550872f9b569dd891b3547a26db4e1f2645af3:EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0:298",
+        "id": "0x6ab1c7ff249ab2b4df7078067faaddbb4d91f4601e853344a2bc643065a97a83:0xa6ab57d5da194d5f8892cd84473d2527a2ed4e40:0xca550872f9b569dd891b3547a26db4e1f2645af3:EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0:299",
         "source": "0xa6ab57d5da194d5f8892cd84473d2527a2ed4e40",
         "target": "0xca550872f9b569dd891b3547a26db4e1f2645af3",
         "timestamp": 1521406347,
@@ -1961,7 +2474,7 @@
       {
         "asset": "EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0",
         "hop": 1,
-        "id": "0x43e8bfe4b91a2b4495236275a06e9532323c0e16fb4b489ed96e80f2acae7fe3:0xca550872f9b569dd891b3547a26db4e1f2645af3:0x4aa65136a914a90864c9244e6183e8137b632c16:EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0:307",
+        "id": "0x43e8bfe4b91a2b4495236275a06e9532323c0e16fb4b489ed96e80f2acae7fe3:0xca550872f9b569dd891b3547a26db4e1f2645af3:0x4aa65136a914a90864c9244e6183e8137b632c16:EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0:308",
         "source": "0xca550872f9b569dd891b3547a26db4e1f2645af3",
         "target": "0x4aa65136a914a90864c9244e6183e8137b632c16",
         "timestamp": 1521658248,
@@ -1971,7 +2484,7 @@
       {
         "asset": "ETH",
         "hop": 1,
-        "id": "0xe3a713006127194c75bd44f2a4cb2c693f3f864a12e10f795a6df8d447bb2580:0xca550872f9b569dd891b3547a26db4e1f2645af3:0x4aa65136a914a90864c9244e6183e8137b632c16:ETH:309",
+        "id": "0xe3a713006127194c75bd44f2a4cb2c693f3f864a12e10f795a6df8d447bb2580:0xca550872f9b569dd891b3547a26db4e1f2645af3:0x4aa65136a914a90864c9244e6183e8137b632c16:ETH:310",
         "source": "0xca550872f9b569dd891b3547a26db4e1f2645af3",
         "target": "0x4aa65136a914a90864c9244e6183e8137b632c16",
         "timestamp": 1521658393,
@@ -1981,18 +2494,13 @@
     ],
     "nodes": [
       {
-        "flags": [],
+        "flags": [
+          "COLLECT_SWEEP"
+        ],
         "hop": 0,
         "id": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
         "label": null,
         "role": "seed"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0x024f062eb62aa98b028c3b8c14cde391872c8d01",
-        "label": null,
-        "role": "hop"
       },
       {
         "flags": [],
@@ -2032,6 +2540,13 @@
       {
         "flags": [],
         "hop": 2,
+        "id": "0x1565117d157476ffa8df31a314c743ee3f52dffe",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 2,
         "id": "0x16caa6bd7e2b34374dcb653633740ac5655de8de",
         "label": null,
         "role": "hop"
@@ -2040,6 +2555,13 @@
         "flags": [],
         "hop": 1,
         "id": "0x17eb2b714fbcf486b72dae876c40b0776296162d",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
+        "id": "0x1a2a864723ff5eee18c6bcd85e7f9c47492f80e9",
         "label": null,
         "role": "hop"
       },
@@ -2067,7 +2589,7 @@
       {
         "flags": [],
         "hop": 2,
-        "id": "0x25914dd50e9c12cdbda3d81fe1aed123cd529680",
+        "id": "0x25995fd3b968e351b137d9dad404ff729095ec9c",
         "label": null,
         "role": "hop"
       },
@@ -2087,36 +2609,22 @@
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0x264b09a49e97ed8dd310816577f2de6ae22af5f4",
+        "hop": 0,
+        "id": "0x2962bb5a15f4774476d8d4b3f94db1539e8ebe20",
         "label": null,
         "role": "hop"
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0x29f12aef122ff87249647f4e09df054469ad05c3",
+        "hop": 1,
+        "id": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208",
         "label": null,
         "role": "hop"
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0x2ec496ffca70fcf8ecd76d79a2d588a67154dbe4",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0x2f797340b330b561f8f54d9c4ae8087b8510f2a8",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0x312a33b645728fb0da4f9d5762c457cbce74fbe8",
+        "hop": 0,
+        "id": "0x311d4326102247135be3887d506a6663a13aa6f3",
         "label": null,
         "role": "hop"
       },
@@ -2136,22 +2644,8 @@
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0x374ea232ab96fbb5c06e68105ea52188962449b8",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
         "hop": 0,
         "id": "0x37713726b81d4bc6374bb773d0882e574c64f529",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0x3881fcb1914ea8394f51e9949f1a73be3f443139",
         "label": null,
         "role": "hop"
       },
@@ -2193,6 +2687,13 @@
       {
         "flags": [],
         "hop": 0,
+        "id": "0x482d140f0f4d17d72b4df35a9fc5d8fa1b566d4c",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
         "id": "0x4945b3e856c30f655d6dca49e18e27054506e4c8",
         "label": null,
         "role": "hop"
@@ -2214,21 +2715,7 @@
       {
         "flags": [],
         "hop": 2,
-        "id": "0x509babc6a7611fd69dd76fdf4f7b2674a04531be",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 1,
-        "id": "0x5188b5b4b936966f61209f2e4f5d2c381d5a5427",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0x518cb9c4b9d18fd0456542dc70da13a0e5feb1a5",
+        "id": "0x51fab68c43e9999eb48c3ebd5673c382fbd2ba38",
         "label": null,
         "role": "hop"
       },
@@ -2238,13 +2725,6 @@
         "id": "0x545f5e5c54d8ac72af1c7de8c070387b73841a24",
         "label": "phish-hack",
         "role": "darklist"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0x56ad92d9d6f54a45dc0c81534237418fb3aa31ac",
-        "label": null,
-        "role": "hop"
       },
       {
         "flags": [],
@@ -2276,6 +2756,13 @@
       },
       {
         "flags": [],
+        "hop": 2,
+        "id": "0x62d7ef1a6a0afead98e830a58cd9eab4b0c4445d",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
         "hop": 1,
         "id": "0x660d30d1fbafdc88a1951370cbe2b3094dbf224b",
         "label": "Fake Tron airdrop site asking for private keys",
@@ -2291,21 +2778,7 @@
       {
         "flags": [],
         "hop": 2,
-        "id": "0x68727331e4d91bb01dd3076f18ddb5dab5569e9d",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0x6b1ec7b39c2782bf7224d0d4d3b9451750339da0",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0x6f992e99c8fb7ac467b75b0d7bf019739be36de5",
+        "id": "0x773702718f3ff69dd1ecd1f2c12f876de666167c",
         "label": null,
         "role": "hop"
       },
@@ -2318,15 +2791,8 @@
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0x7ce4790c6d9eb0454458250bfeb43cca4b57e10d",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0x803cdacc7ce0af991393cbf93b1887db91f7f0ad",
+        "hop": 0,
+        "id": "0x826ccd88f961dbfa9eef7cec1c0a82ceb64f864f",
         "label": null,
         "role": "hop"
       },
@@ -2339,8 +2805,8 @@
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0x8e2351dee4af044cdcb7c80426da6f41f7458314",
+        "hop": 0,
+        "id": "0x8c78209cc19136d1c568af389541b5f4544b159f",
         "label": null,
         "role": "hop"
       },
@@ -2367,22 +2833,22 @@
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0xa255cf7543e18c6b4b665fc663feab190e3c52b6",
+        "hop": 0,
+        "id": "0x9cc85ef6d1dddcb1c395aca56db192af135294cb",
         "label": null,
         "role": "hop"
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0xa289fa6c9162b0bf87fe85010cb738ffc6619540",
+        "hop": 0,
+        "id": "0xa2f88b10fe8291c4907b79d8af0b946c97ce6ba0",
         "label": null,
         "role": "hop"
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0xa6147a41bf513d67d85184ab88f9d4d44ae6c9e0",
+        "hop": 0,
+        "id": "0xa2fa687bf95b2be32f953ec1e1896d0ef7341c52",
         "label": null,
         "role": "hop"
       },
@@ -2395,15 +2861,8 @@
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0xa71b55b0a46d7070fedd3d8a596143e81104237e",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0xb2d6ece7d8f53e8d022fe847fa5deea3ce70dda5",
+        "hop": 0,
+        "id": "0xb7b2fa2d316afe5a65de14442d7cc37b48743b52",
         "label": null,
         "role": "hop"
       },
@@ -2424,13 +2883,6 @@
       {
         "flags": [],
         "hop": 2,
-        "id": "0xbe910dce031c9e11305b150bcfb72d9d80fed142",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
         "id": "0xc02471b3b22da5a65d20c8800d8032bd06706384",
         "label": null,
         "role": "hop"
@@ -2439,20 +2891,6 @@
         "flags": [],
         "hop": 0,
         "id": "0xc131bf91eb9dfac2468c775160062d619f5e2dc8",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0xc328a93436696c3e55f1b9f72dadcf974d5e759a",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0xc38892363c1b5678a540fc0337dcd1b1c80a6d9c",
         "label": null,
         "role": "hop"
       },
@@ -2486,20 +2924,6 @@
       },
       {
         "flags": [],
-        "hop": 2,
-        "id": "0xca6dc769aabe65b6c59e8f86442913795a98bb32",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
-        "hop": 2,
-        "id": "0xcb137c195b5e7c80a09be105e2e7ce452aea9eba",
-        "label": null,
-        "role": "hop"
-      },
-      {
-        "flags": [],
         "hop": 0,
         "id": "0xcbb240ad8beb648773d78d966caaee46d45add3a",
         "label": null,
@@ -2515,7 +2939,35 @@
       {
         "flags": [],
         "hop": 0,
+        "id": "0xd1287eeddc18d1ec7751fb491451e4f6b8ed15f6",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
+        "id": "0xd316b4460508e9a52c865c6bff1e4687891ed9a5",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
         "id": "0xd728c168b6c0b91a415963265e00fe891e85bd04",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
+        "id": "0xd74c85815763eb7876db13fbc2bcf43148cd2792",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 2,
+        "id": "0xdee16b4bd5e5f22516a56edfb90a2b49f32333db",
         "label": null,
         "role": "hop"
       },
@@ -2528,8 +2980,57 @@
       },
       {
         "flags": [],
+        "hop": 0,
+        "id": "0xe2300e390c0d207950bd8dae1f8bd22cfa3f9614",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
+        "id": "0xe882c84a765af770b5778062eb9fea2417f5f09d",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
+        "id": "0xeddd7c8728833d3d849edc657c3eceda86a15eba",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 2,
+        "id": "0xef92d0ad572329ece7de40283823d2ec92a273e9",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 2,
+        "id": "0xf75f63cea5913369bce7c6f32210c078871e2058",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 2,
+        "id": "0xf7e0b587f1676d05a181342e82a957b218be5e47",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
         "hop": 2,
         "id": "0xfd0d7e0d1a9e95350b89a181f703d73c8fe2e558",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 2,
+        "id": "0xffa27d44a269f6c96168c9174ef6f7a1081e388f",
         "label": null,
         "role": "hop"
       },
@@ -2539,12 +3040,26 @@
         "id": "0xffabd5cc8d2f35b0e4216bcc376efb1f12f48d0b",
         "label": null,
         "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 2,
+        "id": "0xfff6e65de5beabd1e0d58effc362728186dac2a2",
+        "label": null,
+        "role": "hop"
+      },
+      {
+        "flags": [],
+        "hop": 0,
+        "id": "0xfffa5f2b2cb0b916ef69cc23cacf02f34abd0a79",
+        "label": null,
+        "role": "hop"
       }
     ]
   },
   "report_version": 1,
   "risk_scope": "outgoing laundering & exit risk: how funds left the seed address; not a general reputation score",
-  "risk_score": 64,
+  "risk_score": 78,
   "root": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
   "seed_profile": {
     "address": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
@@ -2554,7 +3069,7 @@
       "label": "phish-hack",
       "source": "forta:forta_phishing_scams.csv"
     },
-    "inbound_transfers": 172,
+    "inbound_transfers": 174,
     "indicators": [
       {
         "description": "The seed address itself is a known darklist: 'phish-hack'. Treat it as attributed regardless of the exit-risk score.",
@@ -2564,7 +3079,7 @@
     ],
     "outbound_transfers": 26,
     "unique_recipients": 7,
-    "unique_senders": 101
+    "unique_senders": 103
   },
   "summary": {
     "dust_assets_hidden": {
@@ -2586,7 +3101,7 @@
       "ELTC:0x7e9d62e1ff4e34096f91ee0153222ab81f7184f0": "14743.19496",
       "EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0": "19.7098416",
       "ERX:0x54fe56d168a8c847dbf13dd6e0fcfffa4e55d467": "10000",
-      "ETH": "37.556046058568149596",
+      "ETH": "38.165222058568149596",
       "ETHS:0xa2dca1505b07e39f96ce41e875b447f46d50c6fc": "1",
       "EXRN:0xe469c4473af82217b30cf17b10bcdb6c8c796e75": "10000000",
       "GTO:0xc5bbae50781be1669306b9e001eff57a2957b09d": "5342",
@@ -2613,7 +3128,7 @@
       "XMRG:0x0f598112679b78e17a4a9febc83703710d33489c": "500",
       "XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69": "2123.285871296936894559"
     },
-    "last_activity": 1564611318,
+    "last_activity": 1589439879,
     "outflow": {
       "AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466": "10426.68274",
       "ARTIS:0x082e13494f12ebb7206fbf67e22a6e1975a1a669": "4000",
@@ -2639,227 +3154,1187 @@
       "WRC:0x72adadb447784dd7ab1f472467750fc485e4cb2d": "615.080988",
       "XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69": "2123.285871296936894559"
     },
-    "total_transactions": 199,
-    "unique_counterparties": 130,
+    "total_transactions": 201,
+    "unique_counterparties": 131,
     "unique_recipients": 29,
-    "unique_senders": 101
+    "unique_senders": 103
   },
   "timeline": [
     {
-      "asset": "AION:0x4ceda7906a5ed2179785cd3a40a69ee8bc99c466",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x97425ba35ffcbe298007684d8b8ecf0053895055",
       "hop": 0,
-      "timestamp": 1521393074,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x909d505ef43e138cd0ab5b8d4459e0c3c5c4c74658728298366d8896defc26a5",
-      "value": "10426.68274"
+      "timestamp": 1517019863,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xc1802b2dce6b8dd6b539bba16d6724f47e52d3a37a5b26ffedd98e93c45025aa",
+      "value": "0.45001719"
     },
     {
-      "asset": "CND:0xd4c435f5b09f855c3317c8524cb1f586e42795fa",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0xd316b4460508e9a52c865c6bff1e4687891ed9a5",
       "hop": 0,
-      "timestamp": 1521396070,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x6c6f9e2531c397f4427db4003edde5793d438790fee6f8a1109c10ebac111a3b",
-      "value": "1690.779"
+      "timestamp": 1517021797,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x79fb7e372f6fff8664ee8cf4da21b10ea94a9b8761573af6a3c2aa791a2b18b6",
+      "value": "0.007375465"
     },
     {
-      "asset": "CRPTC:0x80a7e048f37a50500351c204cb407766fa3bae7f",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0xc131bf91eb9dfac2468c775160062d619f5e2dc8",
       "hop": 0,
-      "timestamp": 1521396611,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0xe61e75f10363e8de133fb8ffadb618a3add50da7e53bb2a9a75db063c9cbb2b0",
-      "value": "175.8414"
+      "timestamp": 1517023526,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x261b3472b1c3b3c03175b1a93c538d72a2e85734906773caf5bae9e92e18dc40",
+      "value": "0.099408049"
     },
     {
-      "asset": "RDN:0x255aa6df07540cb5d3d297f0d0d4d84cb52bc8e6",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0xe882c84a765af770b5778062eb9fea2417f5f09d",
       "hop": 0,
-      "timestamp": 1521396709,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x3a75511088dc49c455edab53256a039912993944653ebc4f9d25751dfcca551b",
-      "value": "3120.051441484040787326"
+      "timestamp": 1517025970,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x22da5219348ef1a6d931ff186b0ddabb3395049a0386e6986fc96d0edf552ac3",
+      "value": "0.0069218006"
     },
     {
-      "asset": "REQ:0x8f8221afbb33998d8584a2b05749ba73c37a938a",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x37713726b81d4bc6374bb773d0882e574c64f529",
       "hop": 0,
-      "timestamp": 1521399285,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x86584416ae07e89f3a91a2b2fccc7620d226f423dde1b054a0ece58041a7471b",
-      "value": "26436.081"
+      "timestamp": 1517056079,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x15ba1883ae50247c4d05c52b88e6e51e93c39a8497ab06018fdb0a97775d3c67",
+      "value": "0.00454700617985"
     },
     {
-      "asset": "VEN:0xd850942ef8811f2a866692a623011bde52a462c1",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0xcbb240ad8beb648773d78d966caaee46d45add3a",
       "hop": 0,
-      "timestamp": 1521399565,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x97dc24006f2337be2b25c3654c04cd59345433be73aab650e61b61cbbd6a077f",
-      "value": "18.879"
+      "timestamp": 1517057137,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xb8a7330af45b7be8155e4ffe437110ce912cb7986632b3160faa6d4ee66d5f26",
+      "value": "0.002305"
     },
     {
-      "asset": "WAX:0x39bb259f66e1c59d5abef88375979b4d20d98022",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x783ef42c62abda8d0b58e5a5ebc8b56df881aab9",
       "hop": 0,
-      "timestamp": 1521400014,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x83b2ea0a44f9ea028a57486319cbc86bea47b0017c6ef805e86d7151e12880bd",
-      "value": "2181.57"
+      "timestamp": 1517058494,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x7a235eae4b276f3d807554902f3a05e0183c147118d7768fcbb5e46fe4d660d7",
+      "value": "0.00368456"
     },
     {
-      "asset": "XNN:0xab95e915c123fded5bdfb6325e35ef5515f1ea69",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0xc90873d0c4b07db2327676d3b3f2add807d5fc0e",
       "hop": 0,
-      "timestamp": 1521401040,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x09269a2e92a6c7d3065351e6357535eae1d1e14e16ad31c3daefea1eeb76364b",
-      "value": "2123.285871296936894559"
+      "timestamp": 1517060992,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xd3e26b0a15a76c1fda5ee297924c7a46b75811588fb363f6193a4b87285fe51f",
+      "value": "0.014260725"
     },
     {
-      "asset": "TRAC:0xaa7a9ca87d3694b5755f213b5d04094b8d0f0a6f",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x826ccd88f961dbfa9eef7cec1c0a82ceb64f864f",
       "hop": 0,
-      "timestamp": 1521401200,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0xc885c8f514e0567c2eddf9a1e0dbdbd08e844278719dabca57457c39fcbfefdb",
-      "value": "1000"
+      "timestamp": 1517061337,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xb2adabcc09ebbe4580e1f157dc89b44710e3159976d84426cc61a8ac12891459",
+      "value": "0.007022248"
     },
     {
-      "asset": "OCN:0x4092678e4e78230f46a1534c0fbc8fa39780892b",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x2962bb5a15f4774476d8d4b3f94db1539e8ebe20",
       "hop": 0,
-      "timestamp": 1521401355,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x4b45c3a35ad6fc0bf168185dc1abd23d0a7248eb3662ce700fdca58536b4a591",
-      "value": "81324.0746"
+      "timestamp": 1517061435,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x7676ccb0acc9a12e6f802a4009c9a487bc441153b7e7562e871828e22b1da36c",
+      "value": "0.004986792395150745"
     },
     {
-      "asset": "ARTIS:0x082e13494f12ebb7206fbf67e22a6e1975a1a669",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x9cc85ef6d1dddcb1c395aca56db192af135294cb",
       "hop": 0,
-      "timestamp": 1521401595,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x75e97656d6605a9e48d37c2e924c7a774bf89c98aaf432bc55c4138ac77e6dc3",
-      "value": "4000"
+      "timestamp": 1517062500,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xc6454bd6219b30203c6419c3b5dd8b684d14f6df29907cb51279908f25bb60a8",
+      "value": "0.009136672"
     },
     {
-      "asset": "DTA:0x69b148395ce0015c13e36bffbad63f49ef874e03",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0xfffa5f2b2cb0b916ef69cc23cacf02f34abd0a79",
       "hop": 0,
-      "timestamp": 1521401951,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x4a4c070a04f0dfb2af4332f8a72f6a4da46154da125cce571d72a32cef02da3c",
-      "value": "1300.07424"
+      "timestamp": 1517067252,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xf1df92e16295368daf93e3cf793359f6ba8ef2d3e2e567f1ea424879b3e6a333",
+      "value": "0.008120528"
     },
     {
-      "asset": "TBAR:0xee8bd1502c3e9f6c543781467c01592ac51cfbb8",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0xdf6566692e597ceb8f401d721e287b1a62651b38",
       "hop": 0,
-      "timestamp": 1521402074,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x06e01210fe2e76968f787ad4a90203cd759817ac9be346df391691622665f6d4",
-      "value": "1465.66"
+      "timestamp": 1517068035,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xa23c9d72193911e11b062f31005f2d574464402acf2d3ce57f85572277bd0cf7",
+      "value": "0.0025691"
     },
     {
-      "asset": "SPHTX:0x3833dda0aeb6947b98ce454d89366cba8cc55528",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x919472357f08bfb22bc47e99aaf0a9c99194b334",
       "hop": 0,
-      "timestamp": 1521402379,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0xb65d053f42cff9437595811e6108670b9a826b3040514ba1f27867985020c16a",
-      "value": "1181"
+      "timestamp": 1517068592,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xe4f3069276f60dc8fcaffc7770b2c099ac2399c40fc2edddf79040e1a0cc8fda",
+      "value": "0.015204317"
     },
     {
-      "asset": "GTO:0xc5bbae50781be1669306b9e001eff57a2957b09d",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x6a6d3ad2b576516f52dc5e5e4b6458a2d7914e09",
       "hop": 0,
-      "timestamp": 1521402468,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x6428eca5cf11924425b0da61fa355cf54851ada7808fa402efcd51d1213fc98d",
-      "value": "5342"
+      "timestamp": 1517069285,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xbdb18fec791f56cb84d8473de8c592ad6fecef59625f05314c9b539009827ae4",
+      "value": "0.00383638"
     },
     {
-      "asset": "SETH:0x78b039921e84e726eb72e7b1212bb35504c645ca",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x482d140f0f4d17d72b4df35a9fc5d8fa1b566d4c",
       "hop": 0,
-      "timestamp": 1521402577,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x037a2285c95292758dbe31900172cda2a4af3297a57a6bdfd3aa6062cbffff82",
-      "value": "84.400000000000009333"
+      "timestamp": 1517069401,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xa44bd7b7e65e89ce39e0426e269a7c18cdafde091eca8560b0796876f1560e6e",
+      "value": "0.006012194018881536"
     },
     {
-      "asset": "WRC:0x72adadb447784dd7ab1f472467750fc485e4cb2d",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
       ],
-      "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "from": "0x7d2521c17b768fa22560bc71c95e828ab986b486",
       "hop": 0,
-      "timestamp": 1521402705,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x5582a02c12bc7f5cc5ab9caf426910be86fa0668317ef7f1e6dea18278a365d6",
-      "value": "615.080988"
+      "timestamp": 1517069845,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x370f441cad847a2563662b53096d96349edd104a67914afb2b2c9aec73374216",
+      "value": "0.002730586"
     },
     {
-      "asset": "INT:0x0b76544f6c413a555f309bf76260d1e02377c02a",
+      "asset": "ETH",
       "flags": [
-        "ENTITY_MATCH:entity_inflow"
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x0ffb8b325dd67a34119be53ff70d7a3a9d677e2d",
+      "hop": 0,
+      "timestamp": 1517070179,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xdc2e45ba74b4cd261d813a70586b8ab7d5f4a56085b04f4a7d3b802695e48e93",
+      "value": "0.001460891645723629"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x72600a26e89b64896f23fd079967941da4c10441",
+      "hop": 0,
+      "timestamp": 1517070247,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xee5fd71e1ab41d59426d14faa252743c6661e5ac3d1683123ea354bee6029369",
+      "value": "0.001282017521790364"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x78e73722d2986ef54cd3c9a263444c82188bac19",
+      "hop": 0,
+      "timestamp": 1517070591,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xb10e7bfdca2833033f91a469837890f98e571cef6116878862e2f11b145fedb9",
+      "value": "0.002925"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xc0b910deaa8a25f8fb727552c3cadc6bfd3e95fe",
+      "hop": 0,
+      "timestamp": 1517070721,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x5723215224333aa1fbda1152ba3f59ffc190c7e4a920c7fd20d4c3edb5b2580d",
+      "value": "0.00324"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x62e5087852981ae3346d7e44fc1a83da5db77b48",
+      "hop": 0,
+      "timestamp": 1517070945,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x6bf844f130b4e48db81496d08f4d8cac953f76e68177617faf6e05be5509fc18",
+      "value": "0.00328325"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x36320819e5492452789aaf66b060ba6e4202fa20",
+      "hop": 0,
+      "timestamp": 1517078479,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x9be5ee614cd1016f5c5024c282098b4948e714056d268b0315947e5c004ff976",
+      "value": "0.0131077188"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xa2f88b10fe8291c4907b79d8af0b946c97ce6ba0",
+      "hop": 0,
+      "timestamp": 1517098392,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x95df039bd8b241ccc7ed2b659cfd4d9a65f1bb3f0e770a531a3fe3706c437bab",
+      "value": "0.00707923"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xbdeb0b5d707ba7694e05e5ba0f05cfeb5950714f",
+      "hop": 0,
+      "timestamp": 1517099289,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x954477a9cc47992008628267c94fb69d62200ff6c517efe2df9a214042d2fa8c",
+      "value": "3.4"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xbdeb0b5d707ba7694e05e5ba0f05cfeb5950714f",
+      "hop": 0,
+      "timestamp": 1517099403,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x7615cc2e350d31b9725382afb9b4ceda752f7bd096da978ac714d404081c4041",
+      "value": "0.132733876"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x1a2a864723ff5eee18c6bcd85e7f9c47492f80e9",
+      "hop": 0,
+      "timestamp": 1517101174,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x786c616a1a989170eeea2b3a2e9712a06cc4d74d0de6dc9f70495185f26fd9f8",
+      "value": "0.00609211"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xa2fa687bf95b2be32f953ec1e1896d0ef7341c52",
+      "hop": 0,
+      "timestamp": 1517104095,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x4e7a98494c3580ee494ea887d5d52dd95b86f705294f78dfaeba6a3bc146a5c3",
+      "value": "0.00802972"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xb7b2fa2d316afe5a65de14442d7cc37b48743b52",
+      "hop": 0,
+      "timestamp": 1517111398,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xb76ddb5da12fc40119528feb16ec4a3a60171cf480c6a4362014b716514f64ed",
+      "value": "0.00800857"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x59396cf6accc97e159ca7532c20f60f4950a2608",
+      "hop": 0,
+      "timestamp": 1517119922,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x239ac072a056ddf35228229bf52ddf25117cb3eca57007b43441223b06e7f934",
+      "value": "0.033056542"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xfd0d7e0d1a9e95350b89a181f703d73c8fe2e558",
+      "hop": 0,
+      "timestamp": 1517123837,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xc75913287a4e2426c331db36dd9d496a8d04330bd62957f5e5c61767b97bf01e",
+      "value": "0.255548288"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x77eab55b037db758da1ea31b08eb8e4fd07610ed",
+      "hop": 0,
+      "timestamp": 1517131509,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xaacb76683afc5d22ce5d8e3012c5e7e47591c29edf236a70d897182ddaf01118",
+      "value": "0.02541422"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x202435b39a986b65b46595e8ff5b7e29d1c7e5d8",
+      "hop": 0,
+      "timestamp": 1517131901,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x7a54dd5d634029d7ad6486315532c847e9c3d9d65f6c672104a4f1693a52840c",
+      "value": "0.4"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xfff6e65de5beabd1e0d58effc362728186dac2a2",
+      "hop": 0,
+      "timestamp": 1517132623,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x8f1e3e081d3f5fea41d86ffb75da78ab305e4be6308d72a595b6f74154679125",
+      "value": "0.007361965"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x202435b39a986b65b46595e8ff5b7e29d1c7e5d8",
+      "hop": 0,
+      "timestamp": 1517132642,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x84ec700ba05177e8e9012b1bdecc5a59ff83c6a2d6ab8de3448a4dc8ba5fd961",
+      "value": "0.010147348"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xa8bfcffe9755e82bfbeaa8f280e35024db3d0eeb",
+      "hop": 0,
+      "timestamp": 1517133871,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x9ad79b3992016995e80ffc98bad12d5d0b25d11e311d5926f5ef8c9fcb18e76c",
+      "value": "0.00332005"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xeddd7c8728833d3d849edc657c3eceda86a15eba",
+      "hop": 0,
+      "timestamp": 1517134216,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x17e0afead71ad45feccfc5052c2da7e8331a76f7290f8b76b441917b96525969",
+      "value": "0.0056855346"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x75b17cc9da3d4e540f866974c1b52ebbc51a5c14",
+      "hop": 0,
+      "timestamp": 1517135045,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x1260dae7cfdc7177caa12209e5a1da34de48eb42a563dd363c59db3ad03570f1",
+      "value": "0.002064865542763657"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xe2300e390c0d207950bd8dae1f8bd22cfa3f9614",
+      "hop": 0,
+      "timestamp": 1517135459,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x5c853370f95b6472fa0125748f72f89b9097ca1b0e01c64ef6d54e076091671f",
+      "value": "0.00711"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x5120f34e2e52a7dfcfa66a0102988660d2a71365",
+      "hop": 0,
+      "timestamp": 1517135531,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xb30f3ade8a2f3b5c25dd8c0f10f4deaefb5e3691eadbc5f0421f2fcf1c6f5d81",
+      "value": "0.002605039"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x9f2ef0f37195da4830452478a000c57eed6e9cb0",
+      "hop": 0,
+      "timestamp": 1517136320,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xa68d9f12e9a483db5c243b7009ac362f6c6ab3b87a990f1a47e28a33be8ac90a",
+      "value": "0.001985417489042032"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x8c78209cc19136d1c568af389541b5f4544b159f",
+      "hop": 0,
+      "timestamp": 1517136624,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x7b5f6379534db6af60cb30fcf1ed0f3683d6de621da186b68987113c33b7b3b7",
+      "value": "0.00807382"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x5a3b227802df516a096a5390b076f144325bf800",
+      "hop": 0,
+      "timestamp": 1517137049,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x81ffc4d36ab2a1070ec4e49a0e15294c5e70ea6289bd5b2fc81f79c150a55437",
+      "value": "0.00327442"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xffabd5cc8d2f35b0e4216bcc376efb1f12f48d0b",
+      "hop": 0,
+      "timestamp": 1517138144,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x92021c82aa0e36d0f8f20e6da4c15c3f221592d311b0611b7bdc3f488a406e8a",
+      "value": "0.024675152387178613"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xd728c168b6c0b91a415963265e00fe891e85bd04",
+      "hop": 0,
+      "timestamp": 1517140839,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x25b3557e644f27109983b40f9122061a3a108447810bd6a9fa1e0397ff79cd18",
+      "value": "0.2"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x773702718f3ff69dd1ecd1f2c12f876de666167c",
+      "hop": 0,
+      "timestamp": 1517141316,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x047492631b955d784b613a14e56b4b4b531b8a89ea65e73d01592f582aba5e27",
+      "value": "0.007329176"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xd728c168b6c0b91a415963265e00fe891e85bd04",
+      "hop": 0,
+      "timestamp": 1517141806,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x5c33716a1c0998f5bd9ab37fb99097cc359b8962113f2e119e5de3c07505bc87",
+      "value": "0.004890823900590092"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xf75f63cea5913369bce7c6f32210c078871e2058",
+      "hop": 0,
+      "timestamp": 1517149453,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x8904306c2c22bb5fe2673ba966ae812d0e3505314b86702ef61207f6b1ad5592",
+      "value": "0.007361965"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xf7e0b587f1676d05a181342e82a957b218be5e47",
+      "hop": 0,
+      "timestamp": 1517151229,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x8136fb62102d5e32b109b00242f7797f72dbeab780119097dae3d2b1121ce617",
+      "value": "0.00800857"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xd74c85815763eb7876db13fbc2bcf43148cd2792",
+      "hop": 0,
+      "timestamp": 1517154545,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x656d1a6f5d0310af918e9e5bd1e478f05fbff7b206d843c3f67c947235f062b6",
+      "value": "0.007617505"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
+      "hop": 0,
+      "timestamp": 1517154877,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xf3bd14713716192f043ba5286055cb4e600026fd539baf6a7cf78db68cc97e0c",
+      "value": "0.53"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
+      "hop": 0,
+      "timestamp": 1517157565,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xb11b98279ff7d0483c89a58e32f68a4a21b66f79b08d05a00ee065c46007caf4",
+      "value": "0.049271124"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x4493bcd73b943f3b8a81d5a4402345c232717132",
+      "hop": 0,
+      "timestamp": 1517171672,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xde042a4672c24406d5395058cf2d2859f4ff8036e73e206df39a31ccc87d5f4e",
+      "value": "0.00440324"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x25f027aa3805edc5c986ff4794ab24b184ecdcd0",
+      "hop": 0,
+      "timestamp": 1517176330,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x5777655e6401b7dd7a1c83544758832b9a2d7dc988ecc0d0f07b2157c30cb82f",
+      "value": "15.729067770697970132"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
+      "hop": 0,
+      "timestamp": 1517177070,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xa0a1b0a640742022488ebc80c531b22597bd8757e4a75ce001918c73c2d2bddb",
+      "value": "0.0099063399375"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x584c1d788c8992902a39ecdfb186f3ee1e1adc48",
+      "hop": 0,
+      "timestamp": 1517177763,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xe030a3cdca25abac06921b2bbf3bd1282e42631e8d4ce95c56ef30318dc33e98",
+      "value": "1.041459"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x5adb7ce9626b4cf0b21ec955b5ef56c0f06682e1",
+      "hop": 0,
+      "timestamp": 1517193115,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x598bb5850baaa836849fc2a73099473ea370e2993b4a262aa9d7900b0b6c9e46",
+      "value": "0.00822728"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
+      "hop": 0,
+      "timestamp": 1517193826,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xf5cc535aef60cf6ef3cfb31471e2e382b11d45d307f7b11b9b132c531ad60faa",
+      "value": "0.007783446"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x25995fd3b968e351b137d9dad404ff729095ec9c",
+      "hop": 0,
+      "timestamp": 1517206542,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x0d94f698076a622d97dde396a4a8c198104d2e9e94efa2ef87de7a0b2cfe64af",
+      "value": "0.0035009"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x4945b3e856c30f655d6dca49e18e27054506e4c8",
+      "hop": 0,
+      "timestamp": 1517221678,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x22577d32dc849be6373c49e1b01ba8925f725ff7ddc128ec3b0b7b5a5c0bf519",
+      "value": "0.0173645"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x62d7ef1a6a0afead98e830a58cd9eab4b0c4445d",
+      "hop": 0,
+      "timestamp": 1517222817,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xe40d927b7b3373c730cc4797133c52cc04b0d58aff2d5943dfa03b0fd3f66983",
+      "value": "0.002703984"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x09097d9bb8f1721116cf69203226d5557cdf3c7b",
+      "hop": 0,
+      "timestamp": 1517232555,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x84bb7d47199f136c0ce2fb5226c7c30db118cb0088d00d44428d22d52d2bd6af",
+      "value": "3.66410179"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x0fba69b62a3c758bc5719ca3391521e644699f5e",
+      "hop": 0,
+      "timestamp": 1517238061,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x119c2d59cd273e336de9cec37f2270836da38683633751f8d9e596ec51cd18fd",
+      "value": "0.021476497"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x1c434de8907557821d39a4d43a37eb79e4474dc3",
+      "hop": 0,
+      "timestamp": 1517242201,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x195ca9b0edb285ccd62a78209146d4ce12345d6912a931f92186febacdd92260",
+      "value": "0.009696259"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xdf8d7bb1a690ebdec088244e76b4a0ef0788544e",
+      "hop": 0,
+      "timestamp": 1517245414,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x621cd58a18f5be106f8739f43a8cffbc9f4d95cdddb9befb949c0a312d3d3381",
+      "value": "0.400767531381613024"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x1565117d157476ffa8df31a314c743ee3f52dffe",
+      "hop": 0,
+      "timestamp": 1517247755,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xe01f8bb356340dfa112903bbc1f8b8f60d324d70a2d93c64e18f5c8a647f1997",
+      "value": "0.00258"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x0a7468f3db65cbaaa23a5f1b93ce68903052ed47",
+      "hop": 0,
+      "timestamp": 1517280068,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x8cd2efde803c97050540c69044e23faa4793964dfa4182c1bdc252b73f02a150",
+      "value": "0.29244827"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xffa27d44a269f6c96168c9174ef6f7a1081e388f",
+      "hop": 0,
+      "timestamp": 1517290731,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x16eaf4848863370981f28d5256ecb79cbb14d8136078a59637960fac6c632252",
+      "value": "0.005882764"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x38e7dcdf2a564a0fae346c848e8459f493cbdcd2",
+      "hop": 0,
+      "timestamp": 1517294303,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xe27e0912bb1202d5c69030b5b8ed35dcb4b104b6dd7097b0672f043590cbd4cc",
+      "value": "0.7094432435"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x0824fdb20da1619bfce669e37eeba3d3e477a9eb",
+      "hop": 0,
+      "timestamp": 1517305310,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x5ca9ce79eb1d44197a9cd293aa9fff4fc74ddd3ecf5beac61e641f23b325393f",
+      "value": "0.0026264978"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x51fab68c43e9999eb48c3ebd5673c382fbd2ba38",
+      "hop": 0,
+      "timestamp": 1517306124,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x7746a5fb677747fc09f6828a7b64572cc950292def9b0707f9c12e309cbf6576",
+      "value": "0.00207281"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x6708ecc385576fc8784e78b35acd9a18b84b69ec",
+      "hop": 0,
+      "timestamp": 1517308467,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xacea1cf914cdca05990eb7eca06ad59918faedac50ff1b2538e61387ed962e03",
+      "value": "0.028515435"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x5d66c2f6668052fcf38795e7b7db149394b971f5",
+      "hop": 0,
+      "timestamp": 1517310745,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x88f2dcc0bb098e02ff8b693e04e5f8c0a9d3ced545efd98e9e2fa5eea88e5e38",
+      "value": "1.00487329"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x849c03b33cf468c4708d22e2901c74f6c001c07c",
+      "hop": 0,
+      "timestamp": 1517323443,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xdb176f83324f9000419d6e839a78bb78ffd3d0a614f55e7939f8fb965f884290",
+      "value": "0.00334962"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xd1287eeddc18d1ec7751fb491451e4f6b8ed15f6",
+      "hop": 0,
+      "timestamp": 1517324274,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xfae503a0ec33bda6d9bdef70f8bfdf473c8a337392b4b21bb439baa5cc132bc0",
+      "value": "0.00895"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x3ebcf20ec0ce370b8574eddcfbd4c2d2c725d31b",
+      "hop": 0,
+      "timestamp": 1517325169,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x91866df5191b551034c1bb5067c10b0e7fee96dc2d849be9a1e4f05cd064e54d",
+      "value": "0.00716824"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x25cbc982634450a0aa4edb3e077a0e408264274c",
+      "hop": 0,
+      "timestamp": 1517327221,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xe7c5a3a9420a4bcf275ea817c0afc89f3466121a242ce3de71841173a362be05",
+      "value": "0.00825031"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x21475249f1794dce1afff19a54e250701bbaa32d",
+      "hop": 0,
+      "timestamp": 1517328048,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x315552d348db0b1c5d4d23d7a3df83c50bc42ef57e36db40660a90bddfd357d3",
+      "value": "0.174662818"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x36fd8b81f52d7c68c7eabe46754542ab933ad82b",
+      "hop": 0,
+      "timestamp": 1517337335,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x9afbaa3e29f358f46720c5919b9733bc6b2b64e5cf0076922e50703003f0e48f",
+      "value": "6.784563688918596831"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x3e295406f5f76e610d5e31996c588eed167690ee",
+      "hop": 0,
+      "timestamp": 1517345316,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xbc7bbd31be4df34b48b60063f64f0318fbbe0e4f72e3c59f97ea1bfac24c79c1",
+      "value": "1.5"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x3e295406f5f76e610d5e31996c588eed167690ee",
+      "hop": 0,
+      "timestamp": 1517345423,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x8c9ef358dcbb302d8d98ad7764bb0890f7ff266dd2a876fef789ce5f46653f43",
+      "value": "0.049681087"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x311d4326102247135be3887d506a6663a13aa6f3",
+      "hop": 0,
+      "timestamp": 1517350151,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x9f7bf613ccb80797d69de919dbec5c304eef3c7548b76b756c5971412d613ca5",
+      "value": "0.007813011"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x4945b3e856c30f655d6dca49e18e27054506e4c8",
+      "hop": 0,
+      "timestamp": 1517351622,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xbfc016935f5aaa14f47d532269f9a26686ca86caca3e440e38559bfde9690986",
+      "value": "0.008529194"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xdee16b4bd5e5f22516a56edfb90a2b49f32333db",
+      "hop": 0,
+      "timestamp": 1517364033,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xa9a7380f4d99b052a034a29e933d0c55847a649e91dda5373b039e538d07719e",
+      "value": "0.007648402"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xc7a6b45fbbed5cdf24a34c68cb3f74d2592674d5",
+      "hop": 0,
+      "timestamp": 1517390769,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xbae402eeb6c038fc8833d201cba3645277e91fa77d43c2756e9813fb4ca8ebec",
+      "value": "0.0997199479341108"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xc797970f109b1bbf948b1771f0eee72dc37b1248",
+      "hop": 0,
+      "timestamp": 1517392394,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xad5c1cfe112d8d1619eb682d529a7088de81a6135ac70316c9e0934d79fb36a9",
+      "value": "0.00865333"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x87bda95139fd9fd79e0c78c50743a3af9b358bf1",
+      "hop": 0,
+      "timestamp": 1517394077,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xea111dff20d46b880ef0829c5c4a5001f8d233d3f15e4b47615a46d706daf6ad",
+      "value": "0.00165122"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x4d6784a9a3aeed850e58df5da4cc07e8ea57b445",
+      "hop": 0,
+      "timestamp": 1517394468,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x6615f0dde639e9d367fb5652a0466a8919ae25202da3cb8c8096183e15ff4515",
+      "value": "0.00823264"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xc02471b3b22da5a65d20c8800d8032bd06706384",
+      "hop": 0,
+      "timestamp": 1517395706,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x0cd37339e376daf9b359a0e55eabab6d19b99f850a82eebb9f85eb33ffe6b7b8",
+      "value": "0.00760774"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x3896664a815b147cde62b6fb47907164d539f40a",
+      "hop": 0,
+      "timestamp": 1517409506,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xc59e264b46432e9ae71d5ed436663d78c8400bbe1fbf0e92d3b513db42c21d7d",
+      "value": "0.0029175019"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xef92d0ad572329ece7de40283823d2ec92a273e9",
+      "hop": 0,
+      "timestamp": 1517410159,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xe93d083c7757d8db80f1c6e1a4888c6fc3854778cad0d04334a9f73ab661d1bd",
+      "value": "0.00817687"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x0cc03046e6dbcda6b3e304e03149df16b3af632f",
+      "hop": 0,
+      "timestamp": 1517410768,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xafc8a674e7473135c8df6b9cef7205147cc93eb42bc4c9d9b41175c5f0c444ac",
+      "value": "0.011462266798977636"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x16caa6bd7e2b34374dcb653633740ac5655de8de",
+      "hop": 0,
+      "timestamp": 1517411400,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0xb91b1ef897dfe996cff830e53e88a5deee0be85ba6ec3817731516dd5dbf775f",
+      "value": "0.005581372"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x9cb9039333728a854738ed174eb3c6ad97a7673e",
+      "hop": 0,
+      "timestamp": 1517411512,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x0eea54185d3a492f184336eeb360dfbad6a31e4e667188c46fdac9c205e26828",
+      "value": "0.00778648"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x077e6962228bef7cc9e08c465f768d0889f0c16b",
+      "hop": 0,
+      "timestamp": 1517412363,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x786f2501994072e905f2fb208dfa76e29de3793eb182bf3826c6c78f27ac4545",
+      "value": "0.018191741033218505"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0xcab63fd068f37ff0d1c1a3e08a51897351ff51cb",
+      "hop": 0,
+      "timestamp": 1517413813,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x5957051cb4e4fda21b1decd5d842432dfa93eb3db207df12fd646b44a355930d",
+      "value": "0.00474"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:collected"
+      ],
+      "from": "0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208",
+      "hop": 0,
+      "timestamp": 1521135414,
+      "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+      "tx_hash": "0x8cd5155f44fc16e0c5c8218672274782f0a9079995b1d1a94d804778f5eed796",
+      "value": "0.599176"
+    },
+    {
+      "asset": "ETH",
+      "flags": [
+        "COLLECT_SWEEP:sweep"
       ],
       "from": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
       "hop": 0,
-      "timestamp": 1521403358,
-      "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
-      "tx_hash": "0x040f953186eb0214119930755fe1fdfaba08bbf031b9b6fa7595abd00a023f9e",
-      "value": "8809"
+      "timestamp": 1521146767,
+      "to": "0x17eb2b714fbcf486b72dae876c40b0776296162d",
+      "tx_hash": "0x53e272e88338492721ca48290be4788a5a06c71dc41b05bec603a1a8cf883f6d",
+      "value": "36.7"
     },
     {
       "asset": "ETH",
@@ -2872,18 +4347,6 @@
       "to": "0x446593015e30bacdef625f76bcd84d2d2a0a0461",
       "tx_hash": "0x208aea8eb2fccb77f7e9dcde3fd5d85aaabab034ab2142cd6f744f97ef16ffae",
       "value": "0.433767060568149596"
-    },
-    {
-      "asset": "EOS:0x86fa049857e0209aa7d9e616f7eb3b3b78ecfdb0",
-      "flags": [
-        "ENTITY_MATCH:entity_inflow"
-      ],
-      "from": "0xca550872f9b569dd891b3547a26db4e1f2645af3",
-      "hop": 1,
-      "timestamp": 1521658248,
-      "to": "0x4aa65136a914a90864c9244e6183e8137b632c16",
-      "tx_hash": "0x43e8bfe4b91a2b4495236275a06e9532323c0e16fb4b489ed96e80f2acae7fe3",
-      "value": "24281.195316760903474964"
     },
     {
       "asset": "ETH",

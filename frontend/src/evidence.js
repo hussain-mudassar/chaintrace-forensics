@@ -115,7 +115,7 @@ export function buildPath(report, { finding = null, expanded = false } = {}) {
   report.findings.forEach((f, i) => {
     f.evidence.forEach((e) => {
       const ct = baseCol(e.to, e.hop + 1);
-      let cf = baseCol(e.from, e.hop);
+      let cf = e.role === "collected" ? -1 : baseCol(e.from, e.hop); // a payer, even if money later reached it too
       // The first column holds payments into the traced wallet. What the same payer sent to anyone else is
       // drawn from a second stop for that payer, one column before the recipient.
       const aside = cf < 0 && e.to !== root;
@@ -420,6 +420,10 @@ export function exitDelay(f) {
 export function describeFinding(f, report) {
   const rule = RULE_NAMES[f.heuristic_id] || String(f.heuristic_id);
   const base = { rule, address: f.subject || null, summary: readableText(f.description), durationS: null };
+  if (f.heuristic_id === "COLLECT_SWEEP") { // its sentence has the full totals, also when the evidence was capped
+    const m = /collected ([\d.]+) ETH from (\d+) senders and sent ([\d.]+) ETH/.exec(f.description);
+    return m ? { ...base, summary: `${fmtAmount(m[1])} ETH came in from ${plural(Number(m[2]), "sender", "senders")}, ${fmtAmount(m[3])} ETH went on to one address` } : base;
+  }
   if (f.evidence_total > f.evidence.length) return base;
   // The detector lowers findings about hubs and says so at the end of its own sentence.
   const busy = /high-volume address/.test(f.description) ? ". It is a very busy address, so this counts for little" : "";
@@ -472,7 +476,7 @@ export function verdict(report, threshold) {
   const count = report.case?.total_findings > fs.length ? null : (id) => fs.filter((f) => f.heuristic_id === id).length;
   const some = (id) => fs.some((f) => f.heuristic_id === id);
   const n = (id, one, many) => (count ? plural(count(id), one, many) : `At least ${plural(fs.filter((f) => f.heuristic_id === id).length, one, many)}`);
-  const rule = ["ENTITY_MATCH", "RAPID_EXIT", "PEELING_CHAIN", "FANOUT"].find(some) || fs[0].heuristic_id;
+  const rule = ["ENTITY_MATCH", "COLLECT_SWEEP", "RAPID_EXIT", "PEELING_CHAIN", "FANOUT"].find(some) || fs[0].heuristic_id;
   const same = fs.filter((f) => f.heuristic_id === rule);
   let lead;
   if (rule === "ENTITY_MATCH") {
@@ -491,6 +495,8 @@ export function verdict(report, threshold) {
     lead = !later.length ? `This wallet paid ${first}.`
       : !direct.length ? `${who[0].toUpperCase()}${who.slice(1)} on this trail paid ${then}.`
         : `This wallet paid ${first}, and ${who} on its trail paid ${then === first && !/\d/.test(then) ? "another" : then}.`;
+  } else if (rule === "COLLECT_SWEEP") {
+    lead = "This wallet collected ETH from several senders and sent nearly all of it to one address.";
   } else if (rule === "RAPID_EXIT") {
     lead = `${n(rule, "address", "addresses")} paid by this wallet sent at least half of the money on within ${RULES.rapidWindowS / 60} minutes.`;
   } else if (rule === "PEELING_CHAIN") {

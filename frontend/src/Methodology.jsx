@@ -3,13 +3,14 @@ import EvidencePath from "./EvidencePath.jsx";
 import { BUNDLED_SAMPLES } from "./api.js";
 import { buildPath, describeFinding, quickestExit } from "./evidence.js";
 import { humanDuration } from "./format.js";
-import { combineScore, pointsAlone, RULE_NAMES, RULES, WEIGHTS } from "./rules.js";
+import { combineScore, countedFindings, pointsAlone, RULE_NAMES, RULES, WEIGHTS } from "./rules.js";
 import { COUNTS, thresholdFor } from "./stats.js";
 
 // Every threshold, weight and point value on this page comes from rules.js, stats.js or a saved case.
 const REAL = "real_2_008f3db1";
 const CASE_NAMES = {
   [REAL]: ["Real case 2, cached", "real case 2"],
+  real_1_0059b14e: ["Real case 1, cached", "real case 1"],
   case1_approval_drain_tornado: ["Synthetic example, not on chain", "the synthetic case that ends at a mixer"],
   case2_peeling_chain_bridge: ["Synthetic example, not on chain", "the synthetic peeling chain"],
 };
@@ -255,6 +256,51 @@ function drawRapid(W, dots) {
   ) };
 }
 
+function drawSweep(W) {
+  const wide = W >= 560;
+  const n = R.sweepMinSenders;
+  const tall = wide ? 88 : 76; // the money that came in; the band that goes on is the least the rule accepts
+  const kept = tall * R.sweepMinShare;
+  const senders = Array.from({ length: n }, (_, i) => i);
+  if (wide) {
+    const [mid, wx, dx] = [124, Math.max(200, W * 0.32), W - 178];
+    const y = (i) => mid + (i - (n - 1) / 2) * 52;
+    const [top, low] = [mid - tall / 2, mid + tall / 2];
+    return { H: 214, body: (
+      <>
+        <T x={0} y={24} n={`${n}+`}>different senders of ETH</T>
+        {senders.map((i) => <g key={i}><Path cls="is-on" d={`M10 ${y(i)}H${wx * 0.42}L${wx} ${mid + (i - (n - 1) / 2) * (tall / n)}`} /><Dot x={10} y={y(i)} /></g>)}
+        <rect className="dg-band" x={wx} y={top} width={dx - wx} height={kept} />
+        <rect className="dg-slice" x={wx} y={top + kept} width={(dx - wx) * 0.3} height={tall - kept} />
+        <Path cls="is-on" d={`M${wx} ${top}H${dx}M${wx} ${top + kept}H${dx}`} />
+        <rect className="dg-solid" x={wx - 7} y={top} width="14" height={tall} />
+        <T x={wx} y={top - 14} mid cls="dg-ink">Traced wallet</T>
+        <T x={wx + 28} y={mid} n={`${pct(R.sweepMinShare)}+`} /><T x={wx + 28} y={mid + 20} cls="dg-ink">of it goes to one address</T>
+        <T x={wx} y={low + 28}>{`At most ${pct(1 - R.sweepMinShare)} stays or goes elsewhere`}</T>
+        <Path cls="is-on" d={`M${dx} ${top}V${top + kept}`} /><Dot x={dx} y={top + kept / 2} on r={8} />
+        <T x={dx + 20} y={mid - 18} cls="dg-ink">One ordinary wallet</T>
+        <T x={dx + 20} y={mid + 2}>not a contract,</T><T x={dx + 20} y={mid + 20}>not very busy,</T><T x={dx + 20} y={mid + 38}>not on the list</T>
+      </>
+    ) };
+  }
+  const [cx, wy, dy] = [tall / 2 + 1, 116, 250];
+  const x = (i) => 8 + (i * (W - 16)) / (n - 1);
+  return { H: dy + 34, body: (
+    <>
+      <T x={0} y={20} n={`${n}+`}>different senders of ETH</T>
+      {senders.map((i) => <g key={i}><Path cls="is-on" d={`M${x(i)} 44V62L${cx + (i - (n - 1) / 2) * (tall / n)} ${wy}`} /><Dot x={x(i)} y={44} /></g>)}
+      <rect className="dg-band" x="1" y={wy} width={kept} height={dy - wy} />
+      <rect className="dg-slice" x={1 + kept} y={wy} width={tall - kept} height="40" />
+      <Path cls="is-on" d={`M1 ${wy}V${dy}M${1 + kept} ${wy}V${dy}M1 ${dy}H${1 + kept}`} />
+      <rect className="dg-solid" x="1" y={wy - 7} width={tall} height="14" />
+      <T x={tall + 14} y={wy + 5} cls="dg-ink">Traced wallet</T>
+      <T x={tall + 14} y={wy + 50} n={`${pct(R.sweepMinShare)}+`} /><T x={tall + 14} y={wy + 70} cls="dg-ink">of it goes to one address</T>
+      <Dot x={1 + kept / 2} y={dy} on r={8} />
+      <T x={tall + 14} y={dy - 12} cls="dg-ink">One ordinary wallet, not a</T><T x={tall + 14} y={dy + 6}>contract, not very busy</T><T x={tall + 14} y={dy + 24}>and not on the list</T>
+    </>
+  ) };
+}
+
 const LISTED = [["Mixer", "critical"], ["Darklisted", "critical"], ["Bridge", "high"], ["Exchange", "medium"], ["DEX router", null]];
 function drawEntity(W) {
   const wide = W >= 560;
@@ -314,13 +360,17 @@ function drawEntity(W) {
   ) };
 }
 
+// The score after the first n of the findings that count.
+const combineScoreOf = (counted, n) => Math.round(100 * (1 - counted.slice(0, n).reduce((k, f) => k * (1 - (WEIGHTS[f.severity] ?? 0) * f.confidence), 1)) + 1e-9);
+
 // How the findings of one case add up, each taking its share of what is left below 100.
-const drawScore = (findings) => (W) => {
+const drawScore = (all) => (W) => {
+  const findings = countedFindings(all);
   const [left, top, row] = [W >= 560 ? 130 : 84, 44, 28];
   const x = (s) => left + ((W - left - 1) * s) / 100;
   const runs = findings.map((f, i) => {
     const upTo = (n) => 100 * (1 - findings.slice(0, n).reduce((k, g) => k * (1 - (WEIGHTS[g.severity] ?? 0) * g.confidence), 1));
-    return { f, from: upTo(i), to: upTo(i + 1), score: combineScore(findings.slice(0, i + 1)) };
+    return { f, from: upTo(i), to: upTo(i + 1), score: Math.round(upTo(i + 1) + 1e-9) };
   });
   const end = top + row * runs.length;
   return { H: end + 26, body: (
@@ -413,6 +463,29 @@ const RULE_ROWS = [
     ),
   },
   {
+    id: "COLLECT_SWEEP",
+    draw: drawSweep,
+    label: `Drawing of the rule. At least ${R.sweepMinSenders} different senders pay ETH to the traced wallet. At least ${pct(R.sweepMinShare)} of it goes on to one ordinary wallet, which is not a contract, not a very busy address and not on the entity list.`,
+    caption: "The width of the band is the amount of ETH, drawn at the least the rule accepts.",
+    caseId: "real_1_0059b14e",
+    pick: first("COLLECT_SWEEP"),
+    looks: "The traced wallet gathers ETH from several senders and empties it into one address.",
+    needs: [
+      `ETH from at least ${R.sweepMinSenders} different senders. The address that gets the money at the end is not counted as one of them.`,
+      `At least ${pct(R.sweepMinShare)} of the ETH collected goes to one address. Money that arrived after the last payment to it is not counted.`,
+      "That address was read in this trace and is not a contract, a very busy address or a known one. Exchange deposit addresses pass money to busy exchange wallets, so they are left out this way.",
+    ],
+    except: [
+      `If much more ETH went out than came in, over ${R.sweepMaxRatio} times, or the wallet's history could not be read in full, nothing is reported.`,
+      "Only the traced wallet is checked, and only for ETH. Tokens from many senders often leave through ordinary swaps.",
+      "A trace of 1 hop never reads the receiving address, so the rule needs at least 2.",
+    ],
+    adds: () => (
+      <><Sev level="critical" />, {alone("critical", R.sweepConfidence)} points alone, enough to flag a wallet. A group gift or a small shop can look the same,
+        so check who the senders are.</>
+    ),
+  },
+  {
     id: "ENTITY_MATCH",
     draw: drawEntity,
     label: `Drawing of the rule. The traced wallet, or any address on its trail, pays an address on the entity list. What that adds alone, in points: ${LISTED.map(([name, level]) => `${name.toLowerCase()} ${level ? `${alone(level, ENTITY)}, ${LEVELS[level].toLowerCase()}` : "is named but never scored"}`).join("; ")}. A wallet is flagged from ${LINE}.`,
@@ -426,7 +499,7 @@ const RULE_ROWS = [
       "The payer can be any address on the trail, which may hold other people's money too. ChainTrace cannot tell whose money it was.",
     ],
     except: [
-      "The list in the repository covers four ETH pools of one mixer, two bridges and some DEX routers. It has no exchange addresses, so exchange matches need a list you add.",
+      "The list in the repository covers contracts of three mixers and privacy tools, two bridges and some DEX routers. Privacy tools also have many honest users. It has no exchange addresses, so exchange matches need a list you add.",
       "Darklists are a separate download. Without them, no darklisted address can match.",
       "DEX routers are named but never scored. Nor is a known address that no money was seen to reach.",
     ],
@@ -469,7 +542,7 @@ function RuleRow({ rule, onSample, busy }) {
       </div>
       <div className="rule-proof">
         {shown && <EvidencePath path={shown.path} report={shown.report} selected={0} showKey={false} title={aside}
-          label={`${name}, ${aside}`} note={`${describeFinding(shown.finding, shown.report).summary}.`}
+          label={`${name}, ${aside}`} note={`${describeFinding(shown.finding, shown.report).summary}.${shown.path.hiddenCited.stops > 0 ? " Only some of the addresses are drawn." : ""}`}
           controls={(
             <button type="button" className="text-btn" aria-disabled={busy || undefined} onClick={() => onSample(rule.caseId)}
                     aria-label={`Open this case: ${spoken}`}>Open this case</button>
@@ -480,7 +553,7 @@ function RuleRow({ rule, onSample, busy }) {
 }
 
 const WEIGHT_USES = {
-  critical: "A payment to a mixer or a darklisted address",
+  critical: "A payment to a mixer or a darklisted address, a collect and sweep",
   high: `A payment to a bridge, a fan-out to ${R.fanoutHighAt} or more, a peeling chain of ${R.peelHighAt} or more steps`,
   medium: "Rapid exit, a smaller fan-out, a shorter peeling chain, an exchange",
   low: "A single peeling step at the end of the trace, or a pattern from a very busy address",
@@ -500,9 +573,11 @@ function groupEqual(findings) {
 function WorkedExample() {
   const report = sampleData(REAL);
   if (!report) return null;
-  const rows = groupEqual(report.findings);
+  const rows = groupEqual(countedFindings(report.findings));
   const plain = Math.round(rows.reduce((t, r) => t + r.count * 100 * (WEIGHTS[r.f.severity] ?? 0) * r.f.confidence, 0));
   const score = combineScore(report.findings);
+  const counted = new Set(countedFindings(report.findings));
+  const repeats = report.findings.length - counted.size;
   return (
     <div className="method-example">
       <h3>Worked example: real case 2</h3>
@@ -519,7 +594,8 @@ function WorkedExample() {
         </tbody>
         <tfoot><tr><th scope="row" colSpan="2">Score</th><td>{score}</td></tr></tfoot>
       </table>
-      <p>The points shown are rounded. Added up unrounded, they would make about {plain}. Each finding only takes its share of what is left below 100, so the score is {score}.</p>
+      <p>The points shown are rounded. Added up unrounded, they would make about {plain}. Each finding only takes its share of what is left below 100, so the score is {score}.
+        {repeats > 0 && ` ${repeats === 1 ? "One more rapid exit is" : `${repeats} more findings are`} reported but not counted, because ${repeats === 1 ? "it repeats" : "they repeat"} a rule that already counts.`}</p>
     </div>
   );
 }
@@ -527,8 +603,9 @@ function WorkedExample() {
 function ScoreDrawing() {
   const report = sampleData(REAL);
   if (!report) return null;
+  const counted = countedFindings(report.findings);
   return (
-    <Drawing draw={drawScore(report.findings)} label={`Drawing of the worked example. ${report.findings.map((f, i) => `${RULE_NAMES[f.heuristic_id]} brings the score to ${combineScore(report.findings.slice(0, i + 1))}`).join(". ")}. A wallet is flagged from ${LINE}.`}>
+    <Drawing draw={drawScore(report.findings)} label={`Drawing of the worked example. ${counted.map((f, i) => `${RULE_NAMES[f.heuristic_id]} brings the score to ${combineScoreOf(counted, i + 1)}`).join(". ")}. A wallet is flagged from ${LINE}.`}>
       <strong>Real case 2, finding by finding.</strong> Each step takes a share of what is left below 100, and a less confident finding takes less. The order does not change the score.
     </Drawing>
   );
@@ -546,7 +623,7 @@ export default function Methodology({ onSample, onView, busy }) {
     <div className="page method">
       <header className="method-head">
         <h1 className="dots">How a flag is made</h1>
-        <p>Four rules read the transfers that left a wallet. Every finding cites the transactions behind it, and the findings
+        <p>Five rules read how money moved through a wallet. Every finding cites the transactions behind it, and the findings
           combine into one score. The overview shows{" "}
           <button type="button" className="text-btn" onClick={() => onView("landing", "results")}>how often they are right</button>.</p>
       </header>
@@ -566,6 +643,8 @@ export default function Methodology({ onSample, onView, busy }) {
           <div>
             <p>Each finding has a severity, which sets its weight, and a confidence. Weight times confidence is the share it takes
               of whatever is still left below 100. Each further finding adds less than it would alone.</p>
+            <p>Several fan-outs, peeling chains or rapid exits are usually one habit seen many times, so only the strongest of each rule counts.
+              The exception is a rapid exit by someone the wallet paid as part of a reported fan-out: that is a coordinated split, so each one counts.</p>
             <p className="method-formula"><code>score = 100 × (1 − <span>(1 − w₁c₁)</span><wbr /><span>(1 − w₂c₂)…)</span></code></p>
             <table>
               <thead><tr><th scope="col">Severity</th><th scope="col" className="num">Weight</th><th scope="col">Given to</th></tr></thead>
@@ -582,14 +661,14 @@ export default function Methodology({ onSample, onView, busy }) {
         <div className="method-split method-line">
           <div>
             <h3>Why {LINE} is the line</h3>
-            <p>A wallet is flagged from {LINE}. That number was chosen on one half of the labelled wallets: the best balance of precision
+            <p>A wallet is flagged from {LINE}. That number was chosen on a separate set of labelled wallets: the best balance of precision
               and recall among thresholds that flagged at most {pct(R.thresholdMaxFpr)} of the ordinary wallets, a limit fixed in advance. The results
-              come from the other half{COUNTS?.controlsSeenBefore ? `, although ${COUNTS.controlsSeenBefore} of its ordinary wallets had already been in the first trial run` : ""}.</p>
+              come from {num(COUNTS.darklisted + COUNTS.controls)} other wallets that were scored once.</p>
           </div>
           <div>
             <h3>Why it is fragile</h3>
-            <p>One mixer or darklist match is worth {listedExact}, which rounds to exactly {listed}. A slightly lower weight or confidence
-              and that match alone would no longer flag a wallet. Read a score of {LINE} as one strong lead.</p>
+            <p>One mixer or darklist match, or one collect and sweep, is worth {listedExact}, which rounds to exactly {listed}. A slightly lower weight or confidence
+              and that finding alone would no longer flag a wallet. Read a score of {LINE} as one strong lead.</p>
           </div>
         </div>
       </section>
@@ -606,7 +685,7 @@ export default function Methodology({ onSample, onView, busy }) {
                 ))}
               </tbody>
             </table>
-            <p className="method-small">Pages are the most read from each of two Etherscan lists, transactions and token transfers, at up to {num(R.pageRows)} rows a page. Followed is the most
+            <p className="method-small">Pages are the most read from each Etherscan list, at up to {num(R.pageRows)} rows a page: transactions and token transfers, and internal transactions for the traced wallet. Followed is the most
               recipients traced onward from one address, those with the largest share of its outflow first.</p>
           </div>
           <dl>
@@ -617,7 +696,7 @@ export default function Methodology({ onSample, onView, busy }) {
             <dt>Listed but not read</dt>
             <dd>Known addresses, burn addresses and, after the traced wallet, contracts. Hubs are read but not followed.</dd>
             <dt>Never read</dt>
-            <dd>Internal transactions, which is how Etherscan lists ETH sent by a contract, and NFT transfers.</dd>
+            <dd>NFT transfers, and internal transactions of any address after the traced wallet. That is how Etherscan lists ETH sent by a contract.</dd>
             <dt>Saved answers</dt>
             <dd>Etherscan replies are saved under the request that produced them: list, address, page, block window and reading order.
               Contract checks are saved too. Saved replies do not expire, so repeating a trace on the same server can miss newer transfers.</dd>

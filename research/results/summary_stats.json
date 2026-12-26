@@ -28,6 +28,7 @@
         "n": 30
       },
       "motif_wallet_rate": {
+        "Collect & Sweep": 0.0,
         "Known Entity Hit": 0.3,
         "Peeling Chain": 0.0,
         "Rapid Exit": 0.0,
@@ -67,6 +68,7 @@
         "n": 30
       },
       "motif_wallet_rate": {
+        "Collect & Sweep": 0.1667,
         "Known Entity Hit": 0.6333,
         "Peeling Chain": 0.1667,
         "Rapid Exit": 0.1667,

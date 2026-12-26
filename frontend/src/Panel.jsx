@@ -10,7 +10,7 @@ const plural = (n, one, many) => `${count(n)} ${n === 1 ? one : many}`;
 // What a transfer did in its finding, in plain words (roles are set in backend/heuristics.py).
 const ROLE_WORDS = {
   seed_inflow: "Money in", inflow: "Money in", exit: "Money out", split_out: "Split out",
-  forward: "Passed on", peel: "Split off", entity_inflow: "Paid to it",
+  forward: "Passed on", peel: "Split off", entity_inflow: "Paid to it", collected: "Collected", sweep: "Swept out",
 };
 const roleWord = (r) => ROLE_WORDS[r] || String(r).replace(/_/g, " ");
 const flagWords = (flag) => {
