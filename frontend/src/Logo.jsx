@@ -1,11 +1,11 @@
-// ChainTrace mark: the path drawing at its smallest. A filled square (the traced wallet), one turn, and an
-// open circle (the address the money reached). Same geometry as public/chaintrace-mark.svg and favicon.svg.
-export default function Logo({ size = 26 }) {
+// ChainTrace mark: the eclipse at its smallest. The dark disc is the traced wallet, lit from behind, and one
+// ray of its money breaks away. public/chaintrace-mark.svg has this geometry; favicon.svg is a simpler cut that stays readable at 16px.
+export default function Logo({ size = 34 }) {
   return (
     <svg className="logo" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <path className="logo-line" d="M7 8V24H20" />
-      <rect className="logo-root" x="2" y="3" width="10" height="10" />
-      <circle className="logo-end" cx="24.5" cy="24" r="4.5" />
+      <circle className="logo-rim" cx="12" cy="20" r="11.5" />
+      <circle className="logo-disc" cx="10.6" cy="21.4" r="10.6" />
+      <path className="logo-ray" d="M17.27 10.92L31.8 0.2L21.08 14.73Z" />
     </svg>
   );
 }

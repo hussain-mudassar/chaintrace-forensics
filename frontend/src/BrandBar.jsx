@@ -2,11 +2,11 @@ import Logo from "./Logo.jsx";
 
 const VIEWS = [["landing", "Overview"], ["workspace", "Workspace"], ["methodology", "Methodology"]];
 
-// Shared header for all three views. The mark always returns to the overview.
+// Shared header for all three views, the mark and the three views. The mark always returns to the overview.
 export default function BrandBar({ view, onView }) {
   return (
     <header className="site-head">
-      <div className="page site-head-row">
+      <div className="site-head-row">
         <button type="button" className="brand-home" onClick={() => onView("landing")} aria-label="ChainTrace, overview">
           <Logo />
           <span className="wordmark">ChainTrace</span>

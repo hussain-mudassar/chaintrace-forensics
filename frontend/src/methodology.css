@@ -1,22 +1,52 @@
 /* Methodology view. Tokens, controls and the evidence path come from base.css. */
-.method h2 { font-size: var(--h2); font-weight: 660; line-height: 1.15; letter-spacing: -0.012em; }
 .method p, .method li, .method dd { max-width: 66ch; }
 .method-head { padding-block: var(--s7) var(--s6); }
-.method-head h1 { font-size: var(--h1); font-weight: 680; line-height: 1.06; letter-spacing: -0.022em; }
-.method-head p { margin-top: var(--s4); font-size: var(--lead); color: var(--slate); }
+.method-head h1 { font-size: clamp(46px, 6.6vw, 104px); line-height: 0.92; max-width: 11ch; }
+.method h2.dots { max-width: 24ch; }
+.method-head { display: grid; gap: var(--s5) var(--s7); }
+.method-head p { font-size: var(--lead); color: var(--slate); }
 .method-head .text-btn { color: var(--ink); }
 
-/* A rule is a ruled row: words, then the drawing that shows it. */
-.rule-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding-block: var(--s6) var(--s7); border-top: 1px solid var(--rule); }
-.rule-looks { margin-top: var(--s3); font-size: var(--lead); }
+/* A rule: heading, then the drawing with its conditions beside it, then one case that shows it. */
+.rule-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-block: var(--s6) var(--s8); border-top: 1px solid var(--rule); }
+.rule-head { display: grid; gap: var(--s4) var(--s7); }
+.rule-head p { font-size: var(--lead); color: var(--slate); }
+
+/* The drawings. Dotted ground = where the rule reports. Ivory = cited, khaki = not. */
+.dg { min-width: 0; }
+.dg-box { min-height: 60px; }
+.dg svg { display: block; overflow: visible; }
+.dg figcaption { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font-size: var(--small); line-height: 1.45; color: var(--slate); }
+.dg figcaption strong { color: var(--ink); }
+.dg text { font-family: var(--text); font-size: 13.5px; fill: var(--slate); }
+.dg text.dg-halo { fill: var(--ink); paint-order: stroke; stroke: var(--page); stroke-width: 6px; stroke-linejoin: round; }
+.dg text.dg-ink { fill: var(--ink); }
+.dg text.dg-critical { fill: var(--critical); font-weight: 650; }
+.dg text.dg-high { fill: var(--high); font-weight: 650; }
+.dg text.dg-medium { fill: var(--medium); font-weight: 650; }
+.dg .dg-num { font-family: var(--dots); font-size: 28px; font-weight: 900; font-variation-settings: "ROND" 0; letter-spacing: -0.02em; fill: var(--ink); }
+.dg-dot { fill: var(--marker); }
+.dg-line { fill: none; stroke: var(--line); stroke-width: 1.25; }
+.dg-line.is-on { stroke: var(--ink); stroke-width: 2.25; }
+.dg-line.is-limit { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 4; }
+.dg-line.is-usual { stroke-dasharray: 6 5; }
+.dg-node { fill: var(--page); stroke: var(--line); stroke-width: 1.5; }
+.dg-node.is-on { stroke: var(--ink); stroke-width: 2.5; }
+.dg-solid { fill: var(--ink); }
+.dg-other { fill: var(--line); }
+.dg-band { fill: var(--marker); }
+.dg-slice { fill: var(--wash); }
+.dg-panel { fill: var(--panel); }
+.dg-mark { fill: none; stroke: var(--marker); stroke-width: 13; stroke-linejoin: round; }
+
 .method h3 { font-size: var(--body); font-weight: 650; line-height: 1.3; }
-.rule-words h3, .rule-proof h3 { margin-top: var(--s5); }
-.rule-words h3 + *, .rule-proof h3 + * { margin-top: var(--s1); }
+.rule-words h3:not(:first-child) { margin-top: var(--s5); }
+.rule-words h3 + * { margin-top: var(--s1); }
 .rule-words li { padding-left: 18px; text-indent: -18px; }
 .rule-words li::before { content: "–"; display: inline-block; width: 18px; text-indent: 0; color: var(--slate); }
 .rule-words li + li { margin-top: var(--s1); }
 .rule-id { font-size: var(--small); color: var(--slate); }
-.rule-proof .rule-id { margin-top: var(--s2); }
+.rule-words .rule-id { margin-top: var(--s2); }
 .method code { font-family: var(--mono); font-size: inherit; }
 .rule-id code { color: var(--ink); overflow-wrap: anywhere; }
 .method .sev { font-size: inherit; }
@@ -24,7 +54,8 @@
 
 .method-score, .method-reach, .method-side { padding-block: var(--s6) var(--s7); border-top: 1px solid var(--rule); }
 .method-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
-.method-score > .method-split, .method-reach > .method-split { margin-top: var(--s4); }
+.method-score > .method-split, .method-reach > .method-split { margin-top: var(--s6); }
+.method-score > .dg { margin-top: var(--s7); }
 .method-score > .method-line { margin-top: var(--s6); }
 .method-line h3 + p { margin-top: var(--s1); }
 .method-formula { margin-block: var(--s4); font-size: 15px; }
@@ -33,6 +64,8 @@
 .method table { width: 100%; border-collapse: collapse; font-size: var(--small); line-height: 1.45; }
 .method th, .method td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; font-weight: 400; }
 .method th:last-child, .method td:last-child { padding-right: 0; }
+.method td.method-big { font-family: var(--dots); font-size: 28px; font-weight: 900; font-variation-settings: "ROND" 0; line-height: 1; }
+.method-formula span { white-space: nowrap; }
 .method .num { text-align: right; padding-left: var(--s3); }
 .method .num + td, .method .num + th { padding-left: var(--s3); }
 .method thead th { color: var(--slate); }
@@ -52,12 +85,30 @@
 @media (min-width: 900px) {
   .method-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s7); }
 }
-/* From here the drawing keeps its wide layout beside the words. */
-@media (min-width: 1300px) {
-  .rule-row { grid-template-columns: minmax(0, 1fr) 700px; column-gap: var(--s7); }
+@media (min-width: 900px) {
+  .rule-head, .method-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+}
+@media (min-width: 1000px) {
+  .rule-head { grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); }
+  .rule-row { grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--s7); }
+  .rule-head { grid-column: 1 / -1; }
+  .rule-row > .dg, .rule-proof { grid-column: 1; }
+  .rule-words { grid-column: 2; grid-row: 2 / span 2; }
 }
 
 @media (max-width: 640px) { .method .text-btn { min-height: 44px; } .method-head .text-btn { min-height: 0; } }
-@media (max-width: 360px) { .method th, .method td { overflow-wrap: anywhere; padding-right: 8px; } }
+@media (max-width: 360px) { .method th, .method td { padding-right: 8px; } }
 .rule-row h2 { scroll-margin-top: 24px; }
 .rule-row h2:focus { outline: none; }
+
+/* High contrast modes: SVG keeps its own colours unless told otherwise. */
+@media (forced-colors: active) {
+  .dg-line, .dg-line.is-on, .dg-line.is-limit { stroke: CanvasText; }
+  .dg-node { fill: Canvas; stroke: CanvasText !important; }
+  .dg-solid { fill: CanvasText; }
+  .dg-other { fill: GrayText; }
+  .dg-band, .dg-slice, .dg-panel { fill: Canvas; }
+  .dg-mark { display: none; }
+  .dg text[class], .dg text, .dg .dg-num { fill: CanvasText !important; }
+  .dg text.dg-halo { stroke: Canvas; }
+}

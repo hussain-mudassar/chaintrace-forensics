@@ -1,6 +1,10 @@
 /* Shared by every view: tokens, fonts, reset, header, footer, controls and the evidence path.
    See ../DESIGN.md. The marker colour belongs to the traced path and its cited hashes, nothing else. */
 @font-face {
+  font-family: "Doto"; font-weight: 100 900; font-display: swap;
+  src: url("/fonts/doto-latin-rond-wght-normal.woff2") format("woff2");
+}
+@font-face {
   font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap;
   src: url("/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
 }
@@ -10,17 +14,29 @@
 }
 
 :root {
-  --page: #FFFFFF; --wash: #F1F4F5; --ink: #15202B; --slate: #4A5863; --line: #74818B; --rule: #D0D7DB;
-  --marker: #FFD94A;
-  --critical: #A4161A; --high: #9A3F00; --medium: #6A5300; --low: #4A5863;
+  color-scheme: dark;
+  --page: #0E100C; --panel: #171814; --wash: #22231B; --ink: #F6F3EA; --slate: #D7D1B8; --line: #8C876B; --rule: rgb(185 178 138 / 0.34);
+  --disc: #050604; --accent: #B9B28A; --on-accent: #0E100C; --accent-hover: #D7D1B8;
+  --marker: #575137; /* the band under a cited line or hash; the line itself is --ink */
+  --critical: #F2917E; --high: #EBA862; --medium: #DCCB6C; --low: #D7D1B8;
   --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-  --h1: 50px; --h2: 30px; --h3: 20px; --lead: 19px; --body: 17px; --small: 14.5px;
+  --dots: "Doto", "Atkinson Hyperlegible Mono", ui-monospace, monospace; /* headlines and large numbers only */
+  --h1: 68px; --h2: 30px; --h3: 20px; --lead: 19px; --body: 17px; --small: 14.5px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px; --s7: 64px; --s8: 96px;
-  --gutter: 72px; --radius: 3px;
+  --gutter: 56px; --radius: 0;
 }
-@media (max-width: 1100px) { :root { --gutter: 32px; --h1: 42px; --h2: 28px; --s8: 72px; } }
-@media (max-width: 640px) { :root { --gutter: 18px; --h1: 33px; --h2: 25px; --h3: 19px; --lead: 17px; --s7: 48px; --s8: 56px; } }
+@media (max-width: 1100px) { :root { --gutter: 32px; --h1: 56px; --h2: 28px; --s8: 72px; } }
+@media (max-width: 640px) { :root { --gutter: 18px; --h1: 38px; --h2: 25px; --h3: 19px; --lead: 17px; --s7: 48px; --s8: 56px; } }
+
+/* The one ivory section. It sets `color` itself, because an inherited colour is already computed. */
+.ivory {
+  color-scheme: light;
+  --page: #F6F3EA; --panel: #EDE8D8; --wash: #E6DFC4; --ink: #171814; --slate: #4A4836; --line: #77725A; --rule: rgb(23 24 20 / 0.24);
+  --accent: #171814; --on-accent: #F6F3EA; --accent-hover: #3A392B; --marker: #E6DFC4;
+  --critical: #96281B; --high: #874200; --medium: #655100; --low: #4A4836;
+  background: var(--page); color: var(--ink);
+}
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -41,37 +57,50 @@ main:focus, main:focus-visible { outline: none; }
 
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 .view { flex: 1; }
-.page { width: 100%; max-width: calc(1296px + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.page { width: 100%; max-width: calc(1328px + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Section headings are h2.dots. */
+h2.dots { font-size: clamp(40px, 4.4vw, 64px); }
+
+/* Dot-matrix type is opt-in: a wallet address or a verdict sentence must never land in it by accident. */
+.dots { font-family: var(--dots); font-weight: 850; font-variation-settings: "ROND" 10; line-height: 0.95; letter-spacing: -0.02em; text-transform: uppercase; }
 
 /* Header and footer */
 .site-head { border-bottom: 1px solid var(--rule); background: var(--page); }
-.site-head-row { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
-.brand-home { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-.wordmark { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+.site-head-row { display: flex; align-items: stretch; min-height: 72px; }
+.brand-home { display: inline-flex; align-items: center; gap: 12px; padding: 0 32px 0 var(--gutter); border: 0; background: none; cursor: pointer; }
+.wordmark { font-family: var(--dots); font-variation-settings: "ROND" 0; font-size: 25px; font-weight: 900; line-height: 1; }
 .logo { display: block; }
-.logo-line { fill: none; stroke: var(--ink); stroke-width: 2.5; }
-.logo-root { fill: var(--ink); }
-.logo-end { fill: var(--page); stroke: var(--ink); stroke-width: 2.5; }
-.site-nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
-.site-nav button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font-size: 16px; cursor: pointer; }
-.site-nav button:hover { border-bottom-color: var(--rule); }
-.site-nav button[aria-current] { font-weight: 650; border-bottom-color: var(--ink); }
+.logo-rim { fill: var(--accent); }
+.logo-disc { fill: var(--disc); }
+.logo-ray { fill: var(--ink); }
+.site-nav { display: flex; flex-wrap: wrap; flex: 1; justify-content: flex-end; gap: 0 36px; padding: 0 var(--gutter); }
+.site-nav button { position: relative; min-height: 44px; padding: 0; border: 0; background: none; color: var(--slate); font-size: 16px; cursor: pointer; }
+.site-nav button::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.site-nav button:hover { color: var(--ink); }
+.site-nav button:hover::after { transform: scaleX(1); height: 1px; }
+.site-nav button[aria-current] { color: var(--ink); font-weight: 650; }
+.site-nav button[aria-current]::after { transform: scaleX(1); height: 3px; }
 .away { position: sticky; top: 0; z-index: 6; padding-top: var(--s3); }
 .away p { background: var(--page); padding: var(--s3) var(--s4); max-width: none; border: 1px solid var(--line); border-radius: var(--radius); font-size: 16px; overflow-wrap: anywhere; }
 .crash { padding-block: var(--s7); }
+.crash h1 { font-size: var(--h2); line-height: 1.15; }
 .crash p { margin-block: var(--s4); }
 .site-foot { margin-top: var(--s8); border-top: 1px solid var(--rule); }
-.site-foot-row { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); align-items: center; justify-content: space-between; padding-block: var(--s5); font-size: 15px; }
-.site-foot ul { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+.site-foot-row { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); align-items: center; padding-block: var(--s5); font-size: 15px; }
+.site-foot p { margin-right: auto; }
+.site-foot ul { display: flex; flex-wrap: wrap; gap: 10px var(--s5); }
+.site-foot ul:last-child { gap: 10px; }
 .site-foot a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Controls */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--ink);
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--accent);
   border-radius: var(--radius); background: var(--page); font-weight: 600; font-size: 16px; white-space: nowrap; cursor: pointer; text-decoration: none; }
 .btn:hover { background: var(--wash); }
-.btn-main { background: var(--ink); color: var(--page); }
-.btn-main:hover { background: #2B3946; }
+.btn-small { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.btn-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-main:hover { background: var(--accent-hover); }
 .btn[aria-disabled], .btn[aria-disabled]:hover { cursor: default; background: var(--page); color: var(--slate); border-color: var(--line); }
 .text-btn { min-height: 28px; padding: 0; border: 0; background: none; text-align: left; text-decoration: underline; text-decoration-thickness: 1px;
   text-underline-offset: 3px; cursor: pointer; }
@@ -82,6 +111,7 @@ main:focus, main:focus-visible { outline: none; }
 .field label { font-size: var(--small); color: var(--slate); line-height: 1.3; }
 .field input, .field select { width: 100%; height: 48px; padding: 0 13px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); }
 .field input { font-family: var(--mono); font-size: 15px; }
+.field input:hover, .field select:hover { border-color: var(--accent); }
 .field input::placeholder { color: var(--slate); opacity: 1; }
 .field select { font-size: 16px; padding-right: 8px; }
 .field input[aria-invalid] { border-color: var(--critical); border-width: 2px; padding: 0 12px; }
@@ -101,9 +131,9 @@ main:focus, main:focus-visible { outline: none; }
 /* A cited transaction hash carries the same marker as its line in the path. */
 .cited-hash { background: var(--marker); padding: 3px 4px; margin-left: -4px; }
 
-/* The evidence path. This frame is the only boxed element in the product. */
-.path-figure { border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--page); min-width: 0; }
-.path-frame-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s4); padding: 11px var(--s4); border-bottom: 1px solid var(--rule); font-size: 15px; }
+/* The evidence path. */
+.path-figure { border: 1px solid var(--line); border-radius: var(--radius); background: var(--page); min-width: 0; }
+.path-frame-head { background: var(--panel); display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s4); padding: 11px var(--s4); border-bottom: 1px solid var(--rule); font-size: 15px; }
 .path-frame-head > strong { margin-right: auto; }
 .path-aside { color: var(--slate); }
 .path-body { padding: var(--s4); }
@@ -139,8 +169,9 @@ main:focus, main:focus-visible { outline: none; }
 .path-stop:focus { outline: none; }
 .path-stop:focus-visible .path-hit { stroke: var(--ink); stroke-width: 2; }
 
-/* The one animation: the marker runs from the traced wallet to the last cited address. */
+/* The marker runs from the traced wallet to the last cited address. */
 @media (prefers-reduced-motion: no-preference) {
+  .site-nav button::after { transition: transform 180ms cubic-bezier(.16, 1, .3, 1); }
   .path-marker.is-drawn { stroke-dasharray: 1; animation: run-marker 500ms linear backwards; }
   .path-marker.of-2 { animation-duration: 250ms; }
   .path-marker.of-3 { animation-duration: 167ms; }
@@ -150,10 +181,17 @@ main:focus, main:focus-visible { outline: none; }
   @keyframes run-marker { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 }
 
+@media (max-width: 1040px) {
+  .brand-home { gap: 9px; padding-right: 20px; }
+  .wordmark { font-size: 22px; }
+  .site-nav { gap: 0 26px; }
+    }
 @media (max-width: 640px) {
-  .site-head-row { flex-wrap: wrap; padding-top: 6px; }
-  .brand-home { flex-basis: 100%; }
-  .site-nav { gap: 0 22px; }
+  .form-error-actions .text-btn { min-height: 44px; }
+  .site-head-row { flex-wrap: wrap; }
+  .brand-home { flex: 1; gap: 8px; min-height: 52px; padding-right: 8px; }
+  .wordmark { font-size: 21px; }
+        .site-nav { order: 3; flex-basis: 100%; justify-content: space-between; gap: 0 12px; padding: 0 var(--gutter); border-top: 1px solid var(--rule); }
   .trace-fields { flex-wrap: wrap; }
   .field-address { flex-basis: 100%; }
   .trace-fields .btn { flex: 1; }
@@ -165,14 +203,16 @@ main:focus, main:focus-visible { outline: none; }
 
 /* High contrast modes: SVG keeps its own colours unless told otherwise. */
 @media (forced-colors: active) {
-  .logo-line, .path-line, .path-gap { stroke: CanvasText; }
+  .path-line, .path-gap { stroke: CanvasText; }
   .path-line.is-cited, .path-line.is-join { stroke: CanvasText; }
-  .logo-root, .path-root { fill: CanvasText; }
-  .logo-end, .path-node, .path-foot .path-node { fill: Canvas !important; stroke: CanvasText !important; }
+  .logo-rim, .logo-ray, .path-root { fill: CanvasText; }
+  .logo-disc { fill: Canvas; }
+  .path-node { fill: Canvas !important; stroke: CanvasText !important; }
   .path-stop.is-cited .path-node { stroke-width: 4; }
   .path-marker { display: none; } /* a much thicker line stands in for the marker */
   .path-line.is-cited { stroke-width: 6; }
   .site-nav button[aria-current] { border-bottom: 4px solid CanvasText; }
+  .site-nav button::after { display: none; }
   .path-svg text, .path-svg text[class], .path-svg tspan[class] { fill: CanvasText !important; }
   .path-stop:focus-visible .path-hit { stroke: CanvasText; stroke-width: 3; }
   .cited-hash { outline: 2px solid CanvasText; }

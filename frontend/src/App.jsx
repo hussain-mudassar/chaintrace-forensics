@@ -14,7 +14,7 @@ import { thresholdFor } from "./stats.js";
 
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
 const REAL_CASE = BUNDLED_SAMPLES.find((s) => s.id === "real_2_008f3db1") || BUNDLED_SAMPLES.find((s) => s.real);
-const TITLES = { landing: "ChainTrace", workspace: "Workspace, ChainTrace", methodology: "Methodology, ChainTrace" };
+const TITLES = { landing: "ChainTrace: follow stolen Ethereum", workspace: "Workspace, ChainTrace", methodology: "Methodology, ChainTrace" };
 
 function about(report) {
   const n = report.findings.length;
@@ -94,13 +94,13 @@ export default function App() {
     if (status.kind !== "idle" && document.activeElement === document.body) main.current?.focus({ preventScroll: true });
   }, [status, loadSeq]);
 
-  const show = useCallback((raw, text, id, asked) => {
+  const show = useCallback((raw, text, id, asked, pick) => {
     const data = boundForDisplay(raw);
     setReport(data);
     setCaseId(id);
     // Open on a finding of the kind the headline names.
     const lead = data.findings.findIndex((f) => f.heuristic_id === verdict(data, 0).rule);
-    setSelected(data.findings.length ? Math.max(0, lead) : null);
+    setSelected(data.findings[pick] ? pick : data.findings.length ? Math.max(0, lead) : null);
     // Whatever was typed while this trace ran is the next search, so it stays.
     setAddress((now) => (asked && now.trim() !== asked ? now : data.root));
     if (!asked) setHops(Math.min(maxHops, data.case?.max_hops ?? 2));
@@ -112,7 +112,8 @@ export default function App() {
   }, [setView, maxHops]);
 
   const fail = (err) => setStatus({
-    kind: "error", retry: true, text: err.status === undefined ? friendlyError(-1) : err.message,
+    // Away: the form with the message is below the first screen, or on another view.
+    kind: "error", retry: true, away: viewNow.current !== "workspace", text: err.status === undefined ? friendlyError(-1) : err.message,
   });
 
   async function onTrace(e) {
@@ -136,13 +137,13 @@ export default function App() {
     }
   }
 
-  const onSample = useCallback(async (id) => {
+  const onSample = useCallback(async (id, pick) => {
     if (loading.current) return;
     loading.current = true;
     setStatus({ kind: "busy", text: "Opening the saved case." });
     try {
       const { data } = await loadSample(id);
-      show(data, `${CASES.find((c) => c.id === id)?.name ?? "Case"} opened.`, id);
+      show(data, `${CASES.find((c) => c.id === id)?.name ?? "Case"} opened.`, id, undefined, pick);
     } catch (err) {
       setStatus({ kind: "error", retry: false, text: err.status === undefined ? friendlyError(-1) : err.message });
     } finally {
@@ -185,7 +186,7 @@ export default function App() {
       <main ref={main} tabIndex={-1} className={`view view-${view}`} aria-busy={busy}>
         {(status.away || (view !== "workspace" && busy && status.trace) || (view === "methodology" && (busy || status.kind === "error"))) && (
           <div className="page away">
-            <p role={status.kind === "error" ? "alert" : undefined}>{status.text} <button type="button" className="text-btn" onClick={() => setView("workspace")}>Go to the workspace</button></p>
+            <p role={status.kind === "error" && view !== "landing" ? "alert" : undefined}>{status.text} <button type="button" className="text-btn" onClick={() => setView("workspace")}>Go to the workspace</button></p>
           </div>
         )}
         {view === "landing" && (

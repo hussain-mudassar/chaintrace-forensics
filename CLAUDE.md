@@ -23,8 +23,8 @@ backend/    cache.py      SQLite response cache, key (endpoint, address, page), 
             api.py        FastAPI app (create_app factory + module-level `app`)
             cli.py        `python -m backend.cli trace <addr> --hops N --out report.json`
             synthetic.py  deterministic trace-shaped graphs (sha256-derived addresses)
-frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Methodology,Footer,BrandBar,FlowCanvas,Logo,Graph,Panel,ResultsTable}.jsx,
-            motion.js, stats.js (numbers imported from research/results), api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
+frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Eclipse,EvidencePath,Methodology,Footer,BrandBar,Logo,Graph,Panel,ResultsTable}.jsx,
+            eclipse.js, stats.js (numbers imported from research/results), api.js (API + bundled-sample fallback), exportReport.js, sanitize.js, format.js
 research/   benchmark.py (--synthetic | --live), metrics.py, generate_figures.py,
             sample_controls.py (seeded first-in-block senders, --append), make_splits.py, splits.json, CONTROLS.md,
             control_addresses.txt, results/{benchmark_metrics.csv, summary_stats.json, sensitivity.json,
@@ -99,10 +99,10 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   origins; `*` is ignored), `CHAINTRACE_ENABLE_DOCS=1` (otherwise `/docs` and `/openapi.json` are off).
 
 ## Frontend (frontend/)
-- Evidence-file theme, specified in `frontend/DESIGN.md`: white page `#FFFFFF`, ink `#15202B`, slate `#4A5863`, line
-  `#74818B`. Marker yellow `#FFD94A` is only for transactions cited by the selected finding and their hashes. Severity is
-  always a word, never colour alone. Atkinson Hyperlegible Next, with its Mono for addresses, hashes and amounts, both
-  self-hosted in `public/fonts/`. Radius 3px, ruled rows, no cards or shadows. No inline styles in components.
+- Eclipse theme, specified in `frontend/DESIGN.md`: page `#0E100C`, panel `#171814`, ink `#F6F3EA`, secondary `#D7D1B8`, khaki `#B9B28A`, line
+  `#8C876B`, and one ivory section (class `ivory`) for the results. The band `#575137` is only for transactions cited by the selected finding and their
+  hashes. Severity is always a word, never colour alone. Doto (class `dots`) is for headlines and large numbers only; Atkinson Hyperlegible Next for all
+  reading text, with its Mono for addresses, hashes and amounts. All self-hosted in `public/fonts/`. Square corners, ruled rows, no shadows. No inline styles in components.
 - Workspace bar: address, hops 1..max_hops from `/api/health`, Trace wallet, saved-case list with an Open button (no export
   buttons in the UI; `exportReport.js` stays for the sanitization tests). `EvidencePath.jsx` on the left opens on the cited path;
   "Show all addresses" opens the full Cytoscape graph. Right: verdict, score with its threshold, findings, timeline, wallet
@@ -110,16 +110,18 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 - Dev server proxies `/api` to :8000; on Vercel the API is same-origin (`VITE_API_BASE` unset). Samples are bundled from
   `../data/samples`, so they work offline.
 - Token assets display via `assetLabel()` (`USDT·0xdac1…1ec7`).
-- Opens on `Landing.jsx`: headline, trace form and "Open a real case" beside the real path of `real_2_008f3db1`; then how one
-  finding is checked, the results once (live and synthetic kept apart), limits, a comparison with closed tools, and links.
+- Opens on `Landing.jsx`. The hero holds only the header, "Follow the trail.", one line, "Trace a wallet" and the eclipse as artwork (`EclipseArt`, not
+  interactive). Then: trace form and saved cases; the case (the labelled `Eclipse` of `real_2_008f3db1`, one ray per real payment, angle = time, length =
+  amount); how one finding is checked; results (live and synthetic kept apart); what was built; limits; comparison; about the maker. One idea per section, nothing repeated.
   A trace or sample switches to the workspace; the logo or the Overview tab returns.
 - Logo: `Logo.jsx` + `public/chaintrace-mark.svg`, favicon `public/favicon.svg` (+ `favicon-32.png`).
 - Three views only, switched by `view` state: Overview (`landing`), `workspace`, `methodology`
   (the four rules with diagrams, scoring, BFS bounds, cache, unscored notes). `Footer.jsx` on every view:
-  "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`). `BrandBar.jsx` is the shared white header.
-  The one animation is the marker drawing along the path when a finding is selected (CSS, gated on
-  prefers-reduced-motion). No entrance animations, tilt, marquee or count-ups: first paint shows final content;
-  the address box and "Open a real case" are above the fold at 390px.
+  "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`), which otherwise appear only in "About the maker". `BrandBar.jsx` is the shared header.
+  Motion: the band drawing along the path when a finding is selected, the hero light (once, under 5 s) and "Replay in real order" in The case, all off with
+  prefers-reduced-motion. No entrance animations, marquee or count-ups: first paint shows final content. The headline, line, button and part of the eclipse
+  are above the fold at 320, 360 and 390px.
+- Workspace: from 1040px a connector line (`Graph.jsx` `Connector`) joins the open finding to the evidence figure.
 - Graph: parallel edges are merged per (source, target) with per-asset totals (`aggregateEdges`),
   in columns by hop; uncited addresses are grouped per hop until opened. Path data comes from `evidence.js` and is matched on
   `tx_hash|from|to|asset`, never on the hash alone. Rule constants shown in the UI live in `rules.js`, with their backend lines.

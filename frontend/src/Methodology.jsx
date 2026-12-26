@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from "react";
+import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import EvidencePath from "./EvidencePath.jsx";
 import { BUNDLED_SAMPLES } from "./api.js";
 import { buildPath, describeFinding, quickestExit } from "./evidence.js";
@@ -29,9 +29,328 @@ const LINE = thresholdFor({ kind: "real" });
 const listed = alone("critical", ENTITY);
 const listedExact = (100 * WEIGHTS.critical * ENTITY).toFixed(1);
 
+// ---- Drawings of the rules ---------------------------------------------------------------------------
+// Laid out in real pixels at the width they get, so text never scales. The shape of each drawing is made up;
+// every number in it, and every line that stands for a limit, is computed from rules.js.
+function Drawing({ draw, label, children }) {
+  const box = useRef(null);
+  const uid = useId().replace(/:/g, "");
+  const [W, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = box.current;
+    const measure = () => setW(Math.floor(el.clientWidth));
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+  const plan = W ? draw(W, `url(#${uid})`) : null;
+  return (
+    <figure className="dg">
+      <div ref={box} className="dg-box">
+        {plan && (
+          <svg width={W} height={plan.H} viewBox={`0 0 ${W} ${plan.H}`} role="img" aria-label={label}>
+            <defs>
+              <pattern id={uid} width="6" height="6" patternUnits="userSpaceOnUse">
+                <rect className="dg-dot" width="2" height="2" /><rect className="dg-dot" x="3" y="3" width="2" height="2" />
+              </pattern>
+            </defs>
+            {plan.body}
+          </svg>
+        )}
+      </div>
+      <figcaption>{children}</figcaption>
+    </figure>
+  );
+}
+
+// A label: an optional large number, then words.
+const T = ({ x, y, n, end, mid, cls = "", children }) => (
+  <text x={x} y={y} textAnchor={end ? "end" : mid ? "middle" : "start"} className={cls}>
+    {n !== undefined && <tspan className="dg-num">{n}</tspan>}{children && <tspan dx={n !== undefined ? 7 : 0}>{children}</tspan>}
+  </text>
+);
+const Dot = ({ x, y, on, r = 6 }) => <circle className={`dg-node${on ? " is-on" : ""}`} cx={x} cy={y} r={r} />;
+const Path = ({ d, cls = "" }) => <path className={`dg-line ${cls}`} d={d} />;
+const share = (x) => Math.round(x * 100);
+const peelRange = `${share(R.peelMinRatio)}–${share(R.peelMaxRatio)}%`;
+
+function drawFanout(W, dots) {
+  const wide = W >= 560;
+  const u = wide ? 34 : 29;
+  const top = 48;
+  const base = top + u * (R.fanoutHighAt + 0.5);
+  const y = (n) => base - n * u;
+  const past = Array.from({ length: R.fanoutMinHistory }, (_, i) => (i % 2 ? 1 : 2)); // an example history; its middle value is 2
+  const usual = [...past].sort((a, b) => a - b)[Math.floor(past.length / 2)];
+  const [pw, gap] = wide ? [56, 20] : [28, 9];
+  const px = (i) => 34 + i * (pw + gap);
+  const x0 = wide ? Math.max(300, W * 0.4) : 160;
+  const x1 = W - 1;
+  const step = (x1 - x0) / R.fanoutHighAt;
+  const level = (n) => <Path cls="is-limit" d={`M0 ${y(n)}H${x1}`} />;
+  return { H: base + 34, body: (
+    <>
+      <rect x={x0} y={top} width={x1 - x0} height={y(Math.max(R.fanoutMinRecipients, R.fanoutBaselineRatio * usual)) - top} fill={dots} />
+      <Path d={`M${x0} ${base}V${top}M${x1} ${base}V${top}`} />
+      <Path d={`M${x0} ${top + 8}V${top}H${x1}V${top + 8}`} cls="is-on" />
+      <T x={x0} y={top - 14} n={humanDuration(R.fanoutWindowS)}>{wide ? (x1 - x0 > 320 ? "window, from its first payment" : "from its first payment") : null}</T>
+      {level(R.fanoutMinRecipients)}{level(R.fanoutBaselineRatio * usual)}{level(R.fanoutHighAt)}
+      <Path d={`M0 ${y(usual)}H${x1}`} cls="is-usual" />
+      <T x={0} y={y(R.fanoutHighAt) - 9} n={`${R.fanoutHighAt}+`} cls="dg-high">High</T>
+      <T x={0} y={y(R.fanoutBaselineRatio * usual) - 9} n={`${R.fanoutBaselineRatio}×`}>{wide ? "its usual, at least" : "its usual"}</T>
+      <T x={0} y={y(R.fanoutMinRecipients) - 9} n={`${R.fanoutMinRecipients}+`}>recipients</T>
+      <T x={0} y={y(usual) - 12}>Its usual</T>
+      <Path d={`M8 ${base}H${x1}`} />
+      {past.map((n, i) => (
+        <g key={i}>
+          <Path d={`M${px(i)} ${base + 5}V${base - 5}M${px(i) + pw} ${base + 5}V${base - 5}`} />
+          {Array.from({ length: n }, (_, k) => {
+            const x = px(i) + (pw * (k + 1)) / (n + 1);
+            return <g key={k}><Path d={`M${x} ${base}V${y(k + 1)}`} /><Dot x={x} y={y(k + 1)} r={wide ? 6 : 5} /></g>;
+          })}
+        </g>
+      ))}
+      {Array.from({ length: R.fanoutHighAt }, (_, k) => {
+        const x = k ? x0 + step * (k + 0.5) + (k % 3 - 1) * step * 0.16 : x0; // payments are not evenly spaced
+        return <g key={k}><Path d={`M${x} ${base}V${y(k + 1)}`} cls="is-on" /><Dot x={x} y={y(k + 1)} on r={wide ? 6.5 : 5} /></g>;
+      })}
+      <Dot x={8} y={base} on r={7} />
+      <T x={0} y={base + 26}>Sender</T>
+      <T x={wide ? 62 : 52} y={base + 26}>{wide ? "Its other active windows" : "Other windows"}</T>
+      <T x={x0} y={base + 26} cls="dg-ink">The burst</T>
+    </>
+  ) };
+}
+
+function drawPeel(W) {
+  const wide = W >= 560;
+  const kept = (R.peelMinRatio + R.peelMaxRatio) / 2;
+  const n = R.peelHighAt;
+  const steps = Array.from({ length: n }, (_, i) => i);
+  if (wide) {
+    const [first, top, tall] = [W * 0.15, 34, 112];
+    const L = (W - first - 48) / n;
+    const x = (i) => first + i * L;
+    const h = (i) => tall * kept ** i;
+    const low = top + tall + 46;
+    const bar = (i, y) => <Path cls="is-on" d={`M${x(0)} ${y - 7}V${y}H${x(i)}V${y - 7}`} />;
+    return { H: low + 130, body: (
+      <>
+        <rect className="dg-band" x="0" y={top} width={first} height={tall} />
+        <Path cls="is-on" d={`M0 ${top}H${x(n)}M0 ${top + tall}H${first}`} />
+        <T x={12} y={top + tall / 2 - 4} cls="dg-ink">What it</T><T x={12} y={top + tall / 2 + 14} cls="dg-ink">received</T>
+        {steps.map((i) => {
+          const cut = h(i) - h(i + 1);
+          return (
+            <g key={i}>
+              <rect className="dg-band" x={x(i)} y={top} width={L} height={h(i + 1)} />
+              <rect className="dg-slice" x={x(i)} y={top + h(i + 1)} width={cut} height={low - top - h(i + 1)} />
+              <Path cls="is-on" d={`M${x(i) + cut} ${top + h(i + 1)}H${x(i + 1)}M${x(i) + cut} ${top + h(i + 1)}V${low}M${x(i)} ${top + h(i)}V${low}`} />
+              <T x={x(i) + 24} y={top + h(i + 1) / 2 + 3} n={peelRange} />
+              <T x={x(i) + 24} y={top + h(i + 1) / 2 + 22} cls="dg-ink">goes on</T>
+              <Dot x={x(i) + cut / 2} y={low + 6} on />
+              <T x={x(i) + cut / 2 + 14} y={low + 11}>{L > 170 ? "a slice to someone else" : "someone else"}</T>
+            </g>
+          );
+        })}
+        {[...steps, n].map((i) => (
+          <g key={i}>
+            <Path cls="is-on" d={`M${x(i)} ${top}V${top + h(i)}`} /><Dot x={x(i)} y={top + h(i) / 2} on r={7} />
+            <T x={x(i)} y={top - 14} mid={i < n} end={i === n}>{i ? "Fresh address" : "Any address"}</T>
+          </g>
+        ))}
+        {bar(R.peelMinSteps, low + 62)}{bar(n, low + 108)}
+        <T x={x(0)} y={low + 50} cls="dg-medium" n={R.peelMinSteps}>steps in a row: Medium</T>
+        <T x={x(0)} y={low + 97} cls="dg-high" n={`${R.peelHighAt}+`}>steps: High</T>
+      </>
+    ) };
+  }
+  const [first, side, L] = [52, 104, 132];
+  const y = (i) => first + i * L;
+  const w = (i) => side * kept ** i;
+  const out = side + 34;
+  return { H: y(n) + 40, body: (
+    <>
+      <rect className="dg-band" x="0" y="0" width={side} height={first} />
+      <Path cls="is-on" d={`M0 0V${y(n)}M${side} 0V${first}`} />
+      <T x={side + 12} y={16}>What an address received</T>
+      {steps.map((i) => {
+        const cut = w(i) - w(i + 1);
+        return (
+          <g key={i}>
+            <rect className="dg-band" x="0" y={y(i)} width={w(i + 1)} height={L} />
+            <rect className="dg-slice" x={w(i + 1)} y={y(i)} width={out - w(i + 1)} height={cut} />
+            <Path cls="is-on" d={`M${w(i)} ${y(i)}H${out}M${w(i + 1)} ${y(i) + cut}H${out}M${w(i + 1)} ${y(i) + cut}V${y(i + 1)}`} />
+            <Dot x={out + 6} y={y(i) + cut / 2} on />
+            <T x={out + 20} y={y(i) + cut / 2 + 5}>to someone else</T>
+            <T x={side + 12} y={y(i) + 58} n={peelRange} />
+            <T x={side + 12} y={y(i) + 77} cls="dg-ink">goes on</T>
+            {i + 1 === R.peelMinSteps && <T x={side + 12} y={y(i) + 108} cls="dg-medium" n={R.peelMinSteps}>steps: Medium</T>}
+            {i + 1 === R.peelHighAt && <T x={side + 12} y={y(i) + 108} cls="dg-high" n={`${R.peelHighAt}+`}>steps: High</T>}
+          </g>
+        );
+      })}
+      {[...steps, n].map((i) => (
+        <g key={i}>
+          <Path cls="is-on" d={`M0 ${y(i)}H${w(i)}`} /><Dot x={w(i) / 2} y={y(i)} on r={7} />
+          <T x={w(i) / 2} y={y(i) + 25} mid cls="dg-ink">{i ? "Fresh" : "Address"}</T>
+        </g>
+      ))}
+    </>
+  ) };
+}
+
+function drawRapid(W, dots) {
+  const wide = W >= 560;
+  const paid = wide ? 124 : 104; // height of the traced wallet's payment
+  const total = paid / ((1 + R.rapidMinShare) / 2); // an example where most of what came in is the traced wallet's
+  const [floor, ceil] = [R.rapidMinShare * paid, R.rapidMaxRatio * total];
+  const top = wide ? 40 : 46;
+  const base = top + ceil;
+  const [bar, t0] = wide ? [44, Math.max(200, W * 0.27)] : [28, 36];
+  const t1 = wide ? W - 150 : W - 1;
+  const at = (s) => t0 + ((t1 - t0) * s) / R.rapidWindowS;
+  const [out1, out2] = [at(R.rapidFastS * 0.55), at(R.rapidWindowS * (wide ? 0.52 : 0.34))];
+  const [go1, go2] = [base - floor * 0.8, base - paid * 0.94];
+  const climb = `M${t0} ${base}H${out1}V${go1}H${out2}V${go2}H${t1}`;
+  return { H: base + (wide ? 58 : 136), body: (
+    <>
+      <rect x={t0} y={top} width={t1 - t0} height={ceil - floor} fill={dots} />
+      <Path cls="is-limit" d={`M${t0} ${top}H${t1}M${t0} ${base - floor}H${t1}`} />
+      <Path d={`M${t0 - bar - 8} ${base}H${t1}`} />
+      <rect className="dg-solid" x={t0 - bar} y={base - paid} width={bar} height={paid} />
+      <rect className="dg-other" x={t0 - bar} y={base - total} width={bar} height={total - paid - 3} />
+      <Path cls="is-usual" d={`M${at(R.rapidFastS)} ${base + 6}V${base - floor}`} />
+      <Path cls="is-on" d={`M${t1} ${base + 6}V${top}`} />
+      <path className="dg-mark" d={climb} />
+      <Path cls="is-on" d={climb} />
+      <T x={t1 - 10} y={top + 24} end cls="dg-halo">Reported if it ends in here</T>
+      <T x={t1 - 10} y={go2 - 14} end cls="dg-halo">Money out, added up</T>
+      <T x={at(R.rapidFastS)} y={base + 24} mid>{humanDuration(R.rapidFastS)}</T>
+      <T x={t1} y={base + 32} end n={humanDuration(R.rapidWindowS)} />
+      {wide ? (
+        <>
+          <T x={t0 - bar} y={base + 24}>Paid in</T>
+          <T x={t0 - bar - 14} y={base - paid / 2 - 8} end n={`${pct(R.rapidMinShare)}+`} />
+          <T x={t0 - bar - 14} y={base - paid / 2 + 12} end>from the traced wallet</T>
+          <T x={t0 - bar - 14} y={base - paid / 2 + 30} end>or a darklisted address</T>
+          <T x={t0 - bar - 14} y={base - (paid + total) / 2 + 4} end>The rest, from others</T>
+          <T x={t1 + 14} y={top + 8} n={`${R.rapidMaxRatio}×`} /><T x={t1 + 14} y={top + 27}>all that came in,</T><T x={t1 + 14} y={top + 45}>at most</T>
+          <T x={t1 + 14} y={base - floor + 8} n={pct(R.rapidMinShare)} /><T x={t1 + 14} y={base - floor + 27}>of the payment,</T><T x={t1 + 14} y={base - floor + 45}>at least</T>
+          <T x={at(R.rapidFastS)} y={base + 44} mid>Surer if the first leaves by here</T>
+        </>
+      ) : (
+        <>
+          <T x={0} y={base + 24}>Paid in</T>
+          <T x={t1} y={top - 10} end n={`${R.rapidMaxRatio}×`}>all that came in, at most</T>
+          <T x={t1 - 6} y={base - floor + 27} end n={pct(R.rapidMinShare)}>of the payment</T>
+          <T x={0} y={base + 58}>{`Surer if the first leaves by ${humanDuration(R.rapidFastS)}`}</T>
+          <rect className="dg-solid" x="0" y={base + 73} width="12" height="12" />
+          <T x={20} y={base + 84}>{`${pct(R.rapidMinShare)} or more, from the traced wallet`}</T><T x={20} y={base + 102}>or a darklisted address</T>
+          <rect className="dg-other" x="0" y={base + 115} width="12" height="12" /><T x={20} y={base + 126}>The rest, from others</T>
+        </>
+      )}
+    </>
+  ) };
+}
+
+const LISTED = [["Mixer", "critical"], ["Darklisted", "critical"], ["Bridge", "high"], ["Exchange", "medium"], ["DEX router", null]];
+function drawEntity(W) {
+  const wide = W >= 560;
+  const row = wide ? 52 : 56;
+  const top = wide ? 62 : 150;
+  const y = (i) => top + row * i + row / 2;
+  const sx = wide ? Math.max(170, W * 0.27) : 12; // the spine that leads to each kind of address
+  const nx = sx + (wide ? 44 : 28);
+  const bx = wide ? nx + 188 : nx + 18;
+  const tag = nx + (wide ? 102 : 96);
+  const max = W - bx - 44;
+  const wideAt = (points) => (max * points) / LINE;
+  const end = y(LISTED.length - 1);
+  const trail = wide ? y(2) : 24;
+  return { H: end + (wide ? 30 : 36), body: (
+    <>
+      <rect className="dg-panel" x={wide ? sx + 20 : 0} y={wide ? 0 : 76} width={wide ? W - sx - 20 : W} height={end + (wide ? 30 : 36) - (wide ? 0 : 76)} />
+      {wide ? (
+        <>
+          <Path d={`M8 ${trail}H${sx * 0.56}`} />
+          <Path cls="is-on" d={`M${sx * 0.56} ${trail}H${sx}M${sx} ${y(0)}V${y(3)}`} /><Path d={`M${sx} ${y(3)}V${end}H${nx}`} />
+          <T x={0} y={trail + 28}>Traced</T><T x={0} y={trail + 45}>wallet</T>
+          <T x={sx * 0.56} y={trail + 28} mid>Any address</T><T x={sx * 0.56} y={trail + 45} mid>on its trail</T>
+          <Dot x={sx * 0.56} y={trail} />
+        </>
+      ) : (
+        <>
+          <Path d={`M8 ${trail}H${W * 0.52}`} />
+          <Path cls="is-on" d={`M${W * 0.52} ${trail}V62H${sx}V${y(3)}`} /><Path d={`M${sx} ${y(3)}V${end}H${nx}`} />
+          <T x={24} y={trail - 8}>Traced wallet</T><T x={W * 0.52 + 14} y={trail + 5}>Any address</T><T x={W * 0.52 + 14} y={trail + 22}>on its trail</T>
+          <Dot x={W * 0.52} y={trail} />
+        </>
+      )}
+      <rect className="dg-solid" x="0" y={trail - 8} width="16" height="16" />
+      <T x={wide ? nx - 7 : nx - 7} y={wide ? 30 : 104} cls="dg-ink">On the entity list</T>
+      <T x={bx + max} y={wide ? 30 : 128} end>{`Flagged alone from ${LINE}`}</T>
+      <Path cls="is-limit" d={`M${bx + max} ${wide ? 42 : 138}V${y(3) + 18}`} />
+      {LISTED.map(([name, level], i) => {
+        const points = level ? alone(level, ENTITY) : 0;
+        const by = wide ? y(i) - 7 : y(i) + 13;
+        return (
+          <g key={name}>
+            {level && <Path cls="is-on" d={`M${sx} ${y(i)}H${nx}`} />}
+            <rect className={`dg-node${level ? " is-on" : ""}`} x={nx - 6.5} y={y(i) - 6.5} width="13" height="13" />
+            <T x={nx + 18} y={y(i) + 5} cls="dg-ink">{name}</T>
+            {level ? (
+              <>
+                <T x={tag} y={y(i) + 5} cls={`dg-${level}`}>{LEVELS[level]}</T>
+                <rect className="dg-solid" x={bx} y={by} width={wideAt(points)} height={wide ? 14 : 8} />
+                <T x={wide ? bx + wideAt(points) + 9 : W - 2} y={by + (wide ? 16 : 13)} end={!wide} n={points} />
+              </>
+            ) : <T x={wide ? bx : tag} y={y(i) + 5}>Named, never scored</T>}
+          </g>
+        );
+      })}
+    </>
+  ) };
+}
+
+// How the findings of one case add up, each taking its share of what is left below 100.
+const drawScore = (findings) => (W) => {
+  const [left, top, row] = [W >= 560 ? 130 : 84, 44, 28];
+  const x = (s) => left + ((W - left - 1) * s) / 100;
+  const runs = findings.map((f, i) => {
+    const upTo = (n) => 100 * (1 - findings.slice(0, n).reduce((k, g) => k * (1 - (WEIGHTS[g.severity] ?? 0) * g.confidence), 1));
+    return { f, from: upTo(i), to: upTo(i + 1), score: combineScore(findings.slice(0, i + 1)) };
+  });
+  const end = top + row * runs.length;
+  return { H: end + 26, body: (
+    <>
+      <Path d={`M${left} ${end}H${x(100)}M${left} ${end + 5}V${top - 6}M${x(100)} ${end + 5}V${end - 5}`} />
+      <Path cls="is-limit" d={`M${x(LINE)} ${top - 10}V${end}`} />
+      <T x={x(LINE)} y={top - 20} mid cls="dg-ink">{`Flagged from ${LINE}`}</T>
+      <T x={left} y={end + 22} mid>0</T><T x={x(100)} y={end + 22} end>100</T>
+      {runs.map(({ f, from, to, score }, i) => {
+        const y = top + i * row;
+        const last = i === runs.length - 1;
+        return (
+          <g key={i}>
+            <T x={0} y={y + 16}>{RULE_NAMES[f.heuristic_id]}</T>
+            {i > 0 && <Path d={`M${x(from)} ${y - row + 18}V${y + 4}`} />}
+            <rect className="dg-solid" x={x(from)} y={y + 4} width={x(to) - x(from)} height="14" />
+            <text x={x(to) + 9} y={y + (last ? 20 : 16)} className="dg-halo">{last ? <tspan className="dg-num">{score}</tspan> : score}</text>
+          </g>
+        );
+      })}
+    </>
+  ) };
+};
+
 const RULE_ROWS = [
   {
     id: "FANOUT",
+    draw: drawFanout,
+    label: `Drawing of the rule. One sender pays ${R.fanoutHighAt} different recipients within ${mins(R.fanoutWindowS)}. The count passes three lines: at least ${R.fanoutMinRecipients} recipients, at least ${R.fanoutBaselineRatio} times the sender's usual number in its other active windows, and ${R.fanoutHighAt} recipients, where severity becomes high.`,
+    caption: "Each stem is a payment to a different recipient, and the rule reports a burst that reaches the dotted area. The history shown is an example.",
     caseId: REAL,
     pick: first("FANOUT"),
     looks: "One address splits money between several others in a short burst, and that is unusual for it.",
@@ -51,6 +370,9 @@ const RULE_ROWS = [
   },
   {
     id: "PEELING_CHAIN",
+    draw: drawPeel,
+    label: `Drawing of the rule. An address passes on ${pct(R.peelMinRatio)} to ${pct(R.peelMaxRatio)} of what it received to a fresh address and sends a slice to someone else. The fresh address does the same. ${R.peelMinSteps} steps in a row are medium severity, ${R.peelHighAt} or more are high.`,
+    caption: "The width of the band is the amount, drawn at the middle of the allowed range.",
     caseId: "case2_peeling_chain_bridge",
     pick: first("PEELING_CHAIN"),
     looks: "Money moves on through new addresses, and a small slice is split off at each step.",
@@ -70,12 +392,15 @@ const RULE_ROWS = [
   },
   {
     id: "RAPID_EXIT",
+    draw: drawRapid,
+    label: `Drawing of the rule. Time runs for ${mins(R.rapidWindowS)} after an address is paid. The money it sends out in that time is added up. The total has to end between ${pct(R.rapidMinShare)} of the traced wallet's payment and ${R.rapidMaxRatio} times everything that came in. At least ${pct(R.rapidMinShare)} of what came in must be from the traced wallet or a darklisted address. Confidence is higher if the first payment leaves within ${mins(R.rapidFastS)}.`,
+    caption: "Height is the amount, in one asset. The payments shown are an example, with no darklisted money.",
     caseId: REAL,
     pick: quickestExit,
     looks: "An address paid by the traced wallet passes the money on almost at once.",
     needs: [
       `At least ${pct(R.rapidMinShare)} of the amount leaves within ${mins(R.rapidWindowS)}, in the same asset.`,
-      `At least ${pct(R.rapidMinShare)} of what it received in that asset around then came from the traced wallet or a darklisted address.`,
+      `At least ${pct(R.rapidMinShare)} of what it received in that asset, from ${mins(R.rapidWindowS)} before to ${mins(R.rapidWindowS)} after, came from the traced wallet or a darklisted address.`,
       `What leaves is at most ${R.rapidMaxRatio} times what came in. More than that suggests it was spending its own balance.`,
     ],
     except: [
@@ -89,6 +414,9 @@ const RULE_ROWS = [
   },
   {
     id: "ENTITY_MATCH",
+    draw: drawEntity,
+    label: `Drawing of the rule. The traced wallet, or any address on its trail, pays an address on the entity list. What that adds alone, in points: ${LISTED.map(([name, level]) => `${name.toLowerCase()} ${level ? `${alone(level, ENTITY)}, ${LEVELS[level].toLowerCase()}` : "is named but never scored"}`).join("; ")}. A wallet is flagged from ${LINE}.`,
+    caption: "Bars are the points one match adds alone. The wallet itself can pay one too. The transfer that reaches the listed address is the one cited.",
     caseId: "case1_approval_drain_tornado",
     pick: first("ENTITY_MATCH"),
     looks: "The wallet, or an address on its trail, pays one that is already on a list of known services or darklisted wallets.",
@@ -125,13 +453,19 @@ function RuleRow({ rule, onSample, busy }) {
   const name = RULE_NAMES[rule.id];
   return (
     <section className="rule-row" aria-labelledby={`rule-${rule.id}`}>
+      <div className="rule-head">
+        <h2 id={`rule-${rule.id}`} className="dots" tabIndex={-1}>{name}</h2>
+        <p>{rule.looks}</p>
+      </div>
+      <Drawing draw={rule.draw} label={rule.label}><strong>The rule, not a case.</strong> {rule.caption}</Drawing>
       <div className="rule-words">
-        <h2 id={`rule-${rule.id}`} tabIndex={-1}>{name}</h2>
-        <p className="rule-looks">{rule.looks}</p>
         <h3>What it needs</h3>
         <ul>{rule.needs.map((t) => <li key={t}>{t}</li>)}</ul>
         <h3>When it holds back</h3>
         <ul>{rule.except.map((t) => <li key={t}>{t}</li>)}</ul>
+        <h3>What it adds</h3>
+        {shown && <p>{rule.adds(shown.finding)}</p>}
+        <p className="rule-id">Appears in reports as <code>{rule.id}</code></p>
       </div>
       <div className="rule-proof">
         {shown && <EvidencePath path={shown.path} report={shown.report} selected={0} showKey={false} title={aside}
@@ -140,9 +474,6 @@ function RuleRow({ rule, onSample, busy }) {
             <button type="button" className="text-btn" aria-disabled={busy || undefined} onClick={() => onSample(rule.caseId)}
                     aria-label={`Open this case: ${spoken}`}>Open this case</button>
           )} />}
-        <h3>What it adds</h3>
-        {shown && <p>{rule.adds(shown.finding)}</p>}
-        <p className="rule-id">Appears in reports as <code>{rule.id}</code></p>
       </div>
     </section>
   );
@@ -193,6 +524,16 @@ function WorkedExample() {
   );
 }
 
+function ScoreDrawing() {
+  const report = sampleData(REAL);
+  if (!report) return null;
+  return (
+    <Drawing draw={drawScore(report.findings)} label={`Drawing of the worked example. ${report.findings.map((f, i) => `${RULE_NAMES[f.heuristic_id]} brings the score to ${combineScore(report.findings.slice(0, i + 1))}`).join(". ")}. A wallet is flagged from ${LINE}.`}>
+      <strong>Real case 2, finding by finding.</strong> Each step takes a share of what is left below 100, and a less confident finding takes less. The order does not change the score.
+    </Drawing>
+  );
+}
+
 const deepest = R.pagesByHop.length - 1;
 const READS = [
   ["Traced wallet", "Its newest transfers first", R.pagesByHop[0], R.fanoutByHop[0]],
@@ -204,7 +545,7 @@ export default function Methodology({ onSample, onView, busy }) {
   return (
     <div className="page method">
       <header className="method-head">
-        <h1>How a flag is made</h1>
+        <h1 className="dots">How a flag is made</h1>
         <p>Four rules read the transfers that left a wallet. Every finding cites the transactions behind it, and the findings
           combine into one score. The overview shows{" "}
           <button type="button" className="text-btn" onClick={() => onView("landing", "results")}>how often they are right</button>.</p>
@@ -213,19 +554,19 @@ export default function Methodology({ onSample, onView, busy }) {
       {RULE_ROWS.map((rule) => <RuleRow key={rule.id} rule={rule} onSample={onSample} busy={busy} />)}
 
       <section className="method-split method-side" aria-labelledby="method-hub">
-        <h2 id="method-hub">Very busy addresses count for less</h2>
-        <p>An address with {num(R.hubMinOut)} or more outgoing transfers, or more history than the trace reads, is treated as a hub.
+        <h2 id="method-hub" className="dots">Hubs count for less</h2>
+        <p>An address with {num(R.hubMinOut)} or more outgoing transfers, or one whose history fills every page the trace reads, is treated as a hub.
           Fan-outs, peeling chains and rapid exits from a hub are lowered to <Sev level="low" />, with confidence of at
           most {R.hubConfidence}. Entity matches keep their weight, and the traced wallet itself is never lowered.</p>
       </section>
 
       <section className="method-score" aria-labelledby="method-score">
-        <h2 id="method-score">From findings to a score</h2>
+        <h2 id="method-score" className="dots">From findings to a score</h2>
         <div className="method-split">
           <div>
             <p>Each finding has a severity, which sets its weight, and a confidence. Weight times confidence is the share it takes
               of whatever is still left below 100. Each further finding adds less than it would alone.</p>
-            <p className="method-formula"><code>score = 100 × (1 − (1 − w₁c₁)(1 − w₂c₂)…)</code></p>
+            <p className="method-formula"><code>score = 100 × (1 − <span>(1 − w₁c₁)</span><wbr /><span>(1 − w₂c₂)…)</span></code></p>
             <table>
               <thead><tr><th scope="col">Severity</th><th scope="col" className="num">Weight</th><th scope="col">Given to</th></tr></thead>
               <tbody>
@@ -237,6 +578,7 @@ export default function Methodology({ onSample, onView, busy }) {
           </div>
           <WorkedExample />
         </div>
+        <ScoreDrawing />
         <div className="method-split method-line">
           <div>
             <h3>Why {LINE} is the line</h3>
@@ -253,14 +595,14 @@ export default function Methodology({ onSample, onView, busy }) {
       </section>
 
       <section className="method-reach" aria-labelledby="method-reach">
-        <h2 id="method-reach">How far a trace reads</h2>
+        <h2 id="method-reach" className="dots">How far a trace reads</h2>
         <div className="method-split">
           <div>
             <table>
               <thead><tr><th scope="col">Address</th><th scope="col">What is read</th><th scope="col" className="num">Pages</th><th scope="col" className="num">Followed</th></tr></thead>
               <tbody>
                 {READS.map(([who, what, pages, followed]) => (
-                  <tr key={who}><th scope="row">{who}</th><td>{what}</td><td className="num">{pages}</td><td className="num">{followed}</td></tr>
+                  <tr key={who}><th scope="row">{who}</th><td>{what}</td><td className="num method-big">{pages}</td><td className="num method-big">{followed}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -284,7 +626,7 @@ export default function Methodology({ onSample, onView, busy }) {
       </section>
 
       <section className="method-split method-side" aria-labelledby="method-unscored">
-        <h2 id="method-unscored">What is noted but not scored</h2>
+        <h2 id="method-unscored" className="dots">What is noted but not scored</h2>
         <dl>
           {[
             ["The traced wallet is itself on a list", "SEED_ENTITY_MATCH", "The report says so. The score still measures only how money left."],

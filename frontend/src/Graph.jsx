@@ -9,7 +9,7 @@ import { assetLabel } from "./sanitize.js";
 const ROW = 52;
 const MIN_COLUMN = 112; // four columns fit beside the findings on a laptop
 const TEXT = 12.5; // px on screen at the default zoom of 1
-const INK = "#15202B", SLATE = "#4A5863", LINE = "#74818B", PAGE = "#FFFFFF", MARKER = "#FFD94A"; // base.css tokens
+const INK = "#F6F3EA", SLATE = "#D7D1B8", LINE = "#8C876B", PAGE = "#0E100C", MARKER = "#575137"; // base.css tokens
 const groupId = (hop) => `group:${hop}`;
 
 const STYLE = [
@@ -106,7 +106,7 @@ function place(shown, edges, width) {
   return at;
 }
 
-function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack }) {
+function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack, line }) {
   const box = useRef(null);
   const heads = useRef(null);
   const cyRef = useRef(null);
@@ -209,7 +209,7 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
     // Column headings follow the drawing sideways but stay at the top of the frame.
     const columns = [...new Map(shown.map((n) => [n.col, at.get(n.id).x]))];
     const follow = () => columns.forEach(([col, x]) => heads.current?.querySelector(`[data-col="${col}"]`)?.setAttribute("x", x * cy.zoom() + cy.pan().x));
-    cy.on("pan zoom", follow);
+    cy.on("pan zoom", () => { follow(); line.current.redraw(); });
     centre();
     follow();
     const told = (el) => (el.isNode() ? { text: "Full address", code: el.id() }
@@ -225,7 +225,7 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
     let live = true;
     document.fonts?.ready.then(() => { if (live) cy.style().update(); });
     return () => { live = false; cyRef.current = null; cy.destroy(); };
-  }, [shown, edges, width, report, centre]);
+  }, [shown, edges, width, report, centre, line]);
 
   // The highlight compares exact transfers: one hash can hold transfers nobody cited.
   useEffect(() => {
@@ -240,7 +240,17 @@ function AllAddresses({ report, selected, onSelect, open, setOpen, path, onBack 
       join.addClass("join").connectedNodes().addClass("cited");
       hit.addClass("cited").connectedNodes().addClass("cited");
     });
-  }, [shown, edges, width, selected, report, path]);
+    line.current.redraw();
+  }, [shown, edges, width, selected, report, path, line]);
+  // The canvas has no elements to measure, so the connector asks where the cited addresses are.
+  useEffect(() => {
+    const at = line.current;
+    at.stops = () => {
+      const { left, top } = box.current.getBoundingClientRect();
+      return cyRef.current ? cyRef.current.nodes(".cited").map((n) => ({ x: left + n.renderedPosition("x"), y: top + n.renderedPosition("y") })) : [];
+    };
+    return () => { at.stops = null; };
+  }, [line]);
 
   const zoom = (by) => {
     const cy = cyRef.current;
@@ -365,6 +375,74 @@ function showFinding() {
   head?.focus({ preventScroll: true });
 }
 
+/** Where the figure's end of the connector sits: level with the last cited address, the middle one if several are. */
+function figureLevel(figure, canvasStops) {
+  const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
+  const stops = canvasStops ? canvasStops() : [...figure.querySelectorAll(".path-stop.is-cited :is(.path-node, .path-root)")].map(middle);
+  if (!stops.length) return null;
+  const far = Math.max(...stops.map((p) => p.x));
+  const last = stops.filter((p) => far - p.x < 1).sort((a, b) => a.y - b.y);
+  const { y } = last[Math.floor((last.length - 1) / 2)];
+  if (!canvasStops) return y;
+  const { top, bottom } = figure.querySelector(".all-canvas").getBoundingClientRect();
+  return y > top && y < bottom ? y : middle(figure.querySelector(".path-frame-head")).y; // dragged out of the drawing
+}
+
+const END = 4; // half of the square at each end
+/** The line from the open finding to the figure. Both ends are measured against the drawing's own box, in real pixels. */
+function Connector({ col, line, watch }) {
+  const box = useRef(null);
+  const draw = useRef(null);
+  draw.current = () => {
+    const svg = box.current;
+    const figure = col.current?.querySelector(".path-figure");
+    const row = col.current?.parentElement?.querySelector(".finding.is-open");
+    if (!svg) return;
+    const own = svg.getBoundingClientRect(); // no width: the page has one column
+    const from = figure && row && own.width > 0 ? figureLevel(figure, line.current.stops) : null;
+    const head = row?.querySelector(".finding-head").getBoundingClientRect();
+    const seen = (y) => y !== null && y >= END && y <= window.innerHeight - END;
+    let to = head ? head.top + head.height / 2 : null;
+    if (to !== null && to < END) { // the heading has scrolled away: hold on to the part of the open finding still in view
+      const { bottom } = row.getBoundingClientRect();
+      to = bottom > 4 * END ? Math.min(Math.max(from ?? 0, 2 * END), Math.min(bottom, window.innerHeight) - 2 * END) : null;
+    }
+    if (!seen(from) || !seen(to)) { svg.setAttribute("visibility", "hidden"); return; }
+    const x1 = figure.getBoundingClientRect().right - own.left, x2 = row.getBoundingClientRect().left - own.left;
+    const y1 = from - own.top, y2 = to - own.top;
+    const [path, a, b] = svg.children;
+    path.setAttribute("d", `M${x1} ${y1}H${(x1 + x2) / 2}V${y2}H${x2}`);
+    [[a, x1, y1], [b, x2, y2]].forEach(([end, x, y]) => { end.setAttribute("x", x - END); end.setAttribute("y", y - END); });
+    svg.setAttribute("visibility", "visible");
+  };
+  const frame = useRef(0);
+  const later = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => draw.current());
+  }, []);
+  useLayoutEffect(later, [later, watch]); // after App has put the pressed control back where it was
+  useEffect(() => {
+    const el = col.current;
+    line.current.redraw = later;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(later) : null;
+    [el, el.parentElement, ...el.parentElement.children].forEach((x) => ro?.observe(x));
+    const mo = new MutationObserver(later); // the path is laid out again after its own measuring
+    mo.observe(el, { childList: true, subtree: true, attributeFilter: ["viewBox"] });
+    window.addEventListener("scroll", later, { passive: true });
+    window.addEventListener("resize", later);
+    document.fonts?.ready.then(later);
+    return () => {
+      ro?.disconnect(); mo.disconnect(); cancelAnimationFrame(frame.current);
+      window.removeEventListener("scroll", later); window.removeEventListener("resize", later);
+    };
+  }, [col, line, later]);
+  return (
+    <svg className="connector" ref={box} aria-hidden="true" focusable="false" visibility="hidden">
+      <path /><rect width={2 * END} height={2 * END} /><rect width={2 * END} height={2 * END} />
+    </svg>
+  );
+}
+
 const allLabel = (n, more) => (more > 0 ? `${n.toLocaleString("en-US")} of ${(n + more).toLocaleString("en-US")} addresses` : `All ${n.toLocaleString("en-US")} addresses`);
 
 export default function Graph({ report, selected, onSelect }) {
@@ -372,6 +450,7 @@ export default function Graph({ report, selected, onSelect }) {
   const [open, setOpen] = useState(null); // null: evidence path; otherwise {hops: opened hops, at: hop to look at}
   const [tall, setTall] = useState(false);
   const col = useRef(null);
+  const line = useRef({ redraw: () => {}, stops: null }); // between the connector and the canvas of all addresses
   const allBtn = useRef(null);
   const refocus = useRef(false); // the pressed control disappears, so hand focus to its neighbour
   const path = useMemo(() => buildPath(report, { finding: selected, expanded }), [report, selected, expanded]);
@@ -407,7 +486,7 @@ export default function Graph({ report, selected, onSelect }) {
   return (
     <div ref={col} id="evidence-path" tabIndex={-1} onFocus={keepInView} className={`graph-col${open ? " is-all" : tall ? " is-tall" : ""}`}>
       {open ? (
-        <AllAddresses report={report} selected={selected} onSelect={onSelect} open={open} setOpen={setOpen} path={path} onBack={() => { refocus.current = true; setOpen(null); }} />
+        <AllAddresses report={report} selected={selected} onSelect={onSelect} open={open} setOpen={setOpen} path={path} line={line} onBack={() => { refocus.current = true; setOpen(null); }} />
       ) : (
         <EvidencePath path={path} report={report} selected={selected} onSelect={report.findings.length ? onSelect : undefined}
           title="Evidence path" note={note} onExpand={() => { refocus.current = true; setExpanded(true); }} onOpenGroup={showAll} onShowFinding={showFinding}
@@ -420,6 +499,7 @@ export default function Graph({ report, selected, onSelect }) {
             </>
           )} />
       )}
+      <Connector col={col} line={line} watch={`${selected} ${tall} ${open ? [...open.hops].join() : "path"} ${expanded}`} />
     </div>
   );
 }
