@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import TraceForm from "./TraceForm.jsx";
+import Eclipse from "./Eclipse.jsx";
 import EvidencePath from "./EvidencePath.jsx";
 import ResultsTable from "./ResultsTable.jsx";
 import { buildPath, describeFinding, exitDelay, isOnChain, quickestExit } from "./evidence.js";
@@ -223,14 +224,18 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
 
   return (
     <>
-      <div className="page hero">
+      <div className="hero">
+        <div className="page hero-row">
         <div className="hero-words">
-          <h1>Follow stolen Ethereum from one wallet, transaction by transaction.</h1>
+          <h1 className="dots">{["Follow stolen", "Ethereum from", "one wallet,", "transaction by", "transaction."].map((line) => <span key={line}>{line} </span>)}</h1>
           <p className="ov-lead">ChainTrace reads a wallet’s outgoing transfers up to {form.hopChoices.length} hops, checks them
             against {RULE_COUNT} written rules, and cites the transaction behind every flag.</p>
           <TraceForm {...form} hint="Paste the address the money was sent to. A hop is one payment onward.">
             <button type="button" className="btn hero-open" aria-disabled={form.busy || undefined} onClick={() => onSample(realCase.id)}>Open a real case</button>
           </TraceForm>
+        </div>
+        <Eclipse report={report} name={name ?? "Real case"} selected={selected} onSelect={setSelected} busy={form.busy}
+          onOpen={(i) => onSample(realCase.id, i)} />
           <dl className="hero-cases">
             {groups.map(([label, list]) => (
               <div key={label}>
@@ -244,6 +249,8 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
             ))}
           </dl>
         </div>
+      </div>
+      <div className="page hero-path">
         <EvidencePath path={path} report={report} selected={selected} onSelect={setSelected}
           title={`One wallet’s money, ${days.length === 1 ? days[0] : `${days[0]} to ${days[days.length - 1]}`}`}
           aside={`${name ?? "Real case"}, cached copy`}

@@ -1,11 +1,11 @@
 import { safeHttpUrl } from "./sanitize.js";
-import { PAPER_URL, REPO_URL } from "./links.js";
+import { GITHUB_URL, LINKEDIN_URL, PAPER_URL, REPO_URL } from "./links.js";
 
 const LINKS = [
   ["Paper (PDF)", PAPER_URL],
   ["Source code", REPO_URL],
-  ["GitHub", "https://github.com/hussain-mudassar"],
-  ["LinkedIn", "https://www.linkedin.com/in/mudassar-hussain-500163394/"],
+  ["GitHub", GITHUB_URL],
+  ["LinkedIn", LINKEDIN_URL],
 ];
 
 // Site footer shown on all three views.

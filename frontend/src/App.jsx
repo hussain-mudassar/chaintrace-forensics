@@ -94,13 +94,13 @@ export default function App() {
     if (status.kind !== "idle" && document.activeElement === document.body) main.current?.focus({ preventScroll: true });
   }, [status, loadSeq]);
 
-  const show = useCallback((raw, text, id, asked) => {
+  const show = useCallback((raw, text, id, asked, pick) => {
     const data = boundForDisplay(raw);
     setReport(data);
     setCaseId(id);
     // Open on a finding of the kind the headline names.
     const lead = data.findings.findIndex((f) => f.heuristic_id === verdict(data, 0).rule);
-    setSelected(data.findings.length ? Math.max(0, lead) : null);
+    setSelected(data.findings[pick] ? pick : data.findings.length ? Math.max(0, lead) : null);
     // Whatever was typed while this trace ran is the next search, so it stays.
     setAddress((now) => (asked && now.trim() !== asked ? now : data.root));
     if (!asked) setHops(Math.min(maxHops, data.case?.max_hops ?? 2));
@@ -136,13 +136,13 @@ export default function App() {
     }
   }
 
-  const onSample = useCallback(async (id) => {
+  const onSample = useCallback(async (id, pick) => {
     if (loading.current) return;
     loading.current = true;
     setStatus({ kind: "busy", text: "Opening the saved case." });
     try {
       const { data } = await loadSample(id);
-      show(data, `${CASES.find((c) => c.id === id)?.name ?? "Case"} opened.`, id);
+      show(data, `${CASES.find((c) => c.id === id)?.name ?? "Case"} opened.`, id, undefined, pick);
     } catch (err) {
       setStatus({ kind: "error", retry: false, text: err.status === undefined ? friendlyError(-1) : err.message });
     } finally {
