@@ -1,5 +1,5 @@
 {
- "_comment": "Seed entity labels. Only addresses checked against the protocol's own published source are listed; each entry cites that URL. Add more with scripts/fetch_datasets.py or by appending entries in this schema. DEX routers/aggregators (category dex) are attribution only: they never create a finding, are never expanded, and are ignored as fan-out recipients; each was checked against Etherscan's verified contract name (scripts/check_entity_contracts.py).",
+ "_comment": "Seed entity labels. Each entry cites the public URL it was checked against: the protocol's own published source, except entries whose label ends in '(Etherscan name tag)', which rest on a public copy of Etherscan's name tags (secondary source). Ground-truth phishing and darklist files are never a source here. Add more with scripts/fetch_datasets.py or by appending entries in this schema. DEX routers/aggregators (category dex) are attribution only: they never create a finding, are never expanded, and are ignored as fan-out recipients; each was checked against Etherscan's verified contract name (scripts/check_entity_contracts.py).",
  "_schema": {
   "address": "0x-prefixed 20-byte hex",
   "label": "human-readable name",
@@ -139,6 +139,234 @@
    "category": "dex",
    "contract_name": "MetaSwap",
    "source": "https://etherscan.io/address/0x881D40237659C251811CEC9c364ef91dC08D300C#code (verified contract name MetaSwap; checked by scripts/check_entity_contracts.py)"
+  },
+  {
+   "address": "0x6818809eefce719e480a7526d76bd3e561526b46",
+   "label": "Privacy Pools: Entrypoint (Proxy)",
+   "category": "mixer",
+   "source": "https://github.com/0xbow-io/privacy-pools-core/blob/6f82c0b7ca0e8cfdbcb693cc15af35a457ab978a/docs/docs/deployments.md"
+  },
+  {
+   "address": "0xf241d57c6debae225c0f2e6ea1529373c9a9c9fb",
+   "label": "Privacy Pools: PrivacyPool ETH",
+   "category": "mixer",
+   "source": "https://github.com/0xbow-io/privacy-pools-core/blob/6f82c0b7ca0e8cfdbcb693cc15af35a457ab978a/docs/docs/deployments.md"
+  },
+  {
+   "address": "0xfa7093cdd9ee6932b4eb2c9e1cde7ce00b1fa4b9",
+   "label": "RAILGUN: Proxy (shield/unshield)",
+   "category": "mixer",
+   "source": "https://github.com/railgun-community/shared-models/blob/b37e643ef38e3df554deffa33f40530b20ce9065/src/models/network-config.ts"
+  },
+  {
+   "address": "0x22af4edbea3de885dda8f0a0653e6209e44e5b84",
+   "label": "RAILGUN: Relay Adapt",
+   "category": "mixer",
+   "source": "https://github.com/railgun-community/shared-models/blob/b37e643ef38e3df554deffa33f40530b20ce9065/src/models/network-config.ts"
+  },
+  {
+   "address": "0x4025ee6512dbbda97049bcf5aa5d38c54af6be8a",
+   "label": "RAILGUN: Relay Adapt",
+   "category": "mixer",
+   "source": "https://github.com/railgun-community/shared-models/blob/b37e643ef38e3df554deffa33f40530b20ce9065/src/models/network-config.ts"
+  },
+  {
+   "address": "0xac9f360ae85469b27aeddeafc579ef2d052ad405",
+   "label": "RAILGUN: Relay Adapt",
+   "category": "mixer",
+   "source": "https://github.com/railgun-community/shared-models/blob/b37e643ef38e3df554deffa33f40530b20ce9065/src/models/network-config.ts"
+  },
+  {
+   "address": "0xc3f2c8f9d5f0705de706b1302b7a039e1e11ac88",
+   "label": "RAILGUN: Relay Adapt",
+   "category": "mixer",
+   "source": "https://github.com/railgun-community/shared-models/blob/b37e643ef38e3df554deffa33f40530b20ce9065/src/models/network-config.ts"
+  },
+  {
+   "address": "0xca0840578f57fe71599d29375e16783424023357",
+   "label": "Tornado Cash Nova: L1 helper for deposits",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/docs/blob/b91f1a469ff7c7094e535fd41c4586d1080869c4/general/tornado-cash-smart-contracts.md"
+  },
+  {
+   "address": "0x3f615ba21bc6cc5d4a6d798c5950cc5c42937fbd",
+   "label": "Tornado Cash Nova: L1 helper for withdrawals",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/docs/blob/b91f1a469ff7c7094e535fd41c4586d1080869c4/general/tornado-cash-smart-contracts.md"
+  },
+  {
+   "address": "0x178169b423a011fff22b9e3f3abea13414ddd0f1",
+   "label": "Tornado Cash: 0.1 WBTC pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0x610b717796ad172b316836ac95a2ffad065ceab4",
+   "label": "Tornado Cash: 1 WBTC pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0xbb93e510bbcd0b7beb5a853875f9ec60275cf498",
+   "label": "Tornado Cash: 10 WBTC pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0xd4b88df4d29f5cedd6857912842cff3b20c8cfa3",
+   "label": "Tornado Cash: 100 DAI pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0xd96f2b1c14db8458374d9aca76e26c3d18364307",
+   "label": "Tornado Cash: 100 USDC pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0x169ad27a470d064dede56a2d3ff727986b15d52b",
+   "label": "Tornado Cash: 100 USDT pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0xfd8610d20aa15b7b2e3be39b396a1bc3516c7144",
+   "label": "Tornado Cash: 1000 DAI pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0x4736dcf1b7a3d580672cce6e7c65cd5cc9cfba9d",
+   "label": "Tornado Cash: 1000 USDC pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0x0836222f2b2b24a3f36f98668ed8f0b38d1a872f",
+   "label": "Tornado Cash: 1000 USDT pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0x07687e702b410fa43f4cb4af7fa097918ffd2730",
+   "label": "Tornado Cash: 10000 DAI pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0x23773e65ed146a459791799d01336db287f25334",
+   "label": "Tornado Cash: 100000 DAI pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0x22aaa7720ddd5388a3c0a3333430953c68f1849b",
+   "label": "Tornado Cash: 5000 cDAI pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0x03893a7c7463ae47d46bc7f091665f1893656003",
+   "label": "Tornado Cash: 50000 cDAI pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0x2717c5e28cf931547b621a5dddb772ab6a35b701",
+   "label": "Tornado Cash: 500000 cDAI pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0xd21be7248e0197ee08e0c20d4a96debdac3d20af",
+   "label": "Tornado Cash: 5000000 cDAI pool",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0xd90e2f925da726b50c4ed8d0fb90ad053324f31b",
+   "label": "Tornado Cash: Router",
+   "category": "mixer",
+   "source": "https://github.com/tornadocash/tornado-classic-ui/blob/a83fae0772c8da084c0e76b3a756b456f5b9f5bb/networkConfig.js"
+  },
+  {
+   "address": "0xf60dd140cff0706bae9cd734ac3ae76ad9ebc32a",
+   "label": "Tornado Cash: 10,000 DAI (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0xd691f27f38b395864ea86cfc7253969b409c362d",
+   "label": "Tornado Cash: 10,000 USDC (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0xf67721a2d8f736e75a49fdd7fad2e31d8676542a",
+   "label": "Tornado Cash: 10,000 USDT (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0x9ad122c22b14202b4490edaf288fdb3c7cb3ff5e",
+   "label": "Tornado Cash: 100,000 USDT (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0xaeaac358560e11f52454d997aaff2c5731b6f8a6",
+   "label": "Tornado Cash: 5,000 cUSDC (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0xba214c1c1928a32bffe790263e38b4af9bfcd659",
+   "label": "Tornado Cash: 50,000 cDAI (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0x1356c899d8c9467c7f71c195612f8a395abf2f0a",
+   "label": "Tornado Cash: 50,000 cUSDC (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0xb1c8094b234dce6e03f10a5b673c1d8c69739a00",
+   "label": "Tornado Cash: 500,000 cDAI (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0xa60c772958a3ed56c1f15dd055ba37ac8e523a0d",
+   "label": "Tornado Cash: 500,000 cUSDC (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0x94a1b5cdb22c43faab4abeb5c74999895464ddaf",
+   "label": "Tornado Cash: Mixer 1 (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0xb541fc07bc7619fd4062a54d96268525cbc6ffef",
+   "label": "Tornado Cash: Mixer 2 (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0x905b63fff465b9ffbf41dea908ceb12478ec7601",
+   "label": "Tornado Cash: Old Proxy (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
+  },
+  {
+   "address": "0x722122df12d4e14e13ac3b6895a86e84145b6967",
+   "label": "Tornado Cash: Proxy (Etherscan name tag)",
+   "category": "mixer",
+   "source": "https://github.com/dawsbot/eth-labels/blob/d9b21aefeded56f7fce7208d6fa173d128526c1b/data/csv/accounts.csv"
   }
  ]
 }

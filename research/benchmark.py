@@ -20,6 +20,11 @@ budgets: positives are a seeded sample of darklisted addresses from
 from a file, one per line, selected by the criteria in ``research/CONTROLS.md``
 (there is no trustworthy public list of benign wallets to default to) and
 screened automatically for exchanges, labelled entities and hubs.
+
+``--labels clean`` (the default) gives the detector ``known_entities.json`` only; the darklists, which are
+the ground truth, then serve only to pick positives and screen controls. ``--labels with-darklists`` is what
+every live run up to live_metrics_v2 used. The choice and the SHA-256 of each file are recorded in the results.
+The held-out test set has its own one-run protocol: research/heldout_run.py and research/HELDOUT.md.
 """
 
 from __future__ import annotations
@@ -33,13 +38,15 @@ import os
 import random
 import re
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
-from backend.entities import DEFAULT_ENTITY_DIR, EntityRegistry, load_default_registry
-from backend.fetcher import EtherscanFetcher, redact
+from backend.entities import (DEFAULT_ENTITY_DIR, EntityRegistry, label_file_hashes, load_default_registry,
+                              load_detection_registry)
+from backend.fetcher import EtherscanFetcher, default_rate_per_sec, redact
 from types import SimpleNamespace
 
 from backend.heuristics import RISK_WEIGHTS, compute_risk_score
@@ -304,6 +311,7 @@ LIVE_JSON = "live_metrics.json"
 LIVE_CSV = "live_metrics.csv"
 LIVE_TIME_BUDGET_S = 35.0  # same budget as the deployed API
 LIVE_MAX_NODES = 150
+LABEL_MODES: tuple[str, ...] = ("clean", "with-darklists")
 HEURISTIC_IDS: tuple[str, ...] = ("FANOUT", "PEELING_CHAIN", "RAPID_EXIT", "ENTITY_MATCH")
 
 
@@ -322,10 +330,11 @@ def _rate(k: int, n: int) -> float:
 async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
                    entity_dir: Path = DEFAULT_ENTITY_DIR, cache_path: Path = DEFAULT_CACHE_PATH,
                    api_key: str | None = None, transport: Any = None,
-                   rate_per_sec: float = 4.0, seed: int = DEFAULT_SEED,
+                   rate_per_sec: float | None = None, seed: int = DEFAULT_SEED,
                    time_budget_s: float = LIVE_TIME_BUDGET_S, drainers: list[str] | None = None,
                    control_list: list[str] | None = None,
-                   split: str | None = None) -> tuple[list[WalletMetrics], dict[str, Any]]:
+                   split: str | None = None,
+                   labels: str = "with-darklists", read_internal: bool = True) -> tuple[list[WalletMetrics], dict[str, Any]]:
     """Trace real addresses: darklisted positives vs. an analyst-supplied control list.
 
     Controls are screened: an address in the entity registry (exchange, bridge,
@@ -333,8 +342,18 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
     excluded and logged, so the control group holds ordinary wallets only.
     The seed's own darklist label never contributes to its score
     (ENTITY_MATCH skips the root), so positives are not detected by lookup.
+
+    ``labels``: which labels the detector sees (see the module docstring). The
+    command line defaults to ``clean``; this function keeps the historical mode.
+    ``rate_per_sec``: None means ``CHAINTRACE_RATE_PER_SEC`` or 4.0.
+    ``read_internal``: read the seed's internal transactions, as the API and CLI do.
+    A full internal list counts as a full history, so it can also exclude a control.
     """
-    registry = load_default_registry(entity_dir)
+    rate = default_rate_per_sec() if rate_per_sec is None else rate_per_sec
+    if labels not in LABEL_MODES:
+        raise ValueError(f"labels must be one of {LABEL_MODES}")
+    registry = load_default_registry(entity_dir)  # ground truth and control screening
+    detection = load_detection_registry(entity_dir) if labels == "clean" else registry
     seeds = drainers if drainers is not None else sample_positives(registry, n, seed)
     if not seeds:
         raise SystemExit("no darklisted addresses in data/entities/; run scripts/fetch_datasets.py first")
@@ -346,7 +365,7 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
     cache = ResponseCache(cache_path)
     try:
         async with EtherscanFetcher(api_key=api_key, cache=cache, transport=transport,
-                                    rate_per_sec=rate_per_sec) as f:
+                                    rate_per_sec=rate, read_internal=read_internal) as f:
             for group, addrs in (("drainer", seeds), ("control", controls)):
                 kept = 0
                 for a in addrs:
@@ -357,7 +376,7 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
                         continue
                     try:
                         result = await f.trace(a, max_hops=hops, max_nodes=LIVE_MAX_NODES,
-                                               is_terminal=lambda x: registry.lookup(x) is not None,
+                                               is_terminal=lambda x: detection.lookup(x) is not None,
                                                time_budget_s=time_budget_s)
                     except Exception as exc:  # noqa: BLE001 - one bad wallet must not sink the run
                         failures.append({"address": a, "group": group, "error": redact(str(exc), api_key)[:200]})
@@ -368,7 +387,7 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
                     kept += 1
                     print(f"[{group} {kept}/{len(addrs)}] {a} {result.elapsed_s:.1f}s calls={result.api_calls} "
                           f"stop={result.stop_reason}", file=sys.stderr, flush=True)
-                    case = build_case(result.graph, result.root, hops, registry)
+                    case = build_case(result.graph, result.root, hops, detection)
                     rows.append(metrics_from_case(case, group))
                     fired = sorted({fd["heuristic_id"] for fd in case["findings"]})
                     outbound = int(case["seed_profile"].get("outbound_transfers", 0))
@@ -376,6 +395,8 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
                                    "api_calls": result.api_calls, "stop_reason": result.stop_reason,
                                    "nodes": len(result.hop_of), "risk_score": case["risk_score"],
                                    "heuristics": fired, "outbound_transfers": outbound,
+                                   "internal_status": result.meta()["internal_status"],
+                                   "rows_rejected": result.rows_rejected,
                                    "receive_only": outbound == 0})
     finally:
         cache.close()
@@ -383,7 +404,9 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
             "time_budget_s": time_budget_s, "max_nodes": LIVE_MAX_NODES,
             "drainer_source": "seeded random sample of darklist entries in data/entities/ (MEW + forta)",
             "control_source": str(controls_file), "controls_excluded": excluded, "failures": failures,
-            "split": split}
+            "split": split, "labels": labels, "read_internal": read_internal, "rate_per_sec": rate,
+            "label_file_sha256": label_file_hashes(entity_dir, detection_only=labels == "clean"),
+            "screening_file_sha256": label_file_hashes(entity_dir)}
     return rows, {**meta, "traces": traces}
 
 
@@ -428,6 +451,9 @@ def live_report(rows: list[WalletMetrics], meta: dict[str, Any],
             "partial_trace_rate": _rate(sum(1 for t in ts if t["stop_reason"]), len(ts)),
             "time_budget_rate": _rate(sum(1 for t in ts if t["stop_reason"] == "time_budget"), len(ts)),
             "stop_reasons": dict(sorted(stops.items())),
+            "internal_status": dict(sorted(Counter(t.get("internal_status", "not_recorded") for t in ts).items())),
+            "rows_rejected": sum(t.get("rows_rejected", 0) for t in ts),
+            "wallets_with_rejected_rows": sum(1 for t in ts if t.get("rows_rejected", 0)),
             "heuristic_firing_rate": {h: _rate(sum(1 for t in ts if h in t["heuristics"]), len(ts))
                                       for h in HEURISTIC_IDS},
         }
@@ -473,8 +499,11 @@ def main(argv: list[str] | None = None) -> int:
                         help="(live) response cache file; a new empty file gives network timings")
     parser.add_argument("--out-name", default=LIVE_JSON, help="(live) JSON file name in --out")
     parser.add_argument("--threshold", type=int, default=DETECTION_THRESHOLD, help="(live) detection threshold")
-    parser.add_argument("--rate", type=float, default=4.0,
-                        help="(live) max Etherscan requests per second (match your API plan, e.g. 2.5 for 3/s)")
+    parser.add_argument("--rate", type=float, default=None,
+                        help="(live) max Etherscan requests per second (match your API plan, e.g. 2.5 for 3/s); "
+                             "default CHAINTRACE_RATE_PER_SEC or 4")
+    parser.add_argument("--labels", choices=LABEL_MODES, default="clean",
+                        help="(live) labels the detector sees: known_entities.json only, or also the darklists")
     args = parser.parse_args(argv)
 
     if args.synthetic:
@@ -493,12 +522,12 @@ def main(argv: list[str] | None = None) -> int:
             rows, meta = asyncio.run(run_live(args.splits_file, len(sp["drainer"]) + len(sp["control"]), args.hops,
                                               cache_path=args.cache, drainers=sp["drainer"],
                                               control_list=sp["control"], split=args.split,
-                                              rate_per_sec=args.rate))
+                                              rate_per_sec=args.rate, labels=args.labels))
         else:
             if not args.controls.is_file() or not _read_addresses(args.controls):
                 parser.error(f"--live needs control addresses in {args.controls} (see research/CONTROLS.md)")
             rows, meta = asyncio.run(run_live(args.controls, args.n, args.hops, cache_path=args.cache,
-                                              rate_per_sec=args.rate))
+                                              rate_per_sec=args.rate, labels=args.labels))
         report = live_report(rows, meta, args.threshold)
         args.out.mkdir(parents=True, exist_ok=True)
         out_json = args.out / args.out_name
@@ -513,7 +542,7 @@ def main(argv: list[str] | None = None) -> int:
               f"F1 {c['f1']:.3f}  (TP {c['tp']} FP {c['fp']} FN {c['fn']} TN {c['tn']})")
         for g, x in report["groups"].items():
             print(f"  {g}: n={x['n']} partial={x['partial_trace_rate']:.2f} median {x['elapsed_s']['median']}s "
-                  f"firing {x['heuristic_firing_rate']}")
+                  f"firing {x['heuristic_firing_rate']} internal {x['internal_status']}")
         return 0
     sens = meta.pop("sensitivity", None)
     summary = save(rows, meta, args.out)
