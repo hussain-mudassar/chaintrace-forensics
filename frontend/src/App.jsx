@@ -14,7 +14,7 @@ import { thresholdFor } from "./stats.js";
 
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
 const REAL_CASE = BUNDLED_SAMPLES.find((s) => s.id === "real_2_008f3db1") || BUNDLED_SAMPLES.find((s) => s.real);
-const TITLES = { landing: "ChainTrace", workspace: "Workspace, ChainTrace", methodology: "Methodology, ChainTrace" };
+const TITLES = { landing: "ChainTrace: follow stolen Ethereum", workspace: "Workspace, ChainTrace", methodology: "Methodology, ChainTrace" };
 
 function about(report) {
   const n = report.findings.length;

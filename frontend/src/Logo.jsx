@@ -1,5 +1,5 @@
 // ChainTrace mark: the eclipse at its smallest. The dark disc is the traced wallet, lit from behind, and one
-// ray of its money breaks away. The files in public/ get the same geometry in Phase 4.
+// ray of its money breaks away. public/chaintrace-mark.svg has this geometry; favicon.svg is a simpler cut that stays readable at 16px.
 export default function Logo({ size = 34 }) {
   return (
     <svg className="logo" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">

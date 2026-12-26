@@ -8,49 +8,59 @@
 .case-picker .field { flex: 1; }
 
 /* What is open now, and the notes that apply to all of it */
-.case-head { padding-top: var(--s5); }
-.case-head h1 { font-size: var(--h3); letter-spacing: 0; line-height: 1.4; }
-.case-head code { font-weight: 400; overflow-wrap: anywhere; }
-.case-head p { margin-top: var(--s1); color: var(--slate); font-size: 16px; }
-.notice { margin-top: var(--s4); padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--radius); }
+.case-head { padding-top: var(--s6); }
+.case-head h1 { font-size: 16px; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--slate); }
+.case-head code { display: block; color: var(--ink); font-size: 23px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.case-head p { margin-top: var(--s2); color: var(--slate); font-size: 16px; }
+.notice { margin-top: var(--s4); padding: var(--s3) var(--s4); border: 1px solid var(--line); background: var(--panel); }
 .notice p { max-width: 90ch; font-size: 16px; }
 .case-state { padding-block: var(--s7); min-height: 50vh; }
-.case-state h1 { font-size: var(--h2); letter-spacing: -0.012em; line-height: 1.15; }
-.case-state p { margin-top: var(--s3); color: var(--slate); overflow-wrap: anywhere; }
+.case-state h1 { max-width: 16em; font: 850 clamp(34px, 4.4vw, 60px)/0.98 var(--dots); font-variation-settings: "ROND" 10; letter-spacing: -0.02em; text-transform: uppercase; }
+.case-state p { margin-top: var(--s4); color: var(--slate); overflow-wrap: anywhere; }
 .case-state .case-state-target { color: var(--ink); }
-.case-list { margin-top: var(--s5); max-width: 460px; border-top: 1px solid var(--rule); }
-.case-list li { border-bottom: 1px solid var(--rule); }
-.case-list li { padding-block: 6px; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); font-size: 16px; }
-.case-list button { min-height: 48px; }
-.case-list span { color: var(--slate); text-align: right; }
+.case-list { margin-top: var(--s6); max-width: 760px; border-top: 1px solid var(--line); }
+.case-list li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding-block: 6px; border-bottom: 1px solid var(--rule); font-size: 17px; }
+.case-list li:hover { background: var(--wash); }
+.case-list button { min-height: 48px; font-weight: 600; }
+.case-list button::after { content: ""; position: absolute; inset: 0; } /* the whole row opens the case */
+.case-list span { color: var(--slate); font-size: 16px; text-align: right; }
 
 /* Layout: one column (verdict, path, the rest), then two on a wide screen */
-.workspace { overflow-anchor: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-top: var(--s5); }
+.workspace { --bleed: 16px; overflow-anchor: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--rule); }
 .graph-col { min-width: 0; overflow-anchor: none; }
 .panel-rest { display: grid; gap: var(--s6); min-width: 0; }
 .panel-lead { min-width: 0; }
 @media (min-width: 1040px) {
-  .workspace { grid-template: auto 1fr / minmax(0, 1.22fr) minmax(0, 1fr); gap: var(--s6) 48px; }
+  .workspace { grid-template: auto 1fr / minmax(0, 1.22fr) minmax(0, 1fr); gap: var(--s7) 72px; }
   .graph-col { grid-area: 1 / 1 / 3 / 2; align-self: start; position: sticky; top: var(--s4); }
   .graph-col.is-tall { align-self: end; top: auto; bottom: var(--s4); }
-  .graph-col.is-all { position: static; align-self: start; }
+  .graph-col.is-all { position: relative; top: auto; align-self: start; }
   .panel-lead { grid-area: 1 / 2; }
   .panel-rest { grid-area: 2 / 2; }
 }
 
-.panel-lead > p { margin-top: var(--s2); }
+/* The line from the open finding to the figure. It fills the gap between the columns; Graph.jsx measures both ends. */
+.connector { display: none; }
+@media (min-width: 1040px) {
+  .connector { display: block; position: absolute; top: 0; left: 100%; width: 56px; height: 100%; overflow: visible; pointer-events: none; }
+}
+.connector path { fill: none; stroke: var(--accent); stroke-width: 2; }
+.connector rect { fill: var(--accent); }
+
+.workspace h3.dots { font-size: 28px; line-height: 1; }
+.panel-lead > p { margin-top: var(--s2); color: var(--slate); }
 .panel-lead h4, .panel-rest h4 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.4; }
 .small { font-size: var(--small); line-height: 1.45; color: var(--slate); }
 .breakable { overflow-wrap: anywhere; }
 
 /* Score */
-.risk { margin-top: var(--s4); }
+.risk { margin-top: var(--s5); }
 .risk-line { display: flex; align-items: baseline; gap: 7px; }
-.risk-line strong { font-size: 30px; font-weight: 700; line-height: 1; }
-.risk-line span { margin-left: auto; font-size: var(--small); color: var(--slate); }
-.risk-bar { display: block; margin-top: var(--s2); overflow: visible; }
+.risk-line strong { font-size: 76px; font-weight: 900; line-height: 0.8; }
+.risk-line span { margin-left: auto; font-size: 16px; font-weight: 600; }
+.risk-bar { display: block; margin-top: var(--s4); overflow: visible; }
 .risk-track { fill: var(--wash); stroke: var(--line); }
-.risk-fill { fill: var(--slate); }
+.risk-fill { fill: var(--accent); }
 .risk-halo { fill: var(--page); }
 .risk-mark { stroke: var(--ink); stroke-width: 2; }
 .risk-bar text { font-size: 13px; fill: var(--slate); }
@@ -58,19 +68,25 @@
 .notes p { font-size: 15px; line-height: 1.5; color: var(--slate); overflow-wrap: anywhere; }
 .notes a { display: inline-block; min-height: 24px; color: var(--ink); }
 
-/* Findings: ruled rows that open in place */
-.findings { margin-top: var(--s5); }
-.finding-list { margin-top: var(--s2); border-top: 1px solid var(--rule); }
-.findings > .small { margin-top: var(--s1); }
-.finding { border-bottom: 1px solid var(--rule); }
-.finding-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px var(--s3); width: 100%; min-height: 48px; padding: 10px 0;
+/* Findings: ruled rows that open in place. Rows start left of the text above, so the open one can carry a fill and an edge. */
+.findings { margin-top: var(--s6); }
+.findings > .small { margin-top: var(--s2); }
+.finding-list { margin: var(--s4) 0 0 calc(-1 * var(--bleed)); border-top: 1px solid var(--line); }
+.finding { position: relative; border-bottom: 1px solid var(--rule); }
+.finding-head { display: grid; grid-template-columns: minmax(0, 1fr) auto 11px; gap: 2px var(--s3); align-items: baseline; width: 100%; min-height: 48px; padding: 13px var(--bleed);
   border: 0; background: none; text-align: left; cursor: pointer; }
+.finding-head::after { content: ""; grid-area: 1 / 3; align-self: start; margin-top: 6px; width: 11px; height: 11px; /* plus when closed, minus when open */
+  background: linear-gradient(var(--accent), var(--accent)) center / 11px 1.5px no-repeat, linear-gradient(var(--accent), var(--accent)) center / 1.5px 11px no-repeat; }
+.finding-head[aria-expanded="true"]::after { background-size: 11px 1.5px, 0 0; }
 .finding-head:hover { background: var(--wash); }
-.finding-name { font-size: 16px; line-height: 1.4; }
-.finding-head .sev { line-height: 1.55; }
-.finding-sum { grid-column: 1 / -1; font-size: 15px; line-height: 1.45; color: var(--slate); overflow-wrap: anywhere; }
+.finding-head:focus-visible { outline-offset: -2px; }
+.finding-name { font-size: 17px; line-height: 1.4; }
+.finding-name code { white-space: nowrap; }
+.finding-sum { grid-column: 1 / 3; font-size: 15px; line-height: 1.45; color: var(--slate); overflow-wrap: anywhere; }
+.finding.is-open { background: var(--panel); border-left: 3px solid var(--accent); }
+.is-open .finding-head, .is-open .finding-detail { padding-left: calc(var(--bleed) - 3px); }
 .is-open .finding-sum { color: var(--ink); }
-.finding-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); padding: 2px 0 var(--s4); }
+.finding-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); padding: 2px var(--bleed) var(--s5); }
 .finding-detail h4 { margin-top: var(--s2); }
 .finding-subject { font-size: 15px; }
 .finding-detail .text-btn { justify-self: start; font-size: 15px; }
@@ -107,13 +123,17 @@ a.ref-text.cited-hash { line-height: 18px; }
 
 .facts { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin-top: var(--s1); font-size: 15px; }
 .facts dt { font-size: var(--small); line-height: 1.35; color: var(--slate); }
+.finding-detail .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s5); margin-top: var(--s2); }
+.finding-detail .facts > div { padding: 9px 0; border-top: 1px solid var(--rule); }
 .facts.is-list { display: block; margin-top: var(--s3); border-top: 1px solid var(--rule); }
 .facts.is-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); padding: 7px 0; border-bottom: 1px solid var(--rule); }
 .facts.is-list dd { text-align: right; }
 
 /* Timeline, wallet details, tokens */
-.panel-rest section > .small { margin-top: var(--s1); }
-.day { margin-top: var(--s3); }
+.panel-rest section { padding-top: var(--s5); border-top: 1px solid var(--line); }
+.panel-rest section > .small { margin-top: var(--s2); }
+.day { margin-top: var(--s4); }
+.day ol { margin-top: var(--s1); }
 .event { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 0 var(--s2); align-items: center; padding: 7px 0; border-top: 1px solid var(--rule); font-size: 15px; position: relative; }
 .event-time { font-variant-numeric: tabular-nums; }
 .event-ends, .event-flags { grid-column: 2 / -1; font-size: var(--small); color: var(--slate); }
@@ -140,6 +160,11 @@ a.ref-text.cited-hash { line-height: 18px; }
 .address-list p { font-size: var(--small); line-height: 1.45; color: var(--slate); overflow-wrap: anywhere; }
 
 @media (max-width: 640px) {
+  .workspace { --bleed: 18px; }
+  .finding-list { margin-right: calc(-1 * var(--bleed)); }
+  .case-head { padding-top: var(--s5); }
+  .case-head code { font-size: 19px; }
+  .risk-line strong { font-size: 64px; }
   .case-bar .trace-form, .case-picker { flex: 1 1 100%; }
   .transfer, .event { padding-block: 9px; }
   .transfer { grid-template-columns: minmax(0, 1fr); }
@@ -154,7 +179,14 @@ a.ref-text.cited-hash { line-height: 18px; }
   .graph-col .path-frame-foot .text-btn, .graph-col .path-frame-head .text-btn, .panel-rest .text-btn, .finding-detail .text-btn { min-height: 44px; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .finding-head, .case-list li { transition: background-color 180ms cubic-bezier(.16, 1, .3, 1); }
+}
+
 @media (forced-colors: active) {
+  .connector path { stroke: CanvasText; }
+  .connector rect { fill: CanvasText; }
+  .finding-head::after { forced-color-adjust: none; background-image: linear-gradient(CanvasText, CanvasText), linear-gradient(CanvasText, CanvasText); }
   .path-group { fill: Canvas; stroke: CanvasText; }
   .risk-track { fill: Canvas; stroke: CanvasText; }
   .risk-fill { fill: CanvasText; }

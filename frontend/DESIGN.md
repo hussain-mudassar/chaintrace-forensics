@@ -58,6 +58,9 @@ Three self-hosted families, all SIL Open Font License 1.1, licence texts in `fro
 | h1 | 95px / 0.92 | 84px | 111px | 56px | Doto 850, capitals. 46px at 320 |
 | Hero line | 21px | 21px | 21px | 18px | Atkinson 400 |
 | Section heading | 63px / 0.95 | 56px | 40px | 40px | Doto 850, capitals |
+| Workspace headings | 28px | 28px | 28px | 28px | Doto 850, capitals |
+| Workspace score | 76px | 76px | 76px | 64px | Doto 850 |
+| Proof, recall, precision figures | large | | | | Doto 850. Recall and precision always the same size |
 | Verdict, sub-heading | 30px, 20px | | | 25px, 19px | Atkinson 660 |
 | Total in the disc | 34px | 34px | 34px | 25px | Doto 900 |
 | Lead | 19px / 1.55 | | | 17px | Atkinson 400 |

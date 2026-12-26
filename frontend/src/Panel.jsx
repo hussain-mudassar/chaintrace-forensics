@@ -68,7 +68,7 @@ function Score({ score, threshold }) {
   const at = Math.min(100, Math.max(0, score));
   return (
     <div className="risk">
-      <p className="risk-line"><strong>{score}</strong> of 100 <span>Flagged from {threshold}</span></p>
+      <p className="risk-line"><strong className="dots">{score}</strong> of 100 <span>Flagged from {threshold}</span></p>
       <svg className="risk-bar" width="100%" height="36" role="img" aria-label={`Score ${score} of 100. Wallets are flagged from ${threshold}.`}>
         <rect className="risk-track" x="0" y="0" width="100%" height="14" />
         <rect className="risk-fill" x="0" y="0" width={`${at}%`} height="14" />
@@ -156,7 +156,7 @@ function Findings({ report, selected, onSelect, onChain, onRule }) {
   if (!findings.length) return null;
   return (
     <section className="findings" aria-labelledby={`${uid}h`}>
-      <h3 id={`${uid}h`}>{plural(total, "finding", "findings")}</h3>
+      <h3 className="dots" id={`${uid}h`}>{plural(total, "finding", "findings")}</h3>
       {total > findings.length && <p className="small">Showing {count(findings.length)}, most severe first. The score uses all {count(total)}, and reports from the command line have no display limit.</p>}
       {onChain && <p className="small">Each finding cites its transactions. If you report this to an exchange or the police, include the hashes, because anyone can check them on Etherscan.</p>}
       <ol className="finding-list">
@@ -228,7 +228,7 @@ function Timeline({ report, selected, onChain }) {
   });
   return (
     <section aria-labelledby={`${uid}h`}>
-      <h3 id={`${uid}h`}>Timeline</h3>
+      <h3 className="dots" id={`${uid}h`}>Timeline</h3>
       <p className="small">{total > timeline.length
         ? `${count(timeline.length)} of ${count(total)} cited transfers, oldest first. Reports from the command line have no display limit.`
         : `${plural(total, "cited transfer", "cited transfers")}, oldest first. Times are UTC.`}</p>
@@ -306,7 +306,7 @@ function Wallet({ report, onChain }) {
   const when = (t) => (t === null || t === undefined ? "None read" : `${fmtDay(t)}, ${fmtClock(t)} UTC`);
   return (
     <section aria-labelledby={`${uid}h`}>
-      <h3 id={`${uid}h`}>Wallet details</h3>
+      <h3 className="dots" id={`${uid}h`}>Wallet details</h3>
       {!onChain && meta.description && <p className="small">What this case models: {meta.description}</p>}
       <dl className="facts is-list">
         <div><dt>First activity read</dt><dd>{when(s.first_activity)}</dd></div>
@@ -349,7 +349,7 @@ function Tokens({ report, onChain }) {
   const tokens = [...Object.keys(s.inflow || {}), ...Object.keys(s.outflow || {})].some((a) => a.includes(":"));
   return (
     <section aria-labelledby={`${uid}h`}>
-      <h3 id={`${uid}h`}>Tokens</h3>
+      <h3 className="dots" id={`${uid}h`}>Tokens</h3>
       {tokens && <p className="small">Anyone can give a token any name, so each is shown with its contract address.</p>}
       <div className="token-sides">
         <TokenList title="Received" map={s.inflow} dust={dust.inflow} onChain={onChain} />

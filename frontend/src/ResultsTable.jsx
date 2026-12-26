@@ -22,6 +22,7 @@ export default function ResultsTable() {
   return (
     <div className="runs">
       {live.length > 0 && (
+        <div>
         <table className="runs-live">
           <caption>Live runs on the same {live[0][1].n} addresses</caption>
           <thead>
@@ -39,6 +40,8 @@ export default function ResultsTable() {
             ))}
           </tbody>
         </table>
+        {live.length > 1 && <p className="runs-traded">The current rules raise far fewer false alarms, and they also catch fewer darklisted wallets.</p>}
+        </div>
       )}
       {synth && (
         <section className="runs-synth" aria-labelledby="synth-h">
