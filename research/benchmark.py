@@ -247,6 +247,10 @@ def _f1_at(scored: list[tuple[str, int]], threshold: int) -> dict[str, Any]:
             "tp": tp, "fp": fp, "fn": fn}
 
 
+# what compute_risk_score reads from a finding
+SCORED_FIELDS: tuple[str, ...] = ("heuristic_id", "severity", "confidence", "hop_depth", "subject", "evidence")
+
+
 def sensitivity(cases: list[tuple[str, list[dict[str, Any]]]]) -> dict[str, Any]:
     """F1 at thresholds 25/40/55, and at the detection threshold with every weight (and each one) scaled by +-20%."""
     def score_all(weights: dict[str, float]) -> list[tuple[str, int]]:
@@ -283,8 +287,7 @@ def run_synthetic(seed: int = DEFAULT_SEED, n: int = N_PER_GROUP,
             case = build_case(build_graph(root, transfers, TRACE_HOPS), root, TRACE_HOPS, registry)
             row = metrics_from_case(case, group)
             rows.append(row)
-            scored.append((group, [{"severity": f["severity"], "confidence": f["confidence"]}
-                                   for f in case["findings"]]))
+            scored.append((group, [{k: f[k] for k in SCORED_FIELDS} for f in case["findings"]]))
             if group == "drainer" and not row.detected:
                 misses[MISS_REASONS[kind]] = misses.get(MISS_REASONS[kind], 0) + 1
             elif group == "control" and row.detected:
@@ -312,7 +315,7 @@ LIVE_CSV = "live_metrics.csv"
 LIVE_TIME_BUDGET_S = 35.0  # same budget as the deployed API
 LIVE_MAX_NODES = 150
 LABEL_MODES: tuple[str, ...] = ("clean", "with-darklists")
-HEURISTIC_IDS: tuple[str, ...] = ("FANOUT", "PEELING_CHAIN", "RAPID_EXIT", "ENTITY_MATCH")
+HEURISTIC_IDS: tuple[str, ...] = ("FANOUT", "PEELING_CHAIN", "RAPID_EXIT", "COLLECT_SWEEP", "ENTITY_MATCH")
 
 
 def sample_positives(registry: EntityRegistry, n: int, seed: int = DEFAULT_SEED) -> list[str]:

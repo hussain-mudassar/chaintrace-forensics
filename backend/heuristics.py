@@ -53,9 +53,18 @@ RAPID_EXIT_MAX_RATIO = Decimal("1.5")
 HUB_MIN_OUT_TRANSFERS = 300
 HUB_CONFIDENCE = 0.3
 
+# COLLECT_SWEEP: the traced wallet gathers ETH from several senders and passes nearly all of it to one
+# ordinary address: how a phishing or drainer collection wallet is emptied. Added after most tune-split
+# misses showed it (research/TUNING_V3.md). ETH only: on the tune controls, tokens that came from many
+# senders also left to one place, through ordinary swaps.
+SWEEP_MIN_SENDERS = 3
+SWEEP_MIN_SHARE = Decimal("0.95")  # of the ETH received that left, and of the ETH sent that went to one address
+SWEEP_MAX_RATIO = Decimal("1.05")  # more out than in means the history read is incomplete: do not judge
+
 # ---- Risk scoring: the single source of truth for weights ----------------------------------
 # A finding contributes probability-like evidence p = weight[severity] * confidence, and
 #     score = round(100 * (1 - prod(1 - p_i)))
+# where a rule in LEAD_RULES counts once, by its strongest finding (see below),
 # so independent findings add up with diminishing returns and the score stays in 0..100
 # (two confident mixer hits give ~64, not 100). The detection threshold is RISK_THRESHOLD (40).
 # Why each value (also in README and the Methodology view):
@@ -74,7 +83,17 @@ RISK_WEIGHTS: dict[str, float] = {
 # Tune sweep (5..95): F1 peaks at 5 (0.454) with FPR 0.56; under FPR <= 0.10 the best is 40
 # (precision 0.917, recall 0.22, F1 0.355, FPR 0.022). With 40, one confident critical hit
 # (darklist or mixer exit) still detects on its own; a bridge (25) or a lead needs corroboration.
+# Checked again after COLLECT_SWEEP and LEAD_RULES, with clean labels: F1 is flat from 25 to 40 (0.478, tune
+# false-positive rate 0.022); the tie goes to the higher value (research/TUNING_V3.md). The recall above came
+# mostly from darklisted counterparties, which are the answer key; without them the old rules caught 1 of 50.
 RISK_THRESHOLD = 40
+
+# Behaviour rules whose findings are leads. Several findings of one rule are one habit seen several times
+# (each payment to an exchange deposit address looks like a rapid exit), not independent evidence, so only
+# the strongest of each rule enters the score. All of them are still reported. One exception: rapid exits by
+# recipients of one unusual fan-out of the traced wallet are a coordinated split, so each of those counts.
+# Reason and tune-split counts: research/TUNING_V3.md.
+LEAD_RULES: frozenset[str] = frozenset({"FANOUT", "PEELING_CHAIN", "RAPID_EXIT"})
 
 ENTITY_SEVERITY: dict[str, str] = {"darklist": "critical", "mixer": "critical", "bridge": "high", "cex": "medium"}
 
@@ -513,6 +532,43 @@ def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     return findings
 
 
+def detect_collect_sweep(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
+                         registry: EntityRegistry | None = None) -> list[Finding]:
+    """The traced wallet collects ETH from >= 3 senders and sends >= 95% of it to one ordinary address.
+
+    Only the traced wallet is judged: it is the only one whose whole history is read. Money that arrived
+    after the last payment to that address is not counted. The address must not be a contract, a hub or a
+    known entity: a deposit address forwarding to its exchange looks the same up to that point.
+    """
+    root = root.lower()
+    eth = [e for e in edges if e.asset == "ETH" and e.value > 0 and e.from_addr != e.to_addr and e.to_addr]
+    paid: dict[str, Decimal] = defaultdict(Decimal)
+    for e in eth:
+        if e.from_addr == root:
+            paid[e.to_addr] += e.value
+    if not paid:
+        return []
+    dest = min(paid, key=lambda a: (-paid[a], a))
+    if (is_hub(graph, dest, out_counts(edges)) or (dest in graph and graph.nodes[dest].get("contract"))
+            or any(e.to_contract for e in edges if e.to_addr == dest)
+            or (registry is not None and registry.lookup(dest) is not None)):
+        return []
+    last = max(e.timestamp for e in eth if (e.from_addr, e.to_addr) == (root, dest))
+    ins = [e for e in eth if e.to_addr == root and e.timestamp <= last]
+    total_in = sum((e.value for e in ins), Decimal(0))
+    total_out = sum((e.value for e in eth if e.from_addr == root and e.timestamp <= last), Decimal(0))
+    senders = len({e.from_addr for e in ins})
+    if (senders < SWEEP_MIN_SENDERS or not SWEEP_MIN_SHARE * total_in <= total_out <= SWEEP_MAX_RATIO * total_in
+            or paid[dest] < SWEEP_MIN_SHARE * sum(paid.values(), Decimal(0))):
+        return []
+    sweeps = [e for e in eth if (e.from_addr, e.to_addr) == (root, dest)]
+    return [Finding(
+        "COLLECT_SWEEP", "critical", 0.99,
+        f"{root} collected {total_in} ETH from {senders} senders and sent {paid[dest]} ETH "
+        f"in {len(sweeps)} transfer(s) to one address, {dest}",
+        0, [e.evidence("collected") for e in ins] + [e.evidence("sweep") for e in sweeps], root)]
+
+
 def _totals(edges: list[Edge]) -> dict[str, Decimal]:
     out: dict[str, Decimal] = defaultdict(Decimal)
     for e in edges:
@@ -607,11 +663,23 @@ def profile_seed(edges: list[Edge], root: str, registry: EntityRegistry | None) 
 
 
 def compute_risk_score(findings: list[Finding], weights: dict[str, float] | None = None) -> int:
-    """Diminishing-returns combination of findings, bounded 0..100 and order-independent."""
+    """Diminishing-returns combination of findings (each of LEAD_RULES once), bounded 0..100, order-independent."""
     w = RISK_WEIGHTS if weights is None else weights
+    findings = list(findings)
+    split_to = {e["to"] for f in findings
+                if getattr(f, "heuristic_id", "") == "FANOUT" and f.hop_depth == 0 for e in f.evidence}
+    parts: list[float] = []
+    strongest: dict[str, float] = {}
+    for f in findings:
+        p = min(1.0, max(0.0, w[f.severity] * f.confidence))
+        rule = getattr(f, "heuristic_id", "")
+        if rule in LEAD_RULES and not (rule == "RAPID_EXIT" and split_to and f.subject in split_to):
+            strongest[rule] = max(p, strongest.get(rule, 0.0))
+        else:
+            parts.append(p)
     keep = 1.0
     # sorted product: float multiplication order is fixed, so the score is deterministic
-    for p in sorted(min(1.0, max(0.0, w[f.severity] * f.confidence)) for f in findings):
+    for p in sorted([*parts, *strongest.values()]):
         keep *= 1.0 - p
     # +1e-9 rounds exact halves up (24.5 -> 25) despite float noise
     return max(0, min(100, int(round(100.0 * (1.0 - keep) + 1e-9))))
@@ -652,6 +720,7 @@ def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None =
     findings = detect_fan_out(graph, edges, registry)
     findings += detect_peeling_chain(graph, edges, max_hops, registry)
     findings += detect_rapid_exit(graph, edges, root, registry)
+    findings += detect_collect_sweep(graph, edges, root, registry)
     sent = out_counts(edges)
     findings = [_downgrade_hub(f) if f.subject != root and is_hub(graph, f.subject, sent) else f
                 for f in findings]
