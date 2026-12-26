@@ -7,9 +7,11 @@ nodes may carry ``hop``. Every finding cites exact transfers as evidence.
 
 from __future__ import annotations
 
-from collections import defaultdict
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
-from decimal import Decimal
+from decimal import Decimal, Rounded, localcontext
 from typing import Any
 
 import networkx as nx
@@ -127,6 +129,7 @@ class AnalysisReport:
 
 
 def edges_of(graph: nx.MultiDiGraph) -> list[Edge]:
+    """Successful transfers in ascending time order; every detector relies on that order."""
     out = [
         Edge(str(d["tx_hash"]), int(d["timestamp"]), str(u), str(v), Decimal(str(d["value"])),
              str(d.get("asset", "ETH")), int(d.get("hop", 0)), bool(d.get("to_contract", False)))
@@ -141,19 +144,58 @@ def _node_hop(graph: nx.MultiDiGraph, node: str, fallback: int) -> int:
     return int(h) if h is not None else fallback
 
 
-def _median(xs: list[int]) -> float:
-    ys = sorted(xs)
-    n = len(ys)
-    return float(ys[n // 2]) if n % 2 else (ys[n // 2 - 1] + ys[n // 2]) / 2.0
+def _median(ordered: list[int]) -> float:
+    """Median of an already sorted, non-empty list."""
+    n = len(ordered)
+    return float(ordered[n // 2]) if n % 2 else (ordered[n // 2 - 1] + ordered[n // 2]) / 2.0
 
 
-def is_hub(graph: nx.MultiDiGraph, node: str, edges: list[Edge] | None = None) -> bool:
-    """Page-capped or high-volume address (see HUB_MIN_OUT_TRANSFERS)."""
+def out_counts(edges: list[Edge]) -> Counter[str]:
+    """Outgoing value transfers per address, for ``is_hub``."""
+    return Counter(e.from_addr for e in edges if e.value > 0)
+
+
+def is_hub(graph: nx.MultiDiGraph, node: str, sent: Mapping[str, int] | None = None) -> bool:
+    """Page-capped or high-volume address (see HUB_MIN_OUT_TRANSFERS); ``sent`` is ``out_counts(edges)``."""
     if node in graph and graph.nodes[node].get("hub"):
         return True
-    if edges is None:
-        return False
-    return sum(1 for e in edges if e.from_addr == node and e.value > 0) >= HUB_MIN_OUT_TRANSFERS
+    return sent is not None and sent.get(node, 0) >= HUB_MIN_OUT_TRANSFERS
+
+
+def _fan_out_bursts(outs: list[Edge]) -> list[tuple[list[Edge], float]]:
+    """Unusual bursts of one sender with their baselines, in time order.
+
+    Stops one past FANOUT_MAX_BURSTS: by then the sender is habitual, whatever follows.
+    """
+    buckets: dict[int, set[str]] = defaultdict(set)
+    for e in outs:
+        buckets[e.timestamp // FANOUT_WINDOW_S].add(e.to_addr)
+    sizes = sorted(len(r) for r in buckets.values())
+    bursts: list[tuple[list[Edge], float]] = []
+    recipients: Counter[str] = Counter()  # of the sliding window outs[i:j]
+    i = j = 0
+    while i < len(outs) and len(bursts) <= FANOUT_MAX_BURSTS:
+        while j < len(outs) and outs[j].timestamp - outs[i].timestamp <= FANOUT_WINDOW_S:
+            recipients[outs[j].to_addr] += 1
+            j += 1
+        n = len(recipients)
+        if n < FANOUT_MIN_COUNTERPARTIES:
+            leaving = outs[i].to_addr
+            recipients[leaving] -= 1
+            if not recipients[leaving]:
+                del recipients[leaving]
+            i += 1
+            continue
+        # A window is no longer than a bucket, so it touches only its first and last buckets.
+        other = sizes.copy()
+        for b in {outs[i].timestamp // FANOUT_WINDOW_S, outs[j - 1].timestamp // FANOUT_WINDOW_S}:
+            del other[bisect_left(other, len(buckets[b]))]
+        baseline = _median(other) if len(other) >= FANOUT_MIN_HISTORY else 1.0
+        if n >= FANOUT_BASELINE_RATIO * baseline:
+            bursts.append((outs[i:j], baseline))
+        i = j
+        recipients.clear()
+    return bursts
 
 
 def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge],
@@ -167,39 +209,20 @@ def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge],
     """
     contracts = {e.to_addr for e in edges if e.to_contract}
 
-    def ignored(a: str) -> bool:
+    def is_ignored(a: str) -> bool:
         if a in contracts or is_hub(graph, a) or (a in graph and graph.nodes[a].get("contract")):
             return True
         ent = registry.lookup(a) if registry is not None else None
         return ent is not None and ent.category in FANOUT_IGNORED_CATEGORIES
 
+    ignored = {a for a in {e.to_addr for e in edges} if is_ignored(a)}
     by_sender: dict[str, list[Edge]] = defaultdict(list)
     for e in edges:
-        if e.value > 0 and e.to_addr and not ignored(e.to_addr):
+        if e.value > 0 and e.to_addr and e.to_addr not in ignored:
             by_sender[e.from_addr].append(e)
     findings: list[Finding] = []
     for sender in sorted(by_sender):
-        outs = by_sender[sender]
-        buckets: dict[int, set[str]] = defaultdict(set)
-        for e in outs:
-            buckets[e.timestamp // FANOUT_WINDOW_S].add(e.to_addr)
-        bursts: list[tuple[list[Edge], float]] = []
-        i = 0
-        while i < len(outs):
-            j = i
-            while j + 1 < len(outs) and outs[j + 1].timestamp - outs[i].timestamp <= FANOUT_WINDOW_S:
-                j += 1
-            window = outs[i:j + 1]
-            n = len({e.to_addr for e in window})
-            if n >= FANOUT_MIN_COUNTERPARTIES:
-                lo, hi = window[0].timestamp // FANOUT_WINDOW_S, window[-1].timestamp // FANOUT_WINDOW_S
-                other = [len(r) for b, r in buckets.items() if not lo <= b <= hi]
-                baseline = _median(other) if len(other) >= FANOUT_MIN_HISTORY else 1.0
-                if n >= FANOUT_BASELINE_RATIO * baseline:
-                    bursts.append((window, baseline))
-                i = j + 1
-            else:
-                i += 1
+        bursts = _fan_out_bursts(by_sender[sender])
         if not bursts or len(bursts) > FANOUT_MAX_BURSTS:
             continue  # nothing unusual, or a recurring habit of this sender
         # largest burst by distinct recipients; earliest wins ties (bursts are in time order)
@@ -224,22 +247,115 @@ def detect_fan_out(graph: nx.MultiDiGraph, edges: list[Edge],
     return findings
 
 
+class _Flow:
+    """Time-ordered transfers of one asset with running totals, for fast window sums."""
+
+    def __init__(self, edges: list[Edge]) -> None:
+        self.edges = edges
+        self.times = [e.timestamp for e in edges]
+        self.running = [Decimal(0)]  # running[k] = sum of the first k values
+        with localcontext() as ctx:
+            ctx.clear_flags()
+            for e in edges:
+                self.running.append(self.running[-1] + e.value)
+            # Decimal sums round at 28 digits. If the full total did not, no window total does, and
+            # subtracting running totals is exact; otherwise windows are added up term by term.
+            self.exact = not ctx.flags[Rounded]
+        self._by_tx: dict[str, list[int]] | None = None
+
+    def span(self, start: int, end: int) -> tuple[int, int]:
+        """Index range [lo, hi) of the transfers with start <= timestamp <= end."""
+        return bisect_left(self.times, start), bisect_right(self.times, end)
+
+    def total(self, lo: int, hi: int) -> Decimal:
+        if self.exact:
+            return self.running[hi] - self.running[lo]
+        return sum((e.value for e in self.edges[lo:hi]), Decimal(0))
+
+    def in_tx(self, tx_hash: str, lo: int, hi: int) -> list[int]:
+        """Indexes in [lo, hi) that belong to ``tx_hash``."""
+        if self._by_tx is None:
+            self._by_tx = defaultdict(list)
+            for k, e in enumerate(self.edges):
+                self._by_tx[e.tx_hash].append(k)
+        return [k for k in self._by_tx.get(tx_hash, ()) if lo <= k < hi]
+
+    def total_except_tx(self, tx_hash: str, lo: int, hi: int) -> Decimal:
+        if self.exact:
+            own = (self.edges[k].value for k in self.in_tx(tx_hash, lo, hi))
+            return self.total(lo, hi) - sum(own, Decimal(0))
+        return sum((e.value for e in self.edges[lo:hi] if e.tx_hash != tx_hash), Decimal(0))
+
+
+@dataclass
+class _ExitWindow:
+    """What RAPID_EXIT measures around the seed inflows of one tx into one (address, asset)."""
+    flow: _Flow        # the address's outflows; quick exits are flow.edges[lo:hi] outside ``tx_hash``
+    tx_hash: str
+    lo: int
+    hi: int
+    total_in: Decimal
+    tainted_in: Decimal
+    total_out: Decimal
+    delay: int
+
+
+@dataclass
+class _ExitGroup:
+    """One RAPID_EXIT finding in the making."""
+    inflows: list[Edge] = field(default_factory=list)
+    exits: dict[tuple[str, str, str], Edge] = field(default_factory=dict)
+    delays: list[int] = field(default_factory=list)
+    # per asset: index of the first outflow not looked at yet, and those looked at but not added
+    # because every window so far belonged to their own tx
+    progress: dict[str, tuple[int, list[int]]] = field(default_factory=dict)
+
+    def add_exits(self, w: _ExitWindow, asset: str) -> None:
+        """Add the window's quick exits, visiting each outflow once: windows only move forward.
+
+        A tx hash can appear with two timestamps; the latest transfer must win, so outflows
+        are always added in index order.
+        """
+        seen, waiting = self.progress.get(asset, (0, []))
+        still_waiting: list[int] = []
+        for k in [k for k in waiting if k >= w.lo] + list(range(max(w.lo, seen), w.hi)):
+            e = w.flow.edges[k]
+            if e.tx_hash == w.tx_hash:
+                still_waiting.append(k)
+            else:
+                self.exits[(e.tx_hash, e.to_addr, e.asset)] = e
+        self.progress[asset] = (max(seen, w.hi), still_waiting)
+
+
 def _peel_step(node: str, edges: list[Edge], inbound: dict[str, list[Edge]],
                outbound: dict[str, list[Edge]], first_seen: dict[str, int]) -> tuple[Edge, list[Edge], list[Edge]] | None:
     """Return (forward, peels, inflows) if ``node`` forwards 80-98% of its inflow to a fresh address."""
-    outs = outbound.get(node, [])
+    outs, ins = outbound.get(node, []), inbound.get(node, [])
+    if not outs or not ins:
+        return None
+    ins_by_asset: dict[str, list[Edge]] = defaultdict(list)
+    outs_by_asset: dict[str, list[Edge]] = defaultdict(list)
+    for e in ins:
+        ins_by_asset[e.asset].append(e)
+    for e in outs:
+        outs_by_asset[e.asset].append(e)
+    flows = {asset: _Flow(es) for asset, es in ins_by_asset.items()}
+    unpeeled: set[tuple[str, str]] = set()  # (asset, recipient) already seen to have no peel
     for fwd in sorted(outs, key=lambda e: (-e.value, e.timestamp, e.tx_hash)):
-        inflows = [e for e in inbound.get(node, []) if e.asset == fwd.asset and e.timestamp <= fwd.timestamp]
-        total_in = sum((e.value for e in inflows), Decimal(0))
-        if total_in <= 0 or first_seen.get(fwd.to_addr, fwd.timestamp) < fwd.timestamp:
-            continue  # recipient not fresh
-        ratio = fwd.value / total_in
-        if not PEEL_MIN_RATIO <= ratio <= PEEL_MAX_RATIO:
+        flow = flows.get(fwd.asset)
+        if flow is None or first_seen.get(fwd.to_addr, fwd.timestamp) < fwd.timestamp:
+            continue  # nothing came in, or recipient not fresh
+        n_in = bisect_right(flow.times, fwd.timestamp)
+        total_in = flow.running[n_in]
+        if total_in <= 0 or not PEEL_MIN_RATIO <= fwd.value / total_in <= PEEL_MAX_RATIO:
             continue
-        peels = [e for e in outs if e is not fwd and e.asset == fwd.asset
-                 and e.to_addr != fwd.to_addr and e.timestamp >= inflows[0].timestamp]
+        if (fwd.asset, fwd.to_addr) in unpeeled:
+            continue
+        peels = [e for e in outs_by_asset[fwd.asset]
+                 if e.to_addr != fwd.to_addr and e.timestamp >= flow.times[0]]
         if peels:
-            return fwd, peels, inflows
+            return fwd, peels, flow.edges[:n_in]
+        unpeeled.add((fwd.asset, fwd.to_addr))
     return None
 
 
@@ -323,54 +439,77 @@ def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     """
     root = root.lower()
     W = RAPID_EXIT_WINDOW_S
-    outbound: dict[str, list[Edge]] = defaultdict(list)
-    inbound: dict[str, list[Edge]] = defaultdict(list)
+    seed_outs = [e for e in edges if e.value > 0 and e.from_addr == root]
+    recipients = {e.to_addr for e in seed_outs}
+
+    def is_tainted(a: str) -> bool:
+        ent = registry.lookup(a) if registry is not None else None
+        return a == root or (ent is not None and ent.category == "darklist")
+
+    outs: dict[tuple[str, str], list[Edge]] = defaultdict(list)  # by (address, asset)
+    ins: dict[tuple[str, str], list[Edge]] = defaultdict(list)
     for e in edges:
         if e.value > 0:
-            outbound[e.from_addr].append(e)
-            inbound[e.to_addr].append(e)
+            if e.from_addr in recipients and e.to_addr != root:  # returns (e.g. swaps) are not exits
+                outs[(e.from_addr, e.asset)].append(e)
+            if e.to_addr in recipients:
+                ins[(e.to_addr, e.asset)].append(e)
+    tainted = {a for a in {e.from_addr for es in ins.values() for e in es} if is_tainted(a)}
+    flows: dict[tuple[str, str], tuple[_Flow, _Flow, _Flow]] = {}
 
-    def tainted_src(a: str) -> bool:
-        if a == root:
-            return True
-        ent = registry.lookup(a) if registry is not None else None
-        return ent is not None and ent.category == "darklist"
+    def measure(x: str, asset: str, t: int, tx_hash: str) -> _ExitWindow | None:
+        """The window of a seed inflow, or None if nothing left ``x`` in time."""
+        if (x, asset) not in flows:
+            all_in = ins[(x, asset)]
+            flows[(x, asset)] = (_Flow(outs[(x, asset)]), _Flow(all_in),
+                                 _Flow([e for e in all_in if e.from_addr in tainted]))
+        out, total, from_tainted = flows[(x, asset)]
+        lo, hi = out.span(t, t + W)
+        first = next((k for k in range(lo, hi) if out.edges[k].tx_hash != tx_hash), None)
+        if first is None:
+            return None
+        return _ExitWindow(out, tx_hash, lo, hi, total.total(*total.span(t - W, t + W)),
+                           from_tainted.total(*from_tainted.span(t - W, t + W)),
+                           out.total_except_tx(tx_hash, lo, hi), out.times[first] - t)
 
-    groups: dict[tuple[str, int], tuple[list[Edge], dict[tuple[str, str, str], Edge], list[int]]] = {}
-    for inflow in outbound.get(root, []):
+    windows: dict[tuple[str, str, int, str], _ExitWindow | None] = {}
+    groups: dict[tuple[str, int], _ExitGroup] = {}
+    added: set[tuple[tuple[str, int], tuple[str, str, int, str]]] = set()
+    for inflow in seed_outs:
         x, t, asset = inflow.to_addr, inflow.timestamp, inflow.asset
         if x == root or not x:
             continue  # a self-transfer is not an exit
-        ins = [e for e in inbound.get(x, []) if e.asset == asset and t - W <= e.timestamp <= t + W]
-        total_in = sum((e.value for e in ins), Decimal(0))
-        tainted_in = sum((e.value for e in ins if tainted_src(e.from_addr)), Decimal(0))
-        quick = [e for e in outbound.get(x, [])
-                 if e.asset == asset and t <= e.timestamp <= t + W
-                 and e.tx_hash != inflow.tx_hash and e.to_addr != root]  # returns (e.g. swaps) are not exits
-        out_v = sum((e.value for e in quick), Decimal(0))
-        if not quick or total_in <= 0:
+        if (x, asset) not in outs:
+            continue  # x never sent this asset on
+        window_key = (x, asset, t, inflow.tx_hash)
+        if window_key not in windows:
+            windows[window_key] = measure(*window_key)
+        w = windows[window_key]
+        if w is None:
             continue
-        if (tainted_in < RAPID_EXIT_MIN_SHARE * total_in or out_v < RAPID_EXIT_MIN_SHARE * inflow.value
-                or out_v > RAPID_EXIT_MAX_RATIO * total_in):
+        if (w.tainted_in < RAPID_EXIT_MIN_SHARE * w.total_in
+                or w.total_out < RAPID_EXIT_MIN_SHARE * inflow.value
+                or w.total_out > RAPID_EXIT_MAX_RATIO * w.total_in):
             continue
         key = (x, _node_hop(graph, x, inflow.hop + 1))
-        inflows, exits, delays = groups.setdefault(key, ([], {}, []))
-        inflows.append(inflow)
-        for e in quick:
-            exits[(e.tx_hash, e.to_addr, e.asset)] = e
-        delays.append(quick[0].timestamp - t)
+        group = groups.setdefault(key, _ExitGroup())
+        group.inflows.append(inflow)
+        group.delays.append(w.delay)
+        if (key, window_key) not in added:  # one tx can pay x many times
+            added.add((key, window_key))
+            group.add_exits(w, asset)
     findings: list[Finding] = []
-    for (x, hop), (inflows, exits, delays) in sorted(groups.items()):
-        delay = min(delays)
-        exit_list = sorted(exits.values(), key=lambda e: (e.timestamp, e.tx_hash, e.to_addr, e.asset))
-        received = ", ".join(f"{v} {a}" for a, v in sorted(_totals(inflows).items()))
+    for (x, hop), group in sorted(groups.items()):
+        delay = min(group.delays)
+        exit_list = sorted(group.exits.values(), key=lambda e: (e.timestamp, e.tx_hash, e.to_addr, e.asset))
+        received = ", ".join(f"{v} {a}" for a, v in sorted(_totals(group.inflows).items()))
         findings.append(Finding(
             "RAPID_EXIT", RAPID_EXIT_MAX_SEVERITY,
             0.9 if delay <= 120 else 0.75,  # faster exit = more confident; severity stays a lead
             f"{x} received {received} from seed and moved funds out {delay}s later "
             f"({len(exit_list)} transfer(s) within {RAPID_EXIT_WINDOW_S}s)",
             hop,
-            [e.evidence("seed_inflow") for e in inflows] + [e.evidence("exit") for e in exit_list], x))
+            [e.evidence("seed_inflow") for e in group.inflows] + [e.evidence("exit") for e in exit_list], x))
     return findings
 
 
@@ -386,6 +525,10 @@ def detect_entity_matches(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     root = root.lower()
     seed_outs = [e.timestamp for e in edges if e.from_addr == root and e.value > 0]
     seed_time = min(seed_outs) if seed_outs else None
+    received: dict[str, list[Edge]] = defaultdict(list)
+    for e in edges:
+        if e.value > 0 and (seed_time is None or e.timestamp >= seed_time):
+            received[e.to_addr].append(e)
     findings: list[Finding] = []
     hits: list[dict[str, Any]] = []
     for node in sorted(graph.nodes):
@@ -398,8 +541,7 @@ def detect_entity_matches(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
             hits.append({**ent.to_dict(), "hop_depth": _node_hop(graph, node, 0), "first_exit_tx": None,
                          "first_exit_timestamp": None, "time_from_seed_s": None, "total_in": {}})
             continue
-        into = [e for e in edges if e.to_addr == node and e.value > 0
-                and (seed_time is None or e.timestamp >= seed_time)]
+        into = received.get(node, [])
         first = into[0] if into else None
         hop = _node_hop(graph, node, first.hop + 1 if first else 0)
         delta = first.timestamp - seed_time if first and seed_time is not None else None
@@ -407,8 +549,7 @@ def detect_entity_matches(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
                "first_exit_tx": first.tx_hash if first else None,
                "first_exit_timestamp": first.timestamp if first else None,
                "time_from_seed_s": delta,
-               "total_in": {a: str(sum((e.value for e in into if e.asset == a), Decimal(0)))
-                            for a in sorted({e.asset for e in into})}}
+               "total_in": {a: str(v) for a, v in sorted(_totals(into).items())}}
         hits.append(hit)
         if not into:
             # only seen as a sender (or before the seed's first outflow): an attribution, not an
@@ -442,11 +583,15 @@ def profile_seed(edges: list[Edge], root: str, registry: EntityRegistry | None) 
     seed_entity = ent.to_dict() if ent is not None else None
     indicators: list[dict[str, Any]] = []
     if ent is not None:
-        sev = ENTITY_SEVERITY[ent.category]
-        indicators.append({
-            "id": "SEED_ENTITY_MATCH", "severity": sev,
-            "description": (f"The seed address itself is a known {ent.category}: '{ent.label}'. "
-                            "Treat it as attributed regardless of the exit-risk score.")})
+        if ent.category in ENTITY_SEVERITY:
+            severity = ENTITY_SEVERITY[ent.category]
+            description = (f"The seed address itself is a known {ent.category}: '{ent.label}'. "
+                           "Treat it as attributed regardless of the exit-risk score.")
+        else:  # e.g. dex routers, which are never scored
+            severity = "low"
+            description = (f"The seed address itself is a known {ent.category} address: '{ent.label}'. "
+                           "This is attribution only: it is not a sign of risk and does not change the score.")
+        indicators.append({"id": "SEED_ENTITY_MATCH", "severity": severity, "description": description})
     ratio = (Decimal(len(outbound)) / Decimal(len(inbound))) if inbound else Decimal(0)
     if len(senders) >= COLLECTOR_MIN_SENDERS and ratio <= COLLECTOR_MAX_OUT_RATIO:
         indicators.append({
@@ -496,14 +641,19 @@ def _downgrade_hub(f: Finding) -> Finding:
 
 
 def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None = None,
-            max_hops: int | None = None) -> AnalysisReport:
-    """Run every detector. ``max_hops`` (the trace depth) lets peeling chains report continuation."""
+            max_hops: int | None = None, edges: list[Edge] | None = None) -> AnalysisReport:
+    """Run every detector. ``max_hops`` (the trace depth) lets peeling chains report continuation.
+
+    ``edges`` is ``edges_of(graph)`` if the caller already has it.
+    """
     root = root.lower()
-    edges = edges_of(graph)
+    if edges is None:
+        edges = edges_of(graph)
     findings = detect_fan_out(graph, edges, registry)
     findings += detect_peeling_chain(graph, edges, max_hops, registry)
     findings += detect_rapid_exit(graph, edges, root, registry)
-    findings = [_downgrade_hub(f) if f.subject != root and is_hub(graph, f.subject, edges) else f
+    sent = out_counts(edges)
+    findings = [_downgrade_hub(f) if f.subject != root and is_hub(graph, f.subject, sent) else f
                 for f in findings]
     findings = [f for f in findings if f.evidence]  # every finding must cite a transfer
     hits: list[dict[str, Any]] = []
