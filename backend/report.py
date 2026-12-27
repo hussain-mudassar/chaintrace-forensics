@@ -8,13 +8,13 @@ from typing import Any
 import networkx as nx
 
 from backend.entities import EntityRegistry
-from backend.heuristics import AnalysisReport, analyze, edges_of
+from backend.heuristics import AnalysisReport, Edge, analyze, edges_of
 
 REPORT_VERSION = 1
 
 
-def _summary(graph: nx.MultiDiGraph, root: str) -> dict[str, Any]:
-    edges = [e for e in edges_of(graph) if root in (e.from_addr, e.to_addr)]
+def _summary(all_edges: list[Edge], root: str) -> dict[str, Any]:
+    edges = [e for e in all_edges if root in (e.from_addr, e.to_addr)]
     cps = {e.to_addr if e.from_addr == root else e.from_addr for e in edges} - {root}
     outflow: dict[str, Decimal] = {}
     inflow: dict[str, Decimal] = {}
@@ -34,7 +34,8 @@ def _summary(graph: nx.MultiDiGraph, root: str) -> dict[str, Any]:
     }
 
 
-def _graph_payload(graph: nx.MultiDiGraph, root: str, analysis: AnalysisReport) -> dict[str, Any]:
+def _graph_payload(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
+                   analysis: AnalysisReport) -> dict[str, Any]:
     entity_by_addr = {h["address"]: h for h in analysis.entity_hits}
     flagged: dict[str, list[str]] = {}
     for f in analysis.findings:
@@ -42,7 +43,6 @@ def _graph_payload(graph: nx.MultiDiGraph, root: str, analysis: AnalysisReport) 
             flagged.setdefault(f.subject, [])
             if f.heuristic_id not in flagged[f.subject]:
                 flagged[f.subject].append(f.heuristic_id)
-    edges = edges_of(graph)
     hop_fallback: dict[str, int] = {}
     for e in edges:
         hop_fallback.setdefault(e.to_addr, e.hop + 1)
@@ -73,13 +73,14 @@ def build_case(graph: nx.MultiDiGraph, root: str, max_hops: int,
                registry: EntityRegistry | None, meta: dict[str, Any] | None = None,
                analysis: AnalysisReport | None = None) -> dict[str, Any]:
     root = root.lower()
+    edges = edges_of(graph)
     if analysis is None:
-        analysis = analyze(graph, root, registry, max_hops)
+        analysis = analyze(graph, root, registry, max_hops, edges)
     return {
         "report_version": REPORT_VERSION,
         "case": {"tool": "ChainTrace", "root": root, "max_hops": max_hops, **(meta or {})},
-        "summary": _summary(graph, root),
-        "graph": _graph_payload(graph, root, analysis),
+        "summary": _summary(edges, root),
+        "graph": _graph_payload(graph, edges, root, analysis),
         **analysis.to_dict(),
     }
 

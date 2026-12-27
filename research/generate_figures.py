@@ -136,7 +136,7 @@ def fig_motif_detection(rows: list[WalletMetrics], path: Path, synthetic: bool, 
         for b, s in zip(bars, shares):
             ax1.text(b.get_x() + b.get_width() / 2, s + 0.015, f"{s:.0%}", ha="center", va="bottom", fontsize=6)
     ax1.set_xticks(range(len(motifs)))
-    ax1.set_xticklabels([MOTIFS[m] for m in motifs])
+    ax1.set_xticklabels([MOTIFS[m].replace(" ", "\n", 1) for m in motifs])
     ax1.set_ylabel("Wallets with ≥1 finding")
     ax1.set_ylim(0, 1.1)
     ax1.set_title("(a) Heuristic firing rate", loc="left")
@@ -158,7 +158,7 @@ def fig_motif_detection(rows: list[WalletMetrics], path: Path, synthetic: bool, 
 
 
 SWEEP_FIGURE = "fig4_threshold_sweep.png"
-TUNE_JSON = Path("research/results/live_tune_v2.json")
+TUNE_JSON = Path("research/results/live_tune_v3.json")
 
 
 def fig_threshold_sweep(tune: dict[str, Any], path: Path) -> None:

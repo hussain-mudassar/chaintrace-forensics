@@ -16,6 +16,10 @@ outgoing transfer are written to ``data/samples/real_<n>_<addr8>.json`` with
 the list that flagged the address, its label, and public reference URLs.
 No address outside those lists is ever used, and nothing is said about who
 controls an address beyond the list's own label.
+
+``--read-internal`` also reads the seed's internal transactions, as the live API and
+CLI do. It is off by default because the committed samples were built without them;
+with it the samples, and every number quoted from them, would change.
 """
 
 from __future__ import annotations
@@ -97,7 +101,8 @@ def attribution(c: Candidate) -> dict[str, object]:
     }
 
 
-async def build(count: int, hops: int, max_attempts: int, cache_path: Path, out_dir: Path) -> list[Path]:
+async def build(count: int, hops: int, max_attempts: int, cache_path: Path, out_dir: Path,
+                read_internal: bool = False) -> list[Path]:
     registry = load_default_registry(ENTITY_DIR)
     cands = candidates()
     if not cands:
@@ -105,7 +110,7 @@ async def build(count: int, hops: int, max_attempts: int, cache_path: Path, out_
     written: list[Path] = []
     cache = ResponseCache(cache_path)
     try:
-        async with EtherscanFetcher(cache=cache) as f:
+        async with EtherscanFetcher(cache=cache, read_internal=read_internal) as f:
             for c in cands[:max_attempts]:
                 if len(written) >= count:
                     break
@@ -141,6 +146,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--hops", type=int, default=2, choices=[1, 2])
     p.add_argument("--max-attempts", type=int, default=25)
     p.add_argument("--cache", default=str(DEFAULT_CACHE_PATH))
+    p.add_argument("--read-internal", action="store_true",
+                   help="also read the seed's internal transactions (off: the committed samples do not use them)")
     args = p.parse_args(argv)
     try:
         from dotenv import load_dotenv
@@ -151,7 +158,8 @@ def main(argv: list[str] | None = None) -> int:
     if not os.getenv("ETHERSCAN_API_KEY"):
         print("ETHERSCAN_API_KEY is not set (put it in .env or the environment)", file=sys.stderr)
         return 2
-    written = asyncio.run(build(args.count, args.hops, args.max_attempts, Path(args.cache), SAMPLES_DIR))
+    written = asyncio.run(build(args.count, args.hops, args.max_attempts, Path(args.cache), SAMPLES_DIR,
+                                args.read_internal))
     for w in written:
         print(f"wrote {w.relative_to(ROOT)}")
     if len(written) < args.count:

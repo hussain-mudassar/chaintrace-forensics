@@ -13,6 +13,7 @@ Supported file formats in ``data/entities/``:
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
 from dataclasses import asdict, dataclass
@@ -27,12 +28,13 @@ _LABEL_COLS = ("label", "wallet_tag", "contract_tag", "etherscan_labels", "comme
 
 
 MAX_LABEL_LEN = 120
+MAX_SOURCE_LEN = 300  # a source is a URL pinned to a commit; cutting it would break the link
 
 
-def _clean_text(value: object) -> str:
+def _clean_text(value: object, limit: int = MAX_LABEL_LEN) -> str:
     """Labels come from third-party datasets: printable, single-line, length-capped."""
     text = "".join(ch if ch.isprintable() else " " for ch in str(value or ""))
-    return " ".join(text.split())[:MAX_LABEL_LEN]
+    return " ".join(text.split())[:limit]
 
 
 @dataclass(frozen=True)
@@ -64,7 +66,8 @@ class EntityRegistry:
         addr = address.strip().lower()
         if addr in self._by_addr:
             return False
-        self._by_addr[addr] = Entity(addr, _clean_text(label) or "unlabelled", category, _clean_text(source))
+        self._by_addr[addr] = Entity(addr, _clean_text(label) or "unlabelled", category,
+                                     _clean_text(source, MAX_SOURCE_LEN))
         return True
 
     def lookup(self, address: str) -> Entity | None:
@@ -118,3 +121,27 @@ def load_default_registry(directory: str | Path = DEFAULT_ENTITY_DIR) -> EntityR
     reg = EntityRegistry()
     reg.load_dir(directory)
     return reg
+
+
+DETECTION_LABEL_FILE = "known_entities.json"
+
+
+def load_detection_registry(directory: str | Path = DEFAULT_ENTITY_DIR) -> EntityRegistry:
+    """Labels for measuring detection: only ``known_entities.json``, never the MEW/forta darklists.
+
+    Those darklists are the benchmark's ground truth, so using them as labels as well would let a wallet
+    be flagged because the answer key names its counterparty. A missing file or a ``darklist`` entry is an
+    error rather than a silently different label set.
+    """
+    reg = EntityRegistry()
+    reg.load_json(Path(directory) / DETECTION_LABEL_FILE)
+    if any(e.category == "darklist" for e in reg._by_addr.values()):
+        raise ValueError(f"{DETECTION_LABEL_FILE} holds darklist entries; they cannot be detection labels")
+    return reg
+
+
+def label_file_hashes(directory: str | Path = DEFAULT_ENTITY_DIR, detection_only: bool = False) -> dict[str, str]:
+    """SHA-256 of each label file that ``load_default_registry`` (or ``load_detection_registry``) reads."""
+    files = [Path(directory) / DETECTION_LABEL_FILE] if detection_only else [
+        p for p in sorted(Path(directory).iterdir()) if p.suffix in (".json", ".csv")]
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}

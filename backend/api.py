@@ -35,7 +35,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from backend.cache import DEFAULT_CACHE_PATH, ResponseCache
 from backend.entities import DEFAULT_ENTITY_DIR, load_default_registry
 from backend.fetcher import (ADDRESS_RE, HOSTED_MAX_HOPS, MAX_HOPS, EtherscanError, EtherscanFetcher,
-                             default_time_budget, redact)
+                             default_rate_per_sec, default_time_budget, redact)
+from backend.fetcher import RateLimiter as UpstreamLimiter
 from backend.report import build_case, compact_case
 
 log = logging.getLogger("chaintrace.api")
@@ -116,7 +117,7 @@ def create_app(
     samples_dir: str | Path = DEFAULT_SAMPLES_DIR,
     api_key: str | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
-    rate_per_sec: float = 4.0,
+    rate_per_sec: float | None = None,
     rate_limit: int = RATE_LIMIT,
     trace_timeout_s: float = TRACE_TIMEOUT_S,
     enable_docs: bool | None = None,
@@ -148,6 +149,8 @@ def create_app(
     budget = max(1.0, min(budget, trace_timeout_s - 10.0)) if trace_timeout_s > 11 else budget
     samples = Path(samples_dir).resolve()
     limiter = RateLimiter(rate_limit, RATE_WINDOW_S)
+    # One request rate for the whole app, so concurrent traces share it instead of each getting their own.
+    upstream = UpstreamLimiter(default_rate_per_sec() if rate_per_sec is None else rate_per_sec)
     active = {"traces": 0}
 
     @app.middleware("http")
@@ -213,7 +216,7 @@ def create_app(
         try:
             cache = ResponseCache(cache_path)
             async with EtherscanFetcher(api_key=key, cache=cache, transport=transport,
-                                        rate_per_sec=rate_per_sec) as f:
+                                        limiter=upstream, read_internal=True) as f:
                 result = await asyncio.wait_for(
                     f.trace(req.address, max_hops=req.hops, max_nodes=TRACE_MAX_NODES,
                             is_terminal=lambda a: registry.lookup(a) is not None,

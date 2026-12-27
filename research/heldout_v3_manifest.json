@@ -1,0 +1,55 @@
+{
+ "arms": {
+  "new": {
+   "code": "new",
+   "label_entries": 58,
+   "label_sha256": "730ebd1ee991e1cd917fb92936d6bf9a9a5006c035a5656d2b393dc29300f9f5",
+   "labels": "new",
+   "threshold": 40
+  },
+  "old": {
+   "code": "old",
+   "label_entries": 20,
+   "label_sha256": "bacb5302d1589f8c0dc3eb24dde6c399b4c4adff10aec3b52bb9431ce4b46b9b",
+   "labels": "old",
+   "threshold": 40
+  },
+  "old_code_new_labels": {
+   "code": "old",
+   "label_entries": 58,
+   "label_sha256": "730ebd1ee991e1cd917fb92936d6bf9a9a5006c035a5656d2b393dc29300f9f5",
+   "labels": "new",
+   "threshold": 40
+  }
+ },
+ "commits": {
+  "new": "d7612a3313ea58d7845f54fc31ef58fe56fc73f3",
+  "old": "cb2eb38d5c6fbb330c5f4a6432e76ebd50d92a5a"
+ },
+ "label_file": "data/entities/known_entities.json",
+ "max_attempts": 3,
+ "order_seed": 20261229,
+ "settings": {
+  "hops": 2,
+  "max_nodes": 150,
+  "rate_per_sec": 2.5,
+  "read_internal": {
+   "new": true,
+   "old": false
+  },
+  "time_budget_s": 35.0
+ },
+ "sha256": {
+  "research/heldout_run.py": "7505df3aefd7ba31c3ace482e95568b2ea53f9be08021eba3022ebec3f298508",
+  "research/heldout_stats.py": "e7eae3033547b292d940457a6ce69337f6cbc765b10e561722bb7c914cfbf612",
+  "research/heldout_v3.json": "500148921e1035ee4157f037885d2fd8ef439719ae0302f69371582fc614f0a4",
+  "research/heldout_v3_controls.json": "10fc7832a31f28cab779048cfd3595d1ad1615c96f887f6d0ac0e6538a44059c",
+  "research/heldout_worker.py": "c3e9519581cf069ceda3c5fdf2f47ced77603a2e07354074bd8b8e541ff71add"
+ },
+ "version": "chaintrace-heldout-run-v2",
+ "wallets": {
+  "blocks_19M_21M": 100,
+  "blocks_4M_16M": 100,
+  "drainer": 200
+ }
+}

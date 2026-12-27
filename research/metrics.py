@@ -18,6 +18,7 @@ MOTIFS: dict[str, str] = {
     "fan_out_count": "Rapid Fan-Out",
     "peeling_chain_count": "Peeling Chain",
     "rapid_exit_count": "Rapid Exit",
+    "collect_sweep_count": "Collect & Sweep",
     "entity_hit": "Known Entity Hit",
 }
 
@@ -34,6 +35,7 @@ class WalletMetrics:
     rapid_exit_count: int
     entity_hit_type: str  # mixer | bridge | cex | darklist | none
     detected: bool
+    collect_sweep_count: int = 0  # last, and optional when reading: earlier result files do not have it
 
 
 CSV_COLUMNS: tuple[str, ...] = tuple(f.name for f in fields(WalletMetrics))
@@ -47,7 +49,7 @@ def metrics_from_case(case: dict[str, Any], group: str, threshold: int = DETECTI
     * ``max_hop_depth``: hop of that first exit if there is one, otherwise the
       deepest hop the seed's outflow reached in the traced graph.
     """
-    counts = {"FANOUT": 0, "PEELING_CHAIN": 0, "RAPID_EXIT": 0}
+    counts = {"FANOUT": 0, "PEELING_CHAIN": 0, "RAPID_EXIT": 0, "COLLECT_SWEEP": 0}
     for f in case["findings"]:
         if f["heuristic_id"] in counts:
             counts[f["heuristic_id"]] += 1
@@ -71,6 +73,7 @@ def metrics_from_case(case: dict[str, Any], group: str, threshold: int = DETECTI
         rapid_exit_count=counts["RAPID_EXIT"],
         entity_hit_type=hit_type,
         detected=score >= threshold,
+        collect_sweep_count=counts["COLLECT_SWEEP"],
     )
 
 
@@ -104,7 +107,7 @@ def write_metrics_csv(rows: list[WalletMetrics], path: Path) -> None:
 def read_metrics_csv(path: Path) -> list[WalletMetrics]:
     with path.open(newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
-        missing = set(CSV_COLUMNS) - set(reader.fieldnames or [])
+        missing = set(CSV_COLUMNS) - {"collect_sweep_count"} - set(reader.fieldnames or [])
         if missing:
             raise ValueError(f"{path} is missing columns: {sorted(missing)}")
         return [WalletMetrics(
@@ -113,6 +116,7 @@ def read_metrics_csv(path: Path) -> list[WalletMetrics]:
             max_hop_depth=int(r["max_hop_depth"]), fan_out_count=int(r["fan_out_count"]),
             peeling_chain_count=int(r["peeling_chain_count"]), rapid_exit_count=int(r["rapid_exit_count"]),
             entity_hit_type=r["entity_hit_type"], detected=r["detected"].strip().lower() == "true",
+            collect_sweep_count=int(r.get("collect_sweep_count") or 0),
         ) for r in reader]
 
 

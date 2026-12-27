@@ -2,14 +2,17 @@
 
 On-chain wallet-drainer and fund-flow forensic analyzer for Ethereum mainnet, plus a research
 benchmark and IEEE-style paper. Given one seed address, it traces ETH and ERC-20 outflows up to
-2 hops, runs 4 explainable laundering heuristics, attributes known entities, and produces a risk
+2 hops, runs 5 explainable laundering heuristics, attributes known entities, and produces a risk
 score, timeline and case report that cite exact transactions. Phases 1–6 are merged on `main`.
 
 **Two kinds of research results; never mix them up.** `summary_stats.json`, `benchmark_metrics.csv`,
 `sensitivity.json` and `paper/figures/fig1-3` are SYNTHETIC (`benchmark --synthetic`, assumed behaviour model,
-seed 20261210), not measured data. Live (real `--live` runs): `live_metrics.{json,csv}` = first 30/30 run, old
+seed 20261210), not measured data. **Current live result: `heldout_v3_result.json`** (200 darklisted + 200 controls, no
+darklists as labels, scored ONCE; old → new recall 0.055 → 0.285, precision 0.379 → 0.905, FPR 0.090 → 0.030). That set is used up:
+never tune on it or run it again (`research/HELDOUT.md`). `live_tune_v3.json` = tune split with clean labels (fig4, `research/TUNING_V3.md`).
+Older live runs all used the darklists as labels, so their recall is inflated: `live_metrics.{json,csv}` = first 30/30 run, old
 heuristics, threshold 25 (P 0.235 / R 0.267 / F1 0.250); `research/splits.json` = 50/50 tune/test split of 100
-darklisted + 97 controls; `live_tune_v2.*` = tune split (threshold chosen here only; fig4); `live_v1heur_test.*` =
+darklisted + 97 controls; `live_tune_v2.*` = tune split (older threshold choice); `live_v1heur_test.*` =
 old heuristics on the test split; `live_metrics_v2.*` = new heuristics on the test split, empty cache. A live
 run never overwrites the synthetic files. Never tune anything on the test split.
 
@@ -18,7 +21,7 @@ run never overwrites the synthetic files. Never tune anything on the test split.
 backend/    cache.py      SQLite response cache, key (endpoint, address, page), optional TTL
             fetcher.py    async Etherscan V2 client, BFS trace, validation, redact(), is_address()
             entities.py   EntityRegistry: native JSON, MEW darklist JSON, forta CSV loaders
-            heuristics.py 4 detectors + hub downgrade, risk score (RISK_THRESHOLD), timeline (analyze())
+            heuristics.py 5 detectors + hub downgrade, risk score (RISK_THRESHOLD), timeline (analyze())
             report.py     build_case(): the shared case-report JSON (CLI, API, samples, benchmark)
             api.py        FastAPI app (create_app factory + module-level `app`)
             cli.py        `python -m backend.cli trace <addr> --hops N --out report.json`
@@ -28,20 +31,22 @@ frontend/   React 18 + Vite 7 + Cytoscape.js dashboard; src/{App,Landing,Eclipse
 research/   benchmark.py (--synthetic | --live), metrics.py, generate_figures.py,
             sample_controls.py (seeded first-in-block senders, --append), make_splits.py, splits.json, CONTROLS.md,
             control_addresses.txt, results/{benchmark_metrics.csv, summary_stats.json, sensitivity.json,
-            live_metrics, live_tune_v2, live_v1heur_test, live_metrics_v2 (.json/.csv)}
+            live_metrics, live_tune_v2, live_v1heur_test, live_metrics_v2 (.json/.csv), live_tune_v3.json, heldout_v3_result.json}
+            heldout_*.py, make_heldout.py (one-run held-out test), quiet_controls_tune.json (tuning only)
 paper/      ChainTrace_Study.tex (+ compiled .pdf, IEEEtran), figures/fig1-3.png (synthetic), fig4 (live tune sweep), README.md
-data/       entities/known_entities.json (7 verified entries + 13 DEX routers, attribution only), samples/case{1,2,3}_*.json
+data/       entities/known_entities.json (42 mixer/privacy, 3 bridge, 13 DEX routers; the DEX ones are attribution only), samples/case{1,2,3}_*.json
             (synthetic) + real_{1,2,3}_*.json (darklisted, compact_case output); cache.db and downloaded darklists are git-ignored
 scripts/    fetch_datasets.py (MEW + forta darklists), generate_samples.py, build_real_cases.py, check_entity_contracts.py
 tests/      test_fetcher, test_heuristics, test_api, test_benchmark, test_security, test_deploy,
-            test_partial, test_samples, test_real_cases, test_compact (151 tests)
+            test_partial, test_samples, test_real_cases, test_compact, test_collect_sweep, test_heldout, test_internal,
+            test_performance, test_entities_sources (271 tests)
 vercel.json + api/index.py (frontend + API on one Vercel project), .python-version, .vercelignore;
 requirements.txt = runtime deps, requirements-dev.txt = + pytest/matplotlib; Dockerfile, render.yaml (API-only alt)
 SECURITY_AUDIT.md (Phase 6 findings F-01..F-13), README.md (incl. AI-assistance note)
 ```
 
 ## Ingestion (backend/fetcher.py, cache.py)
-- Etherscan API V2 `https://api.etherscan.io/v2/api?chainid=1`, actions `txlist` + `tokentx` only.
+- Etherscan API V2 `https://api.etherscan.io/v2/api?chainid=1`, actions `txlist` + `tokentx`, and `txlistinternal` for the seed only.
   The key comes from `ETHERSCAN_API_KEY` in `.env`; never commit `.env` or hardcode keys.
 - Every response goes through the SQLite cache (`data/cache.db`); error responses are never cached.
 - At most 4 req/s (RateLimiter), with exponential back-off on 429/5xx/"rate limit" replies.
@@ -74,9 +79,12 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 - Hubs (≥300 outgoing transfers or page-capped, non-seed): not expanded, findings about them low / conf ≤0.3.
   Hop≥1 contracts (eth_getCode) and burn addresses are not expanded. DEX routers (13, verified names,
   `scripts/check_entity_contracts.py`) are attribution only, never scored.
+- COLLECT_SWEEP: the seed got ETH from ≥3 senders and sent ≥95% of it to one address that was read (`checked`) and is no contract,
+  hub or known entity; none if the seed's history is incomplete (`root_incomplete`). Critical, conf 0.99 → flags alone. ETH only.
 - ENTITY_MATCH: traced address in the registry; severity darklist/mixer=critical, bridge=high,
   cex=medium (dex unscored); reports first exit tx and `time_from_seed_s`.
-- Risk = round(100·(1 − Π(1 − w·conf))) (diminishing returns, 0..100), `RISK_WEIGHTS` critical 0.40 /
+- Risk = round(100·(1 − Π(1 − w·conf))) (diminishing returns, 0..100); of FANOUT, PEELING_CHAIN and RAPID_EXIT only the strongest finding per rule counts
+  (`LEAD_RULES`), except rapid exits whose payment is in a reported fan-out. The UI copy is `countedFindings` in `rules.js`. `RISK_WEIGHTS` critical 0.40 /
   high 0.25 / medium 0.12 / low 0.05 (one config, documented in README + Methodology). Threshold `RISK_THRESHOLD`=40,
   picked on the tune split (best tune F1 with tune FPR ≤10%). One critical hit = 39.6 → 40: fragile, disclosed.
   The synthetic benchmark also writes `research/results/sensitivity.json` (F1 at 25/40/55, weights ±20%).
@@ -116,7 +124,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   A trace or sample switches to the workspace; the logo or the Overview tab returns.
 - Logo: `Logo.jsx` + `public/chaintrace-mark.svg`, favicon `public/favicon.svg` (+ `favicon-32.png`).
 - Three views only, switched by `view` state: Overview (`landing`), `workspace`, `methodology`
-  (the four rules with diagrams, scoring, BFS bounds, cache, unscored notes). `Footer.jsx` on every view:
+  (the five rules with diagrams, scoring, BFS bounds, cache, unscored notes). `Footer.jsx` on every view:
   "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`), which otherwise appear only in "About the maker". `BrandBar.jsx` is the shared header.
   Motion: the band drawing along the path when a finding is selected, the hero light (once, under 5 s) and "Replay in real order" in The case, all off with
   prefers-reduced-motion. No entrance animations, marquee or count-ups: first paint shows final content. The headline, line, button and part of the eclipse
@@ -158,7 +166,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 ## Commands
 ```bash
 pip install -r requirements-dev.txt        # dev deps (runtime only: requirements.txt)
-pytest                                     # full suite (151 tests)
+pytest                                     # full suite (271 tests)
 pytest tests/test_security.py -q           # security regressions
 cd frontend && npm install && npm run build
 python -m research.benchmark --synthetic   # writes research/results/

@@ -7,7 +7,7 @@ import { buildPath, describeFinding, exitDelay, isOnChain, quickestExit } from "
 import { UI_LIMITS, exactSeconds, fmtClock, fmtDay, short } from "./format.js";
 import { assetLabel, etherscanUrl, safeHttpUrl } from "./sanitize.js";
 import { RULES, RULE_NAMES, pointsAlone } from "./rules.js";
-import { COUNTS, RESULT_COLUMNS, V2, thresholdFor } from "./stats.js";
+import { COUNTS, RESULT_COLUMNS, rate, thresholdFor } from "./stats.js";
 import { GITHUB_URL, LINKEDIN_URL, PAPER_URL, REPO_URL } from "./links.js";
 
 const RULE_COUNT = Object.keys(RULE_NAMES).length;
@@ -138,8 +138,8 @@ function Wallets({ parts, label }) {
 }
 
 function Results() {
-  if (!COUNTS) return null;
   const c = COUNTS;
+  const previous = RESULT_COLUMNS.find((x) => x.key === "old").recall;
   return (
     <section className="ivory results" id="results" tabIndex={-1} aria-labelledby="results-h">
       <div className="page">
@@ -148,14 +148,14 @@ function Results() {
           <p className="ov-lead">ChainTrace was run live on {c.darklisted + c.controls} real addresses: {c.darklisted} from public darklists
             and {c.controls} controls, the senders of the first transaction in randomly chosen blocks. It missed {c.missed} of the
             darklisted wallets and wrongly flagged {c.falseAlarms} of the controls. A low score is not a clean bill of health.</p>
-          <p className="ov-how">The threshold was chosen on a separate half of the addresses. {c.controlsSeenBefore} of these controls had also been in the
-            first trial run, which led to changes in the rules. Controls leave out contracts, very busy wallets and anything on the
-            darklists. Both darklists were loaded for the run, and {c.caughtByList} of the {c.caught} wallets it
-            caught had a listed-address match. A copy without those lists can find fewer.</p>
+          <p className="ov-how">These wallets were set aside before the rules were tuned, and scored once. The rules and the threshold were chosen on
+            other wallets. The tool was not given the darklists, because they are the answer key. An earlier run did give it
+            them, so its recall of 0.16 was too high; without them, the previous version finds {previous}. The likely range for
+            recall is {percent(c.recallRange[0])} to {percent(c.recallRange[1])}. Controls leave out contracts, very busy wallets and anything on the darklists.</p>
         </div>
         <div className="measures">
           <div>
-            <p className="measure-rate"><span>Recall</span> <strong className="dots">{c.recall.toFixed(2)}</strong></p>
+            <p className="measure-rate"><span>Recall</span> <strong className="dots">{rate(c.recall)}</strong></p>
             <h3>Of {c.darklisted} darklisted wallets, it flagged {c.caught}</h3>
             <Wallets label={`${c.caught} flagged, ${c.sentButMissed} sent money but were missed, ${c.neverSent} sent nothing we could read`} parts={[
               { n: c.caught, cls: "w-hit", text: "flagged" },
@@ -165,14 +165,14 @@ function Results() {
             <p>A wallet with no outgoing transfers we can read leaves no trail to follow, so these rules cannot flag it.</p>
           </div>
           <div>
-            <p className="measure-rate"><span>Precision</span> <strong className="dots">{c.precision.toFixed(2)}</strong></p>
+            <p className="measure-rate"><span>Precision</span> <strong className="dots">{rate(c.precision)}</strong></p>
             <h3>Of {c.flagged} wallets it flagged, {c.caught} were darklisted</h3>
             <Wallets label={`${c.caught} darklisted, ${c.falseAlarms} controls`} parts={[
               { n: c.caught, cls: "w-hit", text: "darklisted" },
               { n: c.falseAlarms, cls: "w-miss", text: "controls, counted as false alarms" },
             ]} />
-            <p>Only {c.flagged} wallets stand behind this number, and about half the
-              sample was darklisted. Among everyday wallets far fewer are, so expect a larger share of false alarms.</p>
+            <p>One rule, collect and sweep, fired on {c.caughtBySweep} of the {c.caught}. Only {c.flagged} wallets stand behind this number, and
+              half the sample was darklisted. Among everyday wallets far fewer are, so expect a larger share of false alarms.</p>
           </div>
         </div>
         <ResultsTable />
@@ -185,14 +185,14 @@ function Results() {
 
 // Limits no frontend file exports. Copied by hand for display only; each line names its source.
 const PIPE = {
-  addressHex: 40,        // backend/fetcher.py:37   ADDRESS_RE
-  requestsPerSecond: 4,  // backend/fetcher.py:269  rate_per_sec
-  attempts: 5,           // backend/fetcher.py:272  max_retries
-  responseMb: 20,        // backend/fetcher.py:41   MAX_RESPONSE_BYTES
-  tracesPerMinute: 10,   // backend/api.py:50       RATE_LIMIT
-  tracesAtOnce: 2,       // backend/api.py:49       MAX_CONCURRENT_TRACES
+  addressHex: 40,        // backend/fetcher.py:57   ADDRESS_RE
+  requestsPerSecond: 4,  // backend/fetcher.py:119  DEFAULT_RATE_PER_SEC
+  attempts: 5,           // backend/fetcher.py:377  max_retries
+  responseMb: 20,        // backend/fetcher.py:63   MAX_RESPONSE_BYTES
+  tracesPerMinute: 10,   // backend/api.py:51       RATE_LIMIT
+  tracesAtOnce: 2,       // backend/api.py:50       MAX_CONCURRENT_TRACES
 };
-const TESTS = { all: 151, security: 65 };  // pytest --collect-only; tests/test_security.py
+const TESTS = { all: 271, security: 65 };  // pytest --collect-only; tests/test_security.py
 const REVIEW_FINDINGS = 13;                // SECURITY_AUDIT.md, F-01 to F-13
 const PAPER_PAGES = 6;                     // paper/ChainTrace_Study.pdf
 
@@ -222,11 +222,11 @@ const DRAW = {
     <Box x={62} y={4} w={12} h={52} c="g-panel" /><Box x={62} y={74} w={12} h={52} c="g-panel" />
     {times(PIPE.requestsPerSecond, (i) => <Box key={i} x={84 + i * 20} y={60} w={10} c="g-lit" />)}
   </>,
-  // Three kinds of question, three sheets.
-  etherscan: () => times(3, (s) => (
-    <g key={s} transform={`translate(${52 - s * 24} ${6 + s * 16})`}>
-      <Box x={0} y={0} w={84} h={84} c={s === 2 ? "g-panel is-lit" : "g-panel"} />
-      {s === 2 && times(6, (i) => <Line key={i} d={`M10 ${18 + i * 11}h${i % 2 ? 46 : 64}`} c="g-ink" />)}
+  // Four kinds of question, four sheets.
+  etherscan: () => times(4, (s) => (
+    <g key={s} transform={`translate(${62 - s * 18} ${2 + s * 13})`}>
+      <Box x={0} y={0} w={84} h={84} c={s === 3 ? "g-panel is-lit" : "g-panel"} />
+      {s === 3 && times(6, (i) => <Line key={i} d={`M10 ${18 + i * 11}h${i % 2 ? 46 : 64}`} c="g-ink" />)}
     </g>
   )),
   validation: () => <>
@@ -259,16 +259,23 @@ const DRAW = {
     <Dot x={22} y={65} r={11} c="g-lit" /><Dot x={104} y={26} r={8} /><Dot x={98} y={108} r={8} />
     <Box x={134} y={57} w={16} c="g-open is-lit" />
   </>,
-  // Fan-out, peeling chain, rapid exit, entity match.
+  // Fan-out, peeling chain, rapid exit, collect and sweep, entity match. Each is drawn on 76 by 60.
   rules: () => <>
-    <Box x={0} y={0} w={160} h={130} c="g-page" />
-    {[[0, 0], [83, 0], [0, 68], [83, 68]].map(([x, y]) => <Box key={`${x}-${y}`} x={x + 1} y={y + 1} w={76} h={60} c="g-panel" />)}
-    {times(RULES.fanoutMinRecipients, (i) => <g key={i}><Line d={`M14 31L62 ${11 + i * 13.5}`} c="g-ink" /><Dot x={62} y={11 + i * 13.5} r={3.5} /></g>)}
-    <Dot x={14} y={31} r={5} c="g-lit" />
-    <Line d="M94 20H148M112 20V46M131 20V46" c="g-ink" /><Dot x={94} y={20} c="g-lit" />
-    <Dot x={112} y={20} r={4} /><Dot x={131} y={20} r={4} /><Dot x={148} y={20} r={4} /><Dot x={112} y={46} r={2.5} /><Dot x={131} y={46} r={2.5} />
-    <Line d="M12 98H66" /><Box x={24} y={84} w={5} h={28} c="g-lit" /><Box x={34} y={84} w={5} h={28} c="g-lit" />
-    <Line d="M96 98H128" c="g-ink" /><Dot x={96} y={98} c="g-lit" /><Box x={124} y={87} w={22} c="g-open is-lit" /><Box x={130} y={93} w={10} c="g-lit" />
+    <Box x={14} y={0} w={132} h={130} c="g-page" />
+    {[
+      <>{times(RULES.fanoutMinRecipients, (i) => <g key={i}><Line d={`M13 30L61 ${10 + i * 13.5}`} c="g-ink" /><Dot x={61} y={10 + i * 13.5} r={3.5} /></g>)}
+        <Dot x={13} y={30} r={5} c="g-lit" /></>,
+      <><Line d="M10 19H64M28 19V45M47 19V45" c="g-ink" /><Dot x={10} y={19} c="g-lit" />
+        <Dot x={28} y={19} r={4} /><Dot x={47} y={19} r={4} /><Dot x={64} y={19} r={4} /><Dot x={28} y={45} r={2.5} /><Dot x={47} y={45} r={2.5} /></>,
+      <><Line d="M11 29H65" /><Box x={23} y={15} w={5} h={28} c="g-lit" /><Box x={33} y={15} w={5} h={28} c="g-lit" /></>,
+      <>{times(RULES.sweepMinSenders, (i) => <g key={i}><Line d={`M13 ${12 + i * 18}L38 30`} c="g-ink" /><Dot x={13} y={12 + i * 18} r={3.5} /></g>)}
+        <Line d="M38 30H64" c="g-ink" /><Box x={33} y={25} w={10} c="g-lit" /><Dot x={64} y={30} r={5} c="g-open is-lit" /></>,
+      <><Line d="M12 29H44" c="g-ink" /><Dot x={12} y={29} c="g-lit" /><Box x={40} y={18} w={22} c="g-open is-lit" /><Box x={46} y={24} w={10} c="g-lit" /></>,
+    ].map((art, i) => (
+      <g key={i} transform={`translate(${i === 4 ? 54 : 25 + (i % 2) * 58} ${2 + Math.floor(i / 2) * 43}) scale(0.68)`}>
+        <Box x={0} y={0} w={76} h={60} c="g-panel" />{art}
+      </g>
+    ))}
   </>,
   // One hundred points; the flagged part is lit.
   score: ({ threshold }) => <>
@@ -307,14 +314,13 @@ function Stage({ id, name, threshold, children }) {
 }
 
 function Built({ threshold }) {
-  const requests = (V2?.traces ?? []).reduce((n, t) => n + (t.api_calls || 0), 0);
   const [first, later] = RULES.fanoutByHop;
   const file = (path) => `${REPO_URL}/blob/main/${path}`;
   const simulated = RESULT_COLUMNS.find((c) => c.key === "synth").sub.split(" ")[0];
   const work = [
     [TESTS.all, "automated tests", `${TESTS.security} of them are on security. They run without an Etherscan key.`, "Read the security tests", file("tests/test_security.py")],
     [REVIEW_FINDINGS, "security issues found in an internal review", "Each has a recorded fix, and the review lists what is still open. It was not a penetration test.", "Read the review", file("SECURITY_AUDIT.md")],
-    ...(requests ? [[requests.toLocaleString("en-US"), "Etherscan requests in the live test", "Real addresses. Every trace is in the results file.", "Open the live results", file("research/results/live_metrics_v2.json")]] : []),
+    [COUNTS.requests.toLocaleString("en-US"), "Etherscan requests in the live test", "Real addresses. Every trace is in the results file.", "Open the live results", file("research/results/heldout_v3_result.json")],
     [simulated, "simulated wallets in the synthetic benchmark", "Never mixed with the live test. One fixed seed, so every run gives the same results.", "Open the synthetic results", file("research/results/summary_stats.json"), true],
     [PAPER_PAGES, "pages in the paper", "The method, its limits and both evaluations.", "Read the paper (PDF)", PAPER_URL],
   ];
@@ -330,7 +336,7 @@ function Built({ threshold }) {
             <Stage id="address" name="Address">It must be 0x and <strong>{PIPE.addressHex} hex characters</strong>, or nothing is requested.</Stage>
             <Stage id="cache" name="Cache">A page already in <strong>SQLite</strong> skips the next two steps.</Stage>
             <Stage id="limiter" name="Rate limiter">At most <strong>{PIPE.requestsPerSecond} requests a second</strong>, and {PIPE.attempts} attempts with growing pauses.</Stage>
-            <Stage id="etherscan" name="Etherscan V2"><strong>Three questions</strong>: its transactions, its token transfers and, for later addresses, is it a contract?</Stage>
+            <Stage id="etherscan" name="Etherscan V2"><strong>Four questions</strong>: its transactions, its token transfers, ETH that contracts moved for the traced wallet, and whether a later address is a contract.</Stage>
             <Stage id="validation" name="Validation">A reply over <strong>{PIPE.responseMb} MB</strong> is refused. Malformed rows are skipped and counted.</Stage>
             <Stage id="trace" name="Breadth-first trace">Up to <strong>{first} recipients</strong>, then {later} from each. It follows at most {RULES.apiMaxNodes} addresses, for {RULES.timeBudgetS} seconds.</Stage>
           </ol>
@@ -340,8 +346,8 @@ function Built({ threshold }) {
         <div className="pipe-run pipe-judge">
           <ol role="list" start={7}>
             <Stage id="graph" name="Graph">Each transfer keeps its <strong>hash</strong>, time, amount, asset and hop.</Stage>
-            <Stage id="rules" name={`${RULE_COUNT === 4 ? "Four" : RULE_COUNT} rules`}>A finding that cites <strong>no transfer</strong> is dropped.</Stage>
-            <Stage id="score" name="Score" threshold={threshold}>From 0 to 100. Each further finding <strong>adds less</strong>.</Stage>
+            <Stage id="rules" name={`${RULE_COUNT === 5 ? "Five" : RULE_COUNT} rules`}>A finding that cites <strong>no transfer</strong> is dropped.</Stage>
+            <Stage id="score" name="Score" threshold={threshold}>From 0 to 100. Each further finding <strong>adds less</strong>, and most repeats add nothing.</Stage>
             <Stage id="report" name="Report"><strong>One format</strong> for the command line, the API and the saved cases.</Stage>
             <Stage id="api" name="API">Checked before a trace starts: <strong>{PIPE.tracesPerMinute} a minute</strong> per client and {PIPE.tracesAtOnce} at once, on each server.</Stage>
             <Stage id="page" name="This page">Shows up to <strong>{UI_LIMITS.nodes} addresses</strong> and {UI_LIMITS.edges} transfers. The score uses every finding.</Stage>
@@ -365,14 +371,15 @@ function Built({ threshold }) {
 function Limits({ threshold }) {
   const rows = [
     ["Slow, plain transfers score 0", "If the money waits, then moves on whole to addresses nobody has listed, no rule fires."],
+    ["Collecting money can be innocent", `A group gift or a small shop also gathers ETH from ${RULES.sweepMinSenders} or more people and sends it to one address. That pattern alone reaches ${threshold}.`],
     ["Money that only arrives is not scored", "The score is about how money leaves. A wallet that collects from many senders and sends almost nothing gets a note, not points."],
     ["It cannot say whose money it was", "An address on the trail can hold other people’s money too. A payment from it to a mixer may not be the stolen money."],
     ["A flag is not an accusation", "It can fall on a victim’s own wallet. It describes where money went, not who is guilty."],
     ["Exchanges are not named", `The list that ships with ChainTrace has no exchange addresses. If you add one, a deposit there scores ${hitAlone("medium")} on its own, still below ${threshold}.`],
     [`One listed address can decide a case`, `A single transfer to a known mixer or darklisted address scores ${hitAlone("critical")}, right on the line at ${threshold}. One wrong label is enough for a wrong flag.`],
-    ["Some ETH moves are not read", "Etherscan lists ETH sent by a contract separately, as internal transactions. ChainTrace does not read those, so some money in or out can be missing."],
+    ["Some ETH moves are not read", "Etherscan lists ETH sent by a contract separately, as internal transactions. ChainTrace reads those for the traced wallet only, so later addresses can have money in or out that it misses."],
     ["It reads Ethereum mainnet only", "A bridge to another chain ends the trail."],
-    ["The darklists are a separate download", "Without them, only the mixer and bridges on the shipped list can be matched and scored."],
+    ["The darklists are a separate download", "Without them, only the mixers and bridges on the shipped list can be matched and scored."],
   ];
   return (
     <section className="limits-band" aria-labelledby="limits-h">
@@ -390,7 +397,7 @@ function Compare() {
   const rows = [
     ["Can you read why a wallet was flagged?", `Yes. All ${RULE_COUNT} rules, the weights and the code are public.`,
       "Only if the maker publishes its method. Otherwise you take the flag on trust."],
-    ["How many labelled addresses?", "Very few: four ETH pools of one mixer, two bridges and some DEX routers, plus public darklists if you download them.",
+    ["How many labelled addresses?", "Few: contracts of three mixers and privacy tools, two bridges and some DEX routers, plus public darklists if you download them.",
       "Usually far more. To learn which exchange holds the money, start there."],
     ["Can someone else get the same score?", "Yes, from the same transfers with the same address lists and the same version of the code.",
       "Only if they can use the same tool."],

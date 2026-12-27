@@ -1,0 +1,933 @@
+{"heldout_sha256": "500148921e1035ee4157f037885d2fd8ef439719ae0302f69371582fc614f0a4", "list_sha256": {"forta_phishing_scams.csv": "10fb332f7e79056862900692df3503ef26fa193445b4f2908cecdae2d0c0b3c9", "mew_addresses-darklist.json": "cd6d4491e0309c17f79c1c3245fb46b069077e9c0bdc00a9dbe08f3770f9dbab"}, "rules": {"eras": [["blocks_19M_21M", 19000000, 21000000, 20261226], ["blocks_4M_16M", 4000000, 16000000, 20261227]], "hub_endpoints": ["txlist", "tokentx", "txlistinternal"], "hub_rows": 5000, "max_nonce": 5000, "n": 100, "pool": 4000, "reserve": 50}, "version": "chaintrace-heldout-controls-v1"}
+{"block": 19335700, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20364338, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20479437, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20784982, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20631490, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x344ea098fc9d7c47458ea337441e51cf64148711", "block": 20690209, "era": "blocks_19M_21M", "tx": "0x916084dec8f52f5855516dfe6ca31f78f1f0d3ed6f71100c81896b5a974ec077", "verdict": "kept"}
+{"address": "0xd406e690ffca06f89cecdcd765be5024fa98e940", "block": 19230230, "era": "blocks_19M_21M", "tx": "0x8f3d4b095bf2422953e61f09fd01b4087bb6f50d7777f7f5a2a7287322fbfa6c", "verdict": "kept"}
+{"address": "0xe303e859eb7300a2a61fac8a7959a10d9093f94a", "block": 19902519, "era": "blocks_19M_21M", "tx": "0x363a81fe3af59e138be722ee419e906d7f051133b61ab3d1d62f72a64c6bab68", "verdict": "kept"}
+{"address": "0x2fd4b8903d725c011fb7b9c1d4e5d9ebb1170dcb", "block": 19628444, "era": "blocks_19M_21M", "tx": "0x5b7cc2f57340022487d5c1df5e36a5be886c74d350d1f886cf8280d0afa77bdb", "verdict": "kept"}
+{"block": 20678371, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20092249, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x4b37caead749e6b44b96bd371c0b918751e4eaf3", "block": 20357666, "era": "blocks_19M_21M", "tx": "0x249881c3e84fdbe8b1319719b266be0890ad522b08d0265601043cde4f3e5a3e", "verdict": "kept"}
+{"address": "0xfb791a6e1004cb3161398a04144671e744c8b766", "block": 19850884, "era": "blocks_19M_21M", "tx": "0xfef77e11ba1a07fbf4c561ce4954d0445c6e0751c026e22c57fae88e37975365", "verdict": "kept"}
+{"address": "0xa72a9978251cea4a62dc802233f29e8d36382d61", "block": 19162849, "era": "blocks_19M_21M", "tx": "0xd2e4a53bf6bf553dbfbd6217a4343b5caca1d3cced6a5da8c80f9aee4f37911f", "verdict": "kept"}
+{"block": 19426024, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xd36e6ceb24aad43bd29a230a3811f99f27b92894", "block": 19205584, "era": "blocks_19M_21M", "tx": "0xe35ef75f90d202cee26c28a0334b437c3210ba1cd09dc4484210fde436f110a3", "verdict": "kept"}
+{"block": 19793479, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x1d432b179efc56c51bcab1c6c156bdc9b2441dff", "block": 20848519, "era": "blocks_19M_21M", "tx": "0x70a07f9f3d34dc64579c6adeea562072dcca18fad01cbc323380b6546ab673ca", "verdict": "kept"}
+{"block": 20803042, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20855355, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20262595, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20910159, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x0fa0919f76b6088fbc5b8946678066248dbaef10", "block": 20939470, "era": "blocks_19M_21M", "tx": "0x9af4177e8779a5230e5d0b60bb93bbaf6d6f4c1fe0d59c8a9ef216087af0e049", "verdict": "kept"}
+{"address": "0xc18c36ffeddf226a532c72c158230e9a8dcce579", "block": 20639011, "era": "blocks_19M_21M", "tx": "0x4818bcc873003229a2411d1321c94c4661574d066ac608729de726ee734207fa", "verdict": "kept"}
+{"block": 19093458, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20258633, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19969700, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xc3ea87d86735398549c5a6af9008ec0f0d307d9a", "block": 20725323, "era": "blocks_19M_21M", "tx": "0x99c89a762c6c666d0914ef90296c250f75a9454b010db14487209aec71551a4f", "verdict": "kept"}
+{"block": 19860256, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20894287, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20753670, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x9b02043262e16d75b0cd14ef7a3d831bacb6a18a", "block": 20477539, "era": "blocks_19M_21M", "tx": "0xb4c58016b892e3cab7bdf83ed06d360f7dbf1fe6a3545d668dcd605362c2e2e8", "verdict": "kept"}
+{"address": "0xff2e4ac0b9bfc3e6b30b7f1334f2447e98438b04", "block": 19927082, "era": "blocks_19M_21M", "tx": "0xbb82ad6d05d384a8bdf2e2b22ba582c16e52335439eba563fa1ffbb7eaf101cf", "verdict": "kept"}
+{"address": "0xfe03932ded338dabb5626455be60543a4f2c3797", "block": 19019587, "era": "blocks_19M_21M", "tx": "0x8ca77436cde98d617a755d8c5423e1e953789dc07d02a50564ea4781913be75a", "verdict": "kept"}
+{"block": 20830427, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19878937, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20947059, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20341887, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xc0ce2602cfe64881279e92612626a75a62cc04d0", "block": 20192861, "era": "blocks_19M_21M", "tx": "0x43aadcc2e3b8071fca7199ed9152c89719ca78564a3169a9f5763f74658b1ee3", "verdict": "kept"}
+{"block": 19218820, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xc9bb58bdbd73314a8475c9623910d15bbcfbfeb2", "block": 20647804, "era": "blocks_19M_21M", "tx": "0x22187196f76aa5c6a5a4553835e7a560ed29404c18eb3c25f796b50ba98590d2", "verdict": "kept"}
+{"block": 19161276, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x8ab1ad6c2a1303da55c397215661da525ce80cb3", "block": 20168692, "era": "blocks_19M_21M", "tx": "0xa423761fe310a0f3cb30ecddcb6f998c4cdcfce35ad56d4fcdd1d0c79f8dbf4d", "verdict": "kept"}
+{"address": "0x2ab8eb18d4ce08ab37533f388b4d972d3e642b17", "block": 19356617, "era": "blocks_19M_21M", "tx": "0x5c67db34504b4c9ec95a785be48f3095320ee93e49e84ade235738f379cc6760", "verdict": "kept"}
+{"address": "0xca8317d06a50197a703330b87dd1e4382125c145", "block": 19182112, "era": "blocks_19M_21M", "tx": "0x89b39fcc47a6f14f841c61ef86ffecca12ccd61403df4450f9cae9560a5dd6ac", "verdict": "kept"}
+{"block": 20862743, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xafffcbafd96b6e3f3fbfcadd0834e3528bd06519", "block": 20780051, "era": "blocks_19M_21M", "tx": "0x8738771621cac7a8833c5c339e398b2df26018dbd4fc312472f3f72c414b6617", "verdict": "kept"}
+{"block": 20021320, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20149048, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19380328, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20116767, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x5d36c3396c39052c13b87d911f8926b2a7fe4f36", "block": 20106831, "era": "blocks_19M_21M", "tx": "0xed3f181543868c407f8b65f73486491f699f0b8f313bf42f73035f198d936d76", "verdict": "kept"}
+{"address": "0xa6b79826fb99edea5be17bf8d767e15d28e29530", "block": 20119221, "era": "blocks_19M_21M", "tx": "0x5a6c1ecfaa806ec273e793b1e3a91556dbe9543ba7b75dbffcfeccb152c9e02b", "verdict": "kept"}
+{"block": 20103481, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20106309, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20654874, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20725395, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x3b5e20bfc99919f7831f0602286193ae568b298c", "block": 19279846, "era": "blocks_19M_21M", "tx": "0x9bfddc1a0725888b3ccc08d1d4daad3830acd8cd6575339457ba72543ed66e54", "verdict": "kept"}
+{"block": 20238059, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 19240713, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19465768, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x4a1479f3277163cb42ae5b906cc33b92daa4d1c5", "block": 19321236, "era": "blocks_19M_21M", "tx": "0x14dcf9866aa926779c13a5eae783dc56748be02b446b331926aba1bd7e37e5fd", "verdict": "kept"}
+{"block": 19156494, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20675338, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20424055, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19595846, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19461762, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19023788, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xfa86e8f97c6629429ce49ba36bc407d2aabc3231", "block": 19024785, "era": "blocks_19M_21M", "tx": "0x05b0ce7d2fce3c6d8b864458bc6774562a67cb27790f65d3cfc9e3e60a76a593", "verdict": "kept"}
+{"address": "0xc3df9a34c1db1631253cf9befd8bd42c4162020a", "block": 20943960, "era": "blocks_19M_21M", "tx": "0x3e374750a228b2d87bdcfbe1292d4c8d170e485e4bd158f63df0d72bc27d4eeb", "verdict": "kept"}
+{"block": 19006896, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x9bf4251008783a3536d5a1e221f8d1dc4238473c", "block": 20802355, "era": "blocks_19M_21M", "tx": "0xe4ec5fd8cc7aaf7b55f79f17dfdd88f6cc179176fd6cde854cc91234d0fe7e85", "verdict": "kept"}
+{"block": 20128746, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xf3b74e484c6779cb6c56fe69b5261d8734050a38", "block": 20586385, "era": "blocks_19M_21M", "tx": "0xb89feb7beeaa88b660ba727d09870e067aff6981e623bbc999f5dcf6608b9cf5", "verdict": "kept"}
+{"block": 20513075, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20849694, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xa11aa4b2afd646badde5901e9a456a2f811e76fa", "block": 19472696, "era": "blocks_19M_21M", "tx": "0x0c910f6945b22d34c498e342ea4f9d390a8fc0a54ee13f069402281c1f153da2", "verdict": "kept"}
+{"block": 19301568, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19548016, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x59654aacacc8d664c738a0901ee3c1a6d7698f9a", "block": 19503643, "era": "blocks_19M_21M", "tx": "0x9b05b5507ca1af40a979f65329f65465c8c5bb538ad69b8cdd0c1a0a6777c902", "verdict": "kept"}
+{"block": 20498188, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20394757, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 19089518, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20665488, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19917120, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20406683, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19578672, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x3bda8c519cce39941fcb2e7f13803664667be651", "block": 20321508, "era": "blocks_19M_21M", "tx": "0xe749c275208645f7a59092af370a48f84b4b7af3bfbb59a2eeb20fa0229bca0e", "verdict": "kept"}
+{"block": 20242832, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20553542, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19445859, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20686465, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20233476, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x211b68894a71352a653a635414487d2c3a28edca", "block": 19270033, "era": "blocks_19M_21M", "tx": "0x2e88bfeb685cf322ad958a93193f50c489fb03bba7207c14e6817095e777ed84", "verdict": "kept"}
+{"block": 20057230, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20498480, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20016534, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19073592, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19303075, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20500130, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20769683, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20453197, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x580900475fdce2914c466a324493adb2f04770b0", "block": 20013295, "era": "blocks_19M_21M", "tx": "0x95a03e8a03bcaa7b697e38c5f77bc201cda7ed5e11cfe80bc4a228884fbbe1d1", "verdict": "kept"}
+{"block": 20088749, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20822666, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xc5ace9e423331c6b91be5d5ecf664f386633231f", "block": 20739624, "era": "blocks_19M_21M", "tx": "0xdc4732962021188d5eea55a77926b265981fab20995768fcdf18c2c6b752adc5", "verdict": "kept"}
+{"block": 20168311, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xa6999f3b7376c4225cb06f362e1da84bd50cc716", "block": 19600705, "era": "blocks_19M_21M", "tx": "0x9b282fb056b7615d2fd7051a5b195b777855c78e0590cd4f16dcc44bbd743bb1", "verdict": "kept"}
+{"block": 19530189, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19924972, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19592924, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x8bf69e5e12cf2a0fefd20e5fc6377e4714564808", "block": 20169753, "era": "blocks_19M_21M", "tx": "0x4c26e1010ea558325a2403b801911bf660f95048c364bf71823d8b2842e08147", "verdict": "kept"}
+{"address": "0xa995ce21f88a1011daf09b50cd807fea3088d102", "block": 20822118, "era": "blocks_19M_21M", "tx": "0x57949f8ea89a90d999c1f0b73a41466acf2bb3056d056ce4c9ebf8ac6820178e", "verdict": "kept"}
+{"block": 20672771, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19262245, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19490658, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20990602, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x036102088dcf67d874a8387b2b173ff0ac0ed114", "block": 20530178, "era": "blocks_19M_21M", "tx": "0xe0ab79ab44e92b2dc926de89f701e0d3d646cf9f493247c0fcbd05d129d43c49", "verdict": "kept"}
+{"block": 19652017, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20285253, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20816883, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19190570, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19650528, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x5f5994594968ae061b4ba1a2e0d733e275f7f485", "block": 19216828, "era": "blocks_19M_21M", "tx": "0x1e6b43fdcf30312b967be838e3f979e689953c1909bedc6075aa8082d1f7d44f", "verdict": "kept"}
+{"address": "0x991a26269cc54b42dd108b982afc550bb517871e", "block": 20622913, "era": "blocks_19M_21M", "tx": "0x72e7493a1e693552cc68f906c948dacc597b36c698a17c7afb669ad95e81c429", "verdict": "kept"}
+{"block": 19667245, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19742923, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20567976, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20279016, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19040810, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x255986d196eeca99083d74157286734b954f88a5", "block": 20351732, "era": "blocks_19M_21M", "tx": "0xff710678a74f310818c72dd94361f9b7752b5c1a0e7b19f5cdca520e9754534f", "verdict": "kept"}
+{"address": "0x19d3cff0ff230bd95b167d07e78effba868b11c7", "block": 19758858, "era": "blocks_19M_21M", "tx": "0x5ec4279bd8c7cb5a78ad7c56fca8b2f968979987533af35c0c47e6dbb8c804ea", "verdict": "kept"}
+{"block": 19023128, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19441141, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 19812151, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20549547, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20280299, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19279341, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 20047461, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19398697, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20314642, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20807383, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19019157, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19632812, "era": "blocks_19M_21M", "verdict": "hub"}
+{"block": 19318322, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19970165, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19885662, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xafbe28a3e5a057120737eae5a204680fc0ce60f5", "block": 20275958, "era": "blocks_19M_21M", "tx": "0x9e93a1e479271394b43a1d6ba758bd640ba8b7bfc8c667322437210de389453f", "verdict": "kept"}
+{"block": 20131976, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20872285, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20000957, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19410751, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x93d514a1996ed0d58e552865e76f221ccc944dd1", "block": 20002387, "era": "blocks_19M_21M", "tx": "0x9b2d8ef1792fb44e2fb8551e312a875b149c0d6153ef784dec725d1e90155fd5", "verdict": "kept"}
+{"block": 19239006, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x58dcf0073c42d61ee8ef725712b7c77883930ffb", "block": 20760814, "era": "blocks_19M_21M", "tx": "0x8c5b13ed3c4f11d77f627173a695a5c4b198df6a910e86ddeaaa0792c2aa1fab", "verdict": "kept"}
+{"block": 19151695, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20541757, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xfcf01221b53c3913635cd9baba7331f2eaa69927", "block": 19044674, "era": "blocks_19M_21M", "tx": "0x930f3da89add04c8fdc0ae0aa6efee1d86f44ec4877632616956e0a9a098141e", "verdict": "kept"}
+{"block": 20642727, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19499401, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19564121, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19394621, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19490297, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20458442, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xd57517b13de616e9d59830d0e51bb2e7434c7f4e", "block": 20213962, "era": "blocks_19M_21M", "tx": "0x5f35721fda776817732a57f595a6e6472a3df8a9ee08a701e39fcc7a9f1a82f9", "verdict": "kept"}
+{"block": 19801603, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20087171, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19282735, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x46d51648dfb4fc0e4fda154758d8902bdadcf2e5", "block": 19898921, "era": "blocks_19M_21M", "tx": "0x050cf61bf7b12a99c16b5daa6ed02ba44bcf9ea149e3743a03a9a127a0afe269", "verdict": "kept"}
+{"block": 19874286, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19387387, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20296724, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xe90ec51df754b716347c6746063fe94f9e4e3ca3", "block": 19208065, "era": "blocks_19M_21M", "tx": "0x3d2a16b2e04778cd47724249b43e866025cddead20b6790ba4e57b4c6c1b4cc7", "verdict": "kept"}
+{"block": 19637962, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19695806, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xb7f6e6dca184feca03d151533426a05544220318", "block": 19976132, "era": "blocks_19M_21M", "tx": "0x42cfba42762af7ddc09e83ee24ecc1d4827ee2978cd4d58d0acb1a944b4b5861", "verdict": "kept"}
+{"address": "0x54cced6cc1f774d18901da11e6fd79da4b4a2dec", "block": 20435821, "era": "blocks_19M_21M", "tx": "0x07230c7cc37c3fd5daaa3091d135f5309e6078dd3ea6759a5533ba9247540840", "verdict": "kept"}
+{"block": 20060496, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xb65b7082fb09b9440c54bcb37408c9c7cef0a76f", "block": 20291745, "era": "blocks_19M_21M", "tx": "0xd8764aa718f4c6586ae3c3197df1165393abf64ee2cb0dfc0eba917e26eaeed1", "verdict": "kept"}
+{"block": 20974196, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x461ffbb2f102968687813e4446a2bf58424a3367", "block": 19126095, "era": "blocks_19M_21M", "tx": "0x76c9d0670b4e3bf9005d62499629bde463f15de685a2bfe8f84f101b8f2b19d7", "verdict": "kept"}
+{"address": "0x6f35d064bf01bfbd93c7aa86bf43fefb622ef270", "block": 20117471, "era": "blocks_19M_21M", "tx": "0xedabf1c38cb97acaa87ff6d0188b1fe4fcc0dbb10e783fd1d5b1bc1b346eac23", "verdict": "kept"}
+{"address": "0x7ef75c435e08c94f5e51a23051186d7d8eb0214b", "block": 19766077, "era": "blocks_19M_21M", "tx": "0x33d9f89b1f9fb076cfcc3691708d04e4b0d5072790bbfc6fb5999a0227becf98", "verdict": "kept"}
+{"block": 20719883, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20975052, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20104037, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x6cdda9f51b3cba95ae2a5ed0ebb818fb143ffd6c", "block": 19920955, "era": "blocks_19M_21M", "tx": "0x5734167a2119a30d511b3cbd7c28c1821b4af69437592a05f3a1ed566623d807", "verdict": "kept"}
+{"block": 19567729, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19211357, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xe3daf5fa6ac14a0f9716febd532cc5456d3d9471", "block": 19713624, "era": "blocks_19M_21M", "tx": "0x3d9f096909948cc142cd97aa8627b7781a3dee220b1382982c7c8f837811d829", "verdict": "kept"}
+{"block": 19729225, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19808610, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x6db30a6bbd7688d1297d5e7a32a2ae5bb51126d6", "block": 20686680, "era": "blocks_19M_21M", "tx": "0xd274eed033a41eb2b48db4a17a74aaed1a85b8bb804f9527ee1048e98846611f", "verdict": "kept"}
+{"address": "0xc7b9433d4e856e34f7519aef92a9f8e9d9759330", "block": 20192385, "era": "blocks_19M_21M", "tx": "0x01dc64be18f49450a4b1626a5a4a3235fde2ed0b71379f01df051d7ec89a4def", "verdict": "kept"}
+{"block": 19481998, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19021802, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19759465, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20408814, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x105fbe7339f7249a2698450c693e3d5428447658", "block": 19143846, "era": "blocks_19M_21M", "tx": "0x381879641ede9f2aa897b8c4a3424b4ed41357ebb6b6b6210f8f2aff82781c45", "verdict": "kept"}
+{"address": "0x1d74fc2018c773cce03b44de6f1ad0644ef924c5", "block": 20907225, "era": "blocks_19M_21M", "tx": "0xc0fc9b4d26302278c8185caa2fc5b8889b58924d7339cffe399d3c873e8fc540", "verdict": "kept"}
+{"block": 19261732, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xbafa97a9672101a77b8308cfd214bde31344259f", "block": 20184503, "era": "blocks_19M_21M", "tx": "0xa3e0e959b45875b4e076c0cc0e903b48a9db31a62f8faa23868751ae0a04d501", "verdict": "kept"}
+{"block": 19712548, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20538082, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x3098b42d6444a66e5a3ac228099c0b96a4a29c2a", "block": 20011047, "era": "blocks_19M_21M", "tx": "0x5e65f8b543a83c8e99c9408fd62fb18738bc5eaeccb4a35ebf7b51a50442cb82", "verdict": "kept"}
+{"block": 20051335, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xa9a7003d147608c4aed62c4425b4d0d9194a2288", "block": 19622584, "era": "blocks_19M_21M", "tx": "0x09faf0f462f4ba000ca4472b24c5f272cc6705191556a4709fedf132e0bd2922", "verdict": "kept"}
+{"block": 19589501, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 20473523, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19540412, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19356317, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xc29c592680921fdbbdc1593d65a347a84098b160", "block": 20322119, "era": "blocks_19M_21M", "tx": "0x98ac8c1f354389a9e475fcb251638c76725adfc6c6c8d78ef2976b530c2fc9dc", "verdict": "kept"}
+{"block": 20041097, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 19854532, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19080618, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20130534, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20072516, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19130942, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20715573, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20315675, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x5847a45234816f5194dc1a6e6bc3e0671ddf8c2d", "block": 20515208, "era": "blocks_19M_21M", "tx": "0x42c645f41e08977c8e12fed4bb9aff509a0500e24be4a1c055b48d34b7dc5370", "verdict": "kept"}
+{"block": 19723154, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20412686, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x985a29e88e75394dbdae41a269409f701ccf6a43", "block": 19528079, "era": "blocks_19M_21M", "tx": "0x3d730e00f26827996288d12fc63068300c185168503ce0ddf183e8ef343f8f2d", "verdict": "kept"}
+{"block": 20304005, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x87821c430310e33ad202a20966f340520651b05b", "block": 19621791, "era": "blocks_19M_21M", "tx": "0x5614f8a2b8ec67764dfdf6f9769c73e90f86210adb56f257b5231eec18a9d8d3", "verdict": "kept"}
+{"block": 20843975, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19879263, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20622112, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20988317, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19054445, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19388735, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xf10930c260562da203eedfef074e3e48d57a6304", "block": 19256267, "era": "blocks_19M_21M", "tx": "0x6915c02e0a62e3b13a12eb0e5dcc7344d1731b4c041453dc4b5c8ecd08e3c4a4", "verdict": "kept"}
+{"address": "0x83ff3292c2ce360a31b431a7af2d301d78a38f82", "block": 19253557, "era": "blocks_19M_21M", "tx": "0x033c616b681bcffbe37b25a41e7ccb448e461121c2ff4950e14736e8b578631c", "verdict": "kept"}
+{"block": 19000156, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19578921, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19067137, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19517409, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19841836, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20811228, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x105559648c8369a64d811b55e02b4714c3f87dfe", "block": 20872446, "era": "blocks_19M_21M", "tx": "0x3e2db2c4740904d03b5769d6e076c484aa2a84125ee2fbf941cbfc5bc7495a7a", "verdict": "kept"}
+{"block": 19451381, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19688788, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19673920, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x094f73a8ec6c551a1ca37f64c3321f3715d968dc", "block": 19241316, "era": "blocks_19M_21M", "tx": "0x1845de0fab76e89f8ecebde98feaad9def8a2008adf8973405c44f9801392e25", "verdict": "kept"}
+{"block": 20331837, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19218869, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19056149, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19832986, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xcfa2fef82da60d89420fa190ee1ea42a7241c503", "block": 19280126, "era": "blocks_19M_21M", "tx": "0xdc7fd5a5a9e58fb5de0a3ce81c8bdc4b149b05a3f934c7dadb92850c3ad82185", "verdict": "kept"}
+{"block": 19546356, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19641484, "era": "blocks_19M_21M", "verdict": "has code"}
+{"address": "0xfec1f993426f566ebfbf221dad84c2b6cf4de082", "block": 19319111, "era": "blocks_19M_21M", "tx": "0xd2bd57533e7df80676f8370a38ef36573d68fc5f7aab9b8944ad061e35716787", "verdict": "kept"}
+{"block": 20539684, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x460668250703a08a8f087a2afec89c48cdf975b7", "block": 20086976, "era": "blocks_19M_21M", "tx": "0x45dba04abbe6de3ec2a5a944720c2befaacf0504a4649d13065f6ddfa59a9bd2", "verdict": "kept"}
+{"block": 19640130, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20397470, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20594658, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20658813, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x41cc98fd3d713c57fe65e4fe2de040f8c66e065b", "block": 19300357, "era": "blocks_19M_21M", "tx": "0x4f6fd020b90548a0fb88124ce125c76277864b285d610583de2d2d4ddbd48659", "verdict": "kept"}
+{"block": 20248830, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20302539, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x8349aaed3db468d6a152d75e3a142ee85cef42b0", "block": 20149487, "era": "blocks_19M_21M", "tx": "0x9906ae4fc5f1ef86c3ef07db4e89ed9ea62c54bc044161c59a07954f5b9ed5f9", "verdict": "kept"}
+{"address": "0xe8ade8c1054989954c7fbc41d3df9c6649389bc3", "block": 19497908, "era": "blocks_19M_21M", "tx": "0x612f061be59fcf03cb59dca968c5409e87aaa8d7432d44c7f5e273df8717dcb9", "verdict": "kept"}
+{"block": 20754242, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 19981616, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20689105, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19104278, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19852527, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19902393, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19524688, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19410205, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19399416, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19712395, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20941934, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20474390, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x5f1a5a2b37368ce69774207132e5f32ff7454824", "block": 20745854, "era": "blocks_19M_21M", "tx": "0x4608bcc49ab6cfb0ea4584641abe34a153fb5d3162202130225c51ca63776260", "verdict": "kept"}
+{"block": 20453832, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20150858, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20715661, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20195338, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x4df49a7f10b156720b81b25be669049588a0b8dc", "block": 20031739, "era": "blocks_19M_21M", "tx": "0xd166ab43efbc1c714e949a2c15c3a0230c92a4190fe267a424877ddbd7dc9d11", "verdict": "kept"}
+{"address": "0xbb6afece1274c6a70e16082b864e3609ce37c4ac", "block": 19891912, "era": "blocks_19M_21M", "tx": "0x60c8a97d2fa86af7cc0eef941e0a3a5aa11de38fab5e7249ff330f0d9a0e174b", "verdict": "kept"}
+{"block": 19519236, "era": "blocks_19M_21M", "verdict": "no transactions"}
+{"address": "0xa69c18a45b495cd4118459d98739362fd5174fd9", "block": 20877837, "era": "blocks_19M_21M", "tx": "0x97c284c2e6155773fb8c5d7984a977c9b1ef3994e9d16644639ccb8406ab8f2f", "verdict": "kept"}
+{"block": 19918791, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xa365f8e698eed73a787560e24f95da0c03bf1df5", "block": 19076219, "era": "blocks_19M_21M", "tx": "0xbf1c8baa6806a4c8e6666a26ba7cacb7f3df02035f1270a3d86c0ab70f923e41", "verdict": "kept"}
+{"address": "0x80435a9a8349e2e2fc130b51b500dce2ac4d9305", "block": 20243214, "era": "blocks_19M_21M", "tx": "0x8829a9e3820c872fb3fb75f22890f2f38df61deb08e1b1cfe64e83e38fd17d9a", "verdict": "kept"}
+{"block": 19996390, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19099889, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19592908, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x7972f0cebb0b7ff48da6cc58124c32ba64053816", "block": 20906525, "era": "blocks_19M_21M", "tx": "0x25bd24208365650eed1aa0749d13cef49c3dae518b45043119edbd8ddf7969da", "verdict": "kept"}
+{"block": 20440923, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xc6b3d799c531f3d1f3677cc4a5d49d777c63c66d", "block": 20497006, "era": "blocks_19M_21M", "tx": "0x9cba82b0d1a4ce09febf12f1dcfc3748cfaac6ccfbbf33e7e93c460698a15b97", "verdict": "kept"}
+{"address": "0x3931ba88240a3e7ecf0c75f24e51409be909fdd0", "block": 20621137, "era": "blocks_19M_21M", "tx": "0x36365e0db97be5a3e47c1abcc09ee644e6443241e5c115610455d2fd22bf91f5", "verdict": "kept"}
+{"address": "0x21f270959ce92476b6fef259fcff293012e35458", "block": 20023618, "era": "blocks_19M_21M", "tx": "0xadb3e9a43d4c2082da37213d8c7ec462650e6e67628c503575ad0a5b709d2fe9", "verdict": "kept"}
+{"block": 20584306, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x89c1fcc7abb1fc323eaf46dc72a30ec47edbf839", "block": 20750489, "era": "blocks_19M_21M", "tx": "0x58ff735ad2c2cfdf0e76fbc1626259ef290157b5ed7fdd0412a591ef9a563c96", "verdict": "kept"}
+{"block": 19361591, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20289168, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19395790, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19240599, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19126741, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20175984, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xf245e193d305981a2a2755aeb09375cc11d7fda9", "block": 20091988, "era": "blocks_19M_21M", "tx": "0xfab03b7cda219efba0b2d2349de49599ce528c126343561102497121d6685c74", "verdict": "kept"}
+{"block": 20072518, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xa642fc726dc6dabca16c5a0973bb14e287ce304a", "block": 20448769, "era": "blocks_19M_21M", "tx": "0xfcec5b8b08b28cb8093a3ca619b36542e28eba27ad559b089db9527db477a0a1", "verdict": "kept"}
+{"block": 20123490, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19001791, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xf1854a46f7018bb08da9d900e3ff20ba74e253fe", "block": 19121505, "era": "blocks_19M_21M", "tx": "0xd8aa432e621aaab6d9f70d3db1bb46ecd76f9253fd846fc31e07cb447ad9171d", "verdict": "kept"}
+{"block": 19358821, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19253216, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19624186, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xb0ccd900d1e719ecea08d8552a1694bd00adee41", "block": 20586724, "era": "blocks_19M_21M", "tx": "0x5b27af656ea440887a8c51b77cdfae2b35b63ad2d6431e0b9a094776a167f7e1", "verdict": "kept"}
+{"block": 20814558, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19075190, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19082446, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20884802, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20712452, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19319413, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 20024088, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x2555e8894dd5e8773095a144efce23bc720e28c6", "block": 19922054, "era": "blocks_19M_21M", "tx": "0x5f884d4fd3ceae938defbea174996d3c2e8b675662dbc39a8a2fa4aa65ded1fc", "verdict": "kept"}
+{"block": 19595444, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20879974, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20712349, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xa9d5e7297c8242c68cef17dba77a33f27a42385e", "block": 19915546, "era": "blocks_19M_21M", "tx": "0xfefdd7c9e60762c31872c2cdbb0d376c5a89b0dd9d78235457feb027c6a323be", "verdict": "kept"}
+{"block": 20441924, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20274368, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19708396, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x05a6ee27a006dce0390d1a6972324e00ded47064", "block": 19291945, "era": "blocks_19M_21M", "tx": "0x97895d5cf8ce3e1aaf79e3176939a80d76fc8d7796bd58ad897e5065aa0cfaa6", "verdict": "kept"}
+{"block": 19492575, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19722118, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20892578, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x672b6e40e481c711cacbc72076a62b6192a2cc22", "block": 19173564, "era": "blocks_19M_21M", "tx": "0x59709fea3c3559d87291efffbc231dd0c6f50329091e623685e4523aa0c0e77f", "verdict": "kept"}
+{"block": 20830668, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 20140683, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x596febd5a3e868c73386037a514821df4f79294b", "block": 20636732, "era": "blocks_19M_21M", "tx": "0x84479c0827b89fe01db25cdad6c3c1b5a809cc9bbf11154584ebb80c49a2eff9", "verdict": "kept"}
+{"block": 20338547, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x906459aceaa696d7d48871094226473f1866d6f3", "block": 20453148, "era": "blocks_19M_21M", "tx": "0x7e04a0518c327f02eddee75f820b348e9e754779a86b6a7ec5d792f2d48344d5", "verdict": "kept"}
+{"address": "0x61f8c1b5660813a13301fb1686c068f38ace7c5a", "block": 19755187, "era": "blocks_19M_21M", "tx": "0x79f19e473fb1cad20d6804995ea90045e983bcdc64b90f5fe05b27d1b515195c", "verdict": "kept"}
+{"block": 19707846, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19751595, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19177557, "era": "blocks_19M_21M", "verdict": "has code"}
+{"address": "0xd8694b1ee6bf2f2545a33f1a2bf99aec225eb9a5", "block": 19018525, "era": "blocks_19M_21M", "tx": "0xab280600f7543aae9fcbbbc9deb6fd06b8d6399403e7789ae95a34386a12d913", "verdict": "kept"}
+{"address": "0x627334636ec6e7aad8f4a7704f20c933775c20d2", "block": 20374082, "era": "blocks_19M_21M", "tx": "0x55b632a9be4135d2daf10fa949386b17850c147524efd225fc86e1c66bdf7e15", "verdict": "kept"}
+{"address": "0x1af2cddfe9fe4e75bc889f7a5c13df2f6c6fbdf6", "block": 20063067, "era": "blocks_19M_21M", "tx": "0xbd2d23583ca784c590663ce05c9b59a2c6281a3960b92978e19ba9aaf512d16d", "verdict": "kept"}
+{"block": 19316257, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x5b761f42d5441a727902cd9f109c1995bf4fc2ff", "block": 19206288, "era": "blocks_19M_21M", "tx": "0x986f52bb7c07b3e56a048547f855104ed333378e1cc779ce9328a5baba619da9", "verdict": "kept"}
+{"block": 19162816, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20184955, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20754083, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19903067, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19154616, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x849503d9d0a934fa51781d2024b13d44da868e24", "block": 19371984, "era": "blocks_19M_21M", "tx": "0x9ebc3f2abbb22178cf71c720f3297476173bfdfab6c5b6e6ee5d870be74e06ff", "verdict": "kept"}
+{"block": 20573887, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xa824af1e0b7bf37cea53a16ac12e3ea99c2367c3", "block": 19961279, "era": "blocks_19M_21M", "tx": "0xcab14211606cdfa09dde2dc8bc5825b06a9b5c187b3fa4bbf34862a7ccb5a0a7", "verdict": "kept"}
+{"address": "0x11800b759fb5f1e818d6b9e9f21bfac2f0bb4636", "block": 19321758, "era": "blocks_19M_21M", "tx": "0xdbd4055050212e9de8e795cbcc367efc957f8ed50cecf5ae07206c012895c3ee", "verdict": "kept"}
+{"address": "0xd3150e0599ef4185e52c4b166c6a492a0d656988", "block": 20766853, "era": "blocks_19M_21M", "tx": "0x710c7bc0ee10f5ba410a1270bf72a264a90e55b7508027963ce8bb1c7e6873e9", "verdict": "kept"}
+{"block": 19914401, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x9b921bbe653f67feaca503aa218199076674ade2", "block": 19664776, "era": "blocks_19M_21M", "tx": "0x71c7320126aa2524aa4ed7d4f580b4559839767817da76fdbeb51a47fbe7e1f3", "verdict": "kept"}
+{"block": 20382667, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20397627, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20637045, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20340899, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x4c0a35b1041f749c00142b73e3dac6c131bbf3e1", "block": 19589399, "era": "blocks_19M_21M", "tx": "0xb7d4ce31e7d022bd0eac518452d46827398156efee20dda3076e88f7d194c491", "verdict": "kept"}
+{"block": 19531483, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20429414, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19478693, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20459402, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19494441, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20224584, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20928028, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19530824, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19990378, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20414593, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19669779, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19992237, "era": "blocks_19M_21M", "verdict": "has code"}
+{"address": "0xafc805a14ab3e343553dc9e0a37b1d06b58b87ff", "block": 20924879, "era": "blocks_19M_21M", "tx": "0xda09bcae5c2624ed49daa1b2cbf440bb098e09fd4c860230625884b6e00e9aaf", "verdict": "kept"}
+{"block": 20962537, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xc6277108703b7760aa7fa74c1aa6ba5720ec756b", "block": 20302390, "era": "blocks_19M_21M", "tx": "0x7ea4ede8971d4b72cfa1383afbdd39119abe8919ce5d9666d9f67c9c5fc1674e", "verdict": "kept"}
+{"block": 20013849, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19123007, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x26fdad9e19f47840f2187bb8e1dddc4407c07933", "block": 20534086, "era": "blocks_19M_21M", "tx": "0xff5a6d2758ad5eea89ce6641bc33e1063924ff6e2ffe030f67869015673e1724", "verdict": "kept"}
+{"block": 19396442, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xf4ad260a13863e78dd592bfa08ff66ec9eac70d1", "block": 20047457, "era": "blocks_19M_21M", "tx": "0x1f1ab48c7ab13b5384e4eab373fa23c34880eba3ac71dc956bb73db1766b5433", "verdict": "kept"}
+{"block": 20152769, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x4b590fe4674c265c217de9d66cd4ad8d6c2b13b6", "block": 19218809, "era": "blocks_19M_21M", "tx": "0x3df441d5fe02551b566e07f040e1a64dce6f20276fb22c2fa1f926fced386474", "verdict": "kept"}
+{"address": "0xf712a1f166ed7648b4ac06e9b8a235788e8814c8", "block": 20051502, "era": "blocks_19M_21M", "tx": "0xeb3fca7b627ce7c2dd73d3d93acfadcc068cd33826dd969cf7b53313c9472d28", "verdict": "kept"}
+{"block": 20372548, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x7f7dd0f62daaa8e9af1936b35349da8788e12c75", "block": 20730676, "era": "blocks_19M_21M", "tx": "0x2ee3f61b0001f5f45fe8267b33d452e71a9746a743808d4bde5138c8cdff5506", "verdict": "kept"}
+{"block": 20199722, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19331867, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19863869, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x08047378f0ebc3117d7811a06966b9830023137d", "block": 20201003, "era": "blocks_19M_21M", "tx": "0xd8a177471561dab6bcced86ed8e387543d20cd366742616610ec7480ec8c175b", "verdict": "kept"}
+{"address": "0x5c4660e9753f7cda392cd6943794b9f9ba07c7b7", "block": 19171080, "era": "blocks_19M_21M", "tx": "0xd0d1966ae253781598f27a462d9cbfa8e75640d11758da8de2cbb014c3b9b7fb", "verdict": "kept"}
+{"address": "0x75a3ffe37b5095f82d49014efc22f6908d812ac6", "block": 20270881, "era": "blocks_19M_21M", "tx": "0x86e60b29ef2dd251c8b573ed874ff70685cf048343a53922984481bf86226e3f", "verdict": "kept"}
+{"address": "0x5748bb554aabba7feb94026c8d3bc8d91da53014", "block": 20432150, "era": "blocks_19M_21M", "tx": "0xb68aee10e1f412349a61b2d50ce2f501338d39fc97ec6e49a023ccc17e922f5f", "verdict": "kept"}
+{"block": 20360111, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x2fac110db2a2a9f6266157ed8a6534ef91161180", "block": 19869675, "era": "blocks_19M_21M", "tx": "0xb4ed4e1a8bd895b71c7a7d5c8e05a6a456b89550f6444dc6fbd5b4ffffc907c4", "verdict": "kept"}
+{"block": 20475132, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19693940, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20230243, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xb8720e1e1445af41b170f2305cbc8b28e2cff10e", "block": 19399112, "era": "blocks_19M_21M", "tx": "0x84f2cfa8c877fde032cc4705f050714a55e410d9499ddde3341208f770354e4f", "verdict": "kept"}
+{"block": 19794829, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19474804, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19055718, "era": "blocks_19M_21M", "verdict": "has code"}
+{"address": "0x42ba6920557f01699afae8a0929ff21181c233a1", "block": 19369286, "era": "blocks_19M_21M", "tx": "0x10795425e5574ca4119f7ec7f77e5fff37fc45057211b253d819b0b1277dfea1", "verdict": "kept"}
+{"block": 19341124, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20234538, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20886587, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20908289, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x16d94826f66e618dd41a723abe71457483d3c469", "block": 20916713, "era": "blocks_19M_21M", "tx": "0xc53f80932ad9bd30a91f61c670c8a56df443b04afa67d3bd4122a0029e290655", "verdict": "kept"}
+{"block": 19861173, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0xf6a0060f3287b072b05c5e7d83590a78724fa698", "block": 20607739, "era": "blocks_19M_21M", "tx": "0xac40ae7a3e62b7770190f57f83c6d44836ed28b194123f8f7918ff8db0946c37", "verdict": "kept"}
+{"address": "0x0e63d6f414b40bafca676810ef1abf05ecc8e459", "block": 19520692, "era": "blocks_19M_21M", "tx": "0x95bd15abd5dd5e8fecffd4dcbc7399d23754144664c7baddea6b7fb02dc93290", "verdict": "kept"}
+{"block": 20267380, "era": "blocks_19M_21M", "verdict": "no transactions"}
+{"address": "0x0ff0780b031c29557262149b44876560c34ba1aa", "block": 20821333, "era": "blocks_19M_21M", "tx": "0x95fd1ea7c2d18c59a51eab68e6f0a7c5e76b6781ae817c96888ba830b9a29256", "verdict": "kept"}
+{"block": 20674525, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x08ebdc5340e08197d8d72b49518fe1d67afd667c", "block": 20103155, "era": "blocks_19M_21M", "tx": "0x9d6b558337df001f3a4e9799c7a8992a8e03e497c0763e4397c1c9981357aaeb", "verdict": "kept"}
+{"address": "0xa0634c6e133eca0276dcf522fb7e885259f7637a", "block": 19942977, "era": "blocks_19M_21M", "tx": "0x0a032770300fb8df8315b70ed5fda086a9e15883fa9359779bf9c721df36e710", "verdict": "kept"}
+{"address": "0x747cd5bc915dfa5b83bba50d1ae5f06f89492c04", "block": 20075683, "era": "blocks_19M_21M", "tx": "0xf277977f253da65157a78514dd240b9ed4f5b7cef5654c22f2bafe07a538c7ab", "verdict": "kept"}
+{"address": "0xc33c9692a00608502f84aeeca2cfeea887c84ee8", "block": 19420152, "era": "blocks_19M_21M", "tx": "0x6c65aa8542541646a208cae5ad0a13f0fd907cc02883962c82c4ce70254ca2e4", "verdict": "kept"}
+{"address": "0x74a0121dc0ab16d697b79b59cedeffc626d5e28f", "block": 19774257, "era": "blocks_19M_21M", "tx": "0xe97e4aa0bbc575837ba3da95af0ab89d7744e078e3ea7cc1fa9d5fe8020da357", "verdict": "kept"}
+{"address": "0xcabf7dbe91b1ab0694c0a1b57d4a2359c5f42542", "block": 19381925, "era": "blocks_19M_21M", "tx": "0x4aa32f66fa7e6d18e5a92c0066e04dfff1f698dd989ced8470d084ac144a1ea3", "verdict": "kept"}
+{"block": 19573120, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xfa2176d82cba00d54998e6c37616b75cecef08a0", "block": 19582327, "era": "blocks_19M_21M", "tx": "0x3bdca12ed7b780fee5196bf0e273fe669bf0f152ae109aa699489d8966899533", "verdict": "kept"}
+{"address": "0xb38408042a6c4820172bfb48f2ed0221a7cb65d6", "block": 20234713, "era": "blocks_19M_21M", "tx": "0xd7f9799bc18332f9d48b1e82cbd052f16f8cdba43b848ab0faa261e2afbf06a4", "verdict": "kept"}
+{"address": "0xa193567784c4b64916a580b6a7c3e4b25bc326b5", "block": 19679363, "era": "blocks_19M_21M", "tx": "0x5ab67473bed9ed750bdb88f5230e2101b093d2efa60f52b1516d472753e5fba3", "verdict": "kept"}
+{"block": 19820235, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x5bc8787fce9bf24e073b5ce3598fc3c56dba12d4", "block": 20887709, "era": "blocks_19M_21M", "tx": "0x4cdda069a83bc6f2a68899ff98a3af4d4c1245a95e1db77fa27d510164970be1", "verdict": "kept"}
+{"address": "0xf50f36255718180217bbda9c9c49e0b000e3bbc9", "block": 20819114, "era": "blocks_19M_21M", "tx": "0x12b45bbe8f4602801bf45021b4f6b82ae36db85a73afc61c7d85c3f87250a933", "verdict": "kept"}
+{"address": "0xd3c53f889894226707f1410bdb6ef6819ae4a3ef", "block": 19549497, "era": "blocks_19M_21M", "tx": "0x5d18f9dbac6fb9986e1cead01d0a8a0781004ebf3a01324412dcf761d601fc6f", "verdict": "kept"}
+{"block": 19230963, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 19800973, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x510a3d0b935ddf3aebf792a3a1d81602b5b075ec", "block": 20178588, "era": "blocks_19M_21M", "tx": "0x90fe137a3b2f267e6cab6efd10f13278972d98e9ab55ccd790cbbb0b6962f1bf", "verdict": "kept"}
+{"block": 19739515, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20706477, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"address": "0x24e36f3a38c1ebb3f3f232dbe244948a317d8db4", "block": 20323109, "era": "blocks_19M_21M", "tx": "0x4826d933798fa5de39bb72a7843d0a83e641bf53ef4716913d787a66efb0f25c", "verdict": "kept"}
+{"block": 20490480, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19274791, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20882890, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19860607, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20910183, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19208224, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19707243, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19051179, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xdebe12d7e02401510358adee7626a2bd5efa6e79", "block": 20623399, "era": "blocks_19M_21M", "tx": "0x9ca5c8691b60c3a8dc0a9e4aac38a33b156be37bf63164d8f0c1d85cf58bf70f", "verdict": "kept"}
+{"block": 19137566, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20385812, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19693915, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0xbbbbc7794d071e9dae48d9d4ba7ecc253e2d179e", "block": 20964643, "era": "blocks_19M_21M", "tx": "0xf5604ecd7592e6640c84eb1b9c69ada02f9b3c9e6dc85b4e6d8da5dbdefb3ad0", "verdict": "kept"}
+{"address": "0x007d172f80c5b5909d9c7728b41465c9d9ec6423", "block": 19138627, "era": "blocks_19M_21M", "tx": "0x22e7b109aa2822bd00849ab9d3dc1b655c0af40eb35f965ef299f0717dc5f656", "verdict": "kept"}
+{"block": 20963356, "era": "blocks_19M_21M", "verdict": "has code"}
+{"address": "0xd67a0069ef39d6d2a0ae5c0d3991bf399b38414f", "block": 20380352, "era": "blocks_19M_21M", "tx": "0xb399a15a6c843359a01795ea31391ad963624c7e3bdc6dbbdc19e724031ef345", "verdict": "kept"}
+{"block": 20991162, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19887976, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x23d019e731cea9eba967b989e41e7f1911c65705", "block": 19935817, "era": "blocks_19M_21M", "tx": "0x6e670bcce783a77a39bd74e327902bac0adc1fa7487c67d2d682e862e8637e88", "verdict": "kept"}
+{"block": 20540724, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 19226180, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19938532, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20334229, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20553935, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20995726, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20391185, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x202a7b03b685f2b4daf9b32ebf569ac40d8e96a9", "block": 19067687, "era": "blocks_19M_21M", "tx": "0xed605c856a04ce25a8c08b0e6e1445cf708bb273397f935f48731bb6fa7819ed", "verdict": "kept"}
+{"block": 20297470, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20412308, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20073224, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20622892, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19295965, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 19196703, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20773869, "era": "blocks_19M_21M", "verdict": "has code"}
+{"block": 19529756, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"block": 20692512, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20431397, "era": "blocks_19M_21M", "verdict": "listed, labelled or used before"}
+{"block": 20972983, "era": "blocks_19M_21M", "verdict": "nonce too high"}
+{"address": "0x5374e47cdc362654bf2b90269d7d88f5a1e9dead", "block": 20550947, "era": "blocks_19M_21M", "tx": "0xc6cef8b1d2dd5c99b73039468f4cfdc59aa608255e1b05f5d061331813d383bf", "verdict": "kept"}
+{"block": 15831893, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xd586f184532b21b9f95cffe0f3a476dadb02acdf", "block": 6088455, "era": "blocks_4M_16M", "tx": "0x1c8841c6107c649ccfce6a9fea07749f88d532ed566877e251e487672f93b45e", "verdict": "kept"}
+{"block": 5159667, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13730544, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10165766, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x2f17f00898fd40f8f4ee7876c1b4398d917aaacc", "block": 6005769, "era": "blocks_4M_16M", "tx": "0x3e62e23bb23d1f63321024e25aebcc3e53e6f1b66c49c074c2fc2db0fc9c707c", "verdict": "kept"}
+{"address": "0x787321a6918800f63da06e4901fa143477307cca", "block": 7749434, "era": "blocks_4M_16M", "tx": "0x4a950e60572d4cff646c6c0cfa675b50e5e56f17201d8bbb3e186efbdda3028a", "verdict": "kept"}
+{"block": 8692646, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xc9daf923f399201e236c9c98eb16c7e34d07c56c", "block": 10893225, "era": "blocks_4M_16M", "tx": "0xae134e671801ae653428134a11974b798173d6125f9b5bef5af4aa6b4d48923b", "verdict": "kept"}
+{"block": 8225433, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5578175, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15090529, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x20166d016bf0b661f4ab53db5f012b62e2011e4e", "block": 7948754, "era": "blocks_4M_16M", "tx": "0xf3aa29e2ad09dd5f0ea61134aef453999a173b335df5009d3bb78af505ac207b", "verdict": "kept"}
+{"block": 14977530, "era": "blocks_4M_16M", "verdict": "no transactions"}
+{"block": 9191797, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10710190, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7826605, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14323581, "era": "blocks_4M_16M", "verdict": "listed, labelled or used before"}
+{"address": "0xf09400e34290b328fae533e7b218652c9c15b460", "block": 13056193, "era": "blocks_4M_16M", "tx": "0xc3773d56bd42105a9e2659d016aa799ffdba468b94cfa167d8283ed674161686", "verdict": "kept"}
+{"address": "0xc8b31c7f4bbd16833a9d4b885117c42ebc1e6394", "block": 10486421, "era": "blocks_4M_16M", "tx": "0x22d0f8813d61da140cfdd024b22a124c54d0b1b8bf751df1b30da199518f5e92", "verdict": "kept"}
+{"block": 5887147, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8371440, "era": "blocks_4M_16M", "verdict": "hub"}
+{"block": 15134225, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x2d2ca04b65a8c1d007237698d215fd12c7da4b3c", "block": 7312436, "era": "blocks_4M_16M", "tx": "0xfeb4dcdc6e58323c86179ce882fd5d7f7ded31b88eb13b315bc90a9d72e1c019", "verdict": "kept"}
+{"block": 10927009, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x0fb0b280ffdb9e1bbabbd82608ea70fe1b394643", "block": 9593086, "era": "blocks_4M_16M", "tx": "0x9b71705dba722576b801f83678bb0db64429b49207545ac3aa1683d053c67c19", "verdict": "kept"}
+{"block": 11586462, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11694560, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6832031, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5098686, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12144150, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xc423c077f955ccf1c696a069d9ad3efa01cfec08", "block": 12543777, "era": "blocks_4M_16M", "tx": "0xf51e1cd72984afa33eb72d5225e9e2940754014743262974e5a1ac1cc36dca3b", "verdict": "kept"}
+{"address": "0x2e0e567294a5f15a2ccfe479aba6ebeb88f031bb", "block": 5624652, "era": "blocks_4M_16M", "tx": "0xd1fe7f1219633614bec3d57e30abb0551b60d6bd51760619687a8f791c854e6e", "verdict": "kept"}
+{"block": 12114510, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x77305949cac13ea9a39f80e734a72277a4c89680", "block": 9880269, "era": "blocks_4M_16M", "tx": "0x761972e8c524538d6ce5af96efa5b7e3cdb6acab8bad6c599e7703314c8f54c0", "verdict": "kept"}
+{"block": 12797347, "era": "blocks_4M_16M", "verdict": "no transactions"}
+{"address": "0x44525d0e03fedd63445fa53c9aed398ce9df5f06", "block": 4314624, "era": "blocks_4M_16M", "tx": "0x57defff8ac4e8734e1c4019be2810bdbc87a0a90b77608a06b4a5d3fcb66dc3d", "verdict": "kept"}
+{"block": 15911205, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8025518, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8542328, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13374023, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10998202, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13387438, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6260842, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8057563, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x29c443c0907ddeb62f8202cb26996693891531f3", "block": 9363478, "era": "blocks_4M_16M", "tx": "0xb10c6bce5e7097f5fa4a1f9dec266b27e4296fc7f6a5d7a98f5fa7b4b9b871b1", "verdict": "kept"}
+{"block": 9683728, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xa2cbb6a1f2f9b80d7632707ac9d8ff00ff2ae698", "block": 7524332, "era": "blocks_4M_16M", "tx": "0x8112810967da31ea5c5e3bb0596ec5d4b85580b8bb087dff5ae9f1ebb53f43b0", "verdict": "kept"}
+{"address": "0x73cca4e42d07df7533fc1b45a7d94daff28e44cc", "block": 15582236, "era": "blocks_4M_16M", "tx": "0x207818f0448077e162977fdc04e20f09f09167548275e5056cab8ea975b801f9", "verdict": "kept"}
+{"block": 12828145, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xa8677981cfdb8fd5cc9eac7aa20bb99b5bcfa604", "block": 14106874, "era": "blocks_4M_16M", "tx": "0xd42468259c268448264b1164e4f64fa8c6f70511702ffad3a74bf3bb8bc4c2a0", "verdict": "kept"}
+{"block": 11974531, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9594454, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12684323, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5548628, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12667929, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7440160, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x0abead1c9e5084b1517a031279011306a0a32319", "block": 4553126, "era": "blocks_4M_16M", "tx": "0x122a3cf384c24388669d7b3044cb377c22839992a120fc8eebc80500d9d311d9", "verdict": "kept"}
+{"address": "0x0000ffe71d4baf1397b5970fee0d008edf842cba", "block": 12372829, "era": "blocks_4M_16M", "tx": "0x1fedb84b2b2fcd5969d55621c9450aff71b8508462a59aa7b544aaf9d9de6fa0", "verdict": "kept"}
+{"block": 14406537, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x2743df5b6be73ddf48e77f663f79268ddccb56af", "block": 7106158, "era": "blocks_4M_16M", "tx": "0x3433e9a47efab50c47bf47ab92520ab6bfd55229f2828526f1328bcb13d589ce", "verdict": "kept"}
+{"address": "0x795f360493b89af46b15289f1a96ea76afcc5c43", "block": 4881518, "era": "blocks_4M_16M", "tx": "0x96710b3bca4285c4f716a27b67df8e76589445857ed5b2cc5572e01936b4fb46", "verdict": "kept"}
+{"block": 8520533, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8319822, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10718311, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x283975e472ea1d479158731832e2505fc4d29749", "block": 10400073, "era": "blocks_4M_16M", "tx": "0x58a58a99a0576ffd6d3c101ccb82e0e415ccf6451a36073f90e4c6ce349004a4", "verdict": "kept"}
+{"block": 6530287, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9845071, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xba91f3c7ffd39f0db8935600b3d4f1269e6a2a8e", "block": 11780212, "era": "blocks_4M_16M", "tx": "0x26e656d6994255c4f4f0236d8b895d17160a549ed895796fc01e720fcfe28663", "verdict": "kept"}
+{"block": 8424519, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14804187, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12374459, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x9f994f73dcf01ecb1a82b7bf157a0ce45ef4d851", "block": 6834734, "era": "blocks_4M_16M", "tx": "0xdc6fdd825114faaffb3ec4a64de3ca8d70274bcccf44b3e65df7ab62f2def777", "verdict": "kept"}
+{"address": "0x2a407476a25efca446de60ded1833612f701393e", "block": 8796380, "era": "blocks_4M_16M", "tx": "0xc944f3ce6675718d1dc0141871bf4ec4856a390f9a2d204ee70c021cdb8f4c2d", "verdict": "kept"}
+{"block": 10371010, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x0168e7a4fc7cef36be09ac108496421f58a6e837", "block": 4941771, "era": "blocks_4M_16M", "tx": "0x700ca03fee8e784d08e4319284851e243d9de229629e8c9e317beea38f85e4e3", "verdict": "kept"}
+{"block": 6589654, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11376183, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x8354d88327ea1499fe5d66391080c7dd82ba4540", "block": 7432003, "era": "blocks_4M_16M", "tx": "0x725f28e8956c375b334ae1c6ef8df196d12c0e5d7158e84da1f35ae549597d8e", "verdict": "kept"}
+{"block": 5695531, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13507158, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4596406, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11458256, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xe639fa2613ee1122d8c366732644703dee166fe8", "block": 5801050, "era": "blocks_4M_16M", "tx": "0x0d477891e17f09c7eefbc85635708b955690c062ede70f58351978cd6ad750b9", "verdict": "kept"}
+{"block": 6377121, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15246740, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8118612, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10508202, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8625180, "era": "blocks_4M_16M", "verdict": "no transactions"}
+{"block": 6199945, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x833b170cebaa2f610012bdf92abf7ed053a4dc2c", "block": 10315863, "era": "blocks_4M_16M", "tx": "0xff3cc7b441f73874ced9e19ef3e68dad1474f4f1036428801eb8b5719283793f", "verdict": "kept"}
+{"address": "0x50ae18124c446d48855fae387e66eacd203eea5a", "block": 14852794, "era": "blocks_4M_16M", "tx": "0xf280e8e842ccb3629d1015b8d81b5ca79dce0ef820423dd6412382c6ae1e608b", "verdict": "kept"}
+{"block": 9104630, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x165a9664a7ccf2c01c3f16af1f4a3309a00d7085", "block": 9152838, "era": "blocks_4M_16M", "tx": "0xa24c62ce56c561b543a452d056821f75110557bc669b3864ed9893c52152d329", "verdict": "kept"}
+{"address": "0x869598a7b5e532c59da79b39f36a391dfda5ecc9", "block": 9527581, "era": "blocks_4M_16M", "tx": "0x62abe9270b38b4560dd22fab7e79ab8ddf163e1a8dcfd4338a57f980fd00c201", "verdict": "kept"}
+{"block": 6184686, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10602908, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9361994, "era": "blocks_4M_16M", "verdict": "hub"}
+{"address": "0x45b3fc8b468988919cefb5e41ce6c020f4edc76f", "block": 6336352, "era": "blocks_4M_16M", "tx": "0x5f79aa52c2b237ff3de01770127ad20fead99bbce0b4c9a1d775db5afd49cd2c", "verdict": "kept"}
+{"block": 12040029, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15715220, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x9753bb13f212a2557cfc5fec984d7eb6665e565e", "block": 5717556, "era": "blocks_4M_16M", "tx": "0x7ed5654f850b779374e2b66e50d0a99c60c88a5293b9bf3aa1cb3bbd86c24a35", "verdict": "kept"}
+{"block": 8815894, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13898992, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xce0a864308a7cf7569bc566108112d00bc21485b", "block": 15999593, "era": "blocks_4M_16M", "tx": "0x2ac5a0e8b4c4aec890c2cd04b8aead842434a7c82574a67385bcbfaa4116171a", "verdict": "kept"}
+{"address": "0x29ef5d828c391cba24639ac8e03b353f6ece8df0", "block": 5615120, "era": "blocks_4M_16M", "tx": "0x9253524753b0c79de1d72f21e23f60f35d7aa647fb6816d74f3d72ed623140c1", "verdict": "kept"}
+{"block": 7861406, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7811341, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5393868, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xf24a0018befb3d7503b46c110f83d927d64e727d", "block": 11437556, "era": "blocks_4M_16M", "tx": "0x2e9d568d414be6fdd459a4fed55e239de36cb94b670bb26abdbf47a1087ffbe8", "verdict": "kept"}
+{"block": 6619334, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4976707, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10445960, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10095206, "era": "blocks_4M_16M", "verdict": "no transactions"}
+{"block": 4869523, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13265652, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12820227, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10411645, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xdc2b4cc2663155ff9d5a7430ee20209433432b69", "block": 7102797, "era": "blocks_4M_16M", "tx": "0x236d74858b5774ed5318418fd04a22b7af728b6b9943b481e579c3b4132400f7", "verdict": "kept"}
+{"address": "0x8220efc0a6a1d8bd2012a1162806ab898806c83c", "block": 10966982, "era": "blocks_4M_16M", "tx": "0x378f15b1bf64ecbbeda262f71390578bc1c7fa9b98f1a0bd3cbb7cc13c20388a", "verdict": "kept"}
+{"address": "0x8fe5b10ef8e7c5e5e54b2dd5be274bef9ef19953", "block": 6357355, "era": "blocks_4M_16M", "tx": "0xb1ddbea1ac9376dee3dd8a962c96ddd603dc077ffa679914c5a9d6b833289308", "verdict": "kept"}
+{"block": 8611519, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15178464, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8151714, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5150307, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9038166, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x88c9c1371afbba2e7f8bfa443b718f95631ea1aa", "block": 9104728, "era": "blocks_4M_16M", "tx": "0x7e78176e48847abbf1035b2b07fab77af35294e5f0a4c0c5b9481bf5cb9b117a", "verdict": "kept"}
+{"address": "0xdcffda44eef6c861b5894ccf010d022865258cdc", "block": 13171291, "era": "blocks_4M_16M", "tx": "0xed5ff203dd77ac28c1b0861ecacaa8e390f21f3ac04cd4a2e336e56ec8f17bcd", "verdict": "kept"}
+{"address": "0x43b254c353d8f5138cff122b12067ba4326d0538", "block": 4086739, "era": "blocks_4M_16M", "tx": "0x1205c29cf8b720002929c1bb5bba734274c15b68e2306a8db795988db7800675", "verdict": "kept"}
+{"address": "0xa4f7ccb3b984672960f17e062d163fa6f03915c5", "block": 12569465, "era": "blocks_4M_16M", "tx": "0xd5f2d1d94abd39e8d47e33e29410d522b785e1787d61d7de40d9c826468d1a08", "verdict": "kept"}
+{"block": 6332322, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x84cf3b3aef980c4c433165b15561b9a26bbe13c8", "block": 9823229, "era": "blocks_4M_16M", "tx": "0x587f69c18992401a1bd77dcbbd3230324dd5237268c9b2fd0494af1bf1660148", "verdict": "kept"}
+{"block": 9343446, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x32ddf9cedcf0d54039c646051f5eac90239aaa03", "block": 14834539, "era": "blocks_4M_16M", "tx": "0xf70bc60c374c1479e1472e297636a4d2b2382a9d0d3fd2cb09b4ec2ecfe09b2d", "verdict": "kept"}
+{"block": 4168324, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5988262, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x4bd65144cf4165707d14c7e4a65cde4e04c83f07", "block": 7096354, "era": "blocks_4M_16M", "tx": "0x8260242193a239c48c30b3b955613ab955d486854202376789712f139b4158c0", "verdict": "kept"}
+{"block": 11597793, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7690557, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4322483, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x54563d416a06bc8a7b13dd36209e8b8d2359f8e3", "block": 9162022, "era": "blocks_4M_16M", "tx": "0x7f4ff5c22bed2769b7ef6957dbd94a8255ee6f7d83bce5d132e4c989d9038bda", "verdict": "kept"}
+{"block": 5247261, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9173088, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9319025, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8691236, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x2b0ffe7c9eac93ee24b61ef1ef91374d0fabda79", "block": 9939991, "era": "blocks_4M_16M", "tx": "0x5d4cc3d1a42a408cb7e7a2ea342b35f645f17f53762432ade95f33790b484044", "verdict": "kept"}
+{"address": "0x225b45d069bd5c75700cea2018dcc16568c6dcd4", "block": 12011291, "era": "blocks_4M_16M", "tx": "0x5e19b729b5546c1714f2860189e16f2b6af66f0d90d9629158af0d07fce8ecc3", "verdict": "kept"}
+{"address": "0xab214c8afe5eea051e195ade9e4dad29b42f315f", "block": 6736640, "era": "blocks_4M_16M", "tx": "0xc6aaa5f48e743c2706a90bb776c570ef4123e197d545e58b195927de779e81ee", "verdict": "kept"}
+{"block": 15046159, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xe93b7dd41e6b2a19ff0ceee5618f9dc822625e26", "block": 15897213, "era": "blocks_4M_16M", "tx": "0x1a91f1f219d9bf4860b62d164c8063cdf3eccf21a87002e2ddf0850e103c07a7", "verdict": "kept"}
+{"address": "0x723ec1395e818ecc0ba95ac67d16a3fee15befa7", "block": 6767302, "era": "blocks_4M_16M", "tx": "0x4804a0399f62dd84a4476485e200c151547c0625dd8840d675b2f7965dc1fe11", "verdict": "kept"}
+{"block": 5233654, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x48d56e7eee1f4013b824367dece497a20022b4f2", "block": 10431166, "era": "blocks_4M_16M", "tx": "0xdb6ad7a7ee4277db4344eda116d4f461dcb3cc15cb7275c3a5dfc746470300a1", "verdict": "kept"}
+{"block": 15583543, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11467054, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13618604, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13105911, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xaf1f79cb18913a2d2675df1df78d1c612c986940", "block": 4770769, "era": "blocks_4M_16M", "tx": "0xb3e5afc236a56794e6dff5c1dea7563f3389da2cdc7fef3e95bede677be744a7", "verdict": "kept"}
+{"block": 14142729, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4031153, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14681392, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x13a0d7b4cb7513e13dd35bba1972ec16dc0dc60b", "block": 9047842, "era": "blocks_4M_16M", "tx": "0xf3cdf8fb6649dcf39475c78c7a63f2bbce72794b593f2d6b6f38fef879691e2c", "verdict": "kept"}
+{"block": 11296705, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8217865, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13657560, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13438509, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9898678, "era": "blocks_4M_16M", "verdict": "no transactions"}
+{"address": "0x8ba49e7a0e6665d72f56bd666f7fa13e78797760", "block": 7917161, "era": "blocks_4M_16M", "tx": "0xd21432326e577c6954fc6989eae01df39185d041d5cdca95bd27e9d5a0d6f4c6", "verdict": "kept"}
+{"block": 11850811, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x2ba50329ce27a8bdea0f30e7ad9c86b99ea396dc", "block": 9891698, "era": "blocks_4M_16M", "tx": "0xd5565f5aeca5d8ede0711e92726a8f242e5ba084f7694c79c339fea57a28d74e", "verdict": "kept"}
+{"block": 13193155, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x858a1d33835cfdf95cefff2c6454db8b4d204e9e", "block": 9439474, "era": "blocks_4M_16M", "tx": "0xbfcd932049ba2948844d6b48a71d4f9848b756ded3dfa777f8326678b4632680", "verdict": "kept"}
+{"address": "0x8f3edeccac30163abdc3242342a23a61ca48b1f5", "block": 13506904, "era": "blocks_4M_16M", "tx": "0xe0ccc13340ef82584df8957c2b7f5c9ed25c0a396fdd6450088f0c9e642f1c2a", "verdict": "kept"}
+{"block": 9156774, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7835858, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x5d80ff4a5ce4a9983917b145f88293b09ca7a1c4", "block": 9581456, "era": "blocks_4M_16M", "tx": "0xe205e217c813008d15aa6aab2b321a2c98d84456807081bcaae36b28091252d6", "verdict": "kept"}
+{"block": 7012471, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9217896, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xc36565576fbd40ae5db0db0203339f8ddadeadff", "block": 5749106, "era": "blocks_4M_16M", "tx": "0xd039dffb6274e92fc1b13a0d2e5a8837bfbbec3bb8aab946bb14bccd11e19b6c", "verdict": "kept"}
+{"block": 13454451, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11382275, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9883630, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11923943, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12225068, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5461209, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12442937, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x0b1b87a7b1295eccd88dfb1e0acd2a17b644b92a", "block": 11538020, "era": "blocks_4M_16M", "tx": "0xdc00af094ecf0d5e538a7f2251f12bad253e1ba23e3520da8a7dbdf471ae952c", "verdict": "kept"}
+{"block": 13327447, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14188200, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x947d34cc8f99c2d1e7838786bd839536f389f33d", "block": 6385412, "era": "blocks_4M_16M", "tx": "0x2624d098d0de492b38f456d274036e54f6df75523a9035e5850be3a1c89bc121", "verdict": "kept"}
+{"block": 5612803, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7675125, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x11a4ccfe074431dff87dcb45e4b14b0f91a1bf58", "block": 9187108, "era": "blocks_4M_16M", "tx": "0xfe7453c67aec2df9ba46853ab423037836618adc9ec8c7de01ed2937f0db436c", "verdict": "kept"}
+{"block": 6119308, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9427457, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6817983, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13899962, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6902545, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x339957ec80fcd7fd08b83fb3134a9c1d211719f2", "block": 6835504, "era": "blocks_4M_16M", "tx": "0xa1f939e87b389771804c44101b64fabbb6094254b992b7bd161ecd3dd05a62b0", "verdict": "kept"}
+{"block": 9921902, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4302087, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9143466, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x9416bd7db0564c8f4f3dc182394c560a4a75ee4d", "block": 12358766, "era": "blocks_4M_16M", "tx": "0xb36064db01ad26f9200dc6ac6ef0da0d1433bbb65cd955834ac221096c029ef6", "verdict": "kept"}
+{"block": 15586452, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14710497, "era": "blocks_4M_16M", "verdict": "has code"}
+{"address": "0x3ef71b47a6b985f753b02b15b7b64c8985bcc4a8", "block": 10388873, "era": "blocks_4M_16M", "tx": "0x68dafbec92787f037b1362e8e99df35666530ab91d26ed5d4b53774bb63e8cac", "verdict": "kept"}
+{"block": 4237263, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13179372, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x59b0a1581f2d1bfba9c75f1a3f0750027bf16e35", "block": 10630184, "era": "blocks_4M_16M", "tx": "0x0bf3e0e942904f768cb226d99d7783bcc40d6daf02f19214e4964ea8658395b0", "verdict": "kept"}
+{"block": 6095757, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x4034670ad47af7f84a6f096c8783adebd66d16c2", "block": 9920701, "era": "blocks_4M_16M", "tx": "0x35db6179a467d48e93d975d54600788dcc66dc80414d4a01d7ba487094b3f510", "verdict": "kept"}
+{"block": 10955073, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10626114, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13796517, "era": "blocks_4M_16M", "verdict": "no transactions"}
+{"address": "0x51b6dbf70d58201158b264ab6d549bd6b2f70754", "block": 11699556, "era": "blocks_4M_16M", "tx": "0x1f8c36dbead666c8f7cd22211e9dab17e540c8ffbf6b21ac0696bea15de23018", "verdict": "kept"}
+{"block": 11648574, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6386572, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xaa30a1214d3165e9cd0749c6362d65be437eae3f", "block": 13902008, "era": "blocks_4M_16M", "tx": "0xd5fd5d753d4640d055cd11ec2baba7177f908772642064f87d046156147ffe88", "verdict": "kept"}
+{"block": 11570864, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15227283, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xb1066a6f4b2da552d6c37b07638ab48efc46c608", "block": 6106192, "era": "blocks_4M_16M", "tx": "0x3fc32657e57a673a333a65d3806de1b2b179c4e39f05afdc0551aaf9569ff2e8", "verdict": "kept"}
+{"block": 5717436, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13992715, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10374197, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7892271, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10401808, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12459411, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xab2d70957a3cb92171f7532c955dde70e2e4f2cc", "block": 8195921, "era": "blocks_4M_16M", "tx": "0x929e8af1d7e715323f641560f7bd90e025a9f2f20883cf0f98b3dcb59e3bf673", "verdict": "kept"}
+{"address": "0xe33062a24149f7801a48b2675ed5111d3278f0f5", "block": 15385803, "era": "blocks_4M_16M", "tx": "0xe699a6066f780098a911ce63a0942876e99190cb4e90ed1034597f124f975351", "verdict": "kept"}
+{"block": 4025653, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6774828, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5815632, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13353215, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13805475, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7894481, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5163848, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13308289, "era": "blocks_4M_16M", "verdict": "hub"}
+{"address": "0x1e1f6844dd5047f12d4759a39c518c2b7316cdae", "block": 7837979, "era": "blocks_4M_16M", "tx": "0x215e6273ed9ca609aee8f36171579e3dc7906d961d9847176d1540758652facd", "verdict": "kept"}
+{"block": 9539424, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10009915, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15148477, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5356966, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13037057, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xe7177437a1bd3c381f1109b3e28184a4c96ba22b", "block": 14444278, "era": "blocks_4M_16M", "tx": "0xc0cdf7914cd9362fe043596852b92952fc4bea02a8a5ee9a1c148687b3d5c074", "verdict": "kept"}
+{"block": 6520748, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x98ff3f30b310d6f7d58f8908b3d7eee4c2f25dad", "block": 4820259, "era": "blocks_4M_16M", "tx": "0x8f5d6fb185fb6a5bf020b35571cd7c9079d7d8809f1c35b53db0919effd04d2f", "verdict": "kept"}
+{"block": 15617461, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6901914, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10705608, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x9a380240508401d20f4bde324d873fc3f5c36ed6", "block": 4909574, "era": "blocks_4M_16M", "tx": "0xc823194fb1a1051d3c6dbd180bb83bd0448d8a632a0b5518416484e0bf16427e", "verdict": "kept"}
+{"block": 8249473, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xa8e3e7c40e02eb3ebcfef914199de85f8227fcfb", "block": 8634535, "era": "blocks_4M_16M", "tx": "0xfb89b7801481fe7ea5be686c7a330eeba8a0aaad1690279984e152dbfe248c7b", "verdict": "kept"}
+{"address": "0xabaad7c428a909a79dd896b588305e50829f89af", "block": 4634962, "era": "blocks_4M_16M", "tx": "0xef59fd90dbb100778c521a2f66b942fa8061b120b284683c88e153d907a98aff", "verdict": "kept"}
+{"address": "0x6439632f39a40c5cb69fad3bca4c31b49c4426b2", "block": 10183003, "era": "blocks_4M_16M", "tx": "0x8b57eee75f60433608b52275a7a450c3da26098a11aa0b54521590ad796037a5", "verdict": "kept"}
+{"block": 6189762, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x5aeee4eada0bdc762ba33f8422f2003d7afe8593", "block": 13148157, "era": "blocks_4M_16M", "tx": "0x4d4f4bebdc39e41bb5dd9d8c30e239c165f215481559d06492af4919a82aa955", "verdict": "kept"}
+{"address": "0x5ad1ac3ebd8cf36bfe97750aeb17940316da8325", "block": 11174449, "era": "blocks_4M_16M", "tx": "0xafd419b575565e992188b9d745d253e9a4d91c6196a44a7442305fb489b81c8e", "verdict": "kept"}
+{"block": 5863573, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9212479, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7449447, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7064955, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7214011, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4742648, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8489907, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x41dd292267b90880bf44e037afd8420713514df5", "block": 10124157, "era": "blocks_4M_16M", "tx": "0x5cfa5341f925ccb8cb06c4e4be249d80448f63f84db718bcc0dc59785f12ec04", "verdict": "kept"}
+{"block": 8902838, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xa9a5c1e8c4846c2989543025c96f3015b61897db", "block": 13002311, "era": "blocks_4M_16M", "tx": "0x6049de31ed1b455c1306485fad85180f797ecb3f5f26853d6a15c8795790e9a2", "verdict": "kept"}
+{"address": "0x59ba6b69e1415b6eb4d155f65a827a44a39ef864", "block": 9305859, "era": "blocks_4M_16M", "tx": "0x4d71c88226efb182b089cad9dbaddd0d25fb79664cc526735710ee1f0ab63f97", "verdict": "kept"}
+{"address": "0xf5c7e579e81028ca97507c0f9c8b964c64c226c4", "block": 6083027, "era": "blocks_4M_16M", "tx": "0x6cdba561442a2fc9e8607955df7bebe24cddbd629edce2dd3366fc70ff8130ee", "verdict": "kept"}
+{"block": 8826645, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10993893, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x4542f699390b2ca749e1fe32c649b3371f513553", "block": 15367767, "era": "blocks_4M_16M", "tx": "0x7a0f4ad473d88a1132e7280526d2fc7e9b10f7c75a38fc5aaeae9ebfd93fbd4d", "verdict": "kept"}
+{"block": 9934777, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x8b203de2c9c411d5f579f871fe9584f8a0156060", "block": 14770977, "era": "blocks_4M_16M", "tx": "0x175f90bd43d00c7cb781aa19b9b2e6c25c3d98125334769cae6eb098bee7b01b", "verdict": "kept"}
+{"block": 4930373, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4702550, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13704868, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x6e60c2b51bbf65dfb1fa950f4a8138ac82b03609", "block": 13983557, "era": "blocks_4M_16M", "tx": "0x6c3c12886fe08b7cd29b92cac5bdb85c212bdd865e5f22352fe1773f32b37da1", "verdict": "kept"}
+{"block": 13077663, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xa69852737331020655248a3a275916cc93fda4ed", "block": 6777967, "era": "blocks_4M_16M", "tx": "0xd9eb7b0c013b9c5a98bd053484a63a4931068742bd24fd6aabc4b3e058b71073", "verdict": "kept"}
+{"address": "0xe0596390183091e8a403a4731979158405480b66", "block": 13480282, "era": "blocks_4M_16M", "tx": "0x58ce61f9ec14bcd60e8b317dd3d0c7fa0bc7b8ebea30fd10ce31d6c0bf4fb12e", "verdict": "kept"}
+{"block": 8989298, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8899269, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4798439, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5383850, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 10893876, "era": "blocks_4M_16M", "verdict": "has code"}
+{"block": 14334826, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5761479, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8316882, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x032f16c4c54f6e8b069bbd3253499981dbaac91b", "block": 4076319, "era": "blocks_4M_16M", "tx": "0x5cf3ce2aa48064e2ad0721d3dc2e311240e8d3c51169556c994df62baa35a16a", "verdict": "kept"}
+{"block": 5271114, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xfd4d8e11df56abede10461015a66aaa47a9f4d20", "block": 6888365, "era": "blocks_4M_16M", "tx": "0xf9ab5c2d599be330fe709d48e8dc012109616f5ad834cfc34f7f5af6fe48a713", "verdict": "kept"}
+{"block": 13793824, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11439885, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12938602, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x1f1fb3009f061538225150cab128144362d58064", "block": 9190502, "era": "blocks_4M_16M", "tx": "0xca2038b78294436a8196008380645a9dca407b8c54f36599fd5215fe579ed42b", "verdict": "kept"}
+{"block": 15771740, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13473448, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14872763, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7920022, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8275916, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13214008, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xc4e5e730a89bb8c134598e3d40e55ce67d814762", "block": 13265528, "era": "blocks_4M_16M", "tx": "0x5e3bd995b5882e068de2e90b7ff70d64ca9f677b30c1209e55e15548112bf6c5", "verdict": "kept"}
+{"block": 12046084, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xf3c0ad457ccf8159c870692f5c4ad0ce298a9dc1", "block": 4304834, "era": "blocks_4M_16M", "tx": "0x814ca705d3728ab4ea345894b28b4d260c6a9d2751430b6986ddb53fd25de2db", "verdict": "kept"}
+{"address": "0xd96354f333493ec2cc75fb606651637f0bad5f87", "block": 10092604, "era": "blocks_4M_16M", "tx": "0x951cf65f2822dcfe00afb0170c90a690eab5f3843d29e46e0a5200acd1a862b8", "verdict": "kept"}
+{"block": 14532101, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x060fa3d767e29239204b29baf09cacb8f5512378", "block": 5359370, "era": "blocks_4M_16M", "tx": "0xd701d42b0ac8f397d823205500c42998a4e3609dff17e359827c982a8c32f090", "verdict": "kept"}
+{"block": 8038555, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x106c41d1c1965189a85a13d34dbdbaff70834db5", "block": 6371504, "era": "blocks_4M_16M", "tx": "0x1e86ca33a4771ecb28f67a0b8a0badadcdfae23ca5c703d893ffb49d349531c8", "verdict": "kept"}
+{"address": "0xe411ff957d2774634f9f0d044b4faa4d7874bef2", "block": 15031295, "era": "blocks_4M_16M", "tx": "0x7336e226d6e5772985d61a03fdd1f03474a9ca6603626e415ed88e062e80aaba", "verdict": "kept"}
+{"block": 4465430, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6898914, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x0535b307c583c31d764c54e6a17bdfbc4b91db50", "block": 15849450, "era": "blocks_4M_16M", "tx": "0x71ed9cf5da25c6e810d8e3736ff372d4e73d165862d491c4bd5f44a69a891a41", "verdict": "kept"}
+{"address": "0xb20a91e0fb908d7917f839de532a32c33cfbc869", "block": 7752309, "era": "blocks_4M_16M", "tx": "0xeeeb41b559895920b1bb8e5f20a9b6cfddde6636bd0ec62ca481dda4f0e3cd79", "verdict": "kept"}
+{"block": 9305231, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15890640, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12877618, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9896530, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7753963, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15789391, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7296601, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7259329, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4912540, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xcf4a234a11843273dc4c13ae559397f216a81e8a", "block": 6692842, "era": "blocks_4M_16M", "tx": "0xd19f283c7abd35ded9b9fa72c1c41e6e74aa73106b0dc0836075606eb88c2bee", "verdict": "kept"}
+{"block": 6141108, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12886458, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7293048, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13830820, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14302734, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xa8ad9e3d064ede303a01f459b302a4c9753f93fb", "block": 4010037, "era": "blocks_4M_16M", "tx": "0xe2602008a4187bf8bb20c5bda512da09de67b3d324adea4e74b9e39be26e505a", "verdict": "kept"}
+{"block": 14235033, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6144432, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x18bfcbb35907727104f7567a780630ac669a114d", "block": 13930732, "era": "blocks_4M_16M", "tx": "0xb66cebae1e083f28b06148e6a5d7e14d03ee64f98badef082d1b216009b1b450", "verdict": "kept"}
+{"block": 12814782, "era": "blocks_4M_16M", "verdict": "has code"}
+{"address": "0x67f40e3cf08aba1f7b96f3dda4896b5cf3feadd6", "block": 12864577, "era": "blocks_4M_16M", "tx": "0x7fe40c326bdfdb480ebe0c78553063e5d9aeec94479f98a0087f7915ac46448d", "verdict": "kept"}
+{"block": 10556009, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15339068, "era": "blocks_4M_16M", "verdict": "has code"}
+{"address": "0x512c7ee11bedacba6a1d62c7b1e63027845db054", "block": 11409189, "era": "blocks_4M_16M", "tx": "0x6c20e2978e9bb716288c3200a49a3fd98eeec03db9c18a8a1828c37b1b253d27", "verdict": "kept"}
+{"block": 13704500, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9441520, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13506807, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x1843fd0fc17178f62ad25ecc9fc51ac6aa1008cf", "block": 11303639, "era": "blocks_4M_16M", "tx": "0x6be9ddc0042681932612f5946cbe01904ee6dcb8d035dc8518aeb55e8f7e04a9", "verdict": "kept"}
+{"block": 8823152, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xdb44a3709fef83587066c2f3f4e2e995fa994b55", "block": 4454606, "era": "blocks_4M_16M", "tx": "0x528c562208a730d598f770c82b3dde5a7edac0ab5ee06f3dd75a4a8640be8fde", "verdict": "kept"}
+{"address": "0x4bf11f3b5ec7884908d620b278e26a077b05d37c", "block": 10820053, "era": "blocks_4M_16M", "tx": "0x94ec487773efc712980e5e20c2931548fb87d25a45fd7bc8c4187c9cc6a78149", "verdict": "kept"}
+{"address": "0x123e283063577914d7ec41bbc4e7e5a58536c2c0", "block": 7841269, "era": "blocks_4M_16M", "tx": "0xf1ded906ca8ce0f6c3ceb6be8fb2b043958c9e282c0d657d3813c350e87599ee", "verdict": "kept"}
+{"block": 6968665, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11079823, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8869904, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x8a6710e9ddef477b18e5668e19f132a3f4e80d31", "block": 12868847, "era": "blocks_4M_16M", "tx": "0x5f89f466638074a772050a33b07177e34f8c3180a6449b83497238623d2bd74e", "verdict": "kept"}
+{"block": 5314942, "era": "blocks_4M_16M", "verdict": "no transactions"}
+{"address": "0x39fbd8968ab676facb2826c5e31de6b430f49853", "block": 8086918, "era": "blocks_4M_16M", "tx": "0x388f642272798b3775e62c589d2120cc66fddf69c5f3d1f3390b6bceeb66313d", "verdict": "kept"}
+{"address": "0x9558e315de70deecadc6e738bbcb00b2ddbfd3c7", "block": 4164835, "era": "blocks_4M_16M", "tx": "0x52a2602924cd51db864b75e39e9a09ff50995020121042558e8452fc6334f1e5", "verdict": "kept"}
+{"block": 6866369, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9156483, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15773198, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9317126, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5609133, "era": "blocks_4M_16M", "verdict": "has code"}
+{"address": "0xe6d4a162ba7277c6795cde1c0a836f6cde504b6c", "block": 5450653, "era": "blocks_4M_16M", "tx": "0xee8f588af24d7d038365707a24f531ac51b4c4b40146225cd7a4d8a0709e70da", "verdict": "kept"}
+{"block": 15284606, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13342137, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x0cb50b137aa5c419844ebb6a96657c86bd2ea3fe", "block": 4207015, "era": "blocks_4M_16M", "tx": "0x17f01b608978fced4678a17f9accde6f41ac90358dcf6e2585425e499ef6945a", "verdict": "kept"}
+{"block": 4132602, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7566215, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6385126, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7817133, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x2daaab18b715b66248994a259f05351fa175d38a", "block": 9322973, "era": "blocks_4M_16M", "tx": "0x7416a635e7af219002704ec75d02195e3715b8f52ee2382ede802771464d2481", "verdict": "kept"}
+{"block": 8887008, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14131751, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4746106, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xeec7740a008c91177769a8969fe357d87fa3cd6a", "block": 6261302, "era": "blocks_4M_16M", "tx": "0xbc1c92942a1cf823939fadbf0d65de0429a3d5781a3c112cf8b0312662b2edf2", "verdict": "kept"}
+{"address": "0xe129a5fa4128e7b398f9e4ed7aca66828fe563ca", "block": 12333591, "era": "blocks_4M_16M", "tx": "0x9e335817eb27d564414640a47d2d1945a753f9b9cf25f9167270dcf173b4448e", "verdict": "kept"}
+{"address": "0x5b115ec0d8d84ea7b6b7876a36dd57abd5d2648b", "block": 4517292, "era": "blocks_4M_16M", "tx": "0x34b0d04e47149af455f0f9ebf87e099024583951cdfbdb3c3ad72ae6b0d5b96f", "verdict": "kept"}
+{"address": "0xe8163e6bf80a88574ff27241e82b6251aef2eb0e", "block": 10607933, "era": "blocks_4M_16M", "tx": "0xd6c7635247cda144d335f780f8e681d33eed3515592c55d8eb87ed99d4b35419", "verdict": "kept"}
+{"block": 5387001, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12920282, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9245255, "era": "blocks_4M_16M", "verdict": "hub"}
+{"block": 8850345, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14046169, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5843208, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x94e1c51c1c75e7d2874fe02e52e70309e11e637d", "block": 10634465, "era": "blocks_4M_16M", "tx": "0x789e216e53c1c73cf67a1e27a18e8b50c7773595b7d6a694c8d6168b3b840c37", "verdict": "kept"}
+{"address": "0xde960e3cedfe5b942656cad2d749ea28bd45fa15", "block": 14252961, "era": "blocks_4M_16M", "tx": "0x79d83500f013730ccf9c54ed0e24d608241472ee8812bbde84aa97863ea86c5d", "verdict": "kept"}
+{"address": "0x7888331dbed5f9987146e5aec6896314ed97ceb0", "block": 9214984, "era": "blocks_4M_16M", "tx": "0x9b91a65ec17b18f2e1b5e7c15953f7f154064eb7e4e01bdcfe3cf7cba48b24c2", "verdict": "kept"}
+{"address": "0x08f6ca3232abed97073a2f0bf5bb0a9fcdff98d9", "block": 12366198, "era": "blocks_4M_16M", "tx": "0xd6df8e0fd251cf36274dd1c75f872f1e7dbe1f1e58fcf878ec221db5b255171d", "verdict": "kept"}
+{"address": "0xad8e24eb3de80651df9b44a2738922cd9aa108a8", "block": 7141215, "era": "blocks_4M_16M", "tx": "0x9e5cc1c1a205f4519c0adcf9421c6ee908dc0e022481ab24e35bfcf7e0245128", "verdict": "kept"}
+{"block": 12692247, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xdef64435d3b58f0d7685c81ffe970959b9e2f44c", "block": 6588588, "era": "blocks_4M_16M", "tx": "0x56e4913b1543c24e8aceb84fd9801069b37171e3497f65f6e6eabb971223b634", "verdict": "kept"}
+{"block": 6921968, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4991071, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12773409, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15796775, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11277591, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13498954, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13195086, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xa0c2aaf6922597b0d179cdde29a3972313e3c622", "block": 10057352, "era": "blocks_4M_16M", "tx": "0x1e9ec21b3f73dded3e41bd4b5574c076d9264bec7c5a04551edf9cb072e6bdf6", "verdict": "kept"}
+{"address": "0x382699b644af792cac3f7789fc08f7fe9316d69d", "block": 11587933, "era": "blocks_4M_16M", "tx": "0x96111f773e31bfd7db8b611837220db7fe1c6c77796ad2fb9cbcbac09eb82975", "verdict": "kept"}
+{"block": 5171352, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 7128862, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xc311073c04bfad08ed4fe31e8c89d76da026f385", "block": 15438169, "era": "blocks_4M_16M", "tx": "0x66431a39766059bc5bfea74eeb6de092089627a8d9d2fad2b302026eac251d62", "verdict": "kept"}
+{"block": 5484241, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x5dfce54489b1471a4e81fa3d2b134bf2839757a8", "block": 4803874, "era": "blocks_4M_16M", "tx": "0xc140ac020f975a930aefdf57b5d0474ea570f3042c2d4f1c6fdfc31df5b02fb6", "verdict": "kept"}
+{"block": 15772556, "era": "blocks_4M_16M", "verdict": "listed, labelled or used before"}
+{"block": 11505187, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6763138, "era": "blocks_4M_16M", "verdict": "hub"}
+{"block": 11866427, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xe40c8547e5072c35119e1e4fcb35cb888a928cc7", "block": 12770772, "era": "blocks_4M_16M", "tx": "0x9548c3b837bf3dc9e8570de3b4e5399a1b8c3f5f290121549e05c416d97e5c7b", "verdict": "kept"}
+{"block": 7925002, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12842091, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12653588, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5015823, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x39928b15f80a73812e21f23c6c0149e097bc8b76", "block": 7305396, "era": "blocks_4M_16M", "tx": "0x218d0d24bed9170700c5dd0799cb9ad1bef2de9977ccfbd73f88c1fd6f43b12a", "verdict": "kept"}
+{"address": "0x0b0c32579e9bd606da2d767a40f25b76d434268a", "block": 7333870, "era": "blocks_4M_16M", "tx": "0xd833789ad33d7d94b80af4bc40847e821e547358ba3d89657ccf4f681716d8cc", "verdict": "kept"}
+{"block": 13360560, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x990563c43b94c5756c38f44b867c20b683dabf32", "block": 9236359, "era": "blocks_4M_16M", "tx": "0xa520d4d4913d8f6584cd85e2f655df448f3db1bca09b2218db1f10a8d7e125c3", "verdict": "kept"}
+{"address": "0x59556135f030ce0aaccc5673c70e045313038d7c", "block": 8331322, "era": "blocks_4M_16M", "tx": "0xfcf4ab280d810c133f79bf1a38d6a61685557e8f75bbc44d79de99c4d0d3508d", "verdict": "kept"}
+{"block": 4201860, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 11380068, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8965540, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x51839d03f956c2e684da8ee6713324813882c150", "block": 4603211, "era": "blocks_4M_16M", "tx": "0xa1da258da4bcb64d0dede298e81def247e594ca4af10172d1b55fc0af7439226", "verdict": "kept"}
+{"block": 5307448, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 12042617, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6070316, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x5c7bfc47a62beb16f11c3881d437c59b0d08b84c", "block": 15728068, "era": "blocks_4M_16M", "tx": "0x5434639fd1d698b8da7ec7d03f972b37b2cc476531daab961724b40c688f78ea", "verdict": "kept"}
+{"block": 9376185, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x400041509592b28023811142302fe91f468547ee", "block": 13798914, "era": "blocks_4M_16M", "tx": "0x9c08c396f7d818899a57378745c453b6d94fc78eafb87806fd1c6f2f86aef6d8", "verdict": "kept"}
+{"address": "0x1bf3052d4bb74f3164aac2dedbf47a73bf6c3b24", "block": 13122816, "era": "blocks_4M_16M", "tx": "0x356d2647ae07ae7cf6ec756fa6337af4f84d3c2cd8a13f43a1ede7c77a182b6b", "verdict": "kept"}
+{"address": "0xc8c939539efb7f5ba903fc99b61656979c46c045", "block": 7008552, "era": "blocks_4M_16M", "tx": "0x2cc813943907c9e2f3b9efd8821bda302052a69b10939aca47903ed459409455", "verdict": "kept"}
+{"block": 12515546, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13531386, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14781046, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xf757a66669279e60e884b3cf531d173e9a2b7e32", "block": 8236054, "era": "blocks_4M_16M", "tx": "0x2e3726e4e813489aa6eaf12d77bb64bee551d2613f729c8e35511d1a0328d871", "verdict": "kept"}
+{"block": 10029910, "era": "blocks_4M_16M", "verdict": "hub"}
+{"block": 8250257, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13938630, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x4ef4a7537332e1f1604af88fe830d5536341c07a", "block": 4555306, "era": "blocks_4M_16M", "tx": "0x54ccd1f963810ca8dd1d0336695d66a3623ce7b03493e3150a58b58d5cc1ab2a", "verdict": "kept"}
+{"block": 5248304, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x9940f090182fe49ebba56b2666578b3af31efb2b", "block": 6430066, "era": "blocks_4M_16M", "tx": "0x54a5dfe80fe9ebcd0336ef8aa0c54a729c690b2f9956f9abe993065fb7387a4c", "verdict": "kept"}
+{"address": "0x9930afbe9b5ee2ac63acfba2403be1ea780b95fd", "block": 13048335, "era": "blocks_4M_16M", "tx": "0xb71ac153d03103650ff2002772671443c6578c9327a1cb8aee0f34071f0e02a3", "verdict": "kept"}
+{"block": 13157521, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0xaf29832f8a244137a08810bec1a8c2d8481fc1c9", "block": 13322405, "era": "blocks_4M_16M", "tx": "0xb4238b33f58ee42efe935d01363e4208767b9c9cf452913b91b556c606ec972b", "verdict": "kept"}
+{"block": 7998876, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9597108, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 8606720, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x02417d7fff2d2b19f2daf55168e75be2c00bdccf", "block": 8536564, "era": "blocks_4M_16M", "tx": "0x9a69c1c03613094f06d7c6910929a5d9224cb9a9a15e34f7a5001fbebadef0fe", "verdict": "kept"}
+{"block": 5123178, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 4498656, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 6081013, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 5320649, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15892520, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 9728592, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 14966521, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 13437206, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"block": 15490177, "era": "blocks_4M_16M", "verdict": "nonce too high"}
+{"address": "0x53c85ab07929c79092eecfddf71e709ee47c7cb5", "block": 14925231, "era": "blocks_4M_16M", "tx": "0xb7941db64b836e3cb129afaf46061b2382534739a02896af6efa8a3b962606ee", "verdict": "kept"}

@@ -42,3 +42,14 @@ list file is recorded) and the 97 controls, each shuffled with the split seed an
 `test`. Heuristics and the detection threshold are chosen on `tune` only; reported numbers come from `test`
 only (`python -m research.benchmark --live --split test`). Darklisted addresses with no outgoing transfer
 (receive-only) are counted separately: the report gives recall on all of them and on those with outflows.
+
+The test half has now been scored and published, so it cannot support new claims. New comparisons use the held-out
+set and the one-run protocol in `research/HELDOUT.md`.
+
+## Labels given to the detector
+
+`--labels clean` (the default) lets the detector use only `data/entities/known_entities.json`. The MEW and forta
+lists then only supply positives and screen controls. Every live result up to `live_metrics_v2.json` used
+`--labels with-darklists`, where a darklisted counterparty also counted as a finding. New results record the
+choice, the hash of each label file, the request rate, and whether internal transactions were read. Results from
+different label modes are not comparable. A full internal-transaction list now also marks a control as a hub.
