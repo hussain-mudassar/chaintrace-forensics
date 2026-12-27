@@ -16,3 +16,5 @@ paper/*.synctex.gz
 .claude/
 data/lists/
 data/locked/
+data/*.pkl
+data/*.jsonl
