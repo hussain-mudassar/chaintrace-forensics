@@ -4,6 +4,10 @@
     python -m research.dev_eval score            # current rules, per group
     python -m research.dev_eval score --save F   # also write every score to F (JSON)
     python -m research.dev_eval score --base F   # also show what changed since F was saved
+    python -m research.dev_eval screen backend.my_rule:detect_mine [--show]   # one new rule, before it is merged
+
+``screen`` adds the rule's findings to the current score. The rule is called as (graph, edges, root, registry) and
+returns findings. It prints what is newly flagged, the limits of ``dev_cv.py`` and the gain in each fold.
 
 These numbers are for choosing rules. They are optimistic by construction and never a result.
 """
@@ -11,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import importlib
 import json
 import pickle  # nosec B403 - reads only the file this script wrote, in the git-ignored data folder
 from collections import Counter
@@ -20,7 +25,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from backend.heuristics import RISK_THRESHOLD, analyze
+from backend.heuristics import RISK_THRESHOLD, analyze, compute_risk_score, edges_of
+from research.dev_cv import accept, folds, limit_ok
+from research.dev_groups import load_groups
 from research.dev_wallets import DevWallet, load_dev
 from research.live import ROOT, clean_registry, offline_fetcher, trace
 from research.wallet_facts import Facts, facts
@@ -122,9 +129,72 @@ def show_change(traces: list[DevTrace], old: dict[str, int], new: dict[str, int]
         print(f"{g:22s} newly flagged {up:4d}, no longer flagged {down:4d}")
 
 
+def families(t: DevTrace) -> list[str]:
+    """The control families the 3% limit applies to (``dev_cv.py``)."""
+    if t.wallet.listed:
+        return []
+    if t.wallet.source not in FAIR:
+        return ["older controls"]
+    return ["fair controls"] + (["fair controls that sent something"] if t.facts.outbound else [])
+
+
+def control_counts(traces: list[DevTrace], flagged: Callable[[DevTrace], bool]) -> dict[str, tuple[int, int]]:
+    hit, n = Counter[str](), Counter[str]()
+    for t in traces:
+        for f in families(t):
+            n[f] += 1
+            hit[f] += flagged(t)
+    return {f: (hit[f], n[f]) for f in sorted(n)}
+
+
+def _screen(job: tuple[list[DevTrace], str]) -> list[tuple[int, int, list[str]]]:
+    module, name = job[1].split(":")
+    rule, registry = getattr(importlib.import_module(module), name), clean_registry()
+    out = []
+    for t in job[0]:
+        edges = edges_of(t.graph)
+        now = analyze(t.graph, t.wallet.address, registry, 2, edges)
+        new = rule(t.graph, edges, t.wallet.address, registry)
+        if any(not f.evidence for f in new):
+            raise ValueError("a finding must cite at least one transfer")
+        out.append((now.risk_score, compute_risk_score([*now.findings, *new]), [f.description for f in new]))
+    return out
+
+
+def screen(traces: list[DevTrace], rule: str, show: bool, workers: int = 4) -> None:
+    with ProcessPoolExecutor(workers) as pool:
+        parts = list(pool.map(_screen, [(traces[i::workers], rule) for i in range(workers)]))
+    by = {t.wallet.address: x for i, p in enumerate(parts) for t, x in zip(traces[i::workers], p)}
+    old = {a: x[0] >= RISK_THRESHOLD for a, x in by.items()}
+    new = {a: x[1] >= RISK_THRESHOLD for a, x in by.items()}
+    groups = load_groups()
+    fold = folds(groups, {t.wallet.address for t in traces if t.wallet.listed})
+    for g in sorted({group(t.wallet) for t in traces}):
+        ws = [t.wallet.address for t in traces if group(t.wallet) == g]
+        print(f"{g:22s} fires {sum(bool(by[a][2]) for a in ws):4d}  flagged {sum(old[a] for a in ws):4d} -> "
+              f"{sum(new[a] for a in ws):4d} of {len(ws)}")
+    counts = control_counts(traces, lambda t: new[t.wallet.address])
+    for f, (k, n) in counts.items():
+        print(f"{f:34s} {k:3d} of {n}  {k / n:.1%}")
+    listed = [t.wallet.address for t in traces if t.wallet.listed]
+    gained = [a for a in listed if new[a] and not old[a]]
+    lost = sum(old[a] and not new[a] for a in listed)
+    print("gain per fold", [sum(fold[a] == k for a in gained) for k in range(5)],
+          "from", len({groups[a] for a in gained}), "campaigns")
+    print(f"gained {len(gained)} lost {lost}; within the limits: {limit_ok(counts)}; "
+          f"keep: {accept(len(gained), lost, counts)}")
+    if show:
+        for t in traces:
+            a = t.wallet.address
+            if not t.wallet.listed and new[a] and not old[a]:
+                print(f"FALSE ALARM {group(t.wallet)}: {'; '.join(by[a][2])}")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("step", choices=["build", "score"])
+    p.add_argument("step", choices=["build", "score", "screen"])
+    p.add_argument("rule", nargs="?", help="module:function, for screen")
+    p.add_argument("--show", action="store_true", help="describe each new false alarm")
     p.add_argument("--save", type=Path)
     p.add_argument("--base", type=Path)
     a = p.parse_args(argv)
@@ -135,6 +205,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(got)} of {len(load_dev())} wallets traced offline")
         return 0
     traces = load_traces()
+    if a.step == "screen":
+        if not a.rule:
+            p.error("screen needs module:function")
+        screen(traces, a.rule, a.show)
+        return 0
     new = score_all(traces)
     for g, (k, n) in table(traces, lambda t: new[t.wallet.address] >= RISK_THRESHOLD).items():
         print(f"{g:22s} {k:4d} of {n:4d}  {k / n:.3f}")
