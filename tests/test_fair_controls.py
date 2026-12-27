@@ -54,3 +54,27 @@ def test_when_only_receive_only_places_are_left_only_recipients_are_looked_at():
     txs = [{"from": A, "to": HOT, "hash": "0x1"}, {"from": B, "to": C, "hash": "0x2"}] * 20
     got = candidates(txs, random.Random(1), 20, receivers=True)
     assert {(a, s) for a, s, _ in got} == {(HOT, "recipient"), (C, "recipient")}
+
+
+def test_a_worker_that_finds_everything_full_skips_instead_of_crashing():
+    import asyncio
+    import io
+
+    from research.sample_fair_controls import PLANS, Sampler
+
+    class NoRequests:
+        async def fetch_page(self, *_: object, **__: object) -> list[dict[str, str]]:
+            return [{"timeStamp": "1500000000"}]
+
+    s = Sampler(NoRequests(), PLANS["dev"], {}, set(), set(), io.StringIO(), [])  # type: ignore[arg-type]
+    s.deposit_left = 0
+    assert asyncio.run(s.judge(A)) == ("stratum full or not needed", None)
+
+
+def test_a_half_written_last_line_is_cut_before_continuing(tmp_path):
+    from research.sample_fair_controls import read_progress
+
+    p = tmp_path / "p.jsonl"
+    p.write_text('{"h": 1}\n{"block": 5, "verdicts": {}}\n{"block": 6, "ver')
+    assert read_progress(p) == [{"h": 1}, {"block": 5, "verdicts": {}}]
+    assert p.read_text() == '{"h": 1}\n{"block": 5, "verdicts": {}}\n'

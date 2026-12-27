@@ -37,6 +37,25 @@ Rules that never change: no push, merge, deploy, deletion of data or weakening o
 
 ## Phase 1 audit reports (four read-only agents)
 
+**Sampling.** The suspicion about the old controls is confirmed. Medians and shares, wallets with history only:
+
+| | Listed | Old block senders v2 / v3 | Quiet | Fair matched | Deposit-like |
+|---|---|---|---|---|---|
+| Wallets (without any history) | 700 (65) | 97 / 300 (0) | 100 (0) | 496 (0) | 60 (0) |
+| First active, median year | 2019 | 2024 / 2021 | 2020 | 2019 | 2019 |
+| Transactions, median (capped) | 14 | 758 / 271 | 22.5 | 14.5 | 84.5 |
+| Receive-only | 10.6% | 0% / 0.7% | 1% | 16.9% | 0% |
+| Senders / recipients, median | 6 / 2 | 83 / 54, 21 / 15 | 4 / 3 | 4 / 2 | 5 / 1 |
+| Lifespan, median days | 184 | 835 / 718 | 426 | 247 | 517 |
+| Contracts | 78 | 0 | 0 | 0 | 0 |
+
+Every old control was the sender of the first transaction of a block. What still differs after matching: listed wallets have
+more ETH senders (7 against 2) and got more ETH (7.2 against 0.9). That can be scam behaviour, or lists naming wallets with many
+victims; the data cannot tell. Controls may contain unlisted scams, which makes the measured false alarms too high, not too low;
+none is removed for being flagged. Fixed before the locked draw: contracts no longer count towards the receive-only places
+(158 of 900 would have been 91), a crash when the last place fills, unlogged skipped blocks, resuming after a half line, and
+the block limit (3,000, committed in advance).
+
 **Leakage.** No path from a scam list into the v3 headline. Labels: 0 of 58 known entities are on any scam list or among
 the development wallets. But the *controls* differ from the listed wallets by selection: senders only, no contracts,
 nonce and hub caps, later era. A profile model trained on them would learn the sampling. Never use as features:

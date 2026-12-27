@@ -3,8 +3,9 @@
 Fixed before any v4 rule was tried:
 
 * Wallets of one campaign (``dev_groups_v4.json``) are always in the same fold.
-* The limit is 3% false alarms, for the fair controls (matched and deposit-like together) AND for the older
-  controls (block senders and quiet wallets together). A change that breaks either limit is not kept.
+* The limit is 3% false alarms in each of three families: the fair controls (matched and deposit-like together),
+  those of them that sent something, and the older controls (block senders and quiet wallets together).
+  A change that breaks a limit is not kept.
 * A change is kept only if it catches more listed wallets than it loses.
 * Anything fitted, a threshold included, is fitted on four folds and counted on the fifth.
 """

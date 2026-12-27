@@ -7,6 +7,8 @@ Earlier controls were senders of the first transaction of a block, mostly from 2
 candidate is the sender or the recipient (also of a plain ERC-20 ``transfer``) of a random transaction in a random
 block. It is kept if its own history falls in a stratum that is not full yet. A stratum is (first-active year,
 activity bucket, no outgoing transfer). The quotas follow the DEVELOPMENT listed wallets, never the locked ones.
+Contracts among those are left out, because no control is a contract (the development draw still counted them,
+which gave it too many receive-only places).
 
 A second, smaller group are wallets that behave like exchange deposit addresses: paid at least twice, and at least
 95% of what left went to one address that itself sent 10,000 or more transactions.
@@ -157,6 +159,8 @@ class Sampler:
         """``matched`` or ``deposit`` if the wallet fills a free place, else the reason it was skipped."""
         if address in self.banned or self.registry.lookup(address) is not None:
             return "listed, labelled or used before", None
+        if self.full():
+            return "stratum full or not needed", None
         if only_receivers_left(self.left, self.deposit_left) and await self.f.nonce(address) > 0:
             return "sent something", None
         years = {s[0] for s in +self.left}
@@ -227,7 +231,7 @@ class Sampler:
                     row = await self.block(number, f"{self.plan.seed}:{number}")
                 except (EtherscanError, RuntimeError) as exc:
                     print(f"a block was skipped ({type(exc).__name__})", file=sys.stderr, flush=True)
-                    continue
+                    row = {"block": number, "verdicts": {"block could not be read": 1}}
                 async with lock:
                     if (k := row.get("kept")) and (k["address"] in self.banned or (
                             k["kind"] == "matched" and self.left[tuple(k["stratum"])] <= 0) or (
@@ -244,6 +248,15 @@ class Sampler:
         await asyncio.gather(*(worker() for _ in range(CONCURRENCY)))
 
 
+def read_progress(path: Path) -> list[dict[str, Any]]:
+    """Every complete line; a half-written last line is cut off, so that new lines start cleanly."""
+    text = path.read_text(encoding="utf-8")
+    whole = text[:text.rfind("\n") + 1]
+    if whole != text:
+        path.write_text(whole, encoding="utf-8")
+    return [json.loads(line) for line in whole.splitlines()]
+
+
 def _year_start(year: int) -> int:
     import datetime as dt
     return int(dt.datetime(year, 1, 1, tzinfo=dt.timezone.utc).timestamp())
@@ -254,14 +267,14 @@ def scam_lists(lists: Path) -> set[str]:
 
 
 async def dev_reference() -> tuple[list[Stratum], set[str]]:
-    """Strata of the development listed wallets, and the payers and recipients of all development wallets."""
+    """Strata of the development listed wallets that are no contracts, and the payers and recipients of all development wallets."""
     strata: list[Stratum] = []
     links: set[str] = set()
     f = offline_fetcher()
     try:
         for w in load_dev():
             x = await read_facts(f, w.address)
-            if w.listed and x.stratum is not None:
+            if w.listed and x.stratum is not None and not await f.is_contract(w.address):
                 strata.append(x.stratum)
             links |= {w.address, *(a for a in (x.funder, x.collector) if a)}
     finally:
@@ -280,7 +293,7 @@ async def draw(name: str, lists: Path, max_blocks: int) -> None:
     plan.out.parent.mkdir(parents=True, exist_ok=True)
     header = {"version": VERSION, "seed": plan.seed, "quota": sorted([*s, k] for s, k in quota.items())}
     if plan.progress.exists():
-        lines = [json.loads(x) for x in plan.progress.read_text(encoding="utf-8").splitlines() if x.endswith("}")]
+        lines = read_progress(plan.progress)
         if lines[0] != json.loads(json.dumps(header)):
             raise SystemExit("the progress file belongs to other quotas")
         done = lines[1:]
@@ -306,7 +319,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("which", choices=sorted(PLANS))
     p.add_argument("--lists", type=Path, default=ROOT / "data" / "lists")
-    p.add_argument("--max-blocks", type=int, default=6000)
+    p.add_argument("--max-blocks", type=int, default=3000)
     a = p.parse_args(argv)
     for n in (*LISTS, SCAMSNIFFER):
         if not (a.lists / n).is_file():

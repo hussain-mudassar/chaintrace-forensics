@@ -9,7 +9,8 @@ Written before any v4 rule. The runner is `research/final_run.py`; nothing else 
 | Fair controls | `locked/controls.json` | 1,000 | `sample_fair_controls.py`: 900 matched, 100 like exchange deposits |
 
 - **Matched** means the same mix of first-active year, activity and receive-only share as the *development* listed
-  wallets that have any history. The locked wallets were never used to set these quotas.
+  wallets that have any history and are no contracts (no control is a contract). The draw stops when every place is
+  filled or after 3,000 blocks, whichever comes first; places left empty are reported. The locked wallets were never used to set these quotas.
 - **Kept apart from development.** A wallet is skipped if it shares its first payer or main recipient with a
   development wallet, unless that address is a service (labelled, a contract, or 1,000+ sent transactions).
 - **Nothing hard is dropped.** Listed wallets without any transaction, receive-only wallets, contracts and wallets
