@@ -124,12 +124,14 @@ async def run_pool(items: Iterable[T], work: Callable[[T], Awaitable[None]], nam
 
 async def fetch_dev() -> int:
     from research.dev_wallets import load_dev
+    from research.wallet_facts import read_facts
 
     registry, wallets = clean_registry(), load_dev()
     async with live_fetcher(DEV_CACHE) as f:
         async def one(address: str) -> None:
             await trace(f, registry, address)
             await f.is_contract(address)
+            await read_facts(f, address)  # also the oldest page of a long history
         return await run_pool([w.address for w in wallets], one, "dev",
                               stats=lambda: f"requests {f.api_calls} rate-limited {f.rate_limited}")
 
