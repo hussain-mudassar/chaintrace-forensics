@@ -27,6 +27,14 @@ Rules that never change: no push, merge, deploy, deletion of data or weakening o
 6. **Rate.** Default is now 2.8/s; the daily-quota reply is no longer retried; the largest recipients are read first.
 7. **Final test rules** (`FINAL_TEST.md`, `final_run.py`, `evasion.py`) were committed before any new detector rule.
 
+8. **Fair development controls.** 556 of 560 drawn from 1,411 blocks (seed 20270101): 496 matched on first-active year,
+   activity and "never sent anything", 60 that behave like exchange deposit addresses. Four receive-only places of 2020-2022 stayed
+   empty. Receive-only wallets almost never appear among random block participants (1 kept in 72 blocks), so when only
+   their places were left the sampler looked at recipients only and skipped wallets that had sent a transaction.
+   `dev_controls_v4.json`, SHA-256 `9cc80e3f345160546e9b1aa067d43a5deae62ecc27dfc78127a81c05cd3e8e0d`.
+9. **Acceptance rule** (`research/dev_cv.py`, fixed before any rule was tried): groups stay in one fold; at most 3% false
+   alarms on the fair controls and, separately, on the older ones; a change must catch more than it loses.
+
 ## Phase 1 audit reports (four read-only agents)
 
 **Leakage.** No path from a scam list into the v3 headline. Labels: 0 of 58 known entities are on any scam list or among
