@@ -5,7 +5,7 @@ import networkx as nx
 import pytest
 
 from backend.entities import EntityRegistry
-from backend.heuristics import RISK_THRESHOLD, compute_risk_score
+from backend.heuristics import RISK_THRESHOLD, analyze, compute_risk_score
 from backend.rule_receive_only import detect_receive_only
 from backend.transfers import Finding, edges_of
 
@@ -184,3 +184,9 @@ def test_only_the_traced_wallet_is_judged_and_case_does_not_matter() -> None:
     assert detect_receive_only(w.g, edges, addr(100)) == []
     assert detect_receive_only(w.g, edges, "0x" + "AA" * 20) == w.findings()
     assert detect_receive_only(nx.MultiDiGraph(), [], SEED) == []
+
+
+def test_analyze_runs_the_rule() -> None:
+    report = analyze(crowd().g, SEED, EntityRegistry())
+    assert [f.heuristic_id for f in report.findings] == ["CROWD_COLLECTOR"]
+    assert report.risk_score >= RISK_THRESHOLD and len(report.timeline) == 25

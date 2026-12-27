@@ -16,6 +16,7 @@ from typing import Any
 import networkx as nx
 
 from backend.entities import EntityRegistry
+from backend.rule_receive_only import detect_receive_only
 from backend.rule_service_destination import SERVICE_SIGN, downgrade_service_sweep
 from backend.transfers import (HUB_CONFIDENCE, HUB_MIN_OUT_TRANSFERS, Edge, Finding, _node_hop, edges_of, is_hub,
                                out_counts)
@@ -673,6 +674,7 @@ def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None =
     findings += detect_peeling_chain(graph, edges, max_hops, registry)
     findings += detect_rapid_exit(graph, edges, root, registry)
     findings += detect_collect_sweep(graph, edges, root, registry)
+    findings += detect_receive_only(graph, edges, root, registry)
     sent = out_counts(edges)
     findings = [_downgrade_hub(f) if f.subject != root and is_hub(graph, f.subject, sent) else f
                 for f in findings]

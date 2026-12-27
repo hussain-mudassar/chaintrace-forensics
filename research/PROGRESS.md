@@ -62,6 +62,22 @@ holds only while nothing else uses the key.
 **First look at a profile model** (own history only, grouped 5-fold, threshold chosen inside the four training folds): logistic
 with 25 facts 45.6%, with 13 facts 42.9%, yes/no points 36%, LightGBM 48.1%, volume alone 31.6%. More facts did not help.
 
+## Phase 3 log, one idea at a time
+
+| Step | Listed (700) | Fair (556) | Fair, sent (471) | Older (497) | Kept |
+|---|---|---|---|---|---|
+| Baseline | 202 | 14 | 14 | 11 | |
+| D. Fixed-ratio payout split | +0 | +0 | +0 | +0 | **no** |
+| C. Sweep into a busy service is a weak lead | 201 (-1) | 11 | 11 | 8 | yes, with A: it makes the room |
+| A. Crowd of one-time payers, few payments out | 228 (+27) | 12 | 12 | 10 | yes |
+
+- **D failed.** About 200 variants; no wallet repeats a fixed ratio, and odd ratios (12.5%, 17.5%...) score as well as 20/80. The
+  receiving side cannot be tested: the graph does not hold the sibling's payment. Code stays on branch `build/idea-d` only.
+- **C.** Service = paid by 50+ addresses within 8 days. The main destination is one for 3% of listed, 31% of fair, 85% of deposit-like
+  wallets. "The wallet itself behaves like a deposit address" cost 12 catches for 1 fair false alarm: not used. Alone C fails the rule (0 gained, 1 lost).
+- **A.** Pure receive-only scoring gains 3-4 wallets. What works is counting payments out, not money kept. Its constants were chosen after
+  seeing all development data; chosen on four folds and counted on the fifth: +28 listed, +1 fair, +2 older.
+
 ## Phase 1 audit reports (four read-only agents)
 
 **Sampling.** The suspicion about the old controls is confirmed. Medians and shares, wallets with history only:
