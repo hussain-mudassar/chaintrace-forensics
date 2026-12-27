@@ -19,6 +19,7 @@ DAY_S = 24 * 60 * 60
 MIN_ETH = Decimal("0.001")  # smaller payments are often spam, so they prove nothing
 SERVICE_MIN_PAYERS = 50  # different addresses that pay the wallet ...
 SERVICE_WINDOW_S = 8 * DAY_S  # ... within this time (a trace reads about a week of the destination's history)
+SERVICE_SIGN = "service_sign"  # role of the payments that show the crowd
 HUB_EXAMPLES = 5  # transfers cited for an address that the trace already marked as high-volume
 
 DEPOSIT_MIN_FORWARDS = 5
@@ -112,6 +113,6 @@ def downgrade_service_sweep(findings: list[Finding], graph: nx.MultiDiGraph, edg
                 description=(f"{f.description}. Lowered to a weak lead: {reason.text}, as an exchange or another busy "
                              "service would be. This is not proof of where the money went, and a scam can cash out "
                              "at a service too"),
-                evidence=[*f.evidence, *(e.evidence("service_sign") for e in reason.transfers)])
+                evidence=[*f.evidence, *(e.evidence(SERVICE_SIGN) for e in reason.transfers)])
         out.append(f)
     return out

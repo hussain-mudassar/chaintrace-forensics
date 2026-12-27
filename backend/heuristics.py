@@ -16,6 +16,7 @@ from typing import Any
 import networkx as nx
 
 from backend.entities import EntityRegistry
+from backend.rule_service_destination import SERVICE_SIGN, downgrade_service_sweep
 from backend.transfers import (HUB_CONFIDENCE, HUB_MIN_OUT_TRANSFERS, Edge, Finding, _node_hop, edges_of, is_hub,
                                out_counts)
 
@@ -638,6 +639,8 @@ def build_timeline(findings: list[Finding]) -> list[dict[str, Any]]:
     events: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     for f in findings:
         for ev in f.evidence:
+            if ev["role"] == SERVICE_SIGN:
+                continue  # payments of strangers to a busy service: they explain a finding but are not this case's story
             key = (ev["tx_hash"], ev["from"], ev["to"], ev["asset"])
             entry = events.setdefault(key, {**{k: ev[k] for k in ("timestamp", "tx_hash", "from", "to",
                                                                    "value", "asset", "hop")},
@@ -673,6 +676,7 @@ def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None =
     sent = out_counts(edges)
     findings = [_downgrade_hub(f) if f.subject != root and is_hub(graph, f.subject, sent) else f
                 for f in findings]
+    findings = downgrade_service_sweep(findings, graph, edges)
     findings = [f for f in findings if f.evidence]  # every finding must cite a transfer
     hits: list[dict[str, Any]] = []
     if registry is not None:
