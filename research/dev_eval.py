@@ -221,4 +221,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from research import dev_eval  # so the saved traces belong to this module and other scripts can open them
+    raise SystemExit(dev_eval.main())

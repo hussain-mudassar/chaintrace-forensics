@@ -6,9 +6,9 @@ Read this first when continuing the work. Newest decisions are at the end of eac
 
 | Phase | Status |
 |---|---|
-| 1 Check the test | in progress |
+| 1 Check the test | done |
 | 2 Data splits | done: three locked files, hashes in decision 10 |
-| 3 Improve | not started |
+| 3 Improve | in progress: one builder per idea, branches `build/idea-a` to `-e` |
 | 4 Final test, once | NOT RUN |
 
 Rules that never change: no push, merge, deploy, deletion of data or weakening of a test. Never open or print
@@ -41,6 +41,26 @@ Rules that never change: no push, merge, deploy, deletion of data or weakening o
     3,000. The last 60 places arrived at about 2 per 50 blocks (1,100 requests), so the rest would have cost about 36,000 requests, more than
     was left of the day. Decided from the printed counts only; no locked wallet had been scored. The empty places are the
     rarest kinds of wallet, so the test controls are slightly easier to find than a perfect match. No replacement was drawn.
+
+## Honest baseline (current rules, development wallets, clean labels)
+
+| Group | Flagged | Share |
+|---|---|---|
+| Listed | 202 of 700 | 28.9% |
+| Fair controls, matched | 13 of 496 | 2.6% |
+| Fair controls, deposit-like | 1 of 60 | 1.7% |
+| Fair controls that sent something | 14 of 471 | 3.0% |
+| Old block senders / quiet | 10 of 397 / 1 of 100 | 2.5% / 1.0% |
+
+**False alarms do not rise on the fairer controls** (2.5% together, against 3% in the third held-out test). But the family "sent
+something" is already at the limit, so a rule that only adds flags cannot be kept: room has to come from tightening an old rule.
+COLLECT_SWEEP makes 10 of those 14 false alarms and 181 of the 202 catches.
+
+**The two timeouts are gone** at 2.8/s, empty cache, 35 s: 90 requests in 32.2 s and 88 in 31.5 s. The margin is 3 seconds and
+holds only while nothing else uses the key.
+
+**First look at a profile model** (own history only, grouped 5-fold, threshold chosen inside the four training folds): logistic
+with 25 facts 45.6%, with 13 facts 42.9%, yes/no points 36%, LightGBM 48.1%, volume alone 31.6%. More facts did not help.
 
 ## Phase 1 audit reports (four read-only agents)
 
