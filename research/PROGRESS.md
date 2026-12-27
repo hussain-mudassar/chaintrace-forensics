@@ -8,7 +8,7 @@ Read this first when continuing the work. Newest decisions are at the end of eac
 |---|---|
 | 1 Check the test | done |
 | 2 Data splits | done: three locked files, hashes in decision 10 |
-| 3 Improve | in progress: one builder per idea, branches `build/idea-a` to `-e` |
+| 3 Improve | done: A, B, C, E kept; D, token sweep dropped; F offline only |
 | 4 Final test, once | NOT RUN |
 
 Rules that never change: no push, merge, deploy, deletion of data or weakening of a test. Never open or print
@@ -72,6 +72,8 @@ with 25 facts 45.6%, with 13 facts 42.9%, yes/no points 36%, LightGBM 48.1%, vol
 | A. Crowd of one-time payers, few payments out | 228 (+27) | 12 | 12 | 10 | yes |
 | B1. Split sweep added | 281 (+53) | 14 | 14 | 13 | yes, with B2 |
 | B2. Single sweep: 75% of the money within 30 days, dust ignored | 271 (-10) | 9 | 9 | 12 | yes: a safety margin |
+| E. Wallet profile, six facts (out of fold) | 303 (+32) | 11 | 11 | 12 | yes |
+| F. LightGBM instead of E, offline only | 317-318 | 11-13 | 11-13 | 14 | not shipped, by design |
 | B3. Token sweep | 287 with B1 | 18 | 18 | 18 | **no**: breaks every limit |
 
 - **D failed.** About 200 variants; no wallet repeats a fixed ratio, and odd ratios (12.5%, 17.5%...) score as well as 20/80. The
@@ -83,6 +85,17 @@ with 25 facts 45.6%, with 13 facts 42.9%, yes/no points 36%, LightGBM 48.1%, vol
 - **B.** Constants were chosen on all development wallets, so 271 is optimistic. Chosen on four folds and counted on the fifth, split and
   single rule together give 245-284 depending on the margin; about 245-265 is realistic. Known weakness, kept in a test: five friends who collect
   in a week and pay two sellers look the same. Slow collections over months escape.
+- **E.** Points: senders +12 (full at 20), round amounts +10, repeat payers -13, long life -12, use of contracts -11, gone within a day -7;
+  1 or more flags. `research/profile_lab.py` fits it, `results/profile_v4.json` holds every variant.
+  - The builder's first version caught 306 but flagged this repository's own benign sample and several innocent wallets made for the other rules (payroll, shop
+    with suppliers, donations). Added: half of the ETH within 30 days, something sent on, not mostly refunded, main destination no busy service. Cost: 3 catches.
+  - I first also required three payers (281 caught) because one person emptying two old wallets looks the same. Reversed: of 146 ordinary
+    wallets with exactly two payers the profile flags none, and it catches about 15 listed ones. The weakness is kept in a test.
+  - Dropped because small gifts would be flagged: no 1 ETH minimum (326 caught). Volume alone and the sampling variables alone catch next to nothing.
+  - Evasion on development data: ten empty contract calls halve what the profile alone fires on (217 -> 110); one tiny payment a year later leaves 79.
+- **Score.** COLLECT_SWEEP, SPLIT_SWEEP, CROWD_COLLECTOR and WALLET_PROFILE count once together: they are one sign seen from four sides.
+- **Target.** 50% recall is not reached on development data: 43.3%, and rules A and B were chosen on the same wallets, so expect about 38-43% unseen.
+  25% of listed wallets have no history, are contracts, or only ever got tokens.
 
 ## Phase 1 audit reports (four read-only agents)
 

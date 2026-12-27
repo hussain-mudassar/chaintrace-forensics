@@ -28,7 +28,7 @@ def sweep_graph() -> nx.MultiDiGraph:
         g.add_edge(u, v, key=str(ts), tx_hash=f"0x{ts:064x}", timestamp=ts, value=value, asset="ETH", hop=0,
                    is_error=False, to_contract=False)
     for i in range(4):
-        edge(f"0x{i + 1:040x}", W, "1", 1_600_000_000 + i)
+        edge(f"0x{i + 1:040x}", W, "1.0033", 1_600_000_000 + i)  # no round amount: only COLLECT_SWEEP fires
     edge(W, DEST, "3.99", 1_600_001_000)
     for n in g.nodes:
         g.nodes[n].update(hop=0 if n == W else 1, hub=False, contract=False, checked=True)

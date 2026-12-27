@@ -83,7 +83,7 @@ def _ordinary(graph: nx.MultiDiGraph, edges: Sequence[Edge], addresses: set[str]
     return out
 
 
-def _busiest(ins: Sequence[Edge], window_s: int = CAMPAIGN_S) -> Decimal:
+def busiest(ins: Sequence[Edge], window_s: int = CAMPAIGN_S) -> Decimal:
     """The most money that came in within any ``window_s`` seconds."""
     best = now = Decimal(0)
     start = 0
@@ -97,7 +97,7 @@ def _busiest(ins: Sequence[Edge], window_s: int = CAMPAIGN_S) -> Decimal:
 
 
 def _one_campaign(flow: _Flow) -> bool:
-    return flow.collected > 0 and _busiest(flow.ins) >= CAMPAIGN_SHARE * flow.collected
+    return flow.collected > 0 and busiest(flow.ins) >= CAMPAIGN_SHARE * flow.collected
 
 
 def _first_payments(ins: Sequence[Edge]) -> Decimal:

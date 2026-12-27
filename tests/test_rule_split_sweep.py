@@ -260,5 +260,5 @@ def test_analyze_runs_both_rules() -> None:
     from backend.heuristics import RISK_THRESHOLD, analyze
     for w, rule in ((single(), "COLLECT_SWEEP"), (split(), "SPLIT_SWEEP")):
         report = analyze(w.g, SEED, EntityRegistry())
-        assert [f.heuristic_id for f in report.findings if f.severity == "critical"] == [rule]
+        assert {f.heuristic_id for f in report.findings} & {"COLLECT_SWEEP", "SPLIT_SWEEP"} == {rule}
         assert report.risk_score >= RISK_THRESHOLD

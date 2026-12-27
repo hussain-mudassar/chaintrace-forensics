@@ -21,6 +21,7 @@ from backend.rule_service_destination import SERVICE_SIGN, downgrade_service_swe
 from backend.rule_split_sweep import detect_collect_sweep, detect_split_sweep
 from backend.transfers import (HUB_CONFIDENCE, HUB_MIN_OUT_TRANSFERS, Edge, Finding, _node_hop, edges_of, is_hub,
                                out_counts)
+from backend.wallet_profile import detect_wallet_profile
 
 __all__ = ["HUB_CONFIDENCE", "HUB_MIN_OUT_TRANSFERS", "RISK_THRESHOLD", "RISK_WEIGHTS", "AnalysisReport", "Edge",
            "EntityRegistry", "Finding", "analyze", "compute_risk_score", "detect_collect_sweep",
@@ -89,6 +90,10 @@ RISK_THRESHOLD = 40
 # recipients of one unusual fan-out of the traced wallet are a coordinated split, so each of those counts.
 # Reason and tune-split counts: research/TUNING_V3.md.
 LEAD_RULES: frozenset[str] = frozenset({"FANOUT", "PEELING_CHAIN", "RAPID_EXIT"})
+
+# Four rules look at the same thing from different sides: the traced wallet collects money from many people.
+# All that fire are reported, but only the strongest enters the score: they are one sign, not four.
+COLLECTION_RULES: frozenset[str] = frozenset({"COLLECT_SWEEP", "SPLIT_SWEEP", "CROWD_COLLECTOR", "WALLET_PROFILE"})
 
 ENTITY_SEVERITY: dict[str, str] = {"darklist": "critical", "mixer": "critical", "bridge": "high", "cex": "medium"}
 
@@ -561,7 +566,7 @@ def profile_seed(edges: list[Edge], root: str, registry: EntityRegistry | None) 
 
 
 def compute_risk_score(findings: list[Finding], weights: dict[str, float] | None = None) -> int:
-    """Diminishing-returns combination of findings (each of LEAD_RULES once), bounded 0..100, order-independent."""
+    """Diminishing-returns combination of findings (each of LEAD_RULES once, COLLECTION_RULES once together), bounded 0..100, order-independent."""
     w = RISK_WEIGHTS if weights is None else weights
     findings = list(findings)
     split = {(e["tx_hash"], e["from"], e["to"]) for f in findings
@@ -578,6 +583,8 @@ def compute_risk_score(findings: list[Finding], weights: dict[str, float] | None
         rule = getattr(f, "heuristic_id", "")
         if rule in LEAD_RULES and not (rule == "RAPID_EXIT" and split and in_split(f)):
             strongest[rule] = max(p, strongest.get(rule, 0.0))
+        elif rule in COLLECTION_RULES:
+            strongest["collection"] = max(p, strongest.get("collection", 0.0))
         else:
             parts.append(p)
     keep = 1.0
@@ -628,6 +635,7 @@ def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None =
     findings += detect_collect_sweep(graph, edges, root, registry)
     findings += detect_split_sweep(graph, edges, root, registry)
     findings += detect_receive_only(graph, edges, root, registry)
+    findings += detect_wallet_profile(graph, edges, root, registry)
     sent = out_counts(edges)
     findings = [_downgrade_hub(f) if f.subject != root and is_hub(graph, f.subject, sent) else f
                 for f in findings]
