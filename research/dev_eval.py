@@ -41,6 +41,7 @@ class DevTrace:
 
 def _build(wallets: list[DevWallet]) -> list[DevTrace]:
     async def go() -> list[DevTrace]:
+        asyncio.get_running_loop().set_exception_handler(lambda *_: None)  # wallets not fetched yet
         reg, out = clean_registry(), []
         f = offline_fetcher()
         asked = 0
@@ -56,11 +57,12 @@ def _build(wallets: list[DevWallet]) -> list[DevTrace]:
             asked = 0
             try:
                 r = await trace(f, reg, w.address)
+                contract = await f.is_contract(w.address)
             except RuntimeError:
                 continue  # not fetched yet
             n = asked
             own = [t for t in r.transfers if w.address in (t.from_addr, t.to_addr) and t.hop == 0]
-            out.append(DevTrace(w, r.graph, await f.is_contract(w.address), facts(w.address, own), r.stop_reason, n))
+            out.append(DevTrace(w, r.graph, contract, facts(w.address, own), r.stop_reason, n))
         await f.aclose()
         return out
     return asyncio.run(go())

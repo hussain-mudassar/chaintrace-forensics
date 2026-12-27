@@ -18,7 +18,7 @@ from typing import Any, TypeVar
 import httpx
 
 from backend.cache import ResponseCache
-from backend.entities import EntityRegistry
+from backend.entities import EntityRegistry, load_detection_registry
 from backend.fetcher import EtherscanError, EtherscanFetcher, RateLimiter, TraceResult
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,12 +88,7 @@ def offline_fetcher(cache: Path = DEV_CACHE, **options: Any) -> Live:
 
 def clean_registry() -> EntityRegistry:
     """The labels the tool ships with. Never a darklist."""
-    entries = json.loads(LABELS.read_text(encoding="utf-8"))["entities"]
-    if any(e.get("category", "darklist") == "darklist" for e in entries):
-        raise ValueError("the label file holds darklist entries; they are the ground truth")
-    reg = EntityRegistry()
-    reg.load_json(LABELS)
-    return reg
+    return load_detection_registry(LABELS.parent)
 
 
 async def trace(f: EtherscanFetcher, registry: EntityRegistry, address: str) -> TraceResult:

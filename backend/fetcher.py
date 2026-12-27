@@ -64,6 +64,7 @@ MAX_RESPONSE_BYTES = 20 * 1024 * 1024
 MAX_SYMBOL_LEN = 24
 DEFAULT_MAX_NODES = 200
 HTTP_TIMEOUT = httpx.Timeout(30.0, connect=10.0)
+_DAILY_LIMIT_RE = re.compile(r"daily", re.IGNORECASE)  # "Max daily rate limit reached": waiting does not help
 _APIKEY_RE = re.compile(r"(apikey=)[^&\s'\"]+", re.IGNORECASE)
 
 
@@ -116,12 +117,14 @@ def default_time_budget() -> float:
     return val if 0 < val <= 3600 else DEFAULT_TIME_BUDGET_S
 
 
-DEFAULT_RATE_PER_SEC = 4.0
+# Etherscan's free tier allows 3 requests per second and 100,000 a day. At exactly 3.0, network jitter puts four
+# requests in one server second and one of them is refused.
+DEFAULT_RATE_PER_SEC = 2.8
 MIN_RATE_PER_SEC, MAX_RATE_PER_SEC = 0.5, 20.0
 
 
 def default_rate_per_sec() -> float:
-    """``CHAINTRACE_RATE_PER_SEC`` clamped to 0.5..20 requests/s; 4.0 if unset or not a positive number."""
+    """``CHAINTRACE_RATE_PER_SEC`` clamped to 0.5..20 requests/s; 2.8 if unset or not a positive number."""
     raw = os.getenv("CHAINTRACE_RATE_PER_SEC", "").strip()
     if not raw:
         return DEFAULT_RATE_PER_SEC
@@ -363,7 +366,7 @@ class EtherscanFetcher:
 
     ``read_internal`` adds the internal-transaction list for addresses up to ``INTERNAL_MAX_HOP``.
     Pass one ``limiter`` to several fetchers to keep them under a single request rate; it then
-    replaces ``rate_per_sec`` (default ``CHAINTRACE_RATE_PER_SEC`` or 4.0).
+    replaces ``rate_per_sec`` (default ``CHAINTRACE_RATE_PER_SEC`` or 2.8).
     """
 
     def __init__(
@@ -456,7 +459,7 @@ class EtherscanFetcher:
             message = str(data.get("message", ""))[:200]
             if isinstance(result, list) and NO_ROWS_RE.match(message):
                 return []
-            if "rate limit" in str(result).lower():
+            if "rate limit" in str(result).lower() and not _DAILY_LIMIT_RE.search(str(result)):
                 last_error = "rate limited"
                 await asyncio.sleep(self.backoff_base * 2**attempt)
                 continue
@@ -509,6 +512,8 @@ class EtherscanFetcher:
                 if isinstance(res, str) and HEX_RE.fullmatch(res):
                     code = res.lower()
                     break
+                if _DAILY_LIMIT_RE.search(str(res)):
+                    raise EtherscanError("eth_getCode: daily request limit reached")
                 if "rate limit" in str(res).lower():
                     await asyncio.sleep(self.backoff_base * 2**attempt)
                     continue
@@ -652,6 +657,7 @@ class EtherscanFetcher:
         wallets: set[str] = set()  # hop >= 1 addresses known to hold no contract code
         read: set[str] = set()     # addresses whose history was read
         frontier = [root]
+        by_rank: dict[str, int] = {root: 0}  # requests go out in this order; results are used in address order
         seen_tx: set[tuple[str, str, str, str, str, str]] = set()
         for hop in range(0, max_hops):
             fetch = [a for a in frontier if a == root or not (is_terminal and is_terminal(a))]
@@ -660,7 +666,7 @@ class EtherscanFetcher:
                 burns = [a for a in fetch if a in BURN_ADDRESSES]
                 fetch = [a for a in fetch if a not in BURN_ADDRESSES]
                 if check_contracts and fetch and deadline - time.monotonic() > 0:
-                    checks = {a: asyncio.ensure_future(self.is_contract(a)) for a in fetch}
+                    checks = {a: asyncio.ensure_future(self.is_contract(a)) for a in sorted(fetch, key=by_rank.__getitem__)}
                     _d, pend = await asyncio.wait(checks.values(), timeout=max(0.0, deadline - time.monotonic()))
                     for task in pend:
                         task.cancel()
@@ -687,7 +693,7 @@ class EtherscanFetcher:
                 return start, (start + HOP_WINDOW_BLOCKS if start > 0 else None), False
 
             tasks = {a: asyncio.ensure_future(self.fetch_history(a, hop, pages, *_window(a)))
-                     for a in fetch}
+                     for a in sorted(fetch, key=by_rank.__getitem__)}
             internal_tasks = {a: asyncio.ensure_future(
                 self.fetch_internal(a, hop, pages, *_window(a), timeout_s=remaining * INTERNAL_TIME_SHARE))
                 for a in fetch} if self.read_internal and hop <= INTERNAL_MAX_HOP else {}
@@ -772,6 +778,7 @@ class EtherscanFetcher:
                     if cp not in result.hop_of:
                         result.hop_of[cp] = hop + 1
                         entry_block[cp] = first_block.get(cp, 0)
+                        by_rank[cp] = len(by_rank)
                         next_frontier.append(cp)
             frontier = sorted(next_frontier)
             if hop + 1 >= max_hops:
