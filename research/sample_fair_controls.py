@@ -13,7 +13,8 @@ A second, smaller group are wallets that behave like exchange deposit addresses:
 
 Skipped: contracts, wallets on any of the three scam lists or used before, wallets with 5,000 or more sent
 transactions, and wallets whose first payer or main recipient is a non-service address shared with a wallet that
-was used before. At most one wallet per block. No score is computed. Decisions go to a progress file, so the
+was used before. At most one wallet per block. Receive-only wallets are rare in blocks, so once only their places
+are left, only recipients are looked at, more per block, and those that ever sent a transaction are skipped. No score is computed. Decisions go to a progress file, so the
 same command continues an interrupted draw.
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ import json
 import random
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -42,6 +44,7 @@ MAX_NONCE = 5000
 DEPOSIT_NONCE = 10_000
 DEPOSIT_SHARE = Decimal("0.95")
 PER_BLOCK = 6  # candidates looked at per block; at most one is kept
+RECEIVERS_PER_BLOCK = 20  # the same, when only receive-only places are left (one request rules most of them out)
 # First block of each year, rounded; only used to aim. The year of a wallet always comes from its timestamps.
 YEAR_BLOCK = {2015: 50_000, 2016: 780_000, 2017: 2_912_000, 2018: 4_832_000, 2019: 6_988_000, 2020: 9_193_000,
               2021: 11_565_000, 2022: 13_916_000, 2023: 16_308_000, 2024: 18_909_000, 2025: 21_525_000}
@@ -77,12 +80,13 @@ def quotas(strata: list[Stratum], n: int) -> dict[Stratum, int]:
     return {s: k for s, k in sorted(out.items()) if k}
 
 
-def candidates(txs: list[dict[str, Any]], rng: random.Random, limit: int = PER_BLOCK) -> list[tuple[str, str, str]]:
+def candidates(txs: list[dict[str, Any]], rng: random.Random, limit: int = PER_BLOCK,
+               receivers: bool = False) -> list[tuple[str, str, str]]:
     """Up to ``limit`` distinct (address, side, transaction hash) from one block, in random order."""
     out: list[tuple[str, str, str]] = []
     seen: set[str] = set()
     for tx in rng.sample(txs, len(txs)):
-        side = rng.choice(("sender", "recipient"))
+        side = "recipient" if receivers else rng.choice(("sender", "recipient"))
         address = str(tx.get("from" if side == "sender" else "to") or "").lower()
         data = str(tx.get("input") or "")
         if side == "recipient" and data.startswith("0xa9059cbb") and len(data) >= 74:
@@ -93,6 +97,11 @@ def candidates(txs: list[dict[str, Any]], rng: random.Random, limit: int = PER_B
             if len(out) == limit:
                 break
     return out
+
+
+def only_receivers_left(left: Mapping[Stratum, int], deposit_left: int) -> bool:
+    open_places = [s for s, k in left.items() if k > 0]
+    return deposit_left <= 0 and bool(open_places) and all(no_outflow for _, _, no_outflow in open_places)
 
 
 def deposit_target(address: str, transfers: list[Transfer]) -> str | None:
@@ -148,6 +157,8 @@ class Sampler:
         """``matched`` or ``deposit`` if the wallet fills a free place, else the reason it was skipped."""
         if address in self.banned or self.registry.lookup(address) is not None:
             return "listed, labelled or used before", None
+        if only_receivers_left(self.left, self.deposit_left) and await self.f.nonce(address) > 0:
+            return "sent something", None
         years = {s[0] for s in +self.left}
         first = await self.f.fetch_page("txlist", address, 1, desc=True)
         if len(first) < 1000 and first and self.deposit_left <= 0:
@@ -175,7 +186,9 @@ class Sampler:
         row: dict[str, Any] = {"block": number, "verdicts": {}}
         verdicts: Counter[str] = Counter()
         txs = (await self.f.block(number))["transactions"]
-        for address, side, tx in candidates(txs, random.Random(rng_seed)):  # nosec B311
+        receivers = only_receivers_left(self.left, self.deposit_left)
+        limit = RECEIVERS_PER_BLOCK if receivers else PER_BLOCK
+        for address, side, tx in candidates(txs, random.Random(rng_seed), limit, receivers):  # nosec B311
             verdict, x = await self.judge(address)
             verdicts[verdict] += 1
             if x is not None and verdict in ("matched", "deposit"):

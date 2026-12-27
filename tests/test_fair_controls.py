@@ -42,3 +42,15 @@ def test_deposit_target_needs_two_payments_and_one_destination():
     assert deposit_target(W, [ins[0], t(W, HOT, "1", 40)]) is None
     assert deposit_target(W, [*ins, t(W, HOT, "1.5", 40), t(W, C, "1.4", 41)]) is None
     assert deposit_target(W, [*ins, t(W, HOT, "2.9", 40), t(W, C, "5", 41, "USDT:0x1")]) is None
+
+
+def test_when_only_receive_only_places_are_left_only_recipients_are_looked_at():
+    from research.sample_fair_controls import only_receivers_left
+
+    assert only_receivers_left({(2019, 0, True): 2, (2020, 1, False): 0}, 0)
+    assert not only_receivers_left({(2019, 0, True): 2, (2020, 1, False): 1}, 0)
+    assert not only_receivers_left({(2019, 0, True): 2}, 1)
+    assert not only_receivers_left({}, 0)
+    txs = [{"from": A, "to": HOT, "hash": "0x1"}, {"from": B, "to": C, "hash": "0x2"}] * 20
+    got = candidates(txs, random.Random(1), 20, receivers=True)
+    assert {(a, s) for a, s, _ in got} == {(HOT, "recipient"), (C, "recipient")}
