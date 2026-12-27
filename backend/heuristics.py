@@ -18,11 +18,13 @@ import networkx as nx
 from backend.entities import EntityRegistry
 from backend.rule_receive_only import detect_receive_only
 from backend.rule_service_destination import SERVICE_SIGN, downgrade_service_sweep
+from backend.rule_split_sweep import detect_collect_sweep, detect_split_sweep
 from backend.transfers import (HUB_CONFIDENCE, HUB_MIN_OUT_TRANSFERS, Edge, Finding, _node_hop, edges_of, is_hub,
                                out_counts)
 
 __all__ = ["HUB_CONFIDENCE", "HUB_MIN_OUT_TRANSFERS", "RISK_THRESHOLD", "RISK_WEIGHTS", "AnalysisReport", "Edge",
-           "EntityRegistry", "Finding", "analyze", "compute_risk_score", "edges_of", "is_hub", "out_counts"]
+           "EntityRegistry", "Finding", "analyze", "compute_risk_score", "detect_collect_sweep",
+           "edges_of", "is_hub", "out_counts"]
 
 FANOUT_WINDOW_S = 15 * 60
 FANOUT_MIN_COUNTERPARTIES = 4
@@ -53,14 +55,6 @@ RAPID_EXIT_MIN_SHARE = Decimal("0.5")
 # forwards are also what exchange deposit addresses do), so on its own it is a lead: medium at most.
 RAPID_EXIT_MAX_SEVERITY = "medium"
 RAPID_EXIT_MAX_RATIO = Decimal("1.5")
-
-# COLLECT_SWEEP: the traced wallet gathers ETH from several senders and passes nearly all of it to one
-# ordinary address: how a phishing or drainer collection wallet is emptied. Added after most tune-split
-# misses showed it (research/TUNING_V3.md). ETH only: on the tune controls, tokens that came from many
-# senders also left to one place, through ordinary swaps.
-SWEEP_MIN_SENDERS = 3
-SWEEP_MIN_SHARE = Decimal("0.95")  # of the ETH received, sent on to the one address
-SWEEP_MAX_RATIO = Decimal("1.05")  # more out than in means the history read is incomplete: do not judge
 
 # ---- Risk scoring: the single source of truth for weights ----------------------------------
 # A finding contributes probability-like evidence p = weight[severity] * confidence, and
@@ -473,48 +467,6 @@ def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     return findings
 
 
-def detect_collect_sweep(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
-                         registry: EntityRegistry | None = None) -> list[Finding]:
-    """The traced wallet collects ETH from >= 3 others and sends >= 95% of it on to one ordinary address.
-
-    Only the traced wallet is judged, and only if its history was read in full. Money that arrived after
-    the last payment to that address is not counted, and the address itself is not counted as a sender.
-    The address must not be a contract, a hub or a known entity: a deposit address forwarding to its
-    exchange looks the same up to that point. In a live trace it must have been looked at (``checked``),
-    which needs at least 2 hops; an address nobody looked at is never assumed to be ordinary.
-    """
-    root = root.lower()
-    if graph.graph.get("root_incomplete"):
-        return []
-    eth = [e for e in edges if e.asset == "ETH" and e.value > 0 and e.from_addr != e.to_addr and e.to_addr]
-    paid: dict[str, Decimal] = defaultdict(Decimal)
-    for e in eth:
-        if e.from_addr == root:
-            paid[e.to_addr] += e.value
-    if not paid:
-        return []
-    dest = min(paid, key=lambda a: (-paid[a], a))
-    seen = graph.nodes[dest] if dest in graph else {}
-    if (is_hub(graph, dest, out_counts(edges)) or seen.get("contract") or seen.get("checked") is False
-            or any(e.to_contract for e in edges if e.to_addr == dest)
-            or (registry is not None and registry.lookup(dest) is not None)):
-        return []
-    sweeps = [e for e in eth if (e.from_addr, e.to_addr) == (root, dest)]
-    last = max(e.timestamp for e in sweeps)
-    ins = [e for e in eth if e.to_addr == root and e.timestamp <= last]
-    total_in = sum((e.value for e in ins), Decimal(0))
-    total_out = sum((e.value for e in eth if e.from_addr == root and e.timestamp <= last), Decimal(0))
-    senders = len({e.from_addr for e in ins} - {dest})
-    if (senders < SWEEP_MIN_SENDERS or total_out > SWEEP_MAX_RATIO * total_in
-            or paid[dest] < SWEEP_MIN_SHARE * total_in):
-        return []
-    return [Finding(
-        "COLLECT_SWEEP", "critical", 0.99,
-        f"{root} collected {total_in} ETH from {senders} senders and sent {paid[dest]} ETH "
-        f"in {len(sweeps)} transfer(s) to one address, {dest}",
-        0, [e.evidence("sweep") for e in sweeps] + [e.evidence("collected") for e in ins], root)]
-
-
 def _totals(edges: list[Edge]) -> dict[str, Decimal]:
     out: dict[str, Decimal] = defaultdict(Decimal)
     for e in edges:
@@ -674,6 +626,7 @@ def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None =
     findings += detect_peeling_chain(graph, edges, max_hops, registry)
     findings += detect_rapid_exit(graph, edges, root, registry)
     findings += detect_collect_sweep(graph, edges, root, registry)
+    findings += detect_split_sweep(graph, edges, root, registry)
     findings += detect_receive_only(graph, edges, root, registry)
     sent = out_counts(edges)
     findings = [_downgrade_hub(f) if f.subject != root and is_hub(graph, f.subject, sent) else f
