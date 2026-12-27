@@ -5,7 +5,7 @@ import networkx as nx
 import pytest
 
 from backend.entities import EntityRegistry
-from backend.heuristics import RISK_THRESHOLD, analyze, compute_risk_score
+from backend.heuristics import RISK_THRESHOLD, analyze, compute_risk_score, detect_collect_sweep
 from backend.rule_service_destination import (DAY_S, SERVICE_MIN_PAYERS, behaves_like_deposit_address,
                                               downgrade_service_sweep, looks_like_service)
 from backend.transfers import Finding, edges_of
@@ -41,7 +41,7 @@ def crowd(g: nx.MultiDiGraph, n: int, value: str = "0.5", every: int = 3600, ass
 
 
 def lowered(g: nx.MultiDiGraph) -> tuple[list[Finding], list[Finding]]:
-    before = [f for f in analyze(g, SEED, EntityRegistry()).findings if f.heuristic_id == "COLLECT_SWEEP"]
+    before = detect_collect_sweep(g, edges_of(g), SEED, EntityRegistry())  # as found, before analyze() lowers it
     return before, downgrade_service_sweep(before, g, edges_of(g))
 
 
@@ -134,3 +134,10 @@ def test_no_exchange_is_ever_named() -> None:
     g = crowd(sweep(), SERVICE_MIN_PAYERS)
     texts = [lowered(g)[1][0].description, behaves_like_deposit_address(deposit(), edges_of(deposit()), SEED).text]
     assert not any(n in t.lower() for t in texts for n in ("binance", "coinbase", "kraken", "okx", "huobi"))
+
+
+def test_analyze_applies_the_downgrade_and_keeps_strangers_out_of_the_timeline() -> None:
+    report = analyze(crowd(sweep(12), SERVICE_MIN_PAYERS), SEED, EntityRegistry())
+    (f,) = [f for f in report.findings if f.heuristic_id == "COLLECT_SWEEP"]
+    assert f.severity == "low" and report.risk_score < RISK_THRESHOLD
+    assert report.timeline and not any("service_sign" in flag for e in report.timeline for flag in e["flags"])
