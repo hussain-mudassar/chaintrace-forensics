@@ -33,6 +33,7 @@ from sklearn.linear_model import LogisticRegression
 
 from backend import wallet_profile as wp
 from backend.heuristics import RISK_THRESHOLD, Finding, analyze, compute_risk_score, edges_of
+from backend.transfers import clean_edges
 from research.dev_cv import FOLDS, folds
 from research.dev_eval import DevTrace, families, group, load_traces
 from research.dev_groups import load_groups
@@ -110,7 +111,7 @@ def extra_facts(a: str, edges: list[wp.Edge]) -> dict[str, float]:
 def _rows(traces: list[DevTrace]) -> list[Row]:
     registry, out = clean_registry(), []
     for t in traces:
-        a, edges = t.wallet.address, edges_of(t.graph)
+        a, edges = t.wallet.address, clean_edges(t.graph, edges_of(t.graph))
         p = wp.wallet_profile(t.graph, edges, a, min_senders=1, min_received=wp.MIN_ETH)
         ins = [e for e in edges if e.to_addr == a and e.from_addr != a and e.asset == "ETH" and e.value >= wp.MIN_ETH]
         findings = [f for f in analyze(t.graph, a, registry, 2, edges).findings if f.heuristic_id != "WALLET_PROFILE"]
@@ -255,7 +256,7 @@ def _evaded(traces: list[DevTrace]) -> list[dict[str, bool]]:
     registry = clean_registry()
 
     def fires(g: nx.MultiDiGraph, a: str) -> bool:
-        return bool(wp.detect_wallet_profile(g, edges_of(g), a, registry))
+        return bool(wp.detect_wallet_profile(g, clean_edges(g, edges_of(g)), a, registry))
     return [{"unchanged": fires(t.graph, t.wallet.address)}
             | {n: fires(change(t.graph, t.wallet.address), t.wallet.address) for n, change in EVASIONS.items()}
             for t in traces]

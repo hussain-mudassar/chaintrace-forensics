@@ -7,11 +7,11 @@
   "older controls": 497
  },
  "points": {
-  "senders": 12,
-  "round_amounts": 10,
-  "repeat_payers": -13,
+  "senders": 13,
+  "round_amounts": 9,
+  "repeat_payers": -14,
   "long_life": -12,
-  "contract_calls": -11,
+  "contract_calls": -12,
   "gone_in_a_day": -7
  },
  "threshold": 1,
@@ -19,12 +19,12 @@
  "min_senders": 2,
  "min_received_eth": 1.0,
  "before": {
-  "listed": 271,
+  "listed": 272,
   "listed_per_fold": [
-   36,
+   37,
    58,
-   53,
-   64,
+   54,
+   63,
    60
   ],
   "false_alarms": {
@@ -34,13 +34,13 @@
   }
  },
  "nested": {
-  "listed": 303,
+  "listed": 304,
   "listed_per_fold": [
-   43,
+   44,
    64,
-   58,
-   70,
-   68
+   60,
+   69,
+   67
   ],
   "false_alarms": {
    "fair controls": 11,
@@ -49,12 +49,12 @@
   }
  },
  "fitted_on_all": {
-  "listed": 303,
+  "listed": 304,
   "listed_per_fold": [
-   43,
-   65,
-   58,
-   70,
+   44,
+   64,
+   60,
+   69,
    67
   ],
   "false_alarms": {
@@ -65,7 +65,7 @@
  },
  "nested_listed_by_kind": {
   "contract": [
-   10,
+   9,
    78
   ],
   "nothing of value moved": [
@@ -73,7 +73,7 @@
    63
   ],
   "outflow": [
-   292,
+   294,
    502
   ],
   "receive-only": [
@@ -83,7 +83,7 @@
  },
  "before_listed_by_kind": {
   "contract": [
-   10,
+   9,
    78
   ],
   "nothing of value moved": [
@@ -91,7 +91,7 @@
    63
   ],
   "outflow": [
-   260,
+   262,
    502
   ],
   "receive-only": [
@@ -109,15 +109,15 @@
    47
   ],
   "2018": [
-   121,
+   122,
    215
   ],
   "2019": [
-   27,
+   28,
    104
   ],
   "2020": [
-   57,
+   56,
    102
   ],
   "2021": [
@@ -144,7 +144,7 @@
     83
    ],
    "11 or more": [
-    152,
+    153,
     199
    ],
    "2": [
@@ -210,130 +210,130 @@
    "senders": 13,
    "round_amounts": 9,
    "repeat_payers": -13,
-   "long_life": -13,
-   "contract_calls": -11,
-   "gone_in_a_day": -8
+   "long_life": -14,
+   "contract_calls": -12,
+   "gone_in_a_day": -7
   },
   {
-   "senders": 13,
-   "round_amounts": 10,
-   "repeat_payers": -11,
+   "senders": 14,
+   "round_amounts": 9,
+   "repeat_payers": -12,
    "long_life": -12,
    "contract_calls": -11,
    "gone_in_a_day": -8
   },
   {
    "senders": 12,
-   "round_amounts": 11,
+   "round_amounts": 10,
    "repeat_payers": -15,
-   "long_life": -11,
-   "contract_calls": -11,
-   "gone_in_a_day": -8
-  },
-  {
-   "senders": 12,
-   "round_amounts": 9,
-   "repeat_payers": -13,
-   "long_life": -11,
+   "long_life": -12,
    "contract_calls": -12,
    "gone_in_a_day": -7
   },
   {
    "senders": 12,
-   "round_amounts": 10,
-   "repeat_payers": -12,
+   "round_amounts": 9,
+   "repeat_payers": -15,
    "long_life": -11,
-   "contract_calls": -10,
+   "contract_calls": -13,
+   "gone_in_a_day": -6
+  },
+  {
+   "senders": 13,
+   "round_amounts": 9,
+   "repeat_payers": -13,
+   "long_life": -11,
+   "contract_calls": -11,
    "gone_in_a_day": -6
   }
  ],
  "points_with_fair_controls_only": {
-  "senders": 11,
-  "round_amounts": 10,
-  "repeat_payers": -10,
+  "senders": 12,
+  "round_amounts": 9,
+  "repeat_payers": -11,
   "long_life": -9,
   "contract_calls": -7,
   "gone_in_a_day": -6
  },
  "points_with_older_controls_only": {
-  "senders": 9,
+  "senders": 10,
   "round_amounts": 7,
-  "repeat_payers": -12,
-  "long_life": -12,
-  "contract_calls": -13,
-  "gone_in_a_day": -6
+  "repeat_payers": -13,
+  "long_life": -13,
+  "contract_calls": -14,
+  "gone_in_a_day": -5
  },
  "alternative_any_amount": {
   "points": {
-   "senders": 12,
-   "round_amounts": 11,
-   "repeat_payers": -13,
-   "long_life": -9,
-   "contract_calls": -11,
+   "senders": 13,
+   "round_amounts": 10,
+   "repeat_payers": -14,
+   "long_life": -10,
+   "contract_calls": -12,
    "gone_in_a_day": -5,
-   "eth_received": 6
+   "eth_received": 7
   },
   "threshold": 6
  },
  "facts_chosen_inside_the_folds": [
   [
-   "senders_in_busiest_month",
-   "eth_into_apps",
-   "repeat_payers",
-   "contract_calls",
    "round_amounts",
-   "paid_back_senders"
+   "long_life",
+   "paid_back_senders",
+   "senders",
+   "repeat_payers",
+   "tokens_in"
   ],
   [
-   "senders",
-   "eth_into_apps",
-   "one_time_payers",
    "senders_in_busiest_month",
-   "tokens_in",
+   "tokens_out",
+   "share_passed_on",
+   "median_payment",
+   "repeat_payers",
    "round_amounts"
   ],
   [
    "round_amounts",
    "contract_calls",
    "repeat_payers",
-   "share_passed_on",
+   "senders",
+   "tokens_out",
+   "paid_back_senders"
+  ],
+  [
+   "share_to_top_recipient",
+   "contract_calls",
+   "senders_of_one_amount",
    "gone_in_a_day",
-   "share_in_busiest_week"
+   "repeat_payers",
+   "round_amounts"
   ],
   [
    "senders_in_busiest_month",
-   "tokens_in",
-   "share_from_top_sender",
-   "round_amounts",
-   "long_life",
-   "average_payment_out"
-  ],
-  [
-   "senders_in_busiest_month",
+   "paid_back_senders",
    "one_time_payers",
    "round_amounts",
    "long_life",
-   "recipients",
-   "senders"
+   "recipients"
   ]
  ],
  "profile_fires_on_listed": {
-  "unchanged": 217,
-  "split_sweep": 233,
-  "delay": 255,
-  "dust_senders": 217,
-  "ten_app_calls": 110,
+  "unchanged": 220,
+  "split_sweep": 230,
+  "delay": 266,
+  "dust_senders": 220,
+  "ten_app_calls": 101,
   "late_payment": 79
  },
  "variants": {
   "other rules, no profile": {
    "3.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -345,12 +345,12 @@
   },
   "other rules, sweeps and crowd as leads, no profile": {
    "3.00%": {
-    "listed": 29,
+    "listed": 28,
     "listed_per_fold": [
      4,
      4,
      6,
-     11,
+     10,
      4
     ],
     "false_alarms": {
@@ -362,12 +362,12 @@
   },
   "A: other rules OR profile": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -379,11 +379,11 @@
    "2.25%": {
     "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     61
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -392,13 +392,13 @@
     }
    },
    "2.50%": {
-    "listed": 287,
+    "listed": 284,
     "listed_per_fold": [
-     43,
-     64,
-     53,
-     64,
-     63
+     44,
+     62,
+     54,
+     63,
+     61
     ],
     "false_alarms": {
      "fair controls": 10,
@@ -407,13 +407,13 @@
     }
    },
    "2.75%": {
-    "listed": 297,
+    "listed": 298,
     "listed_per_fold": [
-     43,
+     44,
      64,
-     58,
-     64,
-     68
+     60,
+     63,
+     67
     ],
     "false_alarms": {
      "fair controls": 11,
@@ -422,13 +422,13 @@
     }
    },
    "3.00%": {
-    "listed": 303,
+    "listed": 304,
     "listed_per_fold": [
-     43,
+     44,
      64,
-     58,
-     70,
-     68
+     60,
+     69,
+     67
     ],
     "false_alarms": {
      "fair controls": 11,
@@ -439,28 +439,28 @@
   },
   "B: profile decides, sweep is a fact": {
    "2.00%": {
-    "listed": 277,
+    "listed": 292,
     "listed_per_fold": [
-     39,
-     59,
-     49,
-     63,
-     67
+     41,
+     61,
+     53,
+     66,
+     71
     ],
     "false_alarms": {
      "fair controls": 8,
      "fair controls that sent something": 8,
-     "older controls": 9
+     "older controls": 10
     }
    },
    "2.25%": {
-    "listed": 281,
+    "listed": 293,
     "listed_per_fold": [
-     39,
-     59,
-     50,
-     64,
-     69
+     41,
+     61,
+     54,
+     66,
+     71
     ],
     "false_alarms": {
      "fair controls": 8,
@@ -469,13 +469,13 @@
     }
    },
    "2.50%": {
-    "listed": 281,
+    "listed": 294,
     "listed_per_fold": [
-     39,
-     59,
-     50,
-     64,
-     69
+     41,
+     61,
+     55,
+     66,
+     71
     ],
     "false_alarms": {
      "fair controls": 8,
@@ -484,13 +484,13 @@
     }
    },
    "2.75%": {
-    "listed": 282,
+    "listed": 294,
     "listed_per_fold": [
-     39,
-     59,
-     51,
-     64,
-     69
+     41,
+     61,
+     55,
+     66,
+     71
     ],
     "false_alarms": {
      "fair controls": 8,
@@ -499,13 +499,13 @@
     }
    },
    "3.00%": {
-    "listed": 282,
+    "listed": 294,
     "listed_per_fold": [
-     39,
-     59,
-     51,
-     64,
-     69
+     41,
+     61,
+     55,
+     66,
+     71
     ],
     "false_alarms": {
      "fair controls": 8,
@@ -516,13 +516,13 @@
   },
   "B: profile decides, sweep and crowd are facts": {
    "2.00%": {
-    "listed": 271,
+    "listed": 285,
     "listed_per_fold": [
-     40,
-     58,
-     48,
-     58,
-     67
+     42,
+     61,
+     52,
+     62,
+     68
     ],
     "false_alarms": {
      "fair controls": 7,
@@ -531,13 +531,13 @@
     }
    },
    "2.25%": {
-    "listed": 280,
+    "listed": 290,
     "listed_per_fold": [
-     40,
-     58,
-     50,
-     65,
-     67
+     42,
+     61,
+     52,
+     67,
+     68
     ],
     "false_alarms": {
      "fair controls": 8,
@@ -546,13 +546,13 @@
     }
    },
    "2.50%": {
-    "listed": 282,
+    "listed": 291,
     "listed_per_fold": [
-     40,
-     58,
-     52,
-     65,
-     67
+     42,
+     61,
+     53,
+     67,
+     68
     ],
     "false_alarms": {
      "fair controls": 8,
@@ -561,13 +561,13 @@
     }
    },
    "2.75%": {
-    "listed": 282,
+    "listed": 291,
     "listed_per_fold": [
-     40,
-     58,
-     52,
-     65,
-     67
+     42,
+     61,
+     53,
+     67,
+     68
     ],
     "false_alarms": {
      "fair controls": 8,
@@ -576,13 +576,13 @@
     }
    },
    "3.00%": {
-    "listed": 282,
+    "listed": 291,
     "listed_per_fold": [
-     40,
-     58,
-     52,
-     65,
-     67
+     42,
+     61,
+     53,
+     67,
+     68
     ],
     "false_alarms": {
      "fair controls": 8,
@@ -593,90 +593,90 @@
   },
   "B: profile decides, no rule is a fact": {
    "2.00%": {
-    "listed": 236,
+    "listed": 245,
     "listed_per_fold": [
-     31,
+     32,
+     53,
      52,
-     51,
-     51,
-     51
+     56,
+     52
     ],
     "false_alarms": {
      "fair controls": 7,
      "fair controls that sent something": 7,
-     "older controls": 7
+     "older controls": 6
     }
    },
    "2.25%": {
-    "listed": 236,
+    "listed": 245,
     "listed_per_fold": [
-     31,
+     32,
+     53,
      52,
-     51,
-     51,
-     51
+     56,
+     52
     ],
     "false_alarms": {
      "fair controls": 7,
      "fair controls that sent something": 7,
-     "older controls": 7
+     "older controls": 6
     }
    },
    "2.50%": {
-    "listed": 236,
+    "listed": 245,
     "listed_per_fold": [
-     31,
+     32,
+     53,
      52,
-     51,
-     51,
-     51
+     56,
+     52
     ],
     "false_alarms": {
      "fair controls": 7,
      "fair controls that sent something": 7,
-     "older controls": 7
+     "older controls": 6
     }
    },
    "2.75%": {
-    "listed": 236,
+    "listed": 245,
     "listed_per_fold": [
-     31,
+     32,
+     53,
      52,
-     51,
-     51,
-     51
+     56,
+     52
     ],
     "false_alarms": {
      "fair controls": 7,
      "fair controls that sent something": 7,
-     "older controls": 7
+     "older controls": 6
     }
    },
    "3.00%": {
-    "listed": 236,
+    "listed": 245,
     "listed_per_fold": [
-     31,
+     32,
+     53,
      52,
-     51,
-     51,
-     51
+     56,
+     52
     ],
     "false_alarms": {
      "fair controls": 7,
      "fair controls that sent something": 7,
-     "older controls": 7
+     "older controls": 6
     }
    }
   },
   "profile with sweep fact, sweeps lead, crowd still flags": {
    "2.00%": {
-    "listed": 250,
+    "listed": 261,
     "listed_per_fold": [
-     40,
-     53,
-     50,
-     49,
-     58
+     41,
+     54,
+     51,
+     56,
+     59
     ],
     "false_alarms": {
      "fair controls": 8,
@@ -685,26 +685,26 @@
     }
    },
    "2.25%": {
-    "listed": 286,
+    "listed": 293,
     "listed_per_fold": [
-     41,
-     60,
-     54,
-     62,
-     69
+     42,
+     61,
+     56,
+     63,
+     71
     ],
     "false_alarms": {
      "fair controls": 9,
      "fair controls that sent something": 9,
-     "older controls": 10
+     "older controls": 11
     }
    },
    "2.50%": {
-    "listed": 293,
+    "listed": 299,
     "listed_per_fold": [
-     41,
-     60,
-     54,
+     42,
+     61,
+     58,
      67,
      71
     ],
@@ -715,11 +715,11 @@
     }
    },
    "2.75%": {
-    "listed": 294,
+    "listed": 299,
     "listed_per_fold": [
-     41,
-     60,
-     55,
+     42,
+     61,
+     58,
      67,
      71
     ],
@@ -730,11 +730,11 @@
     }
    },
    "3.00%": {
-    "listed": 294,
+    "listed": 299,
     "listed_per_fold": [
-     41,
-     60,
-     55,
+     42,
+     61,
+     58,
      67,
      71
     ],
@@ -747,89 +747,89 @@
   },
   "profile only, no other rule at all": {
    "2.00%": {
-    "listed": 216,
+    "listed": 224,
     "listed_per_fold": [
-     29,
+     30,
      50,
-     46,
-     42,
-     49
+     47,
+     47,
+     50
     ],
     "false_alarms": {
      "fair controls": 3,
      "fair controls that sent something": 3,
-     "older controls": 2
+     "older controls": 1
     }
    },
    "2.25%": {
-    "listed": 216,
+    "listed": 224,
     "listed_per_fold": [
-     29,
+     30,
      50,
-     46,
-     42,
-     49
+     47,
+     47,
+     50
     ],
     "false_alarms": {
      "fair controls": 3,
      "fair controls that sent something": 3,
-     "older controls": 2
+     "older controls": 1
     }
    },
    "2.50%": {
-    "listed": 216,
+    "listed": 224,
     "listed_per_fold": [
-     29,
+     30,
      50,
-     46,
-     42,
-     49
+     47,
+     47,
+     50
     ],
     "false_alarms": {
      "fair controls": 3,
      "fair controls that sent something": 3,
-     "older controls": 2
+     "older controls": 1
     }
    },
    "2.75%": {
-    "listed": 216,
+    "listed": 224,
     "listed_per_fold": [
-     29,
+     30,
      50,
-     46,
-     42,
-     49
+     47,
+     47,
+     50
     ],
     "false_alarms": {
      "fair controls": 3,
      "fair controls that sent something": 3,
-     "older controls": 2
+     "older controls": 1
     }
    },
    "3.00%": {
-    "listed": 216,
+    "listed": 224,
     "listed_per_fold": [
-     29,
+     30,
      50,
-     46,
-     42,
-     49
+     47,
+     47,
+     50
     ],
     "false_alarms": {
      "fair controls": 3,
      "fair controls that sent something": 3,
-     "older controls": 2
+     "older controls": 1
     }
    }
   },
   "A: points not rounded": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -839,12 +839,12 @@
     }
    },
    "2.25%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -854,13 +854,13 @@
     }
    },
    "2.50%": {
-    "listed": 286,
+    "listed": 287,
     "listed_per_fold": [
-     43,
-     64,
-     53,
-     64,
-     62
+     44,
+     63,
+     54,
+     63,
+     63
     ],
     "false_alarms": {
      "fair controls": 10,
@@ -869,12 +869,12 @@
     }
    },
    "2.75%": {
-    "listed": 297,
+    "listed": 299,
     "listed_per_fold": [
-     43,
+     44,
      64,
-     58,
-     64,
+     60,
+     63,
      68
     ],
     "false_alarms": {
@@ -884,12 +884,12 @@
     }
    },
    "3.00%": {
-    "listed": 303,
+    "listed": 305,
     "listed_per_fold": [
-     43,
+     44,
      64,
-     58,
-     70,
+     60,
+     69,
      68
     ],
     "false_alarms": {
@@ -901,12 +901,12 @@
   },
   "A: at least 1 senders": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -918,11 +918,11 @@
    "2.25%": {
     "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     61
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -931,12 +931,12 @@
     }
    },
    "2.50%": {
-    "listed": 292,
+    "listed": 293,
     "listed_per_fold": [
-     46,
+     47,
      65,
-     53,
-     64,
+     54,
+     63,
      64
     ],
     "false_alarms": {
@@ -946,12 +946,12 @@
     }
    },
    "2.75%": {
-    "listed": 305,
+    "listed": 308,
     "listed_per_fold": [
-     46,
+     47,
      65,
-     60,
-     64,
+     63,
+     63,
      70
     ],
     "false_alarms": {
@@ -961,12 +961,12 @@
     }
    },
    "3.00%": {
-    "listed": 309,
+    "listed": 312,
     "listed_per_fold": [
-     46,
+     47,
      65,
-     60,
-     68,
+     63,
+     67,
      70
     ],
     "false_alarms": {
@@ -978,12 +978,12 @@
   },
   "A: at least 3 senders": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -993,12 +993,12 @@
     }
    },
    "2.25%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -1010,11 +1010,11 @@
    "2.50%": {
     "listed": 277,
     "listed_per_fold": [
-     38,
+     39,
      59,
-     53,
-     64,
-     63
+     54,
+     63,
+     62
     ],
     "false_alarms": {
      "fair controls": 10,
@@ -1023,12 +1023,12 @@
     }
    },
    "2.75%": {
-    "listed": 282,
+    "listed": 283,
     "listed_per_fold": [
-     38,
+     39,
      59,
-     56,
-     64,
+     57,
+     63,
      65
     ],
     "false_alarms": {
@@ -1038,12 +1038,12 @@
     }
    },
    "3.00%": {
-    "listed": 285,
+    "listed": 286,
     "listed_per_fold": [
-     38,
+     39,
      59,
-     56,
-     67,
+     57,
+     66,
      65
     ],
     "false_alarms": {
@@ -1055,12 +1055,12 @@
   },
   "A: at least 4 senders": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -1072,11 +1072,11 @@
    "2.25%": {
     "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     61
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -1085,12 +1085,12 @@
     }
    },
    "2.50%": {
-    "listed": 274,
+    "listed": 276,
     "listed_per_fold": [
-     37,
+     39,
      59,
-     53,
-     64,
+     54,
+     63,
      61
     ],
     "false_alarms": {
@@ -1100,12 +1100,12 @@
     }
    },
    "2.75%": {
-    "listed": 277,
+    "listed": 279,
     "listed_per_fold": [
-     37,
+     39,
      59,
-     55,
-     64,
+     56,
+     63,
      62
     ],
     "false_alarms": {
@@ -1115,12 +1115,12 @@
     }
    },
    "3.00%": {
-    "listed": 279,
+    "listed": 281,
     "listed_per_fold": [
-     37,
+     39,
      59,
-     55,
-     66,
+     56,
+     65,
      62
     ],
     "false_alarms": {
@@ -1132,12 +1132,12 @@
   },
   "A: with ETH received as a fact": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -1149,11 +1149,11 @@
    "2.25%": {
     "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     61
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -1163,166 +1163,12 @@
    },
    "2.50%": {
     "listed": 285,
-    "listed_per_fold": [
-     42,
-     64,
-     53,
-     64,
-     62
-    ],
-    "false_alarms": {
-     "fair controls": 10,
-     "fair controls that sent something": 10,
-     "older controls": 12
-    }
-   },
-   "2.75%": {
-    "listed": 301,
-    "listed_per_fold": [
-     43,
-     64,
-     57,
-     64,
-     73
-    ],
-    "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 13
-    }
-   },
-   "3.00%": {
-    "listed": 308,
-    "listed_per_fold": [
-     43,
-     64,
-     58,
-     70,
-     73
-    ],
-    "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 13
-    }
-   }
-  },
-  "A: at least 0.0 ETH, ETH received as a fact": {
-   "2.00%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.25%": {
-    "listed": 272,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     61
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.50%": {
-    "listed": 284,
-    "listed_per_fold": [
-     42,
-     64,
-     53,
-     64,
-     61
-    ],
-    "false_alarms": {
-     "fair controls": 10,
-     "fair controls that sent something": 10,
-     "older controls": 12
-    }
-   },
-   "2.75%": {
-    "listed": 302,
     "listed_per_fold": [
      44,
-     65,
-     61,
-     64,
-     68
-    ],
-    "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 12
-    }
-   },
-   "3.00%": {
-    "listed": 315,
-    "listed_per_fold": [
-     45,
-     67,
-     62,
-     71,
-     70
-    ],
-    "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 14
-    }
-   }
-  },
-  "A: at least 0.5 ETH, ETH received as a fact": {
-   "2.00%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.25%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.50%": {
-    "listed": 285,
-    "listed_per_fold": [
-     42,
-     64,
-     53,
-     64,
-     62
+     63,
+     54,
+     63,
+     61
     ],
     "false_alarms": {
      "fair controls": 10,
@@ -1331,13 +1177,13 @@
     }
    },
    "2.75%": {
-    "listed": 301,
+    "listed": 299,
     "listed_per_fold": [
-     43,
-     65,
-     57,
+     44,
      64,
-     72
+     59,
+     63,
+     69
     ],
     "false_alarms": {
      "fair controls": 11,
@@ -1348,134 +1194,57 @@
    "3.00%": {
     "listed": 311,
     "listed_per_fold": [
+     44,
+     64,
+     61,
+     70,
+     72
+    ],
+    "false_alarms": {
+     "fair controls": 11,
+     "fair controls that sent something": 11,
+     "older controls": 13
+    }
+   }
+  },
+  "A: at least 0.0 ETH, ETH received as a fact": {
+   "2.00%": {
+    "listed": 272,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     60
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.25%": {
+    "listed": 273,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     61
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.50%": {
+    "listed": 286,
+    "listed_per_fold": [
      43,
      65,
-     57,
-     72,
-     74
-    ],
-    "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 13
-    }
-   }
-  },
-  "A: at least 2.0 ETH, ETH received as a fact": {
-   "2.00%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.25%": {
-    "listed": 272,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     61
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.50%": {
-    "listed": 278,
-    "listed_per_fold": [
-     41,
-     59,
-     53,
-     64,
-     61
-    ],
-    "false_alarms": {
-     "fair controls": 10,
-     "fair controls that sent something": 10,
-     "older controls": 12
-    }
-   },
-   "2.75%": {
-    "listed": 293,
-    "listed_per_fold": [
-     42,
-     62,
-     56,
-     64,
-     69
-    ],
-    "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 13
-    }
-   },
-   "3.00%": {
-    "listed": 302,
-    "listed_per_fold": [
-     43,
+     54,
      63,
-     59,
-     67,
-     70
-    ],
-    "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 13
-    }
-   }
-  },
-  "A: the same, any amount, at least 1 sender": {
-   "2.00%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.25%": {
-    "listed": 272,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     61
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.50%": {
-    "listed": 288,
-    "listed_per_fold": [
-     44,
-     66,
-     53,
-     64,
      61
     ],
     "false_alarms": {
@@ -1488,9 +1257,9 @@
     "listed": 309,
     "listed_per_fold": [
      45,
-     71,
-     60,
+     68,
      64,
+     63,
      69
     ],
     "false_alarms": {
@@ -1500,29 +1269,29 @@
     }
    },
    "3.00%": {
-    "listed": 326,
+    "listed": 321,
     "listed_per_fold": [
      46,
-     71,
-     69,
-     71,
-     69
+     70,
+     65,
+     70,
+     70
     ],
     "false_alarms": {
      "fair controls": 11,
      "fair controls that sent something": 11,
-     "older controls": 14
+     "older controls": 15
     }
    }
   },
-  "A: the same, any amount, at least 3 senders": {
+  "A: at least 0.5 ETH, ETH received as a fact": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -1534,11 +1303,11 @@
    "2.25%": {
     "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     61
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -1547,12 +1316,12 @@
     }
    },
    "2.50%": {
-    "listed": 277,
+    "listed": 286,
     "listed_per_fold": [
-     38,
-     60,
-     53,
-     64,
+     44,
+     63,
+     54,
+     63,
      62
     ],
     "false_alarms": {
@@ -1562,44 +1331,44 @@
     }
    },
    "2.75%": {
-    "listed": 283,
+    "listed": 302,
     "listed_per_fold": [
-     38,
-     60,
-     58,
-     64,
-     63
+     44,
+     66,
+     61,
+     63,
+     68
     ],
     "false_alarms": {
-     "fair controls": 12,
-     "fair controls that sent something": 12,
+     "fair controls": 11,
+     "fair controls that sent something": 11,
      "older controls": 12
     }
    },
    "3.00%": {
-    "listed": 292,
+    "listed": 318,
     "listed_per_fold": [
-     40,
-     60,
-     59,
+     44,
      67,
-     66
+     61,
+     71,
+     75
     ],
     "false_alarms": {
-     "fair controls": 12,
-     "fair controls that sent something": 12,
-     "older controls": 12
+     "fair controls": 11,
+     "fair controls that sent something": 11,
+     "older controls": 13
     }
    }
   },
-  "A: without senders": {
+  "A: at least 2.0 ETH, ETH received as a fact": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -1609,13 +1378,13 @@
     }
    },
    "2.25%": {
-    "listed": 275,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     64
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -1624,13 +1393,13 @@
     }
    },
    "2.50%": {
-    "listed": 284,
+    "listed": 279,
     "listed_per_fold": [
-     40,
-     62,
-     53,
-     64,
-     65
+     42,
+     59,
+     54,
+     63,
+     61
     ],
     "false_alarms": {
      "fair controls": 10,
@@ -1639,44 +1408,44 @@
     }
    },
    "2.75%": {
-    "listed": 286,
+    "listed": 293,
     "listed_per_fold": [
-     40,
+     44,
      62,
-     55,
-     64,
-     65
+     57,
+     63,
+     67
     ],
     "false_alarms": {
      "fair controls": 11,
      "fair controls that sent something": 11,
-     "older controls": 12
+     "older controls": 13
     }
    },
    "3.00%": {
-    "listed": 288,
+    "listed": 305,
     "listed_per_fold": [
-     40,
-     62,
-     55,
-     66,
-     65
+     44,
+     63,
+     60,
+     68,
+     70
     ],
     "false_alarms": {
      "fair controls": 11,
      "fair controls that sent something": 11,
-     "older controls": 12
+     "older controls": 14
     }
    }
   },
-  "A: without round_amounts": {
+  "A: the same, any amount, at least 1 sender": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -1686,13 +1455,90 @@
     }
    },
    "2.25%": {
-    "listed": 271,
+    "listed": 273,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
+     61
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.50%": {
+    "listed": 292,
+    "listed_per_fold": [
+     46,
+     66,
+     54,
+     63,
+     63
+    ],
+    "false_alarms": {
+     "fair controls": 10,
+     "fair controls that sent something": 10,
+     "older controls": 12
+    }
+   },
+   "2.75%": {
+    "listed": 313,
+    "listed_per_fold": [
+     47,
+     67,
+     65,
+     63,
+     71
+    ],
+    "false_alarms": {
+     "fair controls": 11,
+     "fair controls that sent something": 11,
+     "older controls": 13
+    }
+   },
+   "3.00%": {
+    "listed": 337,
+    "listed_per_fold": [
+     51,
+     72,
+     71,
+     72,
+     71
+    ],
+    "false_alarms": {
+     "fair controls": 12,
+     "fair controls that sent something": 12,
+     "older controls": 14
+    }
+   }
+  },
+  "A: the same, any amount, at least 3 senders": {
+   "2.00%": {
+    "listed": 272,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
      60
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.25%": {
+    "listed": 273,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     61
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -1704,10 +1550,10 @@
     "listed": 278,
     "listed_per_fold": [
      39,
-     60,
-     53,
-     64,
-     62
+     61,
+     54,
+     63,
+     61
     ],
     "false_alarms": {
      "fair controls": 10,
@@ -1716,13 +1562,90 @@
     }
    },
    "2.75%": {
-    "listed": 281,
+    "listed": 285,
     "listed_per_fold": [
      39,
-     60,
+     61,
+     58,
+     63,
+     64
+    ],
+    "false_alarms": {
+     "fair controls": 11,
+     "fair controls that sent something": 11,
+     "older controls": 12
+    }
+   },
+   "3.00%": {
+    "listed": 298,
+    "listed_per_fold": [
+     41,
+     61,
+     61,
+     69,
+     66
+    ],
+    "false_alarms": {
+     "fair controls": 12,
+     "fair controls that sent something": 12,
+     "older controls": 12
+    }
+   }
+  },
+  "A: without senders": {
+   "2.00%": {
+    "listed": 272,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     60
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.25%": {
+    "listed": 275,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     63
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.50%": {
+    "listed": 286,
+    "listed_per_fold": [
+     41,
+     63,
+     54,
+     63,
+     65
+    ],
+    "false_alarms": {
+     "fair controls": 10,
+     "fair controls that sent something": 10,
+     "older controls": 12
+    }
+   },
+   "2.75%": {
+    "listed": 288,
+    "listed_per_fold": [
+     41,
+     63,
      56,
-     64,
-     62
+     63,
+     65
     ],
     "false_alarms": {
      "fair controls": 10,
@@ -1731,13 +1654,13 @@
     }
    },
    "3.00%": {
-    "listed": 283,
+    "listed": 290,
     "listed_per_fold": [
-     39,
-     60,
+     41,
+     63,
      56,
-     66,
-     62
+     65,
+     65
     ],
     "false_alarms": {
      "fair controls": 10,
@@ -1746,14 +1669,14 @@
     }
    }
   },
-  "A: without repeat_payers": {
+  "A: without round_amounts": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -1765,11 +1688,11 @@
    "2.25%": {
     "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     61
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -1778,27 +1701,104 @@
     }
    },
    "2.50%": {
-    "listed": 284,
+    "listed": 280,
     "listed_per_fold": [
      41,
-     62,
-     53,
-     64,
-     64
+     60,
+     54,
+     63,
+     62
     ],
     "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
+     "fair controls": 10,
+     "fair controls that sent something": 10,
      "older controls": 12
     }
    },
    "2.75%": {
-    "listed": 293,
+    "listed": 284,
     "listed_per_fold": [
-     44,
+     41,
+     60,
+     58,
+     63,
+     62
+    ],
+    "false_alarms": {
+     "fair controls": 10,
+     "fair controls that sent something": 10,
+     "older controls": 12
+    }
+   },
+   "3.00%": {
+    "listed": 286,
+    "listed_per_fold": [
+     41,
+     60,
+     58,
+     65,
+     62
+    ],
+    "false_alarms": {
+     "fair controls": 10,
+     "fair controls that sent something": 10,
+     "older controls": 12
+    }
+   }
+  },
+  "A: without repeat_payers": {
+   "2.00%": {
+    "listed": 272,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     60
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.25%": {
+    "listed": 272,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     60
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.50%": {
+    "listed": 285,
+    "listed_per_fold": [
+     42,
+     62,
+     54,
+     63,
+     64
+    ],
+    "false_alarms": {
+     "fair controls": 10,
+     "fair controls that sent something": 10,
+     "older controls": 12
+    }
+   },
+   "2.75%": {
+    "listed": 297,
+    "listed_per_fold": [
+     45,
      64,
-     57,
-     64,
+     61,
+     63,
      64
     ],
     "false_alarms": {
@@ -1808,11 +1808,11 @@
     }
    },
    "3.00%": {
-    "listed": 301,
+    "listed": 304,
     "listed_per_fold": [
-     44,
+     45,
      64,
-     59,
+     61,
      67,
      67
     ],
@@ -1825,89 +1825,12 @@
   },
   "A: without long_life": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.25%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.50%": {
-    "listed": 283,
-    "listed_per_fold": [
-     41,
+     54,
      63,
-     53,
-     64,
-     62
-    ],
-    "false_alarms": {
-     "fair controls": 10,
-     "fair controls that sent something": 10,
-     "older controls": 13
-    }
-   },
-   "2.75%": {
-    "listed": 295,
-    "listed_per_fold": [
-     41,
-     64,
-     56,
-     64,
-     70
-    ],
-    "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 13
-    }
-   },
-   "3.00%": {
-    "listed": 306,
-    "listed_per_fold": [
-     46,
-     65,
-     58,
-     67,
-     70
-    ],
-    "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 16
-    }
-   }
-  },
-  "A: without contract_calls": {
-   "2.00%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
      60
     ],
     "false_alarms": {
@@ -1919,11 +1842,11 @@
    "2.25%": {
     "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     61
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -1932,13 +1855,90 @@
     }
    },
    "2.50%": {
-    "listed": 283,
+    "listed": 282,
     "listed_per_fold": [
-     41,
+     45,
+     58,
+     54,
+     63,
+     62
+    ],
+    "false_alarms": {
+     "fair controls": 10,
+     "fair controls that sent something": 10,
+     "older controls": 13
+    }
+   },
+   "2.75%": {
+    "listed": 298,
+    "listed_per_fold": [
+     46,
+     63,
+     57,
+     63,
+     69
+    ],
+    "false_alarms": {
+     "fair controls": 11,
+     "fair controls that sent something": 11,
+     "older controls": 13
+    }
+   },
+   "3.00%": {
+    "listed": 312,
+    "listed_per_fold": [
+     52,
+     65,
      60,
-     53,
-     64,
-     65
+     66,
+     69
+    ],
+    "false_alarms": {
+     "fair controls": 11,
+     "fair controls that sent something": 11,
+     "older controls": 15
+    }
+   }
+  },
+  "A: without contract_calls": {
+   "2.00%": {
+    "listed": 272,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     60
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.25%": {
+    "listed": 272,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     60
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.50%": {
+    "listed": 280,
+    "listed_per_fold": [
+     42,
+     58,
+     54,
+     63,
+     63
     ],
     "false_alarms": {
      "fair controls": 10,
@@ -1947,13 +1947,13 @@
     }
    },
    "2.75%": {
-    "listed": 288,
+    "listed": 292,
     "listed_per_fold": [
-     42,
+     44,
      60,
      56,
-     64,
-     66
+     63,
+     69
     ],
     "false_alarms": {
      "fair controls": 11,
@@ -1962,12 +1962,12 @@
     }
    },
    "3.00%": {
-    "listed": 299,
+    "listed": 302,
     "listed_per_fold": [
-     45,
-     61,
-     56,
-     66,
+     46,
+     62,
+     58,
+     65,
      71
     ],
     "false_alarms": {
@@ -1979,12 +1979,12 @@
   },
   "A: without gone_in_a_day": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -1996,11 +1996,11 @@
    "2.25%": {
     "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     61
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -2009,12 +2009,12 @@
     }
    },
    "2.50%": {
-    "listed": 282,
+    "listed": 283,
     "listed_per_fold": [
      42,
-     62,
-     53,
-     64,
+     63,
+     54,
+     63,
      61
     ],
     "false_alarms": {
@@ -2024,12 +2024,12 @@
     }
    },
    "2.75%": {
-    "listed": 296,
+    "listed": 298,
     "listed_per_fold": [
      42,
-     62,
-     57,
-     64,
+     63,
+     59,
+     63,
      71
     ],
     "false_alarms": {
@@ -2039,106 +2039,29 @@
     }
    },
    "3.00%": {
-    "listed": 313,
+    "listed": 314,
     "listed_per_fold": [
-     44,
+     45,
      65,
-     63,
-     70,
+     64,
+     69,
      71
     ],
     "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
+     "fair controls": 13,
+     "fair controls that sent something": 13,
      "older controls": 14
     }
    }
   },
   "A: volume only (senders, ETH received)": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.25%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.50%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     60
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 12
-    }
-   },
-   "2.75%": {
-    "listed": 275,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
-     64
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 13
-    }
-   },
-   "3.00%": {
-    "listed": 277,
-    "listed_per_fold": [
-     36,
-     59,
-     53,
-     64,
-     65
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 14
-    }
-   }
-  },
-  "A: as many facts chosen inside the folds, out of 23": {
-   "2.00%": {
-    "listed": 271,
-    "listed_per_fold": [
-     36,
-     58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -2150,72 +2073,72 @@
    "2.25%": {
     "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     61
+     54,
+     63,
+     60
     ],
     "false_alarms": {
      "fair controls": 9,
      "fair controls that sent something": 9,
-     "older controls": 13
+     "older controls": 12
     }
    },
    "2.50%": {
-    "listed": 285,
+    "listed": 272,
     "listed_per_fold": [
-     42,
-     60,
-     53,
-     64,
-     66
+     37,
+     58,
+     54,
+     63,
+     60
     ],
     "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
-     "older controls": 13
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
     }
    },
    "2.75%": {
-    "listed": 289,
+    "listed": 272,
     "listed_per_fold": [
-     42,
-     60,
-     55,
-     64,
-     68
+     37,
+     58,
+     54,
+     63,
+     60
     ],
     "false_alarms": {
-     "fair controls": 12,
-     "fair controls that sent something": 12,
-     "older controls": 14
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
     }
    },
    "3.00%": {
-    "listed": 301,
+    "listed": 272,
     "listed_per_fold": [
-     43,
-     60,
-     57,
-     69,
-     72
+     37,
+     58,
+     54,
+     63,
+     60
     ],
     "false_alarms": {
-     "fair controls": 15,
-     "fair controls that sent something": 15,
-     "older controls": 15
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
     }
    }
   },
-  "A: LightGBM, the same facts": {
+  "A: as many facts chosen inside the folds, out of 23": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -2227,11 +2150,88 @@
    "2.25%": {
     "listed": 273,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     62
+     54,
+     63,
+     61
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 13
+    }
+   },
+   "2.50%": {
+    "listed": 282,
+    "listed_per_fold": [
+     42,
+     58,
+     54,
+     63,
+     65
+    ],
+    "false_alarms": {
+     "fair controls": 10,
+     "fair controls that sent something": 10,
+     "older controls": 13
+    }
+   },
+   "2.75%": {
+    "listed": 296,
+    "listed_per_fold": [
+     44,
+     59,
+     58,
+     63,
+     72
+    ],
+    "false_alarms": {
+     "fair controls": 11,
+     "fair controls that sent something": 11,
+     "older controls": 14
+    }
+   },
+   "3.00%": {
+    "listed": 301,
+    "listed_per_fold": [
+     44,
+     59,
+     60,
+     66,
+     72
+    ],
+    "false_alarms": {
+     "fair controls": 12,
+     "fair controls that sent something": 12,
+     "older controls": 17
+    }
+   }
+  },
+  "A: LightGBM, the same facts": {
+   "2.00%": {
+    "listed": 272,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     60
+    ],
+    "false_alarms": {
+     "fair controls": 9,
+     "fair controls that sent something": 9,
+     "older controls": 12
+    }
+   },
+   "2.25%": {
+    "listed": 273,
+    "listed_per_fold": [
+     37,
+     58,
+     54,
+     63,
+     61
     ],
     "false_alarms": {
      "fair controls": 9,
@@ -2242,57 +2242,57 @@
    "2.50%": {
     "listed": 291,
     "listed_per_fold": [
-     43,
-     64,
-     53,
-     64,
+     44,
+     63,
+     54,
+     63,
      67
     ],
     "false_alarms": {
      "fair controls": 10,
      "fair controls that sent something": 10,
-     "older controls": 13
+     "older controls": 12
     }
    },
    "2.75%": {
-    "listed": 305,
+    "listed": 307,
     "listed_per_fold": [
-     47,
-     64,
-     58,
-     64,
+     49,
+     63,
+     60,
+     63,
      72
     ],
     "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
+     "fair controls": 12,
+     "fair controls that sent something": 12,
      "older controls": 14
     }
    },
    "3.00%": {
-    "listed": 317,
+    "listed": 319,
     "listed_per_fold": [
-     47,
-     65,
+     50,
+     66,
      62,
-     71,
-     72
+     68,
+     73
     ],
     "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
+     "fair controls": 13,
+     "fair controls that sent something": 13,
      "older controls": 14
     }
    }
   },
   "A: LightGBM, 16 more facts": {
    "2.00%": {
-    "listed": 271,
+    "listed": 272,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
+     54,
+     63,
      60
     ],
     "false_alarms": {
@@ -2302,57 +2302,57 @@
     }
    },
    "2.25%": {
-    "listed": 284,
+    "listed": 279,
     "listed_per_fold": [
-     36,
+     37,
      58,
-     53,
-     64,
-     73
+     54,
+     63,
+     67
     ],
     "false_alarms": {
      "fair controls": 9,
      "fair controls that sent something": 9,
-     "older controls": 14
+     "older controls": 12
     }
    },
    "2.50%": {
     "listed": 289,
     "listed_per_fold": [
-     37,
-     61,
-     53,
-     64,
-     74
+     39,
+     60,
+     54,
+     63,
+     73
     ],
     "false_alarms": {
      "fair controls": 10,
      "fair controls that sent something": 10,
-     "older controls": 14
+     "older controls": 13
     }
    },
    "2.75%": {
-    "listed": 308,
+    "listed": 309,
     "listed_per_fold": [
-     45,
-     64,
+     48,
+     63,
      61,
-     64,
+     63,
      74
     ],
     "false_alarms": {
-     "fair controls": 11,
-     "fair controls that sent something": 11,
+     "fair controls": 12,
+     "fair controls that sent something": 12,
      "older controls": 14
     }
    },
    "3.00%": {
     "listed": 318,
     "listed_per_fold": [
-     46,
-     67,
-     62,
-     69,
+     48,
+     65,
+     63,
+     68,
      74
     ],
     "false_alarms": {
@@ -2364,78 +2364,78 @@
   },
   "B: LightGBM, 16 more facts, sweep and crowd": {
    "2.00%": {
-    "listed": 290,
+    "listed": 299,
     "listed_per_fold": [
-     41,
-     60,
-     56,
-     63,
-     70
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 11
-    }
-   },
-   "2.25%": {
-    "listed": 294,
-    "listed_per_fold": [
-     43,
-     61,
-     57,
-     63,
-     70
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 11
-    }
-   },
-   "2.50%": {
-    "listed": 296,
-    "listed_per_fold": [
-     44,
-     61,
-     57,
-     64,
-     70
-    ],
-    "false_alarms": {
-     "fair controls": 9,
-     "fair controls that sent something": 9,
-     "older controls": 11
-    }
-   },
-   "2.75%": {
-    "listed": 297,
-    "listed_per_fold": [
-     44,
-     61,
+     47,
      58,
-     64,
-     70
+     59,
+     63,
+     72
     ],
     "false_alarms": {
      "fair controls": 10,
      "fair controls that sent something": 10,
+     "older controls": 11
+    }
+   },
+   "2.25%": {
+    "listed": 303,
+    "listed_per_fold": [
+     47,
+     61,
+     59,
+     64,
+     72
+    ],
+    "false_alarms": {
+     "fair controls": 10,
+     "fair controls that sent something": 10,
+     "older controls": 11
+    }
+   },
+   "2.50%": {
+    "listed": 306,
+    "listed_per_fold": [
+     47,
+     62,
+     59,
+     66,
+     72
+    ],
+    "false_alarms": {
+     "fair controls": 10,
+     "fair controls that sent something": 10,
+     "older controls": 11
+    }
+   },
+   "2.75%": {
+    "listed": 307,
+    "listed_per_fold": [
+     48,
+     62,
+     59,
+     66,
+     72
+    ],
+    "false_alarms": {
+     "fair controls": 11,
+     "fair controls that sent something": 11,
      "older controls": 12
     }
    },
    "3.00%": {
-    "listed": 305,
+    "listed": 311,
     "listed_per_fold": [
-     47,
-     62,
+     50,
+     63,
      60,
-     65,
-     71
+     66,
+     72
     ],
     "false_alarms": {
-     "fair controls": 12,
-     "fair controls that sent something": 12,
-     "older controls": 13
+     "fair controls": 11,
+     "fair controls that sent something": 11,
+     "older controls": 12
     }
    }
   },

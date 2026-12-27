@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal
 from typing import Any
 
@@ -57,6 +57,24 @@ def edges_of(graph: nx.MultiDiGraph) -> list[Edge]:
         if not d.get("is_error", False)  # reverted txs moved no value
     ]
     return sorted(out, key=lambda e: (e.timestamp, e.tx_hash, e.from_addr, e.to_addr, e.asset))
+
+
+def clean_edges(graph: nx.MultiDiGraph, edges: list[Edge]) -> list[Edge]:
+    """``edges`` without two tricks that cost a stranger or a scammer almost nothing. The order stays the same.
+
+    * A token contract can announce a transfer "from" any wallet. If a wallet's own history was read (``checked``), a token
+      transfer out of it counts only if the wallet itself sent that transaction. Payments that someone else makes with the
+      wallet's permission are therefore not counted.
+    * ``to_contract`` only means that data was attached to a payment. An address that was looked at and holds no contract
+      code is a wallet, whatever was attached.
+    """
+    wallets = {n for n, d in graph.nodes(data=True) if d.get("checked")}
+    sent: dict[str, set[str]] = {n: set() for n in wallets}
+    for e in edges:
+        if e.asset == "ETH" and e.from_addr in sent:
+            sent[e.from_addr].add(e.tx_hash)
+    kept = [e for e in edges if e.asset == "ETH" or e.from_addr not in sent or e.tx_hash in sent[e.from_addr]]
+    return [replace(e, to_contract=False) if e.to_contract and e.to_addr in wallets else e for e in kept]
 
 
 def _node_hop(graph: nx.MultiDiGraph, node: str, fallback: int) -> int:

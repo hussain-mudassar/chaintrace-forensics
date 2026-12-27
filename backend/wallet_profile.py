@@ -23,7 +23,7 @@ import networkx as nx
 
 from backend.entities import EntityRegistry
 from backend.rule_service_destination import looks_like_service
-from backend.rule_split_sweep import MAX_REFUND_SHARE, busiest
+from backend.rule_split_sweep import MAX_REFUND_SHARE, busiest, refunded
 from backend.transfers import Edge, Finding
 
 DAY_S = 24 * 60 * 60
@@ -40,11 +40,11 @@ ROUND_DECIMALS = 2  # an amount with at most two decimals, such as 0.5 or 1.25 E
 
 # Points for a fact that is fully present. Copied from research/results/profile_v4.json (a test compares them).
 POINTS: Mapping[str, int] = {
-    "senders": 12,
-    "round_amounts": 10,
-    "repeat_payers": -13,
+    "senders": 13,
+    "round_amounts": 9,
+    "repeat_payers": -14,
     "long_life": -12,
-    "contract_calls": -11,
+    "contract_calls": -12,
     "gone_in_a_day": -7,
 }
 PROFILE_THRESHOLD = 1
@@ -136,8 +136,7 @@ def wallet_profile(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     if len(senders) < max(1, min_senders):
         return None
     received = sum((e.value for e in ins), Decimal(0))
-    refunded = sum((e.value for e in outs if e.to_addr in senders), Decimal(0))
-    if (received < min_received or not outs or refunded > MAX_REFUND_SHARE * received
+    if (received < min_received or not outs or refunded(ins, outs) > MAX_REFUND_SHARE * received
             or busiest(ins) < MIN_CAMPAIGN * received
             or looks_like_service(graph, edges, _main_destination(outs)) is not None):
         return None

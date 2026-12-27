@@ -9,7 +9,7 @@ Read this first when continuing the work. Newest decisions are at the end of eac
 | 1 Check the test | done |
 | 2 Data splits | done: three locked files, hashes in decision 10 |
 | 3 Improve | done: A, B, C, E kept; D, token sweep dropped; F offline only |
-| 4 Final test, once | NOT RUN |
+| 4 Final test, once | code frozen, see `final_manifest.json` |
 
 Rules that never change: no push, merge, deploy, deletion of data or weakening of a test. Never open or print
 `research/locked/` or `data/locked/`; only the scoring script reads them, in Phase 4.
@@ -104,8 +104,8 @@ answer key leaks in through neighbours.
 
 | Current rules, development wallets | Listed (700) | Fair (556) | Older (497) |
 |---|---|---|---|
-| Clean labels (the honest one) | 303 (43.3%) | 11 (2.0%) | 12 (2.4%) |
-| With the MEW and Forta lists as labels | 342 (48.9%) | 27 (4.9%) | 20 (4.0%) |
+| Clean labels (the honest one) | 304 (43.4%) | 11 (2.0%) | 12 (2.4%) |
+| With the MEW and Forta lists as labels | 343 (49.0%) | 27 (4.9%) | 20 (4.0%) |
 
 ## Reviews before the final test (three fresh reviewers)
 
@@ -125,6 +125,24 @@ To disclose with the result:
 - Development reuses the v2 test half and the third held-out set, as this task orders. The new version's numbers on those sets are not unseen results.
 - "1 in 100" uses the false-alarm rate on matched controls with a history; it is not a population estimate.
 - Both versions share one cache during the run, so a trace can be more complete than a user's first trace. The order alternates.
+
+**Evasion.** Fixed, without any tuned constant (`tests/test_poisoning.py`):
+- Forged token transfers. Any token contract can claim that a wallet paid a mixer; one such transfer (a few cents) flagged every innocent wallet.
+  A token payment now counts only if the wallet itself sent the transaction.
+- One byte of data on a payment made its recipient look like a contract and hid the sweep: catches fell from 303 to 125. Now 302 stay.
+- A 0.001 ETH payment from the destination turned the sweep into a "refund". A refund now counts up to what that payer paid in.
+- 20 strangers paying 0.001 ETH each flagged 387 of 545 ordinary wallets. The crowd rule now needs 1 ETH in total.
+
+Together 303 -> 305; after refitting the profile with the same recipe 304 out of fold, false alarms 11/11/12 as before.
+Points now: senders +13, round amounts +9, repeat payers -14, long life -12, use of contracts -12, gone within a day -7.
+
+Not fixed, to disclose:
+- A new address per victim (25 of 303 left), 5,000 fake token rows that fill the wallet's history (26), washing own funds for half a year (26), or 50 cheap
+  payers that make the destination look like a service (86) defeat almost every behaviour rule.
+- About 1 ETH in small gifts can still flag most ordinary wallets.
+- Ordinary short-lived collecting wallets are flagged: a landlord's or shop's first month, a group trip, crowdfunding, an inheritance from four wallets, two
+  exchange withdrawals and one purchase. The controls hold only a few such wallets (2 of 5 with 5-30 payers were flagged), so 2% says little about them.
+- A history that could not be read in full means "not judged", not "clean".
 
 ## Phase 1 audit reports (four read-only agents)
 

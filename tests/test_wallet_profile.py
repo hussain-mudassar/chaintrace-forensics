@@ -66,7 +66,7 @@ def test_a_collecting_wallet_is_flagged_once_and_explained() -> None:
     [f] = scam().run()
     assert (f.heuristic_id, f.severity, f.confidence) == ("WALLET_PROFILE", "critical", 0.99)
     assert (f.hop_depth, f.subject) == (0, SEED)
-    assert "12 different addresses paid it (+7.2)" in f.description
+    assert "12 different addresses paid it (+7.8)" in f.description
     assert "100% of the ETH came in round amounts" in f.description
     assert "Removed points: its payments are spread over 21 days (-0.7)" in f.description
     assert "not proof" in f.description

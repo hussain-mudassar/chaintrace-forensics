@@ -19,6 +19,7 @@ CROWD_MAX_PAYOUTS = Decimal("0.2")  # payments out, as a share of payments in (n
 CROWD_WINDOW_S = 7 * 86_400
 CROWD_MIN_TOGETHER = Decimal("0.25")  # share of the senders who paid within one window of 7 days
 CROWD_DUST_ETH = Decimal("0.001")  # smaller transfers are noise and are ignored in both directions
+CROWD_MIN_ETH = Decimal("1")  # received in total: otherwise strangers could flag anyone with a few cents
 
 
 def _most_senders_in_window(payments: list[Edge]) -> int:
@@ -39,7 +40,7 @@ def _most_senders_in_window(payments: list[Edge]) -> int:
 
 def detect_receive_only(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
                         registry: EntityRegistry | None = None) -> list[Finding]:
-    """The traced wallet was paid ETH by >= 20 senders, most of them once, and paid out rarely or never.
+    """The traced wallet was paid >= 1 ETH by >= 20 senders, most of them once, and paid out rarely or never.
 
     Tokens are not counted, because anyone can push worthless tokens to any wallet. Nothing is reported if the
     wallet's own history was not read in full, or if the wallet is a known entity. A real public collection
@@ -61,6 +62,8 @@ def detect_receive_only(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     if together < CROWD_MIN_TOGETHER * senders:
         return []
     total = sum((e.value for e in ins), Decimal(0))
+    if total < CROWD_MIN_ETH:
+        return []
     return [Finding(
         "CROWD_COLLECTOR", "critical", 0.99,
         f"{root} was paid {total} ETH by {senders} senders, {one_time} of them only once and {together} of them "

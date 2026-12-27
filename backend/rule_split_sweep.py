@@ -110,6 +110,17 @@ def _first_payments(ins: Sequence[Edge]) -> Decimal:
     return total
 
 
+def refunded(ins: Sequence[Edge], outs: Sequence[Edge]) -> Decimal:
+    """What went back to the payers. Each counts for no more than it paid in: the rest is not a refund."""
+    got: dict[str, Decimal] = defaultdict(Decimal)
+    back: dict[str, Decimal] = defaultdict(Decimal)
+    for e in ins:
+        got[e.from_addr] += e.value
+    for e in outs:
+        back[e.to_addr] += e.value
+    return sum((min(v, back[a]) for a, v in got.items() if a in back), Decimal(0))
+
+
 def _split_recipients(graph: nx.MultiDiGraph, edges: Sequence[Edge], flow: _Flow,
                       registry: EntityRegistry | None) -> set[str]:
     """The ordinary addresses that got the money, or none if the flow is not a collection that was passed on."""
@@ -117,7 +128,7 @@ def _split_recipients(graph: nx.MultiDiGraph, edges: Sequence[Edge], flow: _Flow
     if (len(flow.senders) < SPLIT_MIN_SENDERS or not _one_campaign(flow)
             or _sum(flow.outs) > MAX_OUT_RATIO * total
             or _first_payments(flow.ins) < FIRST_PAYMENT_SHARE * total
-            or sum((v for a, v in paid.items() if a in flow.senders), Decimal(0)) > MAX_REFUND_SHARE * total):
+            or refunded(flow.ins, flow.outs) > MAX_REFUND_SHARE * total):
         return set()
     good = _ordinary(graph, edges, set(paid), registry)
     if sum((paid[a] for a in good), Decimal(0)) < SPLIT_MIN_SHARE * total:

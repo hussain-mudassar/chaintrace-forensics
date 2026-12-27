@@ -19,8 +19,8 @@ from backend.entities import EntityRegistry
 from backend.rule_receive_only import detect_receive_only
 from backend.rule_service_destination import SERVICE_SIGN, downgrade_service_sweep
 from backend.rule_split_sweep import detect_collect_sweep, detect_split_sweep
-from backend.transfers import (HUB_CONFIDENCE, HUB_MIN_OUT_TRANSFERS, Edge, Finding, _node_hop, edges_of, is_hub,
-                               out_counts)
+from backend.transfers import (HUB_CONFIDENCE, HUB_MIN_OUT_TRANSFERS, Edge, Finding, _node_hop, clean_edges,
+                               edges_of, is_hub, out_counts)
 from backend.wallet_profile import detect_wallet_profile
 
 __all__ = ["HUB_CONFIDENCE", "HUB_MIN_OUT_TRANSFERS", "RISK_THRESHOLD", "RISK_WEIGHTS", "AnalysisReport", "Edge",
@@ -629,6 +629,7 @@ def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None =
     root = root.lower()
     if edges is None:
         edges = edges_of(graph)
+    edges = clean_edges(graph, edges)
     findings = detect_fan_out(graph, edges, registry)
     findings += detect_peeling_chain(graph, edges, max_hops, registry)
     findings += detect_rapid_exit(graph, edges, root, registry)
