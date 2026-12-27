@@ -7,7 +7,7 @@ Read this first when continuing the work. Newest decisions are at the end of eac
 | Phase | Status |
 |---|---|
 | 1 Check the test | in progress |
-| 2 Data splits | not started |
+| 2 Data splits | done: three locked files, hashes in decision 10 |
 | 3 Improve | not started |
 | 4 Final test, once | NOT RUN |
 
@@ -34,6 +34,13 @@ Rules that never change: no push, merge, deploy, deletion of data or weakening o
    `dev_controls_v4.json`, SHA-256 `9cc80e3f345160546e9b1aa067d43a5deae62ecc27dfc78127a81c05cd3e8e0d`.
 9. **Acceptance rule** (`research/dev_cv.py`, fixed before any rule was tried): groups stay in one fold; at most 3% false
    alarms on the fair controls and, separately, on the older ones; a change must catch more than it loses.
+10. **Locked final test.** SHA-256: `controls.json` `28da8b1dd1e63edf242160361539609482f3fcf0dbf86406f7c4e5f9d5304764`;
+    `listed.json` `945941f41a02c104cbff20d22ee6e9c501c09a37d540ec40ebc29b1f596bd10e`; `scamsniffer.json`
+    `c63c864852a3ccabbb85e7fdffce6199b86d2c068be8efd3d89a3843f8b6221e`.
+11. **Deviation: 940 locked controls, not 1,000** (840 matched, 100 deposit-like). The draw was stopped after 1,370 blocks, not at
+    3,000. The last 60 places arrived at about 2 per 50 blocks (1,100 requests), so the rest would have cost about 36,000 requests, more than
+    was left of the day. Decided from the printed counts only; no locked wallet had been scored. The empty places are the
+    rarest kinds of wallet, so the test controls are slightly easier to find than a perfect match. No replacement was drawn.
 
 ## Phase 1 audit reports (four read-only agents)
 
