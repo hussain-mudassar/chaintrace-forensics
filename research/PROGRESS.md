@@ -70,6 +70,9 @@ with 25 facts 45.6%, with 13 facts 42.9%, yes/no points 36%, LightGBM 48.1%, vol
 | D. Fixed-ratio payout split | +0 | +0 | +0 | +0 | **no** |
 | C. Sweep into a busy service is a weak lead | 201 (-1) | 11 | 11 | 8 | yes, with A: it makes the room |
 | A. Crowd of one-time payers, few payments out | 228 (+27) | 12 | 12 | 10 | yes |
+| B1. Split sweep added | 281 (+53) | 14 | 14 | 13 | yes, with B2 |
+| B2. Single sweep: 75% of the money within 30 days, dust ignored | 271 (-10) | 9 | 9 | 12 | yes: a safety margin |
+| B3. Token sweep | 287 with B1 | 18 | 18 | 18 | **no**: breaks every limit |
 
 - **D failed.** About 200 variants; no wallet repeats a fixed ratio, and odd ratios (12.5%, 17.5%...) score as well as 20/80. The
   receiving side cannot be tested: the graph does not hold the sibling's payment. Code stays on branch `build/idea-d` only.
@@ -77,6 +80,9 @@ with 25 facts 45.6%, with 13 facts 42.9%, yes/no points 36%, LightGBM 48.1%, vol
   wallets. "The wallet itself behaves like a deposit address" cost 12 catches for 1 fair false alarm: not used. Alone C fails the rule (0 gained, 1 lost).
 - **A.** Pure receive-only scoring gains 3-4 wallets. What works is counting payments out, not money kept. Its constants were chosen after
   seeing all development data; chosen on four folds and counted on the fifth: +28 listed, +1 fair, +2 older.
+- **B.** Constants were chosen on all development wallets, so 271 is optimistic. Chosen on four folds and counted on the fifth, split and
+  single rule together give 245-284 depending on the margin; about 245-265 is realistic. Known weakness, kept in a test: five friends who collect
+  in a week and pay two sellers look the same. Slow collections over months escape.
 
 ## Phase 1 audit reports (four read-only agents)
 
