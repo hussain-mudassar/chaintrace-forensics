@@ -315,7 +315,8 @@ LIVE_CSV = "live_metrics.csv"
 LIVE_TIME_BUDGET_S = 35.0  # same budget as the deployed API
 LIVE_MAX_NODES = 150
 LABEL_MODES: tuple[str, ...] = ("clean", "with-darklists")
-HEURISTIC_IDS: tuple[str, ...] = ("FANOUT", "PEELING_CHAIN", "RAPID_EXIT", "COLLECT_SWEEP", "ENTITY_MATCH")
+HEURISTIC_IDS: tuple[str, ...] = ("FANOUT", "PEELING_CHAIN", "RAPID_EXIT", "COLLECT_SWEEP", "SPLIT_SWEEP",
+                                  "CROWD_COLLECTOR", "WALLET_PROFILE", "ENTITY_MATCH")
 
 
 def sample_positives(registry: EntityRegistry, n: int, seed: int = DEFAULT_SEED) -> list[str]:

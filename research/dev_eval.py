@@ -100,6 +100,21 @@ def current_score(t: DevTrace) -> int:
     return analyze(t.graph, t.wallet.address, clean_registry(), 2).risk_score
 
 
+def _with_darklists(traces: list[DevTrace]) -> list[int]:
+    """Scores when the scam lists are labels too. The wallet's own entry is hidden, those of its counterparties not."""
+    out = []
+    reg = clean_registry()
+    clean = dict(reg._by_addr)
+    reg.load_json(ROOT / "data" / "lists" / "mew_addresses-darklist.json")
+    reg.load_csv(ROOT / "data" / "lists" / "forta_phishing_scams.csv")
+    everything = dict(reg._by_addr)
+    for t in traces:
+        a = t.wallet.address
+        reg._by_addr = {k: e for k, e in everything.items() if k != a} | ({a: clean[a]} if a in clean else {})
+        out.append(analyze(t.graph, a, reg, 2).risk_score)
+    return out
+
+
 def table(traces: list[DevTrace], flagged: Callable[[DevTrace], bool]) -> dict[str, tuple[int, int]]:
     hit, n = Counter[str](), Counter[str]()
     for t in traces:
@@ -113,9 +128,9 @@ def _scores(traces: list[DevTrace]) -> list[int]:
     return [current_score(t) for t in traces]
 
 
-def score_all(traces: list[DevTrace], workers: int = 4) -> dict[str, int]:
+def score_all(traces: list[DevTrace], workers: int = 4, darklists: bool = False) -> dict[str, int]:
     with ProcessPoolExecutor(workers) as pool:
-        parts = pool.map(_scores, [traces[i::workers] for i in range(workers)])
+        parts = pool.map(_with_darklists if darklists else _scores, [traces[i::workers] for i in range(workers)])
         by = {t.wallet.address: s for i, p in enumerate(parts) for t, s in zip(traces[i::workers], p)}
     return {t.wallet.address: by[t.wallet.address] for t in traces}
 
@@ -195,6 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("step", choices=["build", "score", "screen"])
     p.add_argument("rule", nargs="?", help="module:function, for screen")
     p.add_argument("--show", action="store_true", help="describe each new false alarm")
+    p.add_argument("--darklists", action="store_true", help="for score: scam lists as labels; never a headline number")
     p.add_argument("--save", type=Path)
     p.add_argument("--base", type=Path)
     a = p.parse_args(argv)
@@ -210,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
             p.error("screen needs module:function")
         screen(traces, a.rule, a.show)
         return 0
-    new = score_all(traces)
+    new = score_all(traces, darklists=a.darklists)
     for g, (k, n) in table(traces, lambda t: new[t.wallet.address] >= RISK_THRESHOLD).items():
         print(f"{g:22s} {k:4d} of {n:4d}  {k / n:.3f}")
     if a.save:

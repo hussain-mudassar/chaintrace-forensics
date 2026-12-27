@@ -97,6 +97,16 @@ with 25 facts 45.6%, with 13 facts 42.9%, yes/no points 36%, LightGBM 48.1%, vol
 - **Target.** 50% recall is not reached on development data: 43.3%, and rules A and B were chosen on the same wallets, so expect about 38-43% unseen.
   25% of listed wallets have no history, are contracts, or only ever got tokens.
 
+### Separate table: scam lists used as labels (never a headline number)
+
+`python -m research.dev_eval score --darklists`. The wallet's own list entry is hidden, those of its counterparties are not, so part of the
+answer key leaks in through neighbours.
+
+| Current rules, development wallets | Listed (700) | Fair (556) | Older (497) |
+|---|---|---|---|
+| Clean labels (the honest one) | 303 (43.3%) | 11 (2.0%) | 12 (2.4%) |
+| With the MEW and Forta lists as labels | 342 (48.9%) | 27 (4.9%) | 20 (4.0%) |
+
 ## Phase 1 audit reports (four read-only agents)
 
 **Sampling.** The suspicion about the old controls is confirmed. Medians and shares, wallets with history only:

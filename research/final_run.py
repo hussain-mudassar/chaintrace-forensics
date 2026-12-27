@@ -4,7 +4,7 @@
     python -m research.final_run check --old-tree DIR --new-tree DIR            # makes no request
     python -m research.final_run run   --old-tree DIR --new-tree DIR [--resume]
 
-Test A: 400 wallets from MEW and Forta and 1,000 fair controls. Test B: 400 ScamSniffer wallets, against the same
+Test A: 400 wallets from MEW and Forta and 940 fair controls. Test B: 400 ScamSniffer wallets, against the same
 controls. Refuses to start twice. A trace that fails three times, or runs out of time, is scored as it is: a miss
 for a listed wallet. This is the only script that may open research/locked/.
 """
