@@ -24,3 +24,36 @@ Rules that never change: no push, merge, deploy, deletion of data or weakening o
 4. **Lists.** The MEW and Forta files match the SHA-256 pinned in `splits.json`. Copies are in `data/lists/` (git-ignored).
 5. **ScamSniffer licence: GPL-3.0.** The address list stopped updating in February 2024 (their README). To avoid
    redistributing it, the locked file stores positions in the pinned file (commit and SHA-256), not addresses.
+6. **Rate.** Default is now 2.8/s; the daily-quota reply is no longer retried; the largest recipients are read first.
+7. **Final test rules** (`FINAL_TEST.md`, `final_run.py`, `evasion.py`) were committed before any new detector rule.
+
+## Phase 1 audit reports (four read-only agents)
+
+**Leakage.** No path from a scam list into the v3 headline. Labels: 0 of 58 known entities are on any scam list or among
+the development wallets. But the *controls* differ from the listed wallets by selection: senders only, no contracts,
+nonce and hub caps, later era. A profile model trained on them would learn the sampling. Never use as features:
+contract code, dates, blocks, age, nonce, cap flags, counterparty list membership. `run_live()` in `benchmark.py`
+still defaults to `labels="with-darklists"`; only its command line defaults to clean. The API and the CLI load the darklists as labels if
+`fetch_datasets.py` was run, so published numbers describe the tool with clean labels only.
+
+**API.** The two timeouts were at 2.5/s, not 4/s: they needed about 85 and 88 requests, and 35 s x 2.5/s allows about 88. At
+2.8/s 98 fit. The design maximum is 140 requests (50 s), so a timeout stays possible. 175 of 216 traces had at least one
+repeated request. Not done: longer API time budget, shared cool-down after a refusal (product decisions).
+
+**Misses** (282 listed development wallets, 196 missed; controls then available were the old ones):
+
+| Cause | Misses |
+|---|---|
+| No transactions at all | 27 |
+| Contract | 28 (18 moved nothing of value) |
+| Receive-only, ETH from 1 / 2-9 senders | 5 / 2 |
+| Receive-only, tokens only | 17 |
+| Tokens left, no ETH left | 1 |
+| ETH left, but 0-2 senders | 57 |
+| 3+ senders, main destination a contract, hub or router | 10 |
+| 3+ senders, split over 2 / 3 / 4+ recipients | 8 / 9 / 24 |
+| 3+ senders, more than 5% kept | 8 |
+
+71 of the 196 show almost no usable behaviour, so about 75% recall is a ceiling. Best lead: 5+ senders, most value from
+first-time payments, 90%+ passed on however it is split (38 misses, 3 of 97 old controls). A fixed 20/80 payout is
+not visible: 4 listed wallets against 26 of 97 controls. 20 misses pay an address that behaves like an exchange deposit.
