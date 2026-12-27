@@ -57,3 +57,20 @@ repeated request. Not done: longer API time budget, shared cool-down after a ref
 71 of the 196 show almost no usable behaviour, so about 75% recall is a ceiling. Best lead: 5+ senders, most value from
 first-time payments, 90%+ passed on however it is split (38 misses, 3 of 97 old controls). A fixed 20/80 payout is
 not visible: 4 listed wallets against 26 of 97 controls. 20 misses pay an address that behaves like an exchange deposit.
+
+**Misses, all 700 listed development wallets** (498 missed, 202 caught = 28.9%; counted before any rule was tried):
+
+| Cause | Misses |
+|---|---|
+| No transactions at all | 63 |
+| Contract | 66 |
+| Receive-only, tokens only | 45 |
+| Receive-only, ETH from 1 / 3-9 / 10+ senders | 8 / 2 / 2 |
+| Tokens left, no ETH left; history incomplete | 4 |
+| ETH left, 0 / 1 / 2 senders | 1 / 84 / 56 |
+| 3+ senders, main destination a contract, hub or router | 28 |
+| 3+ senders, split over 2 / 3 / 4+ recipients | 31 / 29 / 62 |
+| 3+ senders, more than 5% kept | 17 |
+
+174 of 700 (25%) have no history, are contracts or only ever got tokens, so about 75% recall is the ceiling. Splitting is
+the largest cause that a rule can reach (122), then too few senders (141). Receive-only with many senders: 4 wallets.
