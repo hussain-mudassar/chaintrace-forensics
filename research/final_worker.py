@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import datetime as dt
 import importlib.util
 import json
 import os
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -28,11 +30,37 @@ def _evasions() -> dict[str, Any]:
     return dict(module.EVASIONS)
 
 
+# The function behind each rule, in both versions. A rule that is not listed here has only its findings deleted.
+DETECTORS = {"FANOUT": "detect_fan_out", "PEELING_CHAIN": "detect_peeling_chain", "RAPID_EXIT": "detect_rapid_exit",
+             "COLLECT_SWEEP": "detect_collect_sweep", "SPLIT_SWEEP": "detect_split_sweep",
+             "CROWD_COLLECTOR": "detect_receive_only", "WALLET_PROFILE": "detect_wallet_profile"}
+
+
+@contextlib.contextmanager
+def switched_off(rule: str) -> Iterator[None]:
+    """Replace a detector by one that finds nothing, wherever ``backend`` uses it: another rule may ask it too."""
+    name = DETECTORS.get(rule, "")
+    places = [m for n, m in sorted(sys.modules.items()) if n.startswith("backend.") and name and hasattr(m, name)]
+    kept = [getattr(m, name) for m in places]
+    try:
+        for m in places:
+            setattr(m, name, lambda *_a, **_k: [])
+        yield
+    finally:
+        for m, f in zip(places, kept):
+            setattr(m, name, f)
+
+
 def describe(graph: Any, root: str, registry: Any, hops: int) -> dict[str, Any]:
     from backend.heuristics import analyze, compute_risk_score
 
     report = analyze(graph, root, registry, hops)
     rules = sorted({f.heuristic_id for f in report.findings})
+    without: dict[str, int] = {}
+    for r in rules:
+        with switched_off(r):
+            rest = analyze(graph, root, registry, hops).findings
+        without[r] = compute_risk_score([f for f in rest if f.heuristic_id != r])
     own = [(u, v, d) for u, v, d in graph.edges(data=True) if root in (u, v)]
     live = [(u, v, d) for u, v, d in own if not d.get("is_error") and float(d["value"]) > 0 and u != v]
     first = min((d["timestamp"] for _, _, d in own), default=None)
@@ -40,7 +68,7 @@ def describe(graph: Any, root: str, registry: Any, hops: int) -> dict[str, Any]:
         "risk_score": int(report.risk_score), "heuristics": rules,
         "uncited_findings": sum(not f.evidence or any(not e.get("tx_hash") for e in f.evidence)
                                 for f in report.findings),
-        "score_without": {r: compute_risk_score([f for f in report.findings if f.heuristic_id != r]) for r in rules},
+        "score_without": without,
         "score_after": {name: int(analyze(change(graph, root), root, registry, hops).risk_score)
                         for name, change in _evasions().items()},
         "inbound": sum(v == root for _, v, _ in live), "outbound": sum(u == root for u, _, _ in live),

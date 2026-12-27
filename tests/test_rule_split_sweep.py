@@ -262,3 +262,17 @@ def test_analyze_runs_both_rules() -> None:
         report = analyze(w.g, SEED, EntityRegistry())
         assert {f.heuristic_id for f in report.findings} & {"COLLECT_SWEEP", "SPLIT_SWEEP"} == {rule}
         assert report.risk_score >= RISK_THRESHOLD
+
+
+def test_many_recipients_stay_fast() -> None:
+    """Every transfer is looked at a fixed number of times, not once per recipient."""
+    import time
+    w = Wallet().collect(6, 6, "1000")
+    for i in range(3000):
+        w.pay(7 + i / 1000, SEED, person(10_000 + i), "1.99")
+    for i in range(3000):
+        w.pay(9 + i / 1000, person(20_000 + i), person(10_000 + i), "1")
+    edges = edges_of(w.g)
+    start = time.perf_counter()
+    assert len(detect_split_sweep(w.g, edges, SEED, EntityRegistry())) == 1
+    assert time.perf_counter() - start < 2

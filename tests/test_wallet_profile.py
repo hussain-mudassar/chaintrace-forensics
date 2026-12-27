@@ -345,3 +345,8 @@ def test_the_sign_of_every_fact_is_the_expected_one_in_every_fold() -> None:
 
 def test_a_wallet_without_any_sign_has_no_points() -> None:
     assert PROFILE_THRESHOLD >= 1
+
+
+def test_an_absurd_amount_does_not_crash() -> None:
+    w = scam().pay(3, person(50), SEED, "1" + "0" * 59 + ".123456789012345678")
+    assert w.profile().facts["round_amounts"] < 0.001  # it dwarfs the round payments and is not round itself

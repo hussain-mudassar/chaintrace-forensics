@@ -18,7 +18,7 @@ from decimal import Decimal
 import networkx as nx
 
 from backend.entities import EntityRegistry
-from backend.rule_service_destination import looks_like_service
+from backend.rule_service_destination import SERVICE_MIN_PAYERS, looks_like_service
 from backend.transfers import Edge, Finding, is_hub, out_counts
 
 DUST_ETH = Decimal("0.001")         # smaller payments in are ignored: anyone can send them
@@ -123,7 +123,13 @@ def _split_recipients(graph: nx.MultiDiGraph, edges: Sequence[Edge], flow: _Flow
     if sum((paid[a] for a in good), Decimal(0)) < SPLIT_MIN_SHARE * total:
         return set()
     # A busy wallet paid by a crowd, such as an exchange, is not where a scam splits its money between its own wallets.
-    good = {a for a in good if looks_like_service(graph, list(edges), a) is None}
+    payers: dict[str, set[str]] = {a: set() for a in good}
+    for e in edges:
+        if e.to_addr in payers:
+            payers[e.to_addr].add(e.from_addr)
+    # Hubs are out already; of the rest only an address with enough payers can be a service, and few have them.
+    good = {a for a in good
+            if len(payers[a]) < SERVICE_MIN_PAYERS or looks_like_service(graph, list(edges), a) is None}
     return good if sum((paid[a] for a in good), Decimal(0)) >= SPLIT_MIN_SHARE * total else set()
 
 

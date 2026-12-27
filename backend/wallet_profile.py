@@ -36,7 +36,7 @@ MIN_CAMPAIGN = Decimal("0.5")  # of the ETH, within some 30 days; people and sho
 FULL_SENDERS = 20
 FULL_LIFE_DAYS = 365
 FULL_PAYMENTS_PER_SENDER = 5
-ROUND_STEP = Decimal("0.01")  # an amount such as 0.5 or 1.25 ETH, as people type it
+ROUND_DECIMALS = 2  # an amount with at most two decimals, such as 0.5 or 1.25 ETH, as people type it
 
 # Points for a fact that is fully present. Copied from research/results/profile_v4.json (a test compares them).
 POINTS: Mapping[str, int] = {
@@ -71,6 +71,13 @@ class Profile:
 def _part(value: float, low: float, high: float) -> float:
     """0 at ``low`` or less, 1 at ``high`` or more, a straight line between."""
     return min(1.0, max(0.0, (value - low) / (high - low)))
+
+
+def _is_round(value: Decimal) -> bool:
+    """No digit other than 0 after ROUND_DECIMALS decimals. Read off the digits: arithmetic would round long numbers."""
+    _, digits, exponent = value.as_tuple()
+    extra = -int(exponent) - ROUND_DECIMALS
+    return extra <= 0 or not any(digits[-extra:])
 
 
 def _gone_in_a_day(ins: list[Edge], outs: list[Edge]) -> Decimal:
@@ -137,7 +144,7 @@ def wallet_profile(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     times = [e.timestamp for e in (*ins, *outs)]
     days = (max(times) - min(times)) / DAY_S
     per_sender = len(ins) / len(senders)
-    round_share = sum((e.value for e in ins if e.value % ROUND_STEP == 0), Decimal(0)) / received
+    round_share = sum((e.value for e in ins if _is_round(e.value)), Decimal(0)) / received
     gone = _gone_in_a_day(ins, outs) / received
     sent = {e.tx_hash for e in eth if e.from_addr == root}  # a call to a contract may carry no ETH
     calls = {e.tx_hash for e in eth if e.from_addr == root and e.to_contract}

@@ -107,6 +107,25 @@ answer key leaks in through neighbours.
 | Clean labels (the honest one) | 303 (43.3%) | 11 (2.0%) | 12 (2.4%) |
 | With the MEW and Forta lists as labels | 342 (48.9%) | 27 (4.9%) | 20 (4.0%) |
 
+## Reviews before the final test (three fresh reviewers)
+
+**Code.** Fixed: a trace cut short when the daily quota ran out would have been scored as a real 0, mostly for the old version; now
+Etherscan is asked and the run stops instead. Fixed: "without rule X" now switches the rule off instead of hiding its finding. Fixed: a
+crash on absurd amounts, and a slow loop over recipients. Tests: nothing deleted, skipped or loosened. Left for the website update: the
+frontend does not crash on the new rules but describes them wrongly; the API's 50-item evidence cap can cut the payments behind a lowered sweep.
+
+**Cheating.** No leak of test data found. Fixed: the journal's git history also blocks a second start; the two evasions that hurt
+the new rules most (ten empty contract calls, one late payment) join the final test; empty control places are written into the result.
+
+To disclose with the result:
+- The cross-validation fits only the points and the threshold inside the folds. The facts themselves were chosen on all development data. With
+  facts chosen inside the folds too: 301 caught, but 15/15/15 false alarms, just over the limit.
+- `long_life` and `contract_calls` may partly reflect how controls are drawn (block participants live longer and use contracts more). Without
+  both facts: 283 caught, 12/12/15. The false-alarm rate holds for wallets sampled from blocks, not for all wallets.
+- Development reuses the v2 test half and the third held-out set, as this task orders. The new version's numbers on those sets are not unseen results.
+- "1 in 100" uses the false-alarm rate on matched controls with a history; it is not a population estimate.
+- Both versions share one cache during the run, so a trace can be more complete than a user's first trace. The order alternates.
+
 ## Phase 1 audit reports (four read-only agents)
 
 **Sampling.** The suspicion about the old controls is confirmed. Medians and shares, wallets with history only:

@@ -11,7 +11,9 @@ wallets they score; then count the fold that was left out. What is counted is th
 another rule flags uses up part of the 3% limit. The shipped points use all wallets and the same recipe, and
 the numbers to quote are the ones from the folds left out.
 
-One thing stays optimistic: the other rules were chosen by looking at all development wallets.
+What stays optimistic: only the points and the threshold are fitted inside the folds. The six facts, the conditions for
+judging a wallet, the strength of the penalty and the other rules were chosen by looking at all development wallets. The
+row "facts chosen inside the folds" shows the difference: about as many catches, but more false alarms than allowed.
 """
 from __future__ import annotations
 
@@ -248,30 +250,6 @@ class Lab:
                 "false_alarms": {f: int(flags[m].sum()) for f, m in self.family.items()}}
 
 
-def app_calls(graph: nx.MultiDiGraph, root: str) -> nx.MultiDiGraph:
-    """Evasion: ten empty calls to a contract after everything else."""
-    g = graph.copy()
-    last = max((d["timestamp"] for *_, d in g.edges(data=True)), default=0)
-    for i in range(10):
-        g.add_edge(root, "0x" + "c" * 40, key=f"call{i}", tx_hash=f"0xcall{i}", timestamp=last + i, value="0",
-                   asset="ETH", hop=0, is_error=False, to_contract=True)
-    return g
-
-
-def late_payment(graph: nx.MultiDiGraph, root: str) -> nx.MultiDiGraph:
-    """Evasion: one of the payers sends 0.001 ETH again a year after the last payment."""
-    g = graph.copy()
-    paid = [(d["timestamp"], u) for u, _, d in g.in_edges(root, data=True)]
-    if paid:
-        when, who = max(paid)
-        g.add_edge(who, root, key="late", tx_hash="0xlate", timestamp=when + 365 * wp.DAY_S, value="0.001",
-                   asset="ETH", hop=0, is_error=False, to_contract=False)
-    return g
-
-
-CHANGES = {**EVASIONS, "ten_app_calls": app_calls, "late_payment": late_payment}
-
-
 def _evaded(traces: list[DevTrace]) -> list[dict[str, bool]]:
     """Does the shipped rule fire on the wallet as it is, and after each cheap change?"""
     registry = clean_registry()
@@ -279,7 +257,7 @@ def _evaded(traces: list[DevTrace]) -> list[dict[str, bool]]:
     def fires(g: nx.MultiDiGraph, a: str) -> bool:
         return bool(wp.detect_wallet_profile(g, edges_of(g), a, registry))
     return [{"unchanged": fires(t.graph, t.wallet.address)}
-            | {n: fires(change(t.graph, t.wallet.address), t.wallet.address) for n, change in CHANGES.items()}
+            | {n: fires(change(t.graph, t.wallet.address), t.wallet.address) for n, change in EVASIONS.items()}
             for t in traces]
 
 
@@ -342,7 +320,7 @@ def run() -> dict[str, Any]:
     volume = np.column_stack([lab.x[:, NAMES.index("senders")], lab.extra[:, 0]])
     show("A: volume only (senders, ETH received)", lab.nested(volume, judge, base))
     inside, picked = lab.chosen_inside(judge, base, len(NAMES))
-    show("A: seven facts chosen inside the folds, out of 23", inside)
+    show("A: as many facts chosen inside the folds, out of 23", inside)
     show("A: LightGBM, the same facts", lab.nested(lab.x, judge, base, fit=trees))
     show("A: LightGBM, 16 more facts", lab.nested(np.column_stack([lab.x, lab.extra]), judge, base, fit=trees))
     show("B: LightGBM, 16 more facts, sweep and crowd",

@@ -24,7 +24,8 @@ Written before any v4 rule. The runner is `research/final_run.py`; nothing else 
 
 Raw counts; recall, precision and false-alarm rate with 95% Wilson intervals; exact McNemar tests; recall for wallets
 with outflows, receive-only wallets, contracts and by first-active year; precision if 1 in 100 wallets were a scam;
-the same counts with each rule removed; the same counts after three cheap evasions (`evasion.py`: sweep split over
-three new wallets, three days of delay, 20 dust senders); wallets newly caught, newly lost and newly false-flagged.
+the same counts with each rule switched off; the same counts after five cheap evasions (`evasion.py`: sweep split over
+three new wallets, three days of delay, 20 dust senders; added before the run, because they hurt the new rules most: ten empty
+contract calls, one late payment); wallets newly caught, newly lost and newly false-flagged.
 
 After the run nothing changes: no rule, threshold, label or wallet.

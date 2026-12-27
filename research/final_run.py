@@ -60,6 +60,12 @@ def load_wallets(root: Path) -> list[Wallet]:
     return out
 
 
+def control_draw(root: Path) -> dict[str, Any]:
+    """How the controls were drawn, with the places (year, activity, sent nothing, number) that stayed empty."""
+    c = json.loads((root / CONTROLS).read_text(encoding="utf-8"))
+    return {k: c.get(k) for k in ("seed", "blocks_read", "verdicts", "unfilled")}
+
+
 def make_manifest(root: Path, old: str, new: str, thresholds: dict[str, int]) -> dict[str, Any]:
     commits = {v: _git(root, "rev-parse", "--verify", f"{c}^{{commit}}").decode().strip()
                for v, c in (("old", old), ("new", new))}
@@ -98,7 +104,7 @@ def start(root: Path, resume: bool) -> Any:
         raise SystemExit("the final test has already been scored; it cannot be scored again")
     sha, lock, journal = _sha(root / MANIFEST), root / LOCK, root / JOURNAL
     if not resume:
-        if lock.exists() or journal.exists() or _git(root, "log", "--all", "--format=%H", "--", LOCK).strip():
+        if lock.exists() or journal.exists() or _git(root, "log", "--all", "--format=%H", "--", LOCK, JOURNAL).strip():
             raise SystemExit("a run was already started; continue it with --resume")
         if (root / CACHE).exists():
             raise SystemExit("the run must start with an empty cache")
@@ -202,6 +208,21 @@ def build_report(wallets: list[Wallet], done: dict[tuple[str, str], Record], thr
 
 # ---- tracing -------------------------------------------------------------------------------
 
+def accept_reply(out: Record, probe: Callable[[], bool]) -> Record:
+    """The worker's answer, or ``TraceFailed``.
+
+    A trace that was cut short looks the same whether the wallet was slow or the daily quota ran out. Only the first
+    is a result, so ``probe`` asks Etherscan; if it does not answer, ``execute`` stops and the attempt is not counted.
+    """
+    if "risk_score" not in out:
+        raise TraceFailed(str(out.get("error", "no score")))
+    cut_short = (out.get("stop_reason") == "time_budget" or out.get("internal_status") in ("failed", "timed_out")
+                 or out.get("is_contract") is None)
+    if cut_short and not probe():
+        raise TraceFailed("cut short while Etherscan did not answer")
+    return out
+
+
 class Workers:
     """One long-running worker per version, asked one wallet at a time, so they never send together."""
 
@@ -236,9 +257,7 @@ class Workers:
             raise TraceFailed("worker timed out")
         line = p.stdout.readline()
         out = json.loads(line) if line else {"error": "worker ended"}
-        if "risk_score" not in out:
-            raise TraceFailed(str(out.get("error", "no score")))
-        return dict(out)
+        return accept_reply(dict(out), etherscan_answers)
 
     def close(self) -> None:
         for p in self.procs.values():
@@ -261,7 +280,7 @@ def run(root: Path, trees: dict[str, Path], resume: bool, tracer: Callable[[str,
                 workers.close()
         report = {"mode": "final-v4", "synthetic": False, "manifest": manifest, "manifest_sha256": sha,
                   "journal_sha256": _sha(root / JOURNAL), "finished_at": _now(),
-                  **build_report(wallets, done, manifest["thresholds"])}
+                  "control_draw": control_draw(root), **build_report(wallets, done, manifest["thresholds"])}
         (root / RESULT).parent.mkdir(parents=True, exist_ok=True)
         with (root / RESULT).open("x", encoding="utf-8") as fh:
             fh.write(json.dumps(report, indent=1, sort_keys=True) + "\n")

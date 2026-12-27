@@ -14,8 +14,9 @@ import pytest
 import research.final_run as fr
 from backend.entities import EntityRegistry
 from backend.heuristics import analyze
+from research.benchmark import HEURISTIC_IDS
 from research.evasion import EVASIONS, dust_senders, split_sweep
-from research.final_worker import describe
+from research.final_worker import DETECTORS, describe, switched_off
 from research.heldout_run import Wallet
 
 W, DEST = "0x" + "aa" * 20, "0x" + "bb" * 20
@@ -45,6 +46,7 @@ def test_evasions_leave_the_graph_alone_and_keep_the_money() -> None:
     assert sorted(map(str, g.edges(data=True))) == before
     assert len({v for _, v in split_sweep(g, W).out_edges(W)}) == 3
     assert len({u for u, _ in dust_senders(g, W).in_edges(W)}) == 24
+    assert EVASIONS["ten_app_calls"](g, W).out_degree(W) == 11 and EVASIONS["late_payment"](g, W).in_degree(W) == 5
 
 
 def test_describe_scores_rule_removal_and_evasion() -> None:
@@ -52,6 +54,51 @@ def test_describe_scores_rule_removal_and_evasion() -> None:
     assert d["risk_score"] >= 40 and d["year"] == 2020 and (d["inbound"], d["outbound"]) == (4, 1)
     assert d["score_without"]["COLLECT_SWEEP"] < 40
     assert set(d["score_after"]) == set(EVASIONS) and d["uncited_findings"] == 0
+
+
+def test_a_removed_rule_is_switched_off_not_only_hidden() -> None:
+    """SPLIT_SWEEP stays silent while COLLECT_SWEEP reports the wallet; without that rule it must speak."""
+    g = nx.MultiDiGraph()
+    for i in range(10):
+        g.add_edge(f"0x{i + 1:040x}", W, tx_hash=f"0x{i:064x}", timestamp=1_600_000_000 + i, value="1.0033", asset="ETH", hop=0)
+    for i, (to, value) in enumerate(((DEST, "9.6"), ("0x" + "cc" * 20, "0.3"))):
+        g.add_edge(W, to, tx_hash=f"0x{99 + i:064x}", timestamp=1_600_090_000 + i, value=value, asset="ETH", hop=0)
+    d = describe(g, W, EntityRegistry(), 2)
+    assert "COLLECT_SWEEP" in d["heuristics"] and "SPLIT_SWEEP" not in d["heuristics"]
+    with switched_off("COLLECT_SWEEP"):
+        rest = {f.heuristic_id for f in analyze(g, W, EntityRegistry(), 2).findings}
+    assert "SPLIT_SWEEP" in rest and "COLLECT_SWEEP" not in rest
+    assert describe(g, W, EntityRegistry(), 2) == d  # nothing stays switched off
+
+
+def test_every_rule_can_be_switched_off() -> None:
+    import backend.heuristics as h
+    assert set(DETECTORS) == set(HEURISTIC_IDS) - {"ENTITY_MATCH"}  # known addresses are not a pattern to switch off
+    for rule, name in DETECTORS.items():
+        original = getattr(h, name)
+        with switched_off(rule):
+            assert getattr(h, name)() == []
+        assert getattr(h, name) is original
+
+
+@pytest.mark.parametrize("reply, asks", [
+    ({"stop_reason": "time_budget", "internal_status": "ok", "is_contract": False}, True),
+    ({"stop_reason": None, "internal_status": "failed", "is_contract": False}, True),
+    ({"stop_reason": None, "internal_status": "timed_out", "is_contract": False}, True),
+    ({"stop_reason": None, "internal_status": "ok", "is_contract": None}, True),
+    ({"stop_reason": "page_budget", "internal_status": "ok", "is_contract": True}, False),
+])
+def test_a_used_up_quota_is_never_scored(reply: dict[str, Any], asks: bool) -> None:
+    """A trace cut short is kept only if Etherscan still answers: then the wallet was slow, not the quota empty."""
+    asked: list[int] = []
+
+    def probe(answer: bool) -> Any:
+        return lambda: asked.append(1) or answer
+    assert fr.accept_reply({"risk_score": 0, **reply}, probe(True))["risk_score"] == 0
+    assert bool(asked) is asks
+    if asks:
+        with pytest.raises(fr.TraceFailed):
+            fr.accept_reply({"risk_score": 0, **reply}, probe(False))
 
 
 def test_precision_when_scams_are_rare() -> None:
@@ -101,7 +148,8 @@ def repo(tmp_path: Path) -> tuple[Path, dict[str, Path]]:
     put(fr.LISTED, json.dumps({"listed": [f"0x{i:040x}" for i in range(3)]}))
     put(fr.SNIFFER, json.dumps({"list_sha256": {"x": hashlib.sha256(sniffer.encode()).hexdigest()},
                                 "positions": [4, 1]}))
-    put(fr.CONTROLS, json.dumps({"controls": [{"address": f"0x{i:040x}", "kind": "matched"} for i in range(50, 53)]}))
+    put(fr.CONTROLS, json.dumps({"controls": [{"address": f"0x{i:040x}", "kind": "matched"} for i in range(50, 53)],
+                                 "unfilled": [[2019, 1, True, 4]]}))
     put(fr.LABELS, json.dumps({"entities": []}))
     for f in fr.PROTOCOL:
         put(f, (fr.ROOT / f).read_text())
@@ -132,9 +180,20 @@ def test_runs_once_and_never_again(repo: tuple[Path, dict[str, Path]]) -> None:
     assert len(seen) == len(set(seen)) == 2 * 8
     assert f"0x{104:040x}" in {a for _, a in seen}  # position 4 of the pinned list
     assert report["test_b_scamsniffer"]["versions"]["new"]["tp"] == 2
+    assert report["control_draw"]["unfilled"] == [[2019, 1, True, 4]]
     for resume in (False, True):
         with pytest.raises(SystemExit, match="already been scored"):
             fr.run(root, trees, resume, trace, lambda: True)
+
+
+def test_a_committed_journal_blocks_a_new_start(repo: tuple[Path, dict[str, Path]]) -> None:
+    """Deleting the files of an earlier run does not help once its journal was committed."""
+    root, _ = repo
+    for step in (["add", "-f", fr.JOURNAL], ["commit", "-qm", "started"], ["rm", "-q", fr.JOURNAL], ["commit", "-qm", "gone"]):
+        (root / fr.JOURNAL).write_text("{}") if step[0] == "add" else None
+        subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.org", *step], check=True)
+    with pytest.raises(SystemExit, match="already started"):
+        fr.start(root, False)
 
 
 def test_stops_on_changed_inputs(repo: tuple[Path, dict[str, Path]]) -> None:
