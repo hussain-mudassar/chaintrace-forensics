@@ -2,7 +2,8 @@
 
     python -m research.dev_eval build            # traces from data/dev_v4.db to data/dev_traces.pkl
     python -m research.dev_eval score            # current rules, per group
-    python -m research.dev_eval score --old DIR  # also the rules of another checkout, e.g. ../ct-old
+    python -m research.dev_eval score --save F   # also write every score to F (JSON)
+    python -m research.dev_eval score --base F   # also show what changed since F was saved
 
 These numbers are for choosing rules. They are optimistic by construction and never a result.
 """
@@ -10,9 +11,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import pickle  # nosec B403 - reads only the file this script wrote, in the git-ignored data folder
-import subprocess  # nosec B404 - runs this script again with other code
-import sys
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
@@ -102,10 +102,31 @@ def table(traces: list[DevTrace], flagged: Callable[[DevTrace], bool]) -> dict[s
     return {g: (hit[g], n[g]) for g in sorted(n)}
 
 
+def _scores(traces: list[DevTrace]) -> list[int]:
+    return [current_score(t) for t in traces]
+
+
+def score_all(traces: list[DevTrace], workers: int = 4) -> dict[str, int]:
+    with ProcessPoolExecutor(workers) as pool:
+        parts = pool.map(_scores, [traces[i::workers] for i in range(workers)])
+        by = {t.wallet.address: s for i, p in enumerate(parts) for t, s in zip(traces[i::workers], p)}
+    return {t.wallet.address: by[t.wallet.address] for t in traces}
+
+
+def show_change(traces: list[DevTrace], old: dict[str, int], new: dict[str, int]) -> None:
+    """Wallets that crossed the threshold in either direction, per group."""
+    for g in sorted({group(t.wallet) for t in traces}):
+        ws = [t.wallet.address for t in traces if group(t.wallet) == g]
+        up = sum(old[a] < RISK_THRESHOLD <= new[a] for a in ws)
+        down = sum(new[a] < RISK_THRESHOLD <= old[a] for a in ws)
+        print(f"{g:22s} newly flagged {up:4d}, no longer flagged {down:4d}")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("step", choices=["build", "score"])
-    p.add_argument("--old", type=Path)
+    p.add_argument("--save", type=Path)
+    p.add_argument("--base", type=Path)
     a = p.parse_args(argv)
     if a.step == "build":
         got = build()
@@ -114,12 +135,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(got)} of {len(load_dev())} wallets traced offline")
         return 0
     traces = load_traces()
-    for g, (k, n) in table(traces, lambda t: current_score(t) >= RISK_THRESHOLD).items():
+    new = score_all(traces)
+    for g, (k, n) in table(traces, lambda t: new[t.wallet.address] >= RISK_THRESHOLD).items():
         print(f"{g:22s} {k:4d} of {n:4d}  {k / n:.3f}")
-    if a.old:
-        code = ("import sys; sys.path[:0] = [sys.argv[1], sys.argv[2]]; sys.argv = ['x', 'score']; "
-                "from research.dev_eval import main; main()")
-        subprocess.run([sys.executable, "-c", code, str(a.old.resolve()), str(ROOT)], check=True)  # nosec B603
+    if a.save:
+        a.save.write_text(json.dumps(new, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+    if a.base:
+        show_change(traces, json.loads(a.base.read_text(encoding="utf-8")), new)
     return 0
 
 
