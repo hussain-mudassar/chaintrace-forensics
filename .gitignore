@@ -14,3 +14,7 @@ paper/*.synctex.gz
 
 # local agent tooling (not part of the project)
 .claude/
+data/lists/
+data/locked/
+data/*.pkl
+data/*.jsonl

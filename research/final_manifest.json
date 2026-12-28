@@ -1,0 +1,35 @@
+{
+ "commits": {
+  "new": "3c2a7eeedb9da0636506ec01617600fcf3229836",
+  "old": "29e29a7a48edc872d92e4e62302230b29e78862f"
+ },
+ "max_attempts": 3,
+ "order_seed": 20270110,
+ "settings": {
+  "hops": 2,
+  "max_nodes": 150,
+  "rate_per_sec": 2.8,
+  "time_budget_s": 35.0
+ },
+ "sha256": {
+  "research/evasion.py": "8d3fec722dc5fde25465a51ea55c2f9357a17ae966245313001ceb4723be9fed",
+  "research/final_run.py": "40ebd39fb035385f859179f6da94c41d09f63dd179180eb1e801b771d2f8283e",
+  "research/final_worker.py": "d0a593ee16fa84f7fbacffb85ddc1c831f12c52b7ea496cfcb305a54363a7615",
+  "research/heldout_run.py": "7505df3aefd7ba31c3ace482e95568b2ea53f9be08021eba3022ebec3f298508",
+  "research/heldout_stats.py": "e7eae3033547b292d940457a6ce69337f6cbc765b10e561722bb7c914cfbf612",
+  "research/locked/controls.json": "28da8b1dd1e63edf242160361539609482f3fcf0dbf86406f7c4e5f9d5304764",
+  "research/locked/listed.json": "945941f41a02c104cbff20d22ee6e9c501c09a37d540ec40ebc29b1f596bd10e",
+  "research/locked/scamsniffer.json": "c63c864852a3ccabbb85e7fdffce6199b86d2c068be8efd3d89a3843f8b6221e"
+ },
+ "thresholds": {
+  "new": 40,
+  "old": 40
+ },
+ "version": "chaintrace-final-v4",
+ "wallets": {
+  "deposit": 100,
+  "listed": 400,
+  "matched": 840,
+  "scamsniffer": 400
+ }
+}

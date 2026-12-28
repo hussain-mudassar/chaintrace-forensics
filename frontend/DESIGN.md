@@ -155,8 +155,7 @@ Nothing fades or slides in on load or on scroll: first paint shows final content
 
 - The results heading stays "It misses most darklisted wallets". Recall and precision have the same size and weight, recall first.
 - Live and synthetic results never share a table, and the synthetic one says so.
-- False alarms fell from 43 to 2 of 49 with the current rules, but catches fell from 14 to 8. Never quote one half alone.
-- The page keeps saying that 18 test controls had been in the first trial run.
+- Quote recall for both scam lists, never the better one alone, and say that the 50% goal was missed.
 - Say "the source is public", not "open source": the repository has no licence file.
 - The maker section follows the README's note on AI assistance and does not claim sole authorship of the code.
 
@@ -164,7 +163,7 @@ Nothing fades or slides in on load or on scroll: first paint shows final content
 behind data. `.graph-col` stays a direct child of `.workspace`, no ancestor gets `overflow: hidden`, and the 1040px breakpoint stays the same in `workspace.css`,
 `Graph.jsx` and `Panel.jsx`. Busy, invalid, failed, partial, empty, no-findings and no-activity states keep their present words.
 
-**Methodology:** the five rules, each with one accurate diagram checked against `rules.js`; score; limits of a trace; unscored notes.
+**Methodology:** the eight rules, each with one accurate diagram checked against `rules.js`; score; limits of a trace; unscored notes.
 
 ## 9. Files and ownership
 

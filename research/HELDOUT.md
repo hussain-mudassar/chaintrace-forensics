@@ -1,5 +1,7 @@
 # The held-out test, third version
 
+> Superseded by the larger final test, [`FINAL_RESULT_V4.md`](FINAL_RESULT_V4.md). These wallets are now development data.
+
 This file explains how the old and new ChainTrace are compared on wallets nobody has looked at.
 The test is run once. Its result is reported whether it is good or bad.
 

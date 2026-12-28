@@ -1,0 +1,6999 @@
+{
+ "version": "chaintrace-fair-controls-v1",
+ "seed": 20270101,
+ "quota": [
+  [
+   2016,
+   2,
+   false,
+   1
+  ],
+  [
+   2017,
+   0,
+   false,
+   2
+  ],
+  [
+   2017,
+   1,
+   false,
+   10
+  ],
+  [
+   2017,
+   1,
+   true,
+   1
+  ],
+  [
+   2017,
+   2,
+   false,
+   13
+  ],
+  [
+   2017,
+   3,
+   false,
+   6
+  ],
+  [
+   2017,
+   4,
+   false,
+   6
+  ],
+  [
+   2018,
+   0,
+   false,
+   2
+  ],
+  [
+   2018,
+   0,
+   true,
+   3
+  ],
+  [
+   2018,
+   1,
+   false,
+   55
+  ],
+  [
+   2018,
+   1,
+   true,
+   10
+  ],
+  [
+   2018,
+   2,
+   false,
+   69
+  ],
+  [
+   2018,
+   2,
+   true,
+   2
+  ],
+  [
+   2018,
+   3,
+   false,
+   25
+  ],
+  [
+   2018,
+   4,
+   false,
+   5
+  ],
+  [
+   2019,
+   0,
+   false,
+   2
+  ],
+  [
+   2019,
+   0,
+   true,
+   25
+  ],
+  [
+   2019,
+   1,
+   false,
+   21
+  ],
+  [
+   2019,
+   1,
+   true,
+   8
+  ],
+  [
+   2019,
+   2,
+   false,
+   17
+  ],
+  [
+   2019,
+   3,
+   false,
+   6
+  ],
+  [
+   2019,
+   4,
+   false,
+   2
+  ],
+  [
+   2020,
+   0,
+   false,
+   4
+  ],
+  [
+   2020,
+   0,
+   true,
+   1
+  ],
+  [
+   2020,
+   1,
+   false,
+   32
+  ],
+  [
+   2020,
+   1,
+   true,
+   3
+  ],
+  [
+   2020,
+   2,
+   false,
+   24
+  ],
+  [
+   2020,
+   2,
+   true,
+   1
+  ],
+  [
+   2020,
+   3,
+   false,
+   12
+  ],
+  [
+   2020,
+   3,
+   true,
+   1
+  ],
+  [
+   2020,
+   4,
+   false,
+   2
+  ],
+  [
+   2021,
+   0,
+   false,
+   2
+  ],
+  [
+   2021,
+   1,
+   false,
+   3
+  ],
+  [
+   2021,
+   1,
+   true,
+   2
+  ],
+  [
+   2021,
+   2,
+   false,
+   4
+  ],
+  [
+   2021,
+   2,
+   true,
+   4
+  ],
+  [
+   2021,
+   3,
+   false,
+   7
+  ],
+  [
+   2021,
+   3,
+   true,
+   1
+  ],
+  [
+   2021,
+   4,
+   false,
+   4
+  ],
+  [
+   2021,
+   4,
+   true,
+   1
+  ],
+  [
+   2022,
+   0,
+   false,
+   2
+  ],
+  [
+   2022,
+   0,
+   true,
+   9
+  ],
+  [
+   2022,
+   1,
+   false,
+   9
+  ],
+  [
+   2022,
+   1,
+   true,
+   6
+  ],
+  [
+   2022,
+   2,
+   false,
+   30
+  ],
+  [
+   2022,
+   2,
+   true,
+   8
+  ],
+  [
+   2022,
+   3,
+   false,
+   25
+  ],
+  [
+   2022,
+   3,
+   true,
+   3
+  ],
+  [
+   2022,
+   4,
+   false,
+   9
+  ]
+ ],
+ "rules": "    python -m research.sample_fair_controls dev       # research/dev_controls_v4.json\n    python -m research.sample_fair_controls locked    # research/locked/controls.json, prints counts only\n\nEarlier controls were senders of the first transaction of a block, mostly from 2024 and mostly very active. Here a\ncandidate is the sender or the recipient (also of a plain ERC-20 ``transfer``) of a random transaction in a random\nblock. It is kept if its own history falls in a stratum that is not full yet. A stratum is (first-active year,\nactivity bucket, no outgoing transfer). The quotas follow the DEVELOPMENT listed wallets, never the locked ones.\n\nA second, smaller group are wallets that behave like exchange deposit addresses: paid at least twice, and at least\n95% of what left went to one address that itself sent 10,000 or more transactions.\n\nSkipped: contracts, wallets on any of the three scam lists or used before, wallets with 5,000 or more sent\ntransactions, and wallets whose first payer or main recipient is a non-service address shared with a wallet that\nwas used before. At most one wallet per block. Receive-only wallets are rare in blocks, so once only their places\nare left, only recipients are looked at, more per block, and those that ever sent a transaction are skipped. No score is computed. Decisions go to a progress file, so the\nsame command continues an interrupted draw.\n",
+ "blocks_read": 1411,
+ "verdicts": {
+  "contract": 610,
+  "deposit": 60,
+  "listed, labelled or used before": 540,
+  "matched": 496,
+  "nonce too high": 948,
+  "sent something": 7274,
+  "stratum full or not needed": 1891
+ },
+ "unfilled": [
+  [
+   2021,
+   2,
+   true,
+   1
+  ],
+  [
+   2022,
+   3,
+   true,
+   3
+  ]
+ ],
+ "controls": [
+  {
+   "address": "0x8ec140c2637393fcfaa3a378909d80839d745fdc",
+   "block": 4107600,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x51e05c4d393bb92a6ab0f49d28af03410901b8779e1569da46684c811b9f7fd9"
+  },
+  {
+   "address": "0x3f8680ee3419d21664f94a1f48e5a9bfbf5ef27b",
+   "block": 4972822,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2017,
+    3,
+    false
+   ],
+   "tx": "0x5c6b98a683c0f659347cab7ce507dc332b880caf2c3243d47f3630870ead276e"
+  },
+  {
+   "address": "0x2982ffdbf81c30532535a4c5e04bbaeb2eee7474",
+   "block": 5004662,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x59df62a2b2ea60de7f370188a4b8d059463821436866eb376ac360bf9ffa2dfc"
+  },
+  {
+   "address": "0xb4c9f6caa2e07058e93cb1fa8717f400d96b220b",
+   "block": 5160238,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xdff31b1d5dccb7dc9068bef9e439d429a838ebc4a3193f9cee636a4d4b0208e9"
+  },
+  {
+   "address": "0x964376e1f3055d51d4dca2f47e8a8b24ba032cfc",
+   "block": 5209765,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x79170f315f0822f1102f4b7e2ba2c47033cd402bbb7300b9dc23dcd11260b8fe"
+  },
+  {
+   "address": "0xed722f5f45d273c8dc63a4d3353c1dcc9fb29b51",
+   "block": 5212455,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2017,
+    3,
+    false
+   ],
+   "tx": "0x92b38cb9bc9189fe5be3c64c28870a7336fbe5a5a397aa5ff0fcc0ff6b5b64ac"
+  },
+  {
+   "address": "0xd2033e65738c72581dcd138cbd204f5c96560d3a",
+   "block": 5228184,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0xede4fe6d8e72b9fa3defdea2681a58671af3290b980476abe7bfe1d4b5a4d756"
+  },
+  {
+   "address": "0xa972d48b049b71c75e2b54ff1384f61b7f33c119",
+   "block": 5248008,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xcb1586ecd8add5dc678c9d6559d63102d672877ed52354b49113dc01c40040cd"
+  },
+  {
+   "address": "0x35a359a38c1a60e90271ae4562a4457780d2c046",
+   "block": 5413269,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0x5ac1f459cde90d16cca782d8c5546b58021463c74e11b93583c45e31f1c7a8ec"
+  },
+  {
+   "address": "0x89f54c71a22561bba23dca76e3e777a9783989f4",
+   "block": 5871784,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    3,
+    false
+   ],
+   "tx": "0x039b862f281980bbcb72c234a81b422319c8758ce60345191a934800f1232a61"
+  },
+  {
+   "address": "0x4e13a9f1feae912173e33d61f32502fe301659d3",
+   "block": 5919605,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xad4aefff809ab6c27654b89af1b2ac02bd3b4a9812edd254b1ab9eed373b7693"
+  },
+  {
+   "address": "0xbbc5d32e42d539994ab3001a0893b4f50df4be1f",
+   "block": 5932397,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xd4d590fa9f172100740668e0653d1f9c192b5a9e4da2ac4fa321edda77a35115"
+  },
+  {
+   "address": "0xf818e340dbcd7772f759e3e5ad4159b67382f777",
+   "block": 6472280,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x08093234196165a6ddb922aef09da883da21ba125e4362fac28a2c68dcbfaeb0"
+  },
+  {
+   "address": "0x90585daafdc81d2355402c9cb411560adddc23f9",
+   "block": 6488065,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0x22a35d263111ba7476f29e1299afe3b8923c33821b13a89c998b2edd50693580"
+  },
+  {
+   "address": "0xb069c7ecc68f9fb43890ffd46a019ec3579728f0",
+   "block": 6585485,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0x956aedecde009919cdd844b299f66e0f536b7e7c3c60e17137f1ec55cae4b3c4"
+  },
+  {
+   "address": "0xe58913f0f826c2a2edcef1dfefebb343f25a7742",
+   "block": 6803859,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0xd55c2eabe8af58c8ae6078e23e0583bce9ba81f1710656e49e793a70f4abeb97"
+  },
+  {
+   "address": "0x851a0b382dd53748c30747bab179173ddb59b735",
+   "block": 6993377,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x2e18330874056e961df9cf60d42c750f955a105ea97539349747f8c3ae27ecf8"
+  },
+  {
+   "address": "0x9eacb2423d47559cbff3c8fe9e89a41235584945",
+   "block": 7310457,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0x87a8889894649ce7f0ee8ca32b550b3455e59e559c4444bbd1c709b2ab5dddbe"
+  },
+  {
+   "address": "0xc083143d4aae64ee64485d117a0fb709d88d0da7",
+   "block": 7367116,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xb3d2e12311ed6cab9922213e083d58c70f298d3b456ceb11de8675334f99465b"
+  },
+  {
+   "address": "0xfa872a6a6c7c4a8b79baeb1ef2dccf44e1de41e6",
+   "block": 7435086,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0x62ef61b7e09b93b77d1bf19cce89e0c666e8e3f43ed47e05318664210ec7fcab"
+  },
+  {
+   "address": "0xdb9c32f46624daf8fcedbbe0f45cb4e0b193e622",
+   "block": 7538338,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x804a133bbfa4900ca8c5c04a6107913551564794536e088e3248ccbc670fec54"
+  },
+  {
+   "address": "0x5886522b0f2e38051a9463c9b70119037cbc26a6",
+   "block": 7614679,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2019,
+    4,
+    false
+   ],
+   "tx": "0xe122508a2da37275686a9e47f0b8c906d447061f4bd1de6a41816d21709affe9"
+  },
+  {
+   "address": "0xc77eefcbb928529bc2869134f2c68523ca07de78",
+   "block": 7747936,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0x0a815106f2e722dc439045b0cce741eeae6d42ab51096070eb4d187a0f0e347e"
+  },
+  {
+   "address": "0x6493ee126aa8571be33559c15c3d5b8c670f300e",
+   "block": 7817117,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0xb068191054f85b825f9acebfd32033398a240845dafa9754084b53dc498d4e2c"
+  },
+  {
+   "address": "0xcdbc317ce7fdf6507e0e61fbd2c31c58d034cad7",
+   "block": 7929699,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0xb7c15bdbfec23308b32b63f2ab229eb64dc3c346bb0d4ccb296993618bb61669"
+  },
+  {
+   "address": "0x904658664d193df4902b05a7cbad0d08d28282b9",
+   "block": 8120369,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xdc8750b9be81472d625478621f3fc7752369400f3e8809e21ee84b47a5fb3970"
+  },
+  {
+   "address": "0x18d28aa2010b559d682d2af4a0967126b1bdc9e6",
+   "block": 8153179,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    4,
+    false
+   ],
+   "tx": "0x419e9c34990d188b652e762016fbeb0e707079196c092447bd8408fbdbd1d3fa"
+  },
+  {
+   "address": "0xe7b3403d8ea2c31054608fb9809453f036297fb4",
+   "block": 8588862,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xf813a847c5ddfb17e54996a77e96ac751431b6a678113e153c98b3b7e8712292"
+  },
+  {
+   "address": "0x6411f8808193aedff3495752a8403b85dd6ea010",
+   "block": 8861753,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0x58a9869a4faccc99c444ee225087248f95371965601069a8adc740ef3570b67a"
+  },
+  {
+   "address": "0xab40ad9fb9b5452736748ff4d66c2a7d009e5328",
+   "block": 8943553,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0x62d3d7dba6b54799a8c91b1869cfe9cc8c4b682fd6e8d5d82789fe47f34abef6"
+  },
+  {
+   "address": "0xd2f12a6f7ec88d79717a42a6ad16e7c0e2a98fdc",
+   "block": 9041568,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x2d65b92d6cd96037ae5fe57675731294543122ad524cd07e24706de9d9eac506"
+  },
+  {
+   "address": "0xcac69abab6462e7b01847e25ab54c400502e3f89",
+   "block": 9811074,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    4,
+    false
+   ],
+   "tx": "0xa33031b48f54268cd42885e221663e97dc0dd912429292b18f1be90cfe964474"
+  },
+  {
+   "address": "0x4a638e45bcc553fd621677c11f20346186916780",
+   "block": 9934153,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0x81c671b2cb7a83dbadb9783c1af7f11525a172e9bda9e1f0857ac309691f3687"
+  },
+  {
+   "address": "0x0b55a23a542172b7844eae4ffb860cbb4c9b46e3",
+   "block": 9943521,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x6f5e28f6e42edb471ca3bcf2e77cb2d9ac703103b4cd86d5f5721424caf3ff77"
+  },
+  {
+   "address": "0x9f123cf512d5930b63351d204b1b5579bc26a55e",
+   "block": 11024637,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0xd01c52406f93d3e1400dc0e618bd9d2334396384c150259840f81a4417fcd11c"
+  },
+  {
+   "address": "0xc4ece8f58c65c90742492e06e87da616ad0dcb25",
+   "block": 11460469,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0xe30cb2c1fb0160073137967be0e71b47a2515cd5feec8ae952befacb1414c050"
+  },
+  {
+   "address": "0x84090095b49efe7b255a30e5b189c6ff97091177",
+   "block": 11752740,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    1,
+    false
+   ],
+   "tx": "0x3acb48c3a6b5c06e850ea7062f1668fb04bb3dc94d38b2671ad41c60c95d2688"
+  },
+  {
+   "address": "0x4657cc0ff0ea326ae1e72656ce90cfc11a9d3a67",
+   "block": 11825099,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0x5585f3c4defded02fa1e246110fe17bba4e3bccc16f307442272c7c8c4f2ab3c"
+  },
+  {
+   "address": "0xe9ae45d57e132e10a600dff992118710ca71a876",
+   "block": 12642926,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    3,
+    false
+   ],
+   "tx": "0xaa1bf7e2c3a50942277bf72e5ad3c7301727f8dc906f502b7a57df45b46c5515"
+  },
+  {
+   "address": "0xad06e6193c97d5cfd228411dbfcd7d36059dc4fb",
+   "block": 12863231,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2021,
+    1,
+    false
+   ],
+   "tx": "0xf541f763542486734f9cdca9759008430a628899b9ea4fb794f6fd6ba8b964ee"
+  },
+  {
+   "address": "0xb1bf51ea9e53df055460fdfa1eb4b0f85d2ff441",
+   "block": 13503488,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0x397cf8ba6daa5a4587413dce89823dda032782014362de1d87f2e06a73d26213"
+  },
+  {
+   "address": "0x4bafd382221c3f4236133eed331e2ce8d65770c5",
+   "block": 13516966,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0xdeb040e4ea1041b41a56baa139250e53e2e4af36449e18e5f7614f4b10d84bdd"
+  },
+  {
+   "address": "0xc9fa2bf3686df8dfa165abeb000a445fb39b4265",
+   "block": 13663814,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0x281db170590c875ebd88f3c0756c0aa199fd4ef95f812145cb0dcaeaaef64510"
+  },
+  {
+   "address": "0x655db5a193bb529776ac43627b9ae5762ed116fc",
+   "block": 14063469,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0x3e79abc7895dff9e4f537bb0379a9d414d1c93abb82593e2fe61a2b2b1710d5b"
+  },
+  {
+   "address": "0xa94d53ac1e2cd2c3f091116c267169c45ebec12f",
+   "block": 14424112,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    4,
+    false
+   ],
+   "tx": "0x33465aa2859ad7903a587dfd4fceb7f1259fd7b525a67d9a36b80fd508c598da"
+  },
+  {
+   "address": "0x6c370b23ef74293c9d5df8ee08372f8e49bea1b7",
+   "block": 14440355,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0xffc9f4607937baf59c4de3ad7d1b44ca8f5971905768a13f6d3f697bf7f60239"
+  },
+  {
+   "address": "0x7aeb8b0a898ae5e8f008978d65c11b638b5f6063",
+   "block": 14481983,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x4b7965bc7a1622844af36c4fb90e440ac14d335e5a6bfb3782535db1d59de64b"
+  },
+  {
+   "address": "0x61c92bbfa1d8bb27f49519b8810ab13f398fd482",
+   "block": 14483243,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xdd134887998585487a8a0d278b52d230d5a1bb4c9674cbb9a2ad96b56566a232"
+  },
+  {
+   "address": "0xbbe47f8f767d27a4927845e2fe482d0af5496654",
+   "block": 14489999,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0x75ffa334ada59a638cd9e0a5bc601abfb7ca9d2a29a75152a8173a1c5d15a6dd"
+  },
+  {
+   "address": "0xde79771649d8d9bdc27cd91768d34627f333a8a8",
+   "block": 14587851,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x6553c379e07d7dd41883f9972d7f8c2012acff873e2aadc79beea588eda9aab3"
+  },
+  {
+   "address": "0x818476148ae318f91af1e9f7aa13ca12d079b8ca",
+   "block": 14661084,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0x1e6373e45d66fd89c4dc602b66d5c4f7257c680b9375a8c400c8051e9f02f842"
+  },
+  {
+   "address": "0x3e45382e709c89357171fd9f39fe73cead3a403f",
+   "block": 14714128,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x0a6ca2e6e7e904ae6fa8648975b8b9ccb1ff35034ceccb2ec0cbd8fdba8793d5"
+  },
+  {
+   "address": "0x193c50cda945c9eded3fec3850a51f1f8777e234",
+   "block": 14779524,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0xd92f013853aabd558f0ca19f556c08a40b990b4691156f03fcab88fde898d5d5"
+  },
+  {
+   "address": "0xdd5b821b2338e83d2786b7d8682406c3ff85ec90",
+   "block": 15319497,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x63c95d0ef9d25aff3cb9b6b162754880c3b0811838c53cdab10afdef930d71f2"
+  },
+  {
+   "address": "0x72cf521eb8fc6513dd7df6a9583cbea179efa2f4",
+   "block": 15325701,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2021,
+    3,
+    false
+   ],
+   "tx": "0x0fba6596bee4e39bdd3e95ce553e6318aa4dbfcabfbb6e77ae87137d504b817a"
+  },
+  {
+   "address": "0xedea466a63b4dc864e3b1cbe2f43b35bd6457029",
+   "block": 15423494,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x9d5d4e4ba83ff6cd199c7a1b218ea9c99eeaa89b149c445184b0b641d85d616e"
+  },
+  {
+   "address": "0xeefff465bcda47e3cf07882fa609d1371dba0b92",
+   "block": 15561811,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xb729da38eb0c26155435760fc42ac659b6541030af36de78c095804bb5201e3c"
+  },
+  {
+   "address": "0x1a76a0a547e993149d08dab278395bd009f12f71",
+   "block": 15606550,
+   "kind": "deposit",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x932a44baf0336e809347abe45325f1c1052b5c10711b0b540f7ea39a6d20f978"
+  },
+  {
+   "address": "0x52121cfc0c9577822e879fb4a9ac2da6b050b946",
+   "block": 15627685,
+   "kind": "deposit",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x357038dec776ca297bcae1d9d084fdaebd44a7676c9210c9545bb472a01eae14"
+  },
+  {
+   "address": "0x44e3f598897af1ce175f277eeb9334e87332d0b7",
+   "block": 16162241,
+   "kind": "deposit",
+   "side": "sender",
+   "stratum": [
+    2021,
+    1,
+    false
+   ],
+   "tx": "0x95a02b47d4ec1bfeafd065ed50428439d9b034cd6d49d2ef1a146ca8ecf2bfdd"
+  },
+  {
+   "address": "0x66b55873fd5d567de6125eddaefe750d440a6ba8",
+   "block": 2984518,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0x53215217009a63bbd220a5c16187036cc32bbf342a8bbf75d18d878fe235f7fa"
+  },
+  {
+   "address": "0x61e39b0da8dc0ed0ba3000f880728ccdf74011bc",
+   "block": 3298777,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0x41e3d3fcd1cbd438b5043fdc01c2cca5edcf7d93a8ede9b2a67e731461ebd3ed"
+  },
+  {
+   "address": "0x1bf5103a15d7266377a5654d51a4a12cd988bcb1",
+   "block": 3495859,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    3,
+    false
+   ],
+   "tx": "0x1cbc0c47d17922c4f59186599811b205b4e1bdeb1c012f8f5a2daeefa72d9467"
+  },
+  {
+   "address": "0xc61081409b8f90c2f4cf0717581d824f009bacc5",
+   "block": 3648883,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0xa3e131199209ea6b1a29da6c6bed287e1cd0e5edf17c20453f87efd2975e8abd"
+  },
+  {
+   "address": "0x8ac01e0396a6869c511a5239616785c975ddc6a5",
+   "block": 3739900,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x1f5593ad82a8e786a2c8a2ab9cd184f62f446b2ed2f4089f4fb693f475c6aa1e"
+  },
+  {
+   "address": "0x321258992511eae753ba00c9012c3f81065869bf",
+   "block": 3772762,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x923c6a2cecc88043b6b4fca115eb3f46b94a8c53deb88cfcd62cd1bb04439a48"
+  },
+  {
+   "address": "0xc8aeecaa84bc4cfee8229167e6611ff96c8cbfe5",
+   "block": 3928924,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    0,
+    false
+   ],
+   "tx": "0xd8e54721bd2e73c8dcdb10b1b20779680f1927e8c5628e5b17feeddbb09a846f"
+  },
+  {
+   "address": "0xe650feca08b9bc42d647501e299a38d18a1f9c09",
+   "block": 4037197,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    3,
+    false
+   ],
+   "tx": "0x4e0dfc2bcce5db011981b2fc782f587bf431fdac308c4d5078c0fbaedcfbf2f3"
+  },
+  {
+   "address": "0xd06d851bc917648ab56136901d6861528b1eaab2",
+   "block": 4113027,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x92f1942951ea8d9793f3c396dc3899468abe631a7add88bafdd5961da1769555"
+  },
+  {
+   "address": "0x9d0296fdb8c8a7306b93e315cff0c61c9206c4f4",
+   "block": 4113233,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0xc3d9f746771baebbb2206c97f6138a9805651dca7dd0f2bfd5888cf6154ecfdc"
+  },
+  {
+   "address": "0xa75446b05b14639adffd30c16fac191f176ca4a5",
+   "block": 4216672,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0x39b63f1ee40192a84c2b7eb386c4d73f0bb3aa0a529d467f8088e80135b59b6b"
+  },
+  {
+   "address": "0x489f789d90a309e2c0414b7a51f5d13c58c7fe4c",
+   "block": 4654190,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0xe7af4448c895f248465b5858a78810247e1470b3cedc260be7053eef448ba5cd"
+  },
+  {
+   "address": "0x2096631b9f7c0d3b8dc71b50fa52084cdf3eda15",
+   "block": 4759409,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0x7f670abf7324015ea05a931bd528f7af4c74973b88e8021987e8705b39480c39"
+  },
+  {
+   "address": "0x2607660f7922d2d651bc4ac45df7d3a310160cae",
+   "block": 4770937,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    4,
+    false
+   ],
+   "tx": "0x66e953fd636f979b9bff2a9133fd4d74eebf0560f5f3e25742cecd0ee47fc3a8"
+  },
+  {
+   "address": "0x95537ae29101aa95e49435d3629be25329eb81cb",
+   "block": 4775638,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    0,
+    false
+   ],
+   "tx": "0x91337f082faa5eaaf9c897f75bf4b66755265c67d923d3e28da1232f264405b3"
+  },
+  {
+   "address": "0xe560a5dd4150f890613209029de6c4a91ecdac5d",
+   "block": 4836222,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x79e49ddd239de856d1ad358fbdeab7ae0ff397c7295d6ff657e85d0af5e02fa3"
+  },
+  {
+   "address": "0x15b02ad78aa031e5f64b91c6efab2dc47dc98445",
+   "block": 4839241,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x9bef990a485798b5f374ae93971bb77c34aa63d6169048b84a6e643c6865464b"
+  },
+  {
+   "address": "0x505ddea5d8ee4f40650825fef93a33bbb3dc1351",
+   "block": 4862832,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xb25cf95584fdc7c4bd4620747c88da043e4c071abf39a27bb65f4ec078f73228"
+  },
+  {
+   "address": "0x99f2e3e6ad24c66e9108ccf2abf08c641514321d",
+   "block": 4863728,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x74b31dee2fc07602ebccf6118214cf7a3f44fdfb6408bc8c167638c80cc3b2ac"
+  },
+  {
+   "address": "0x6d4e00a6d0a0824770cf6312de431e2a1daddba4",
+   "block": 4867990,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xe5b882c963c22f4b05b808ea901bf4185df92dbb9c30b51668d01c2f2b9af958"
+  },
+  {
+   "address": "0x59f89b7586a7daaa7152fe16fefbc23105f34153",
+   "block": 4872355,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x4a80b8da780e5a41259357adbbd3693099a54a6c46b67573a30d3a52f3c840f2"
+  },
+  {
+   "address": "0x1fa6d942dd7a4a7e18b42f85cb3f44da60035b37",
+   "block": 4885383,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x1d48f3c7872fc6da34b0c38436b691c953af4fba205eb7d063bb1351c7cea15a"
+  },
+  {
+   "address": "0x58c70b94d708b7d2506575927b9741d603b4e099",
+   "block": 4913954,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x5ad13aaae413502e5d0d6a5e2ac118c335bc300739e605bb8eebe3f41c109c7e"
+  },
+  {
+   "address": "0xad9353bc8a594a8003dca388e8eb4763a5f0d1d4",
+   "block": 4916180,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x2253a614337bfe19c3fd414db5cb3cff3f84e3f3b2f0bc2853375ca979be0c72"
+  },
+  {
+   "address": "0xc7d9dca96a7b0c7f71ed318a7f279a9ba69f1afb",
+   "block": 4921506,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x2baa51f7e04d967ce9ab2551a0287e9d4494d65a4ed0269b6b6b5b542e82a15e"
+  },
+  {
+   "address": "0x301bf8533d3019a96595b1fda4866d64081e7ff3",
+   "block": 4931046,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xc3e45b0a9b79d8f61658267447abd3c0183778cf497620f29c4131d6dd008885"
+  },
+  {
+   "address": "0x5bf83b7eccfe8a90044e3ed9e70e2251f8d365f1",
+   "block": 4934569,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0xa8a6b94190b78444f7ea63dc6ce6743eec2f641989cb08b5f2421147c9ac438f"
+  },
+  {
+   "address": "0x137b28e106ae18c18e8ff8acaf4c067b309b5ed4",
+   "block": 4947286,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x80939359e5e55a7adfec1fbebafb742c60869594bfae22c92fd16b15c653d437"
+  },
+  {
+   "address": "0x6a4d6e17114890a8d879231c1916191c06ae40e9",
+   "block": 4955328,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x062310d6cc06705992d0ba8709464815f49f74b355fed02afbf4a109d65baeda"
+  },
+  {
+   "address": "0x684954627d6839615b7fdf06e9ca0674a5c95104",
+   "block": 4977694,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x80b9a87088870942f99dfb46fd9a964792e3e61d3231c505cd33757278c614b5"
+  },
+  {
+   "address": "0xf789cbc084b64bce558335297d85d519d3d59373",
+   "block": 5019659,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x8c0361a38eb147c1d445aeb10cd61be5ee346fca488829a8487f67a73c86b66e"
+  },
+  {
+   "address": "0xdf8386f2096b28ca8d83ce2ce2347673adb1552c",
+   "block": 5038358,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xca930d9311a21a6f77a3b2561e7907f63bd66373827c914963fabf30abaca573"
+  },
+  {
+   "address": "0x8e0d9c65d86f3ce1fb46d36e80e0ecac03d7595a",
+   "block": 5039572,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xa164ccedf7eb82d8df081e063d992545e1405b536bec1191327ebab746cf8da2"
+  },
+  {
+   "address": "0x31a7d56d0870de8f79c8bccd044738ebb5c30a7b",
+   "block": 5057094,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x6c32f20729edf57e7edfb8aa3c8625cf576a7edbba47973e39b8f9dcf07563e2"
+  },
+  {
+   "address": "0xbb95723054c5b2b1bc6db8b43fb07c46a9bca166",
+   "block": 5065846,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x50f49ecab9db1fb1841122ffe60b948c9c2f572b95e279c1e6a34a1976fbc920"
+  },
+  {
+   "address": "0x8060c3d1077314b0ff278285597da50812413f3e",
+   "block": 5092890,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x7da2029207dc53a3d6e5b1486f6b80ce3d8ba442f5f1087bc10059a8ec5f9859"
+  },
+  {
+   "address": "0x1b03f335857183bc8c53855027b4d6a7cf7a5b4d",
+   "block": 5098725,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    1,
+    true
+   ],
+   "tx": "0xb79bafb4ce2ee5c10339052850ec25743d1a3549925bb9927325d953cca2c2ff"
+  },
+  {
+   "address": "0x6c006f834d0429ef0e15e026b658c5000f02de39",
+   "block": 5117910,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x37d9f99fcb06b34240a120b464108ec81b65c514a73a3e71e479a43636ac6f37"
+  },
+  {
+   "address": "0x5bb5ef58de746a5602118059049931f634227cf6",
+   "block": 5146398,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xde40c5e5e00e2127e450fdfc30e9c1c16e5e18aff65ead1b57722d59998c9165"
+  },
+  {
+   "address": "0x63e1133af8359663fe79b82c2fe90eacdb9c9063",
+   "block": 5165177,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x38348b9bfc6106a9d93ec4c5cfb8938147dc4deb444886ecd3e81f6a3d56a4c4"
+  },
+  {
+   "address": "0xe1c84598cead96814c71805b26a78ad8cc24cd35",
+   "block": 5226054,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xcaadf47172f75c0159dd1db1619908f84e08bae020e2738bdbcb67d253e33623"
+  },
+  {
+   "address": "0x3e0bb5f16659bfdf9fd890d6b93c4147bb56f01f",
+   "block": 5235039,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x035baeab9734f323d2dbbc84a9b390d20862bfc05182744cc1ad101814cb91a9"
+  },
+  {
+   "address": "0x388377716af671b2736aef397acec68af544125b",
+   "block": 5241111,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x6eff89a6d17f7eb864a23d9d8b5621c309a7431b7a9553e05e2bd63f7f5d66ae"
+  },
+  {
+   "address": "0x849ac843d8f79d114a4aba600a14726f42a89aef",
+   "block": 5255393,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x517d86550da874cbcb45f2334a1966a5cf0deb988f1b8a266ff07d24823ab3e7"
+  },
+  {
+   "address": "0x848a19d4cbf5ce7143d2d5aa09eb22cbd2df9b5e",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 5261503,
+   "tx": "0xdd78d29d46a77bb37b46747a09e5f7d4c5148bc6be492e66012a29d8b8387c9d",
+   "stratum": [
+    2018,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0x6af17260dec1ba7432cc1470822c65941b5ed783",
+   "block": 5266125,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xea965897e89fdd228e4669acc08bb275ff736b5ac28d88eadf5b1ae2457d4078"
+  },
+  {
+   "address": "0x41520c4ea84165e93ede84cedf6ed0e7e81c34d4",
+   "block": 5269806,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xc702e57f620000ab4f346e0961542d32a3d120f4a9675087efd9b0bb115d0ba1"
+  },
+  {
+   "address": "0xce8001024e52d32ae897c818a98fa43b28704008",
+   "block": 5282685,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    true
+   ],
+   "tx": "0x3799507a7fd224b23e1c044a380377a3fa90e53904ec63c285ec4f1f055ce3b3"
+  },
+  {
+   "address": "0xb8b4f47a7eeb03889132f0d1ecd466f9cbfdaade",
+   "block": 5287440,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    4,
+    false
+   ],
+   "tx": "0xb1472d4d520923e069b43cdb631857d2b006fe423343a968eb0f15ead5852db5"
+  },
+  {
+   "address": "0x4378690c3696d00209f4799b93fcb9fc9195e344",
+   "block": 5294072,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    true
+   ],
+   "tx": "0x09ed99005b0b8dcb9acbbb658f388eb7707545a249260c0b5b8c4470d8d41649"
+  },
+  {
+   "address": "0x6f377e3502c1244469c8712b75e82a8c3fa7a109",
+   "block": 5349825,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x322a1a1069618dbe2d720b1e325225f27bd8df0d813a7a9b6ac829057d4b368b"
+  },
+  {
+   "address": "0x9c758d9c083b621307b4b036e5be664cebaa6386",
+   "block": 5354692,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x10151d2458f162d2b0dfbf3c2f508427dfa2d5224b2df7052cb20198778f84d4"
+  },
+  {
+   "address": "0xf143fd1b37f90e6e136d604c3186c29996375f92",
+   "block": 5370298,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xa68f36d22fdcddcea8fb84e10cc8144d6808a4fb2055ddff5e679d0ec91cac46"
+  },
+  {
+   "address": "0x9e969305294ea9670a4e828a6999d2ea4ab792b0",
+   "block": 5385922,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x9d53fb172ac7269e19bed926d1d9cb9cea1bb7fa24149f425f59c4bd36fcf9ef"
+  },
+  {
+   "address": "0x2e8993a54f5c87ae3787d10b02f66bc7ef814540",
+   "block": 5388047,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xc7809b1e1f2815ec5c03a5d73e36d29686956fd848cd88a9bb3c29cd9e3f97c9"
+  },
+  {
+   "address": "0xc5376a9a40456028d5c41bcdc8f3408e28f2c56c",
+   "block": 5410103,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xa14aad0b980fd3309d91fdc6ddb6d4b011f1acf292b0f365e37a49bb6a21d736"
+  },
+  {
+   "address": "0x2957279c0bb7d6cd214c0b8ff2255acd6f00212c",
+   "block": 5457637,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    3,
+    false
+   ],
+   "tx": "0xcbdf3bf710987564718f04498bee52ad1d8c1dd0c7da0765154dbf23a003d311"
+  },
+  {
+   "address": "0xe7c87643d4cf0816338821c7d905d11bb1a135af",
+   "block": 5462313,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x1450785788d570d5dda91508d223a2d5e81457a9e0a4695e9f7c6328c13e32ab"
+  },
+  {
+   "address": "0xc638d66b6f8236e21bd2320eb5c761bf98001468",
+   "block": 5487097,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0x5e95cecd7466d88bdeaa0f65c3f623c00ae319761d587f60859b00313d9a750b"
+  },
+  {
+   "address": "0x75645797c1baf3c1d7b2c1432fc36ecd70388963",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 5497516,
+   "tx": "0x8b458a0c4c7927aa99ee5ab1020a5e6dd0dfdeb0afa14bb913c77752cd6f6e53",
+   "stratum": [
+    2018,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0x11a7e6cfa1d66490d47dd7a425b98a97e0614f69",
+   "block": 5497777,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xe74eda4f511b898c18a70b6096a6da28af694d2d12a61b719247f834347093d4"
+  },
+  {
+   "address": "0xd2ff2cf178abce92763d2178ca4232484bcc63b2",
+   "block": 5511304,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x2c59f408065bf0f63e8c1cd39b12bf3d37b861455a51ad29827cb724578e914d"
+  },
+  {
+   "address": "0x657e42f44b65226b50ae06fc4be4b35bfe02b286",
+   "block": 5515238,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x82b56d8a22113276ec3d6b6fab568cbaecdf52c1796d51fbeef6b4027d011711"
+  },
+  {
+   "address": "0x093af2c125a825424ba82bb663401141a5b2278e",
+   "block": 5528813,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x24025fb96813726c24eb6b0a6490d06ed76c105524ac49b3638a90cdd00a4bc5"
+  },
+  {
+   "address": "0x7db29cb394e9dc8e10e22aa29af242e692ef8e1c",
+   "block": 5533054,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x86cdc7ae3e4d24160cfe5df282638dedfb5881c2ab4abaedebe41d3f1f06ffce"
+  },
+  {
+   "address": "0x72d2f9319253feb696474bdb11d3281ef826f1bd",
+   "block": 5545595,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x1c5071e4fba47bb2cb40fedf339502709900bdf8c9d763d535d2843022c18529"
+  },
+  {
+   "address": "0xe9abc29bca6a22a488e159e374ee9962fa668f08",
+   "block": 5552486,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x2aa6c98c5f7c54c28768d5fa91e59bf68aeae55e75abf5fb2c01d1c6f197b700"
+  },
+  {
+   "address": "0x58f4afbbe002cbe1d8d7f9258086aec79f37eafe",
+   "block": 5556498,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x543af4ce972f331f61a83437a7de40e056fdd8136e7c73f48bcd78a82985769e"
+  },
+  {
+   "address": "0xba169fc365c5797c312f3da239481466421b89fc",
+   "block": 5579770,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x47a75cef79ad2096a5c42c2a82a25f581f6220d59cc28cd5ed09b29d8780d37f"
+  },
+  {
+   "address": "0x86d7ba5645d67dd0497d25ee9d63e75f4127de13",
+   "block": 5614511,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x92fb5804176d17da4540ba0bf7f70f092ebd7fd742fe93896adb4803decb66f5"
+  },
+  {
+   "address": "0x245daeac2f7328c71f69d650db4bfb8729f5c868",
+   "block": 5634606,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xcddb94bad954d142d5a91f455ecce85f07f4a7b3fa6e6699692fd4ad4ec8bd8e"
+  },
+  {
+   "address": "0xbc924a3bc89e3339a4b079abf795daf2258298c3",
+   "block": 5641594,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x9afc691a4c123dd941838f25f2ceb8fd49d6cbcaee87c079290986e507bc8f09"
+  },
+  {
+   "address": "0x302045040643ec834d34ae88ce5a2885b1fc4918",
+   "block": 5648248,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x8731e9fdc1e054f6cc9b99e4c85d75ca775a1bf089d7f9b1ba6cddb70331f7f7"
+  },
+  {
+   "address": "0xe6472eae46642a4eb207b838f8b3bbecaae95128",
+   "block": 5664259,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x519930542f4fe7df8cda042dca61f6cd239947d511462a825c32b1b66343e241"
+  },
+  {
+   "address": "0xa83251314bfcba7236997934d7b0b02767462afe",
+   "block": 5670749,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xe1db5dc36b771e980775033a0815416bc7d01b2174b5f41b6a9c122ea53948a5"
+  },
+  {
+   "address": "0x2114728f8d1e17aade4dddc2f65d80013045ce02",
+   "block": 5692650,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    true
+   ],
+   "tx": "0xa5e6ecd40704e0bdc5290a174b15ccbbe1a033aa1bbcbbfec61a704f2e634682"
+  },
+  {
+   "address": "0x503df8a2e828d6c4fda09e3d4f20a537c22a2e5c",
+   "block": 5721901,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x05278d04b9c59261117ff82269672a376ddd759178f38624bd0a48d91a0b4059"
+  },
+  {
+   "address": "0xab6a8a35fb95d85c86997d8029157bbe90236d02",
+   "block": 5731949,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0xd1e1e0f6c62cdcc691aa8fb05f074ceb73732af2661c0a3434da645f7431510d"
+  },
+  {
+   "address": "0xb39e4678942d1c018f7b917edf83eef1b10ea507",
+   "block": 5732549,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x2e4394de2769be77d48d881d96f3a71a3af0393a64c0b90de7e5d934f443f89b"
+  },
+  {
+   "address": "0x8d28ad19424e7f454ea461a791fe5f83b9ec0ef0",
+   "block": 5744435,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    0,
+    false
+   ],
+   "tx": "0xbb366b6e7d20c1ad37c0d15da0dcef2b39b9b39b14592d900138fa529b37642f"
+  },
+  {
+   "address": "0xcd785bd1ed909cb2c811bd1b232432ebb65720ab",
+   "block": 5757121,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x5e01de3d00835896b4819436be868263a9651cd245694e44ecab2347d8b93918"
+  },
+  {
+   "address": "0x47d4de4d8806cf1b21780aa488339722e7c6ba3a",
+   "block": 5783167,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x758813879e39600c1ab38c9bf9ceb3dc2277933ed7f97d0f7a5007ef72c697d9"
+  },
+  {
+   "address": "0x45fec46fbbb71ac4a2abd77b5b36d259e1cfda63",
+   "block": 5783571,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x16a5d3b015f2a5f1ff77708fdd972e3650fab70b29431c13506c3d9400b51fac"
+  },
+  {
+   "address": "0x06dd18f2ac095dccd34a58169c68c7fc6130a6a8",
+   "block": 5785695,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0xcb9609b52f222554946086b12b890b3bb1d811324db388363a204a9cc8eb03d3"
+  },
+  {
+   "address": "0x6bc77f6d26f9511f8a5c65c215796b3920d3ec42",
+   "block": 5799578,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xcb7353457f05b3baa5eb3a187263b19c53a7075a0f947736fa5410b66cc3c556"
+  },
+  {
+   "address": "0x296bd33e0db72713bb02a90a1c45647c6d593448",
+   "block": 5817076,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x8bf73f6a5e15b8c0a47e7c6e34c0c294aad8e805173b2607ec8ce4a8f923cbe6"
+  },
+  {
+   "address": "0xcf913f84e9f38be40393bb7020c0e9127446bd91",
+   "block": 5824020,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0xed8691ac59c6dc98b4ecbd4932d2d8114c2e9795c48db247073870f201416366"
+  },
+  {
+   "address": "0xd626c6f44c0479fc3c6dae97cbbcbca150742644",
+   "block": 5854238,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xb3af787c21360ca7c0ba8446452294beccb4c408487bb6e9308d1eef9c360b55"
+  },
+  {
+   "address": "0x23034d602097e0b3ae6e811530a8414b1ec22eab",
+   "block": 5866697,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x3ae265391446283c949fb888fca34ef5324d377d262adcd2466d208a3175f27f"
+  },
+  {
+   "address": "0xaf811ce86bf5569007fe5d2ee87e2511fc070df2",
+   "block": 5877620,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x5caafa9867f5424e26358e60e611152427e5e280b89f00cbadf2d332adcbbc7f"
+  },
+  {
+   "address": "0xa71d724346ff4ba03028a53e1ee794835a79832a",
+   "block": 5880841,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xaeff78c18ca091355a5b9030095ff36589673d18b231d4c33ba4488f48fc3940"
+  },
+  {
+   "address": "0x432b02a22cecafd8a107a45692bb6c2f587ad1b9",
+   "block": 5887038,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x4b31fbacec8aea9cb53e9ae7da044bff47ea15cd19bec62477b87f1dbf8014fa"
+  },
+  {
+   "address": "0x5b57e956e8fc2c0ed03dea155dd1bd352369100a",
+   "block": 5894951,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xd1e83db73b8e67a8e7ee95b68b4f7f41c539641bd76ccc3921391c0907772b4e"
+  },
+  {
+   "address": "0xa455867e232f20d0b4c78847209281a0c1384ce7",
+   "block": 5900537,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x2a351c6e8057d3a23cf8a795b5df72ba46a92b3fa86398eaf48e8d1d1a682b72"
+  },
+  {
+   "address": "0x9891a63fce39bc79f81dd2f6edb97b92406cb711",
+   "block": 5929117,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    true
+   ],
+   "tx": "0x7f0dd028dba8d0194917b0f0ced7576a86afed564533c1f6664515ad54a3eba4"
+  },
+  {
+   "address": "0x5f6a5a85a186a4b27a1ddca22aebcdb36237034f",
+   "block": 5934958,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x1c612ac524e7748cba8ad3c45f2c6e46c885174a268a10ec49520f18b5867359"
+  },
+  {
+   "address": "0x54830ef3722796bdbeafa21edcbe67feb0cb39ed",
+   "block": 5935144,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xdcf70f526b1db9a5b2bb2962c625cd602fa938b22cff5945c6565ad308816f30"
+  },
+  {
+   "address": "0x161b2f7347bda55423df3e475b67fc5bf9584553",
+   "block": 5942356,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x8a0b4b79a98451260c31ac374be5b689dce8ca365c9cc7d38c703a86086a8af3"
+  },
+  {
+   "address": "0x6feb7fa07d5c7c326e607b9981b26869cfd27d03",
+   "block": 5968559,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    3,
+    false
+   ],
+   "tx": "0xc7963d81348699e86a88a358566eec8e6e656af9bebfdd044b1f7d8f811eba38"
+  },
+  {
+   "address": "0x136633d40cf562e232dae64055999fc2486e9c21",
+   "block": 5979521,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xd14d6c59e6573ce9a34966d39360a74199bc608cd04beb0513273d5752603796"
+  },
+  {
+   "address": "0xb1b32e444718e4cdbf550a47d1a01d83525baa6e",
+   "block": 5980756,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x8a8d7cd80d8d9d9cd5783d837e05afebd8abe5383a9e0e5bdcd4894b64c83efa"
+  },
+  {
+   "address": "0x968c7868f16a747c3a43773076f0ab73aaee52ad",
+   "block": 5996290,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    0,
+    true
+   ],
+   "tx": "0x5990252b7af7102c29f65d7d8a902001357e65504da552f4b6903fcdd558f7cb"
+  },
+  {
+   "address": "0x4c1c8a97b8fa46399ca14421989564a51d288019",
+   "block": 6007965,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x4cf6f94b451f120346e79edecb03301cdb41548da8d81187b5fd41afc0188e27"
+  },
+  {
+   "address": "0x416e4335fb034d62bac5bd5a0017fa6867a526a8",
+   "block": 6018540,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2017,
+    4,
+    false
+   ],
+   "tx": "0xdace3a1183c854085cdca8468e4e87cce9d358d07b4fa0e185dfddc1e94ac3b3"
+  },
+  {
+   "address": "0x77f382d9dff40669c3d562ce31b2031af209db80",
+   "block": 6021011,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x14996f5524b45fdbcde9345260306e36c171dc337519fb7170e6083405eaae94"
+  },
+  {
+   "address": "0x171116db21380829af4064688e5d6d0ebadff470",
+   "block": 6027177,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x819d6f14765998d9ad747d6dd0e1f4d03f0f9db4716e4633793994bef8d6ae51"
+  },
+  {
+   "address": "0x0af499412d93d0da13365770a3f8d41c6be7ec25",
+   "block": 6032978,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x7708f8a4fa42d9f6cbf608a4968565c18f2045f54eeb46754652e47ee83b4356"
+  },
+  {
+   "address": "0xa6e515a068353e616f1bdb98eaecad25b3b2b745",
+   "block": 6041507,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x9bd53dda0a8225c5e03cff2230d69077b31a1f8bb104072677993962e2a386b7"
+  },
+  {
+   "address": "0xc23c9eb78deb384091e154aafbd51ec4c01048be",
+   "block": 6043660,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    0,
+    true
+   ],
+   "tx": "0xe8324689e7d58103cc20eaf489fce109134ac73f2a5e5cec877f7a0ed6f79bd8"
+  },
+  {
+   "address": "0x7c7bb664bb7d94519c93c9d0f86cb617c48575bb",
+   "block": 6044177,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x01f254b82ea29dd587590b58312640ac88f6eb008f1f3a7e2ac6ce469f913332"
+  },
+  {
+   "address": "0x3a680182819232251c51d761d40f788b6faee437",
+   "block": 6045699,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x11233647cb436777cff9972079bcf4677b6875be8bfccd0f71837fadcd6e1909"
+  },
+  {
+   "address": "0x17489443081a4c5d754908b59c58fec73b40f245",
+   "block": 6070500,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x0d1e6c8d4328252311fc36e807b6fcbdf1996a4d93dc38f627e9c83419163031"
+  },
+  {
+   "address": "0x7e8a6dcc82a049d79901b98d2c066380bca8bf18",
+   "block": 6074382,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x7582cdf60437ea3b116e2de9c2e0fe89aebed273ac04301d5866ecb375e68c85"
+  },
+  {
+   "address": "0x1dbb0b4f25a8ebf4a72c99e1f2d5a86746ecf2e2",
+   "block": 6078641,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x109b49d7baf0cc8c29737dab70ebc94e4b24e687eea6125beb6cc3618763b9aa"
+  },
+  {
+   "address": "0xd50a6cdaf521bcd413e7ff71c219ca758723ba35",
+   "block": 6095591,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x0dfeee814dd031c1102ca4061b324d8a907bf2c21b9d8e5dc0724f41722e1b0f"
+  },
+  {
+   "address": "0x4dee257557e88b58f12ab20cd3dee82ed5b61149",
+   "block": 6112476,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x7f9e1e2a27cb34aff165f5c586c49a7ac4d41617fc4f9ece0897ec7748efbbf9"
+  },
+  {
+   "address": "0x337caf9619af74d1aea8eb74c8af637467c8d787",
+   "block": 6134756,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x3f8cbf6b9ea6b6efb612ffeb6282c45a12b1f0ce801f2a6b8252ac8c02ab2e4c"
+  },
+  {
+   "address": "0xc179fbddc946694d11185d4e15dbba5fd0adac0a",
+   "block": 6138989,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    4,
+    false
+   ],
+   "tx": "0xc89afb3ab01a61c01f717b4426d40257cb57a6a866e6c5768c420ddf3a4f38f5"
+  },
+  {
+   "address": "0x0170927cbb936f62b152bd1859138180f3519c2a",
+   "block": 6188289,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xddf95b058907268655e7e7cdf2370eeebbb3416b69538a31e19369ea66ab64f3"
+  },
+  {
+   "address": "0xd1f9ce5ffdf94a982343b87625cf59daeeb5a762",
+   "block": 6221550,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x4565b6e7cb050cf749c0be250d3d2583282b0d97ecf01c199af7fa0be173a0e6"
+  },
+  {
+   "address": "0x21e31d04b508e60bfa853373d972941da951ddc6",
+   "block": 6222510,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x36a95bef80a1a422cf78cab0f028dcbb828d35f4ad5619f4e6f730c58eda345b"
+  },
+  {
+   "address": "0x338a990c4b7740c98a90c65004a52444b527a96e",
+   "block": 6225099,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    true
+   ],
+   "tx": "0x7986e16ff85c535670c15adcbef53e84ae680abcd88e97f090f1fa76d017b76c"
+  },
+  {
+   "address": "0x66446835f9435b193bf3a3ed472d022431c737a6",
+   "block": 6238156,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xfc66389f54623eedfbfcb5a97aa2963055ba6195f477cb3e019ba979ee4255d4"
+  },
+  {
+   "address": "0x08be833414d47d840e88210783cf849fe490c654",
+   "block": 6242773,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x275a81a1e92a94088ba72a6a684bb73703467f640d1477dd709599d527d62718"
+  },
+  {
+   "address": "0x32f4b0e95ab390dce4dec0e9df764e3a4c5d1036",
+   "block": 6249691,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xc455e9e30d7fb756b11e1aebf64120e175b263efbfb7377a250bb5b166941581"
+  },
+  {
+   "address": "0xa87ff3b6d5b72046ab6c98d7e1332d6bbe362892",
+   "block": 6255132,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x304de6721689c6ff7dd34e6d65cf4bd3f83731d6d35910e9920278b5a30f1464"
+  },
+  {
+   "address": "0x95f407ef2445ebb634a6d699d9285276c537a6dd",
+   "block": 6264424,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    0,
+    false
+   ],
+   "tx": "0xe2e67e1ff9f7b7861457c7cdec263139f2e62c515fa7ee316ba7c2d0e15e5256"
+  },
+  {
+   "address": "0xc5dbcc663a4e127d5c999c2a03e1d428de1270d3",
+   "block": 6286245,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x802746425ee560a16a251f46daa52e8290fbb8475bc753bd93fd96d66976ae5e"
+  },
+  {
+   "address": "0x9ec2b763d57dfe052cf7f06931f18e6d0c8eb250",
+   "block": 6299113,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xb2bacedffdbc64147a054fedc9088f70a1ce8357ba44b564914c05ff75ba2e39"
+  },
+  {
+   "address": "0x7f6d971866d39470255ac9bea43c583e3c3a704c",
+   "block": 6312454,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x737327fde18c600d3cecfeaa3d1cb0c54b108cae8aebf74151e414c84043a5d6"
+  },
+  {
+   "address": "0x62c3bf7ca4cb824ecdf1e2630fd40bd32f83696b",
+   "block": 6327325,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x11073b38b6f5cd8797e0c65b7028f4468e8c76654071823a640233cd4de6b5f3"
+  },
+  {
+   "address": "0x8365425bf5cbcc9603cbdc39c66f5812963ea9ea",
+   "block": 6333710,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xfccc06577a6ae7557552004b3890b5e878cbef8b5cae9b65224b8a2ab6c52ba3"
+  },
+  {
+   "address": "0x014a7d3cd77c3e09796b390295cc84a671a92195",
+   "block": 6359335,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0x9b92639755bfc563543ce77378fd9244fd60ca594447f1565d6c2d8c9885148f"
+  },
+  {
+   "address": "0x378877bbd2e8aaab74ebce9154a9d60e3d4f0e2a",
+   "block": 6395837,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    true
+   ],
+   "tx": "0xa6e67f00c2e2f36f049e3450d1befb9ac477666d088c947f79f82f6fad47e63d"
+  },
+  {
+   "address": "0xa9e09d7d633e1d2b49ff905448d316e2aa2319cc",
+   "block": 6400505,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    2,
+    false
+   ],
+   "tx": "0x71160af7d7e36addd2de4d27ce954e8027a3e31ecc30db63f669fbc9b8f120bc"
+  },
+  {
+   "address": "0xd91e02176c5c573d12a8424abdc834761de9f20e",
+   "block": 6422312,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xbb1d44138088e74f9902cff87004dedb5e38574859b0b5301acae9a03656671e"
+  },
+  {
+   "address": "0x2a94e2f95e171555260f8f6bf941198461fac7a1",
+   "block": 6432135,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    3,
+    false
+   ],
+   "tx": "0xc021615673e594b0622e555a6d4cca2bf3e6ead61c9d5bf6e76884729387a3a1"
+  },
+  {
+   "address": "0x559509e766f3c81cc0e02d47cb88bdcac26c11cb",
+   "block": 6442575,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x08f1d3de574bd0bce86fd29bff6fb63590aa10a66e59bed0bde179657da08491"
+  },
+  {
+   "address": "0x3459437d31b4e2e1fd01cf3f9090bd4b20be59fd",
+   "block": 6446657,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x9848e64bbc6a6472879c6cd2bba05966e15de3f9fc2345f82efac1da699e12ee"
+  },
+  {
+   "address": "0xce50be4c8a2cf8a9536759cd695c972d61686be7",
+   "block": 6449119,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x2938081c1c46b9d39078a988291116fea097f23a471ba66e4bced0d8d6cbd77b"
+  },
+  {
+   "address": "0xb914524e6a6a057e3e6d5c80ad431b501aa391c3",
+   "block": 6474489,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xc0e7dea4f680c732c8fdc8bcbee9703504eed2416cb2b2733e28d897c6b24ee4"
+  },
+  {
+   "address": "0x1b7897c458dcf4e563e5ba24957838cb9f851afd",
+   "block": 6496889,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x790b958dc2a3c532f2ac1bd1da00bf124b9ab3d1cc4190ed6d02ee0dc010d326"
+  },
+  {
+   "address": "0xae8c5362cf6df8cb96908e254e399287be8185f3",
+   "block": 6500340,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x5c668f9cae65d10879dbb2f30874f95cc0c016665f9f475e48ac60479abdec4f"
+  },
+  {
+   "address": "0xf53a0fc4ffdcc66afb031adf0bc4c4b595d1d9c5",
+   "block": 6514577,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x75e1186ba930e04fc3e01419718f1f448eb57cb3c35586c0f79be834ce3b0cf4"
+  },
+  {
+   "address": "0xf972c0c63fae8b43379da149098db7fb5a6289b3",
+   "block": 6522242,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x3e1932fb14daa1efe4d313b668ce1b9557f005cf0ebb54694ebdeefbc22d6815"
+  },
+  {
+   "address": "0x5358ab0322501b0fb17d52d06c9d8c25e34dba9c",
+   "block": 6533870,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x354c5fb372669c261352f9f41d809f0d0c3a7cb49060920273c95eaa5ccc18ff"
+  },
+  {
+   "address": "0xb21957b42bf9a3aa92b26a3d3d2abc113b5db9a4",
+   "block": 6534560,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x52579580b99a3cb9a508629d1c13273f4fd1067114e63785565d7f0216235c51"
+  },
+  {
+   "address": "0xac2b6ead313e76a3180404f9f898e8ee5bf03340",
+   "block": 6536457,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x87c328ee3b86e6499a6f3ac9c7297e06bd31d270ddcb5552b262458e9668d530"
+  },
+  {
+   "address": "0xdfb5f5ebd3a9b92bb52128d53d0979ffee877e18",
+   "block": 6559138,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    0,
+    true
+   ],
+   "tx": "0x0969e675832b1d91788e3495d209e109ab10adb418ffe15dab8c34b246781ceb"
+  },
+  {
+   "address": "0x820d22fc0a9fce1052c777ce706f43a99d9149da",
+   "block": 6562436,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xa318f66dfcf51310747c11cf2927386f80206869b10de17d0e578047454ea55f"
+  },
+  {
+   "address": "0x82893376d33978f0d007988a3b4a0911a58e9f34",
+   "block": 6584712,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xa15764269c308b5b87adf286a5db2e4e0f8fc673e0075abdc9ba65217aa14f7d"
+  },
+  {
+   "address": "0x1658b11a42e41729ef5dc0b1db32abd1de28d8d5",
+   "block": 6604521,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x36eebf05634653289011c68edee185672742748478695ff08c4b4f2e8b5b7091"
+  },
+  {
+   "address": "0x7b98293c4b0ec4355384a212fffd8ff2871ae0d0",
+   "block": 6610951,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x1907d99968eef5db92f42323fa0110f4ffa62da7707999499d643a44019ca894"
+  },
+  {
+   "address": "0xa45f0bd9b23e32eebc3bb711adb2c02cc4c5eda3",
+   "block": 6615420,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x66049a09d5810450541d80811543c501d297ddb530eca13fa850e67dc9127b16"
+  },
+  {
+   "address": "0xa00e76125d589eae8a2e4f1dbb21633209f8cc2e",
+   "block": 6641422,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x20030232148d4a68da54da32e3dd78cbcc372f7f072f4f88c06cefde9b857420"
+  },
+  {
+   "address": "0xa74d449f0eebad4f9e69d1f72d3591bbc122b746",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 6662379,
+   "tx": "0x0d5e9e408ec06f8c5a139dc496c0a1f010ea47823228c79accc7e8b0e0d551f7",
+   "stratum": [
+    2018,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0xa14c1d1b9a959f5af60183d9c631a5eea5b5d858",
+   "block": 6682356,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xb4fc1d7e5cc2031674adedb4a31845a98fcec3c6d10b78c0ab2681953a651efa"
+  },
+  {
+   "address": "0xcbaf49c6c4dfaeb0bf94919e6f3179aea1bc8258",
+   "block": 6707644,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x6908dc576ffda0795c30aead85645eb0f67c19f7a0c2e521c4e051483f5b3d03"
+  },
+  {
+   "address": "0x6865f4401982610bd19ab1ee99c1b34864a79cc1",
+   "block": 6711664,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xedb115e9bad421d3f0b64d6e72546e14b1ab91ee8c5a03d6000fd93d7dbe270a"
+  },
+  {
+   "address": "0x2974f5affea17449bcbf494cc4e492aab3f70160",
+   "block": 6722758,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x4af038b25a5a909e7749a1753b338c7c314dbfa65f592d260780426c18b8f13f"
+  },
+  {
+   "address": "0x6bd174cf012fc452726842e1351bff7266848aa3",
+   "block": 6730511,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x3b0317f2e0e610fd974c4dceaeab81da9850805371061d956d72273fa0c30cc2"
+  },
+  {
+   "address": "0xcfe27370126bb03b72b9c554e8208883699cace9",
+   "block": 6739706,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x089e0445944bf3ba71f113765dacf05e79d63d5839c00ee0102c2bf781ab3f60"
+  },
+  {
+   "address": "0x4e479be8e7eafcba4ee26588c7cd5e8cbd64b73a",
+   "block": 6741452,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xea5153101f0a57006a4dba6bf6a97c9a672903339744537b0ac5514f87d7c6ff"
+  },
+  {
+   "address": "0xe88f7273776e17cf1f95d8a85d6cebb802bae5d6",
+   "block": 6762238,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xacc8cc3e9b024e0df299b47468decd1247bae728a85f32da255c6dbd71127cdd"
+  },
+  {
+   "address": "0x79b675dc53d72181bfa2e6b8368fa39a92f7af62",
+   "block": 6765650,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x2a1d257ee42a6846be0b089b4479193f5465416de6134143fa72d2a1f478ba50"
+  },
+  {
+   "address": "0xfd9cc9b6c91ad99d41cd072e17e28e14c9351d07",
+   "block": 6782498,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x8b356536c1cc08d48c19316d8b37d4164e8fcc4f848b486d679febf21bc72277"
+  },
+  {
+   "address": "0x502d58bbbfe252d651de1531a777af02f1c22863",
+   "block": 6788247,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xefa645b0e8b1e427e5be7ce5ca8d004e3aaed2509c3343926fd924c214ebff74"
+  },
+  {
+   "address": "0x484e9bf049356eaa96782ab43d8f8ff9628f201d",
+   "block": 6791367,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xc29957307677f3fe578acb7410a333df536e5c0ef704286add0ecac0ae6b7d6e"
+  },
+  {
+   "address": "0x8428bce00395f2e013ee51fecd2beb5a6bf2ef79",
+   "block": 6832410,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xba55ebdfca6f2ccc4db35526a8960c594a50cdebbf07f3f9a828ef72aaa6dc81"
+  },
+  {
+   "address": "0x3e57806ca7ede6a5fef09018f56bcf6c2519aeac",
+   "block": 6849539,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x244c3ea28cce52dae4bc75fd5b35fdf04f6f26f51cb0d441c8339cddd2c2909f"
+  },
+  {
+   "address": "0xd10bcc3285e42043d4002de16ac26836f1031da8",
+   "block": 6875259,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xb73056f43114fb24e60585701f56d4b69051960c2f2e2fe16ca15d8056d97b66"
+  },
+  {
+   "address": "0xc8912558ec2f118d039cb32500e5c9ad32cc69c4",
+   "block": 6878653,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x70f9393b91f6134b2885f3b4b3cc6e275a271f62d3a58261da6ee387441e4204"
+  },
+  {
+   "address": "0xd8dbeee48b7e448cea861499acbbf3bdc0a4f8d9",
+   "block": 6895258,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xcfdab8d8b66dd3026f19cd5f924310b532843b320243906c0e4c37aec9ee1a1d"
+  },
+  {
+   "address": "0xaadeb498eadc24091275dbb0c7ea42231403cb9b",
+   "block": 6917131,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    true
+   ],
+   "tx": "0x780f4d8be4ad75491c2a31b22211876bb6554c0d4c2df21e8a4b5bf65e334c54"
+  },
+  {
+   "address": "0x3ea940c5f561511092997d69238776861c7eddc8",
+   "block": 6924588,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x6b2a344f40fb6fc073f5ced90e6f1239db5b3b1509b01f7e9dbe059ee9794e31"
+  },
+  {
+   "address": "0xf19d411eb7964e2125cbc02ed65abf1b4e0a099f",
+   "block": 6974579,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xb00a655a483b6fd783025ca999318a971dccc0364878493e3e2fbad08385bd69"
+  },
+  {
+   "address": "0xcb9a3490a9fb637d9349b8fa0372e524ba0b00c7",
+   "block": 6989138,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x00fae2d07c6649c37746f5313e6a20cc6721f55b00eab0ce477e6e6d66e8be20"
+  },
+  {
+   "address": "0x2c0cc904ac3a351fde219d9aafd6546617e0aecd",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 7002532,
+   "tx": "0x0df5d34dad71122797da411793b36f2a2e289f9c97b931d87bc42344ed6857cd",
+   "stratum": [
+    2018,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0x6ea1432540d3fef166706e94e5f75d4f3fb752fd",
+   "block": 7086865,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xdee0f59f44150eda5c6d1bc9e26a3831d9b273a9e753ecc385e64d6914d43112"
+  },
+  {
+   "address": "0xf9233069a89378a393c0065b4c5d7dd59e14acc5",
+   "block": 7101307,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0xf70995714dbf515b2086aa8ec4ae702aac801b5b1490b65fd7aff55d8333f27d"
+  },
+  {
+   "address": "0xcd47b61260b93139c74b8edfed0ac40a32f88325",
+   "block": 7128146,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0x9cef84d8669046b4b5a2a1a4463d0785aadbcd9cf97a5b1e63f75893823ff2df"
+  },
+  {
+   "address": "0x8efbb7b475ca7533775f897eb9ecbc19ba669266",
+   "block": 7145629,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xe544745ba815b2fc5d9a34fd951cb6434c9ac24fafa16427078b43d00fa6ad99"
+  },
+  {
+   "address": "0x0c326df25452df7e47c65a3aa269e4387d151d65",
+   "block": 7151242,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x48d963d33ddaf7e1e0d2339cb13e433c920d82b4415770a1b7eab7fc44c9698b"
+  },
+  {
+   "address": "0x56571ec64753dc98c536476f632b4137d1c71c0f",
+   "block": 7164477,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0x2c6f1472b1aeedd361a768c42e49a799d829a015812533e4bcc3f657e3378b41"
+  },
+  {
+   "address": "0xd54521b34afdf77c1a5dd5fe563a16305dfe93bd",
+   "block": 7167434,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    4,
+    false
+   ],
+   "tx": "0x07baa140ad6953a9281c3ac1638813fae7841de97c31b9f8ec6813ab80d81dec"
+  },
+  {
+   "address": "0x6bb1023c4bcf21c21475d0d1fb1ce7db90c1eb28",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 7188021,
+   "tx": "0x32340272a99d5fc3e1f78fd9129f2c476627d128d4a0d5d66977a7330c450a9b",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x258d040887a0d120771fa8f1539dec3e74abfd4b",
+   "block": 7207025,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    3,
+    false
+   ],
+   "tx": "0xea167f244882180a8bcc49cb1ef2427a888b2002f290d90f4c8eabac74e09f7a"
+  },
+  {
+   "address": "0x0b07362c8f3a62a88b8f8ca1d68782f321285f30",
+   "block": 7223625,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x7611ca9403331386deb2683b9fb78085a001e7362ec7dd9ac597d7b9810fb816"
+  },
+  {
+   "address": "0x8e654347b98faac5804c160ba1805bf7fbb22033",
+   "block": 7250336,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0x7f3481217ef354b81db7d4de26606f46785312dd9d9f71b7b9a8a54c17b8b8c9"
+  },
+  {
+   "address": "0xe4fe5f8717c2929a09c90f29cf511772526ce5aa",
+   "block": 7259185,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xf18cf5d06be0e61dced8cda3fb7ec05daec9fc6b22423c7a9a1b49d3926d437b"
+  },
+  {
+   "address": "0xe99ac322ba643837bc6e510f04447b1a21631406",
+   "block": 7263099,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x06c53ec95074e2fd4759ead87db2e70eead6681176ebb7557aa85eb08fdbc97b"
+  },
+  {
+   "address": "0x7479f7fdc6cb0c84d0ed3aaf03fb0baabd472928",
+   "block": 7310693,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0x8f1d2f4d327df397777fcc657aef466dcae1f1587284d763282d197e9de166a4"
+  },
+  {
+   "address": "0xbf110fc32b47634527e33c921f2ea6c705c02d3a",
+   "block": 7339051,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    true
+   ],
+   "tx": "0x002017ecfdf15d16ba714e28155acd6280fc69e2239c634c1fd9b66535c3fbcc"
+  },
+  {
+   "address": "0x0bbd11582af889defdf687eaafb555c0c392ddf7",
+   "block": 7340099,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    0,
+    false
+   ],
+   "tx": "0x45eb16ba6bc911ce34dcf7de6f4234b43d4c949579fe6a4536ac5c5b546e8e11"
+  },
+  {
+   "address": "0xdf015e62a28a51aa59fc54f95a0e223d92efc371",
+   "block": 7351547,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0x4f2a8fb54dfe6a88df524e8d6e1b7cd06be39705b20e106b076aead1b8a42d80"
+  },
+  {
+   "address": "0x51049ba72689b50d98830f4929a24596519718cc",
+   "block": 7368790,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xb2d0df71220a5a0324e459c24436b8825ec1b73218b31b1f7c565f230362215d"
+  },
+  {
+   "address": "0x7ce6a9f2134afa23b98f3ae69ec2918c16e67692",
+   "block": 7374786,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2016,
+    2,
+    false
+   ],
+   "tx": "0x890a0a5d061b338124f7337eaceca6a9ca4395d034eff8a1d8eea01c844a9fa6"
+  },
+  {
+   "address": "0xdfb224f96587875b1a6af4ed73541ccc7e22331f",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 7402904,
+   "tx": "0x42c35ea07d8a5d0c62224e481a38baa877efb5174dc7a57725bf658bd3a32051",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0xdc7f3784ff41b4fdcee75eeab3923bb669180404",
+   "block": 7419132,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x40e3f5edd895c8d29fe272c7becc6ba9e5b9cd0a51f9a9f15e8fca0fec9ff874"
+  },
+  {
+   "address": "0x4e34625292484431f17c016a4ebbfe7af43e203d",
+   "block": 7435510,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xea126d0ca91d5d4a864366c134d9b2ac2f9f141f9b092decd0c5bba70eda7e3b"
+  },
+  {
+   "address": "0x0df67dd155f39210e989129d3a404f012d131ec6",
+   "block": 7454127,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0x18f4458bcb7f7c8da771044bcd334252601385d7e7701638a75d62acd3308fec"
+  },
+  {
+   "address": "0x82de150c01e08c0a46b63687f1bafe51fda03dca",
+   "block": 7455356,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x55ef568a4e1cc01a8a4ed285fd6f2f4f855002b0cdbf09edc492f2c7b4c53e2b"
+  },
+  {
+   "address": "0x09edec271ef9dff7032782a34e818e9514998182",
+   "block": 7465707,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    true
+   ],
+   "tx": "0x9ac08cf91283199c29d6bf4b2c8295e21d7685540dce1c7fb9dd3cbcb2949445"
+  },
+  {
+   "address": "0x0ec76cef543d26ac962cb57241baf23f84179bad",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 7466716,
+   "tx": "0xb51cc671645082e6a4cad810bfea5ba302113d16026becdde4348f3aed1e4353",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x0b7f8bdb3edd3e8aebc65576e3e90f12c220d04c",
+   "block": 7473525,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0x9caa386be1e9c3138079fbbf5016ff2ac43227e916b8aef28f7a87924c688c7d"
+  },
+  {
+   "address": "0xe0457558ea7833ffc6e369da922d38ea3fd4fa4d",
+   "block": 7475373,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    1,
+    true
+   ],
+   "tx": "0xa19425f5493fb33a522019aa61e51898c5625ebd603bf0ffaa4fab38cd6f0ae0"
+  },
+  {
+   "address": "0x5f341b022d2d156e35b2d018b2f50b8027da2ad5",
+   "block": 7496009,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x22a5d7d4814ae970b309cf2e96ae36163dac14ecc8d3b822d6140bcf4f2d62a2"
+  },
+  {
+   "address": "0xa61d40b20cc435c9b9b6a643a65c520b19d7a867",
+   "block": 7499610,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x2849f031d16f6cb2fe19c323be6bf672437a2d4d4134b77f046b68c821573e65"
+  },
+  {
+   "address": "0xf8bd4d1e51021108ef6331d53d99838bdfd941a1",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 7523609,
+   "tx": "0x1e619b4565677ce36fb85bf66555ec1a27bb0365c6a5b005d05e76f84d1ec416",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0xc0ccc19bbaab6e2d1c8c27b0d956b57e831dcb7c",
+   "block": 7524567,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x6d82ed5f55d55926b18cda0036c76e18499b69b6832b2a98e147ea5bdf26a2ec"
+  },
+  {
+   "address": "0x795e99be89ddc7a43be331dbfac85653a69ae571",
+   "block": 7567475,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x1abb144c0dbd5ab1d6bd04a9de5b9a3ca28da86621c46a3ccc584570198d8e96"
+  },
+  {
+   "address": "0xa40403fde9dd08a25f775a2326b0e030c6a69655",
+   "block": 7571896,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x1cd0af5b4251dcb21bca1239ddade610dfe468ab0a0019a57b18dd211a3cfffd"
+  },
+  {
+   "address": "0x1c4d8f2e636663a8f82ed7cf4829f49f274f802d",
+   "block": 7589670,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0xa8f4480365770e881775db40cc89a0eac5f30c42a2cf16e0eb0e99e67d939089"
+  },
+  {
+   "address": "0x21150a7f325677dc473ceadc426b36b302a08856",
+   "block": 7599118,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x78741a9a066f263f7dd54a4d32a830998e2bcae6d71c11ecada85672b3d9db7d"
+  },
+  {
+   "address": "0xd298361d296a7a227e6d4cbf92e9589a3619ff48",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 7663281,
+   "tx": "0xc6d128e2af97b55d24addc2ce0e8b35f5022901471d7286d1d872458d743f0e8",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x2f1d51fc2eb5b426879b774017976af65cec3dcb",
+   "block": 7676670,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0xd76358271c99370be1fc9f8296d0c680a699f7e88d0ba4562956a66aef94312b"
+  },
+  {
+   "address": "0x6b59524fa98cd665473426683b31d2ca506dd5ec",
+   "block": 7678659,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    true
+   ],
+   "tx": "0xb71c1a89f9683f047e68af1cebd9353e49814ee02a38dda094dfe18c04b98341"
+  },
+  {
+   "address": "0x7fd5f08885e7d7c0c29bd5d1ba71e22510e521ba",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 7687044,
+   "tx": "0xef02426d59176c27926e69c16b851b4e0256d097a74fdb2d04c420561b65d624",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x7c1a681b84f75d20dbe3c75269ce16458d5bd6ea",
+   "block": 7711248,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    true
+   ],
+   "tx": "0x81016a82b238c32a60f09b7ff222834b77f5de0462f8e7a1a58338837b7c3375"
+  },
+  {
+   "address": "0xece2becebba776d10b1ccaf5d80809cad69d52e9",
+   "block": 7744522,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x7b2322c9feeed9ab156dc04c99dfbf7165b454bf5a4bc4a63817b6ef75507e06"
+  },
+  {
+   "address": "0x27fc15788c85dd4b3d347ce9b3c59bda1092a799",
+   "block": 7745954,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x03f2dae30c52bbb2bea095a1523dc2f97b987297e735e9695a11ce0e68eb4bf1"
+  },
+  {
+   "address": "0x7a471aa678d7bd3b9c35b4b96cc35940e7dc1243",
+   "block": 7747432,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0x8e8ffac0907ef4b0aec3ad9d30e4c1fa18ac853c8953b871b19fb184503cf82c"
+  },
+  {
+   "address": "0x86a8205faa78619a335a035a458e575c2b394d42",
+   "block": 7751150,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    true
+   ],
+   "tx": "0x917c68da54ec36753b7b6adfaf5dc0f3025585c23b4fcee5867cb5abb7e5b84a"
+  },
+  {
+   "address": "0x6aa8f562b50d628c5e61689c43d5c0a890c79de6",
+   "block": 7768851,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x5aaac87085f945daf7a7e4cbcba29ae3dc27b98fef88ddd84e508f34b57986d6"
+  },
+  {
+   "address": "0x8fbe7a51ce4e6369785c29b6abf2cb25778b132a",
+   "block": 7772752,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x77e0c606cdb7f68526a3a1f66c8b94a795605614c60e77e91404e689ce7ac8f1"
+  },
+  {
+   "address": "0x8d5ca6fd6b98e9c8c7f9105c1aa139e147728bea",
+   "block": 7820335,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xfbc96da5e84336860ab0d21cee680030f1bc5c69faa32c9f6970577958d86689"
+  },
+  {
+   "address": "0x07667086f826a5cadff7be6c65a724017cb40197",
+   "block": 7824844,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    4,
+    false
+   ],
+   "tx": "0xe3d0def7ca1f4378b7096e3c14119c88ab298e981a88101a1718866ca56dfd51"
+  },
+  {
+   "address": "0x549e93b5ff1546983d71da1bdfcd2674d6bb62d9",
+   "block": 7836896,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x52d87db2172d9e1607f465f601fdaf55f3d22f3e8470c9ff6f8f92ad3e4c1286"
+  },
+  {
+   "address": "0xd1e3c70966cdcefe390b5eaed89d89bd78bb6aac",
+   "block": 7910433,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0x082fa196219d20d024cad60a1eea481252cce991242a39e2ccd537fdf5e62e81"
+  },
+  {
+   "address": "0xa8ab3098e838b959f12dcd541c26ecd6ef7f07b4",
+   "block": 7966452,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x4b37bd86600bcc0d1c5766d79eb6f6943decb86615e8e216e197e96d5e133e40"
+  },
+  {
+   "address": "0xe92f9b7a0281b81b186d8ebdbb8019bc02878a87",
+   "block": 7994844,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x81e5a3e1055ce97007d5ffb476f901360a53496e79e59fd329206bea31084d6c"
+  },
+  {
+   "address": "0x8a5deb1bd593a5d2d12ecb2504ff2a3e9d0b1ec8",
+   "block": 8009316,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xb0f7723c04271deaa1cd60c9d89e015b9d82793638bb76ef724d11f7671cb203"
+  },
+  {
+   "address": "0x2b980a49f9c000e03f996816684695b5a6c13b5b",
+   "block": 8014915,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0xb0a9ab3dd5052207b41438c11febdce8edabddbb41a239a8991cd4e3f72af8ca"
+  },
+  {
+   "address": "0x06acfb3ab2aa63753097409d44278d339757bab7",
+   "block": 8030414,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0x0fff9b0437a9aa134f1279a25d2ef31e1486f8dee9ca66308e448e155d7bd09d"
+  },
+  {
+   "address": "0x5bc86eecc608391249dac8ada78322e137b20e3c",
+   "block": 8063031,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x07d9a0928c83ae5091a3c71be14fb334ebfbee850481786858d7129e30d41b33"
+  },
+  {
+   "address": "0x7f76866ecb33cf1bb7d798d88a6811b6ff7b3142",
+   "block": 8074632,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0xb632e72784abc7472c79e74d0c1d75017935de30c1b5e85b444d593c1cdc5504"
+  },
+  {
+   "address": "0x119adbe5d6d692e1eca8c70b9b8fcd447cf2b8fe",
+   "block": 8077367,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0xd10c49b4d957d02aeae567e643772a7bf2aa7fcf4b6d24efa4ca0821dbda62ba"
+  },
+  {
+   "address": "0xfbc801cb40dc9743a6c35ee09a0fb4ab48fc3e45",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 8095116,
+   "tx": "0xe3cde7783760a93fd4c3a387ed3728ca15c0ce783c969ef65fff895d06e438ae",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x042781420014527771f9c0a6ebd23af866db3875",
+   "block": 8146853,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x3fd8ce885c615750cc5a7d255827466308dcc9074269e056e7cacb750371323d"
+  },
+  {
+   "address": "0x7406ed36d82e7da486312c081d449e572310fdac",
+   "block": 8166559,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xb0e4585137a270d645e44a7355a311d7b1a6300afc2dca80399260ae3582deaf"
+  },
+  {
+   "address": "0xc7a92f7dfb3e17d7b43f47fdc77a3046c746d9d6",
+   "block": 8178875,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0x6b9bdbb37272258c490d5e6cc3b745ad90728c810a2b02541c3cd31e68b6a2ec"
+  },
+  {
+   "address": "0xc92c5222786f46fbcd194b7a1468a966c614dcd1",
+   "block": 8184232,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    true
+   ],
+   "tx": "0xd69120ac5215b380fe4670a4317ee5c1a948c3170be143c77c5f1ab398b17653"
+  },
+  {
+   "address": "0xc2024acee15354c0af4051ecdb790825d8fc3c20",
+   "block": 8211692,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x98b45517ebeabecab2b851681acc0cf2aadc9ce9cc3b5127d148cda40111d94a"
+  },
+  {
+   "address": "0xab9629bef38d68a735d3efdfa3c0a27c0e653eac",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 8224857,
+   "tx": "0x746a5a166a9835518aa9cb13d3fea09400841be8c7e3ab25ad8159c270df23a4",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x90b7f952c4c86b58c8b042ca9ed11603b4f0f6be",
+   "block": 8244663,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x25f8422a1ce88d6121b0825bea1137e3f65b1b65b103c405f2c8a89331e75e79"
+  },
+  {
+   "address": "0xb6ddd4767c20da92a45ba63ae8147136dca561b4",
+   "block": 8256779,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    0,
+    false
+   ],
+   "tx": "0x8c697bc119a10c345400b06e16f21cd47398f8f8ada67030ee16d4ab64899cde"
+  },
+  {
+   "address": "0xa0cc86524dcec30400bae54b87e19299cd57c97e",
+   "block": 8284888,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x709a3f24f24d8ac109b393c35d887551947938190afeafe80610a97de8126c35"
+  },
+  {
+   "address": "0x6933eb4553c112630028d747897c59d253d1d4b7",
+   "block": 8321491,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0xb2b39796e3132cbe1d0578cb3049df0bc7aa64fa1eba71bb2fc0d7aff3b7befb"
+  },
+  {
+   "address": "0x193985f94987771612388357c8e7bd9c33344e08",
+   "block": 8332132,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x00da2df562f8157c833fef405e51a883f795b2e9bb598456a6e71a1f0ca6f1c0"
+  },
+  {
+   "address": "0xb654d13a9e7c9ea175eaa8a138fcb128429b678c",
+   "block": 8352973,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x0013e69a73536df868121329035b07fb16f0b59430690277c11788ed2a84123e"
+  },
+  {
+   "address": "0xa7044614078c78181846249325d704563f688a0e",
+   "block": 8369139,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xd6cbf0109ef2ac8e47fd6133433918f56d30745286a87b3c06f27084c3943f42"
+  },
+  {
+   "address": "0x00aafac3c0bab67e7ca3361acfc579b90974d29c",
+   "block": 8391146,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0xb614c4a4c263a579b39a80e554838f961eace3b45a9a427b3c05d06f1b63ac55"
+  },
+  {
+   "address": "0x56dd86906c2a8ea0ee2db99cea7db1b9ad7a2756",
+   "block": 8427722,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x7013f8a9ff39e63fc26cea35d78f641ef079a1af9031072ece9dd45a7bfe47a2"
+  },
+  {
+   "address": "0xb6a662fe7d807238a88870ac92986e72bb90fdc8",
+   "block": 8553621,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x2d114a31f8a108b187a1b873d34f4ef6c0e7f523e4fc432dc7368ea8391a7521"
+  },
+  {
+   "address": "0xc59523caef138a4d0a7478aa42301bfc53ff8aa6",
+   "block": 8557515,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0xd0a25defcd35f8f161cf93d06c4c3e99f1606c1750ea25a721a8fd1e37c1081a"
+  },
+  {
+   "address": "0xf88c673a67ece93c8da36dab60be80a59ac5e3a6",
+   "block": 8586605,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xc34e55a9d1be140847e24b3caa3437ba999ab00a4f226ef873ff2783bb1ede9d"
+  },
+  {
+   "address": "0xfa1954e5d88da3433ad6f4dd3d812a45a42e7a32",
+   "block": 8625554,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xabaac099f836171de29e5b564330eb52e19301800815054b66459d4fd5379a8d"
+  },
+  {
+   "address": "0x9659d773b2f9f8d9f0d5957a98cadbc28f4952ff",
+   "block": 8644003,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x95b02e8af898f0b25aab168b1377c7bd1d581455604710d4af288276854dcf38"
+  },
+  {
+   "address": "0x77f9210700fec9f9ff1b5eb6ef22175e49144c1a",
+   "block": 8665683,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xf163c56ab31043d2e3479ddca95bd0cdbd86b291f56739bea920a02dd9e5c49e"
+  },
+  {
+   "address": "0x2e5ee6fa62c83dae5bd6abfe88fb93c2806adeab",
+   "block": 8695110,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xc01358299a9b69fdc7fe5b70ae4046bfffd1d9cbff746532a8ca9dc030452f1a"
+  },
+  {
+   "address": "0x4d3fe57d86cd0fa388a251bc87843f4042171b25",
+   "block": 8725752,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    0,
+    true
+   ],
+   "tx": "0xda561bbbbb964ba8efac401030c5047634407f8f57247b9371a3778c06e6886e"
+  },
+  {
+   "address": "0xcd223ee9b30d2638e4b369ec418743c3506ea31d",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 8759927,
+   "tx": "0x306a08aa44471ab484d316717ed54a58c7e531dec3ca2fb46f3470a63845ae60",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0xb48ec209f6689cedbcd74cec107847f1dd59d215",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 8762689,
+   "tx": "0xfb4c469db1b6a5a40d348edcc23136d3fc90c15113adf920f5b611f41d0bcba4",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0xc32f5c7554b8010dbd7c4b72cf914405157115d1",
+   "block": 8810266,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    true
+   ],
+   "tx": "0xd7ef0c0231659eb9dc38e132120e0fe50b3f1a55e286bea279343c1260c86fdf"
+  },
+  {
+   "address": "0xbb58acbeab62019b4091a07f59388e300c459b52",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 8832643,
+   "tx": "0xa4c0a67a8d77b55377f616f51b3075793b8e2fda756ebed475e25254986fa4bc",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x34f0eca9a6d9e09b5a8f4c07906f41d125b3d493",
+   "block": 8868178,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0x3179586a4944f385ca67d1d9e16d5119b45cfafe38d5d940c4163f648f9686ad"
+  },
+  {
+   "address": "0x8f7ae1b9cdee8a4ca063467bc1d0be5739d791cb",
+   "block": 8923150,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0x512c9072bbf1798ae2b61050cf5695a0b42b07a528f2bd200b71b75d553a9537"
+  },
+  {
+   "address": "0xdd1b89eac934baeacd6d1451aa5006381b988df9",
+   "block": 8952831,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0xddc05d252631cd41cf15c06ea668fe51492874066384c0ff926b895023fc20f2"
+  },
+  {
+   "address": "0xbaec1dcfa963693f04c9404c97343446994e6b87",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 8986322,
+   "tx": "0x0899ea1692482edf92dd52120d368d7731664d0b60bc64e8ac75903127e46c9b",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0xa0d93a67f141659f9f51f2eeac40e3296c90e21a",
+   "block": 9017546,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0xd0b99b469b970fa2d54ee1b74e5599eaa14304aa4c3b3869d80e5d6777cfaab0"
+  },
+  {
+   "address": "0x0a28b7b93bf4706fa25441ec6c9c8aa01650d0cd",
+   "block": 9079572,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0xc22b6d012548cfb01944308d28c6a308a8fe0b8cbae1115307848bd7232edf4c"
+  },
+  {
+   "address": "0xf6966e71505a39f42ca690987fb05c86fad0e298",
+   "block": 9097216,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xcdea7cbeba209e6b5f97723202331d54e6ba6cb16706cece7de0c9acff316af1"
+  },
+  {
+   "address": "0x1ee2c89dd48bbc382dc3069a454d6cd01ab72abc",
+   "block": 9116803,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    true
+   ],
+   "tx": "0x2678e2cc5524bfcff72de9546066893bcbe0cf9d2dd0e03c40133e1d6e7a994c"
+  },
+  {
+   "address": "0xcd998e7c0196059755a15ea7e4c09f2eff92ce96",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 9119105,
+   "tx": "0x3a901d127a2ab672d99c09c898e6031796c11d61e1c347811a152e5d08a515e3",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x9ad6062665cab1f60abff73c06898809ad623966",
+   "block": 9124831,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x3cee65f0e66b2ac0ec85790306b607d53ccfa5199f3cd30abcb60b3106aa02d1"
+  },
+  {
+   "address": "0x6aaa7204dca41651a445f828a048bcb415c9e996",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 9151214,
+   "tx": "0x3405133b9a7d87acb62b3219a95dae2967cb2f685e788ccaad4560fc796c6c61",
+   "stratum": [
+    2019,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x7b6e850f10cc07d28d54bc45c3b6187ca4dbe792",
+   "block": 9175868,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    2,
+    false
+   ],
+   "tx": "0xf1f96a175bcbddda3ee10eeab18596fbcdb7103e8673ee97490a76031331263e"
+  },
+  {
+   "address": "0xd78f8270ecb9383567a5663542116b5587fe379b",
+   "block": 9221444,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0xb6023074cbd31483c287f4bdb7f74494e6817507211ef835ccb73f2dd7cb60e5"
+  },
+  {
+   "address": "0xb7434c4401f8142c2538babedb2d9e90aa59697b",
+   "block": 9260307,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0x77b3ccdcecdd08cdb1ba1e49ce541d6ffe0635aacd186faab458d65183633a3c"
+  },
+  {
+   "address": "0xdf71fce12558a18e6f993171d95baf02afe4dd63",
+   "block": 9280058,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x9ccd7f97184ba90699e767a42ffa6963395653c67d0d20fb673aeda9a6f67282"
+  },
+  {
+   "address": "0x3f0d8642c4be7ea6c6e5f180d82e4e0c5117c6d0",
+   "block": 9386838,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xcc85c58a88f5245532067e6ac72aa103759ecf8141a1ae41e2738a6c589e15f3"
+  },
+  {
+   "address": "0x8841148ac5f3ac708db326421a1cc5b4f0984e19",
+   "block": 9421087,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2019,
+    1,
+    false
+   ],
+   "tx": "0x52f2912326e0cafb25e97a0977c78d2aef2abf29bf681fb4738b7c703c31fa0c"
+  },
+  {
+   "address": "0x9fbd0d11c2d0fc58396dfc5c37670fd1b5edf5c8",
+   "block": 9459290,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2019,
+    3,
+    false
+   ],
+   "tx": "0xf698302fd7b877b5a6970ea7394a909c53981ecd7c4227e5a61f3f148a8512ba"
+  },
+  {
+   "address": "0xce6beee482d5f5f136d92aed0ec7b0f28529cd22",
+   "block": 9471121,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x505c0865e5461875134c2ef0cbd736c2d5a6f194e9f370ae4550c0b66a47898e"
+  },
+  {
+   "address": "0xa84947a0fe60a8123faa0691b63c1b01d9008e0e",
+   "block": 9483320,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x4430cba61398d8bb44379c3750038e6c3efa78e281ad07fd508103e678f9a3d8"
+  },
+  {
+   "address": "0x78eede654d05af6b9478d053054313f8c445d6ed",
+   "block": 9517556,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x3d6b835708a2faf2b0f60cfc7e3ffac47e4acd1eb3cda9e80196bf92f621cd97"
+  },
+  {
+   "address": "0x8fcedc61c606cf1132a1cb307c6d01f125d21a5c",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 9583464,
+   "tx": "0x2899c0f847bfa97af72dd2131079b371d4742bf705431ecca57e34cff5474730",
+   "stratum": [
+    2020,
+    3,
+    true
+   ]
+  },
+  {
+   "address": "0xe60246ed58697c1d97c18ab929e18842ebc9218a",
+   "block": 9628386,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x746ed029ddfbe85d37974194092a15d73caff0bd599c93eb3d48bfae469747d8"
+  },
+  {
+   "address": "0x69b884a347894073421ddea4629e8fca856a807e",
+   "block": 9633009,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x8231bd5e9edb15940048cd6069451f59f84c4d5a511e8d7a06f6ca70254224d9"
+  },
+  {
+   "address": "0xf44e5bd7f74cae145389b9f6c83ce0d284b96c08",
+   "block": 9668838,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x33df80c71c5b3f7d8fb49523d8bbaa8f50f8ef603445c0cd70e99e65c2a933a2"
+  },
+  {
+   "address": "0xa0f587a9fedc444e2421cbca20aa9bb6418d19e0",
+   "block": 9677495,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x282cd3cfd9783e087dc7963c92dfc6551ca281c218550bbf30406974173c6bde"
+  },
+  {
+   "address": "0xc34a2d7b785e4b6e8e607adcc99ed31ecb172660",
+   "block": 9681811,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x2b488a3e61530072c1c37d602d6366e5137b099b0f8f4dd6f60edb78f98bfe03"
+  },
+  {
+   "address": "0x75907a55e6c6a53d4fcccab3c7eb3f4e1412e856",
+   "block": 9688979,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xc541e933b6b205daeddd9d6453560fbdaaebe31a4e1ebac2dcabdebca119fb23"
+  },
+  {
+   "address": "0xa66ffbc2dd531db4303f3b1186000d0a7f42dc0e",
+   "block": 9780235,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x09d27881c52faf3367e91a43364fff53e7c4cf49aeb1308d260369eecb8640b6"
+  },
+  {
+   "address": "0xab43c112c3009d0007d299349830162d0a78f61c",
+   "block": 9811839,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x5402dbdec3885f3e97d14e0b3fb9fafc808da204d01a024b0613c52f952fd54c"
+  },
+  {
+   "address": "0x05ee5ede05393bd4334e92649f27617547128446",
+   "block": 9815700,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x24817f999684531f951393c84861849dbc24c3334a1cdf0dfad6ba547fbe4529"
+  },
+  {
+   "address": "0x3d6d4a1a5eaa7f2f5cc44e843c98af1f4f6f2596",
+   "block": 9877618,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xce41959a014f428b97525ab312a9bffef3c1ee0bad2fd51b2545db3ff36d8a55"
+  },
+  {
+   "address": "0x25386e093a9a900e27f00eee22b433ec6b1cfadc",
+   "block": 9895154,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    4,
+    false
+   ],
+   "tx": "0x25ea6c0afc7b06f5856511ab4882adbf8055d4dfe995efe2b5ef825764779f3d"
+  },
+  {
+   "address": "0xa301d07036540695dd71b754abda1154c7d1c3fc",
+   "block": 9931396,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xc5694be9a80c87b869c22e0d2f95c099df47cdc56f9da3fe1d765a06d28fbacf"
+  },
+  {
+   "address": "0x3925fa8a3a4bb9a0fe1ed064e80f0dd8476f1b29",
+   "block": 9953924,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x43a7292bdaf96a84a40c52c97a8902594f886688a9b4e5112cca136335c0034b"
+  },
+  {
+   "address": "0x56ed2770a19d6a030fbb46ca20f0800ba6890dc8",
+   "block": 9999909,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x1e2c96ca046eee2fd7db78abc83b2ec2e845a51c56e3e1386dc1d216255fedbe"
+  },
+  {
+   "address": "0xf940ea1421e97b8fe2f60caf90b9ca1cd88920f3",
+   "block": 10008617,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0xad62183c959e9e606c428e878579fff29e7a69121ee0f71b63296ece7ebf37eb"
+  },
+  {
+   "address": "0xfbcdd513582f2f011223d150489d5cd89985b63f",
+   "block": 10030086,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    0,
+    true
+   ],
+   "tx": "0x2ce528826e26fcef70f114a60d0738fed6d67957a98627de4a9b4bf1ef8a3884"
+  },
+  {
+   "address": "0x691c1442485e91a9e8fa9d7d9ba6ac23fa3d661e",
+   "block": 10049677,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x7819bf8e9843756476423f7145bbbe0beb195d20d8ad53b4034b44f6975bab1d"
+  },
+  {
+   "address": "0x186a27f0c70c16c3dd37e833782100b50e8a3454",
+   "block": 10082939,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x8ddfef5bb8c26ce684cf89ee40046d900c7e4a7fc3899c9e1bc76d11d9cc69b9"
+  },
+  {
+   "address": "0x22c37d47d205eadd73179de04220fb5e91d31eff",
+   "block": 10101955,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x8767426a91e7f03215ed30450ba85d475333f8832f3daf79678e96bd4e0bac74"
+  },
+  {
+   "address": "0xf921d8b5f88d0bd61311a776560d98db5c172db2",
+   "block": 10146829,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    4,
+    false
+   ],
+   "tx": "0x2b48489abdcf10dfb0963e4f401f1da1f853093621d1f639678fe0c1a90c8fbf"
+  },
+  {
+   "address": "0xc422a0176499c6d7599ae0c19bc3f61bd861589a",
+   "block": 10200205,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xa24d2fe32e26d44cc3e386c0890b078dac6eaa98f4c13c46185ec1b3997498a2"
+  },
+  {
+   "address": "0x712773d0ab92dec33546872bd7823c222340aeec",
+   "block": 10201477,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0xb5b55958c0c91c119fc886a68121deb659c4b673d24457d4b723db23af52ad24"
+  },
+  {
+   "address": "0x5bc2312d6dd3366a2e9d654aa8703308eb9d3b8d",
+   "block": 10227510,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0xfcc0c8f7f489f52a1c535bf1c1dc27985b07c38f9e50fee91ef5b02729133c57"
+  },
+  {
+   "address": "0xca26ff1879fd1b15731e2d575b965cef57cd71d5",
+   "block": 10229449,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xc4f6d3c553dbf0ad159702f37f030ddc4666429e4fd5c6640b9e7a3eca6b62e5"
+  },
+  {
+   "address": "0x2736f0ab85cbc25a5a1892d72be3a8db637320a0",
+   "block": 10258523,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x3177c4575a8d04cb88d59289abc46d32ed3dc254093d64683c3c09ba6f620c47"
+  },
+  {
+   "address": "0xbd45d02c787ea04a2dfee0cd569720629ae2e6cd",
+   "block": 10263958,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xfae42021cac2627395edfe19fecf31de74b0f972b13300f3efa5543b10d38c8a"
+  },
+  {
+   "address": "0xccdf0323c256f5c80a30aa71e2a00210d8883657",
+   "block": 10273398,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x7b316c95f1f30c5756201877b34d92583ad391fe722df29c7f95d792b33c3d63"
+  },
+  {
+   "address": "0xd76d4cc3d7f88750286f4d796b33e40e6e0c0433",
+   "block": 10273877,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    0,
+    false
+   ],
+   "tx": "0xf5c34c848da84acd8e0e7caeddebcf80fca01c6399869f367fd7809ac5d2948f"
+  },
+  {
+   "address": "0x4d0e4f54b1331ced9756da3b321a6b45f55c8f28",
+   "block": 10276786,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x0bbfeae29179fb67522246fb0fcfdf27550e91ebf1d0985f139325231f531f77"
+  },
+  {
+   "address": "0x5a6a8460e678ff495887e0a90bf773567653d65c",
+   "block": 10328117,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x951e126bc3c1f065f6912fa39732d9703015fe334711b7665155ab231915be96"
+  },
+  {
+   "address": "0x924e93af2bf45ecbcef958c7b2255cb631618f01",
+   "block": 10341603,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0xf84d0b26dcdc8cc20a1a804466f1706907f48ce249823685fc0ac81bebf599c2"
+  },
+  {
+   "address": "0x222c89a7b2df11f1c5441ea768303ba9742e575d",
+   "block": 10432175,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0xf5c3d108ce37000cccd72e163c20b8ba58f828c05017a96da984037ebf7c7af6"
+  },
+  {
+   "address": "0xe83fae9a56e07880bee5964d52787d614f319d47",
+   "block": 10441160,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x7af9ca3eeb0e062b6c0178cae87861a234dd01e407283c7a4d279fcd1499bce4"
+  },
+  {
+   "address": "0x0cca88666b2be22699cfd1e13945beb21e4034ce",
+   "block": 10482410,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0xcfe3e11492858f48d0929219d46ab0bbc0976f07292e1ee13b37d87364423987"
+  },
+  {
+   "address": "0xe585966f683beba6614b147dabc4eabffbd01bb6",
+   "block": 10511062,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x64652f331cd0e0251f5f52ee13301d92b2f5740debd888f7add09687d087b8e9"
+  },
+  {
+   "address": "0x383af26f6574ae8570208fa87f118f6c889489c6",
+   "block": 10516655,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    0,
+    false
+   ],
+   "tx": "0x9d2d78f3a3640c4894793128a379369f94e18912eb4fc75a38d1682f406a59c6"
+  },
+  {
+   "address": "0xcc86959fab2e95641bd40565e707a90bc76ac7dc",
+   "block": 10526568,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x76730f1d9ee15e4781ce47f0380dfdacdeff6939221f7ab4e6b783730452a028"
+  },
+  {
+   "address": "0xa95918444c6b4a51e6d3ef551b593c4ad82904b8",
+   "block": 10550984,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0xc5e64ef856d084b3303b0a31544da1e3f4a83e4e25e0788103787ec6f783a1b8"
+  },
+  {
+   "address": "0xe2dbb3dad7f038fece56f7fa4b510d957208f0ff",
+   "block": 10555576,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x6ad3773d7fb7deef973398ba5b90acc6b52b7736eae4e9a6b28a1fd2c1f05f30"
+  },
+  {
+   "address": "0xfc61291d1c82d8e7fd668c65be493a791e5357e4",
+   "block": 10574880,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0xc45f02c0cbde99b2d156c1d9ddca8a9a98b88a46951d4e93bbd8a8d41f95a7e7"
+  },
+  {
+   "address": "0xd1f42520c04bf91517a58d897b8eb9e3c928f2c6",
+   "block": 10591313,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x27ba9209d64c44c3eb2b470eee876f768084d6e6f82530cb064deaafcc0450ba"
+  },
+  {
+   "address": "0x8e1c587cebe20f7ed550f101a9600fa89f1c4575",
+   "block": 10618277,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x1e92b86d5996224c733790e3da47469f3617ce582c1d9d21918c445802d0e5a1"
+  },
+  {
+   "address": "0x58cd30e37d4cbd4481d30925c1e5e122083fe923",
+   "block": 10620029,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x9914910f13ef215284ed8450445e6f9007684fcb4025f7c7615b453cdeb9768c"
+  },
+  {
+   "address": "0x7afc94913bba0d0e93066d306ca5196c7426f2ff",
+   "block": 10629536,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x3203d5fb1b023145b155a4ef5e6c4af1143893dfdb84c2cac6a814e4967f5f91"
+  },
+  {
+   "address": "0xeb6138884ce2e364876a3321c6c9a94d27d3387f",
+   "block": 10711089,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x28f5b979d2704d79e5b2d815e89f365bb7a239ead3bc3a54d06acb4b2aabbd98"
+  },
+  {
+   "address": "0x6ac4478bac77993492a3f91d6c3ab7bcf6125d0b",
+   "block": 10763134,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2017,
+    4,
+    false
+   ],
+   "tx": "0xece9777dbfe1b3be67832fd65d3accb25c45bb53b761d8b76c5b122394b3b6ab"
+  },
+  {
+   "address": "0xdaeadec3fec165438a96755b666fd2220b512e62",
+   "block": 10779055,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x06e916ed094f552e26e21432b1704162b2fb68a98c8da6c63a58d94e70134021"
+  },
+  {
+   "address": "0x0b2f00269d84dc7bcb66d2cc85fc5514764d47f9",
+   "block": 10805565,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x96373fa7a9a059525950857cd3384dd1064ef3a45cd72379c66e49f4c6ff06ff"
+  },
+  {
+   "address": "0xb69d8551e8f78a990ca47d00bd329710fbca3685",
+   "block": 10882682,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0xd3bb85020b36e8e1116ac9d15f8fa8f9516ad1be5b2f6549d37f0d3dc60499ab"
+  },
+  {
+   "address": "0x719cad1825e3a7b2574d1f947f981ad953b65c5d",
+   "block": 10976835,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    0,
+    false
+   ],
+   "tx": "0xee451e8f4b282172862f473f23ac71fa2f0f3a2488d48b82d615e6cd4c64148b"
+  },
+  {
+   "address": "0x51cb081ff82480d7d83bee1df44b9931354e9fd9",
+   "block": 11065511,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xcd32705ebdf335a608913a8542c87d06e166aad40b5c6d6e10e8def282db52f4"
+  },
+  {
+   "address": "0x66228f6b2c7b06192b52e4fa0066f3ea2d29fa42",
+   "block": 11112439,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    4,
+    false
+   ],
+   "tx": "0x28ba76a127ef012b7d94e65e7f6ff7500ea7a9c08664b6e0689b049243a53cc0"
+  },
+  {
+   "address": "0x8e53b25cd5260cf15e6b63a029046715fb5ac7d0",
+   "block": 11151627,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x482f7e11b3c133d30be6083bafbdb9600f9380b11ad92a5ecf6b0d626babd963"
+  },
+  {
+   "address": "0x67ff52031d62f9ac73ae5434d277e280ead3f89d",
+   "block": 11154494,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x7b05f4841f97c4b44d50835a5225e4845fa236a9d7736117ce419da4022a1659"
+  },
+  {
+   "address": "0x8d7aec59160914d8836e2eb01ab6de26dc7d6091",
+   "block": 11155686,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x4da97f0b368d1043217087bf26479611623ca603992edb9ce8895b6fdb5a38b1"
+  },
+  {
+   "address": "0x4147c3daf1eb29a71b0e82f179d8093fefcd5437",
+   "block": 11158151,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x23706f64de261cbfd2ed8cbaccc5bb2d6c8f7eb0d82aaebeef6d892318b05474"
+  },
+  {
+   "address": "0x64b9b466ca81eb1d6690cac2549665274fde48fe",
+   "block": 11228067,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x569278279eff95bf664eaf59ccb76e4d33fdf4685a2b6a4b69cc460b71be14b3"
+  },
+  {
+   "address": "0x476ebc822d411dc906cb4113e12a30241e5a34ac",
+   "block": 11289319,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xdff1987cc444acaf21ac989fe2886654f766f84a75a3f17af74658db7a55dbf1"
+  },
+  {
+   "address": "0xa7c2447262e80cf31499bd3e0aec3055e96b0def",
+   "block": 11306633,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xcf1bbb7c61c1bc2f303ede08a7a6a0a954da33f3079fe683239f3720defbec37"
+  },
+  {
+   "address": "0x6b4a00e80aa07ec24e40a5f72923b666fb7adc14",
+   "block": 11311178,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xffa8fc39eb5b702de528164eb782a9486c06d203bc4e7bd43cce120a4736e785"
+  },
+  {
+   "address": "0x3c5a89b6ed67f741c57d6f938e51ecd9367d75d6",
+   "block": 11332818,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x058a078d9e0b22998d333f13fb18961a49f4233bd06e76a92c0f663a7f25c366"
+  },
+  {
+   "address": "0x91a5ec369c77ec531f7e08a99a54c0c9724a6cc6",
+   "block": 11420373,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x0adcdbdfd74e15a97d0802e013f18f052e6a2e94385315f9c3d1e3e735db07dc"
+  },
+  {
+   "address": "0x60ef6ff85ab4ceac743f7cd08e5e9c636f9c8421",
+   "block": 11432857,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x72d231dff2368233c04e854ae8659ad3a860ce2f67b007b7884afca0ad9b65e7"
+  },
+  {
+   "address": "0x667f9261d4ae0067bdf0c3ea2cb72fa8972a5e2d",
+   "block": 11435382,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x4dfe61bf20a6dd1d3b6887c52dd420cd87021b10c07322f974ffb18d15e2d7e7"
+  },
+  {
+   "address": "0xf2bc012c03623f40085772c870df44dd3db841e1",
+   "block": 11470188,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0x624f2fe6d3f430f3ac912d1a1755aa862be4a63e87f14597153828713ad38327"
+  },
+  {
+   "address": "0xd681b2e84c1e7046708f546daf3ac931889db273",
+   "block": 11478927,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xae4bdfa6bcc78ae57ea934b698f288b74ca4e530caf87618fd3ad24fe0f7e02f"
+  },
+  {
+   "address": "0x790df3ba50ea3180cf4001c97c457e72bc4a3ca9",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 11513912,
+   "tx": "0x8d055a13e4d115199c112a1b8d15c7a8fb483b146fea3d412e06124fffd26a71",
+   "stratum": [
+    2020,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0xa603f0616f68baded4ef0be0ec299a1cc3ea2af7",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 11529509,
+   "tx": "0xd991f4fbaada91e73b6e1b225ee58dec0c4b5f85736d90c3c6e67f99efc3737c",
+   "stratum": [
+    2020,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0x3966b906771268cf0792ce96ef135ce80e742b6b",
+   "block": 11531161,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    0,
+    false
+   ],
+   "tx": "0x500334dce4d3b5d8ce1eba644ada918e74dc331419fdc1715ed52b6bb4453a93"
+  },
+  {
+   "address": "0xc26e8e0214074a864beedfd7b2dd2cdbdaa51dc1",
+   "block": 11550610,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0x16b0c7ee3b02045494bd28f04d950673e79937927518e6c89ede31a526b09d67"
+  },
+  {
+   "address": "0x3a24dbc0beb464e16783a445dac8b7bf8a60f287",
+   "block": 11556497,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0xd733ee30060beb16202b357dc1233fd98d5ee99a5ff1781d26a99e3d242564aa"
+  },
+  {
+   "address": "0xd81e8c84c058566ae0d862ace753c8311f1f4c9f",
+   "block": 11561358,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xa65136fa3ebd53455ad354aca66288b34647c06f6f3725db7b43ce80b3bde0b1"
+  },
+  {
+   "address": "0xf0dbca583dec92cacac68dbedbabac994c0e8b49",
+   "block": 11580339,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0x56b40df1d8e2f32cfa5508db1e4adb50d2131e400bcfcca15e16fba02ce74c73"
+  },
+  {
+   "address": "0xf56254d12a31c46e0da835c57352722ab539b444",
+   "block": 11598669,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0xcbadf797230ebe6bcede4d99ea4505cbe3fbeda49edcb768f95bcec0c9ffcfbd"
+  },
+  {
+   "address": "0x9e358e23b39d959e75d55dd24bbe8ceaed88b0f6",
+   "block": 11898004,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    0,
+    false
+   ],
+   "tx": "0xea04bc9c0f4b57744e193b0c6c947dbd7d3a637a9b8cba5a2f236a92be23dda0"
+  },
+  {
+   "address": "0xf9a68ba53632e8120fe238ad9a055e3565c31f3d",
+   "block": 12080844,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    4,
+    false
+   ],
+   "tx": "0xec19337b6342750d9d7dc9d0a443bb7b7ede2a97fa2b784750305bedf1be9281"
+  },
+  {
+   "address": "0xe5c7ce036c8b80d95dcdcc0af3b41f33c86a08b0",
+   "block": 12409460,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2018,
+    2,
+    false
+   ],
+   "tx": "0x227e8c4501458d67946e77cc108d85943df0409f4e08c31390d0cdf9b1650cb8"
+  },
+  {
+   "address": "0xf3d24e375ed0577cdb42a3b1e050d263038edc42",
+   "block": 12556713,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    1,
+    false
+   ],
+   "tx": "0xee75b08b3561499bfc8e3ed9500565c11084f1b8c8558d1fd2bb23eb3563060a"
+  },
+  {
+   "address": "0x82dd968745a5d3b7aa54400a0653590a06fe8bce",
+   "block": 12696060,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xc48035b477d939909cbdfd754c8f4f3d18923d04e62fb342f7bee5ebcae2e20c"
+  },
+  {
+   "address": "0x9f59f8452e4e953e72084414ca404352bee12498",
+   "block": 12723409,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0xa56db7b1a8a623a7c6bff442c779c8c89da869be7ddf1f4fe0403807ebaf0b81"
+  },
+  {
+   "address": "0x742328c186e295a2fec165af8a810cb546a4c0c4",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 12749455,
+   "tx": "0x53c0a3f76efa7c9b610988f9791b8bb31d5bc4f44d6da1407ccf48761c99af6f",
+   "stratum": [
+    2021,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0xdad862b0571941d0857c7bf6dde693249681002a",
+   "block": 12757999,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    3,
+    false
+   ],
+   "tx": "0x4212dfd5d933db3095912a40d9647082983912cefd11bd06277639c9d56fdc74"
+  },
+  {
+   "address": "0x4043808a24040ac4764142192eb2d6e9cf65cad0",
+   "block": 13093719,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    4,
+    true
+   ],
+   "tx": "0x2b2f1621c6bdbae80ac881771a23fa5638d6621e75315881ce02d54bbee928f3"
+  },
+  {
+   "address": "0xaa079e3bd29c881fb2fb29b94a442c518289d1cb",
+   "block": 13481379,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    0,
+    false
+   ],
+   "tx": "0x73f526c3474512362a6c306750fd865499b66c0c9dc8af43ab913fe9ed7385fd"
+  },
+  {
+   "address": "0x270dad6ca875df29e6412233145b4abff3b86d09",
+   "block": 13483540,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    1,
+    false
+   ],
+   "tx": "0x665f41cbabe7c4d392c4bf416628160899aef9232a450890f46935adcca55791"
+  },
+  {
+   "address": "0xb470e8adfef60b87d0b78e813c87765227577b91",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 13527173,
+   "tx": "0x3e1ef1a3a273708b7e9631c8f5f5ce80a04f14217f49b543ff2ce6f4e3c8fdee",
+   "stratum": [
+    2021,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0x91e0674099edd22af5d176f60e819d6061ac821b",
+   "block": 13807831,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2021,
+    3,
+    false
+   ],
+   "tx": "0xee36561ee63b57c81e2ccff6d51360d20109f264bbd893901812c50f9538425d"
+  },
+  {
+   "address": "0x27a44c84f851a857197c8af3be46cf4dbc8e1408",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 13862411,
+   "tx": "0x9ffafa9f064f1db5d05efc2ec56c1afd306adadb11d6e5d03799e1f85ca2958f",
+   "stratum": [
+    2020,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0xd608e88562cc69f4106bc6eb06ca8a18b2b952bd",
+   "block": 13926222,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xd39851e3d146d6b8d99f5719d56eb928fb22b630c415d59b0628b649186f711e"
+  },
+  {
+   "address": "0x3e19adad8eba905c7a7e3aa6157c8069659efbe6",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 13965256,
+   "tx": "0x48196356818f088364c2201126bdebb01f88565dda0a00ddc4b24382b71ec196",
+   "stratum": [
+    2022,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0x3dddf851c1debcdbea8faa9ed04d5fa2c36bde75",
+   "block": 14044969,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    0,
+    false
+   ],
+   "tx": "0x6d82415d57c470f59f8e56fc653f3a24c0c60745de31281bf3dc5002d4ca5c3c"
+  },
+  {
+   "address": "0x28758105cae9e1e3838fb2b7ac9fe4bc585a679b",
+   "block": 14081598,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2017,
+    1,
+    false
+   ],
+   "tx": "0x55a28f834be7586faaffccef7842d7341b0513827639207388370bbd64904c79"
+  },
+  {
+   "address": "0x930c40852895594eeb29a68d4e3adcc822f07fff",
+   "block": 14095713,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xee96626328ce91c80ffd9fdaa9f6eb7496ef0e69f621d294ffd567725793d8e4"
+  },
+  {
+   "address": "0x1ba15eb75705ac4f5585a9d596815342943559f0",
+   "block": 14112732,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    0,
+    true
+   ],
+   "tx": "0x952b03590f79650040df88a405f84a146b8f7831f58653bd92838a2a93979a62"
+  },
+  {
+   "address": "0xba61cc5d3babf685eedad06c69f28aac6dc29603",
+   "block": 14140398,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x3ebcb37bd38c4c52f6f62831387a7fd12357e7dc2eb9db77699ced2383db32aa"
+  },
+  {
+   "address": "0xf53739912d43698f618262c90817655edf290b0b",
+   "block": 14156341,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x47bcebbf45ec59447bad9bc4621795064aad583fa410a35341c121f088052c0a"
+  },
+  {
+   "address": "0x4e627f50afdaaced2527619a438027691736c9d7",
+   "block": 14173142,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x53804ac5bfadbfadc196c7cd65c674b65394441cd3956a827e8667cb9c8477ad"
+  },
+  {
+   "address": "0x1743afb779ed53c36a6c64c60d59f4b8b4548946",
+   "block": 14196500,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x60d5aa452761ec6b5e6f7be2359ae21d54f6a9644aaa3314aedcaac4bbcbe472"
+  },
+  {
+   "address": "0x86daeee5a7b5f2c7ff4fcf73ac5a8b15107ebe79",
+   "block": 14251328,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    2,
+    false
+   ],
+   "tx": "0xd9ad286c4a6c787a0934a895684477f9eb131ce6e8b4c6db4a66cfb14f4d6b19"
+  },
+  {
+   "address": "0x05f8c3e34a0491beeb87c0de127fe3f6a328d96d",
+   "block": 14252445,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    3,
+    false
+   ],
+   "tx": "0x58b65718c07b32edb383a6c75877fbc228f41fcc21a7be5eab48598288946b40"
+  },
+  {
+   "address": "0x27d5da044d49eab292139ae8d2ca694726574673",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 14269680,
+   "tx": "0x819001befa90353e553fb0d6cdaf566d779468955de3f01cffee84083b6ecd65",
+   "stratum": [
+    2022,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0x7abb084a754e9de7a54b1cb2d323618a25ec882f",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 14279588,
+   "tx": "0xa87371708706c4bdb81607637dfe0cbbae67be6f4aab3fd21dd17e94b4513f90",
+   "stratum": [
+    2022,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0xf37f34281a9cf3997e895ff16e8ef3d3c8182b1a",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 14281052,
+   "tx": "0xc1f87ad6dd6f837ab0918949b3f03ec589ac9f0176609b0bf4130623280c9bf4",
+   "stratum": [
+    2020,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0x04cd224978fef9487ec8f7f7ea627559d3abe60f",
+   "block": 14304337,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    1,
+    false
+   ],
+   "tx": "0x8f36158627d77a0e504d0936233ea29bfcf9892d1d9aea7d01e9c37af4eda4ec"
+  },
+  {
+   "address": "0xa34eb5c8260fde0276363a39ca5ffff37088d91f",
+   "block": 14312341,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x95e4208cc00e8243dc170c28e333199bbed12748b18373e75b1f954943b22855"
+  },
+  {
+   "address": "0x31abe23df5e05a5b36caf36dac8ddc04961566b5",
+   "block": 14327528,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    2,
+    false
+   ],
+   "tx": "0x6b9e159f14e1a500244d46e83840136130dbf5d04c4c83ffbc85a820bdf6c435"
+  },
+  {
+   "address": "0x895797abf97bedab7c28bbeb43a3b2f6397f6d26",
+   "block": 14357849,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    0,
+    true
+   ],
+   "tx": "0x9041212b63be4738459296dc9fe56a509ae723689a0abd25324bfb9c679e3c87"
+  },
+  {
+   "address": "0x23c18d2a7a1e46a741e1504b9fe3f0fb0a561ebd",
+   "block": 14369460,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x2c64f0f6d628da215becd2ef6deb93172de8d16e064b8f2c0ecc21f9c143f7aa"
+  },
+  {
+   "address": "0x7c48ef92591b3de91aa7f4b97c812d0b935f2a2e",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 14427152,
+   "tx": "0xd8e02be837617ad6807a0942f10cfc639a0dc5e8c3bcc1ede35a841dab9cff16",
+   "stratum": [
+    2022,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0x08a1ab94f40c3ef9309550f357ea6d5fa71f3416",
+   "block": 14428555,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x5eb8c2ed68d0fcca5cf5f6860c666b33c1e372bbe937f5833b08fda662f02678"
+  },
+  {
+   "address": "0x4eefc9e44e9e3572ec99716518fb9d7a62e42ebe",
+   "block": 14430099,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    3,
+    false
+   ],
+   "tx": "0xaff858a24d00fbe31df19353858039920e38afb72675b85cc5abd5d6163afe46"
+  },
+  {
+   "address": "0xf1bc5f0df44b61725b1a437829ef4c96dbf2a9b1",
+   "block": 14438838,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    4,
+    false
+   ],
+   "tx": "0x56a185ec0f006e7998dc26ccfc0c7d52d3b3eead7851d7afdcc41d0bd61855c8"
+  },
+  {
+   "address": "0xf9853883f34c90e88bcd7c919085e9979051bcff",
+   "block": 14441767,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    1,
+    true
+   ],
+   "tx": "0x3b639041d27bfe6742b5eecb5e09c53cde1767efae0488158299cfaf32d05ef4"
+  },
+  {
+   "address": "0x0d08380b791aeb99f7ac175fdb3eaaa9b7abcdeb",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 14460612,
+   "tx": "0xbc6f818181f9c9f64e3cdb1280662cc4dd3708a393b6154acd99229b1caf1084",
+   "stratum": [
+    2022,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0x258fe98617aa1a0974e1400375603ac8b4f28f4e",
+   "block": 14474096,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    0,
+    false
+   ],
+   "tx": "0x62dfae8235e06bb61782ba2361d5c2a4eb5b9b9b3375ed915fc36b7d05d7ccd2"
+  },
+  {
+   "address": "0x6f4d991e3d1126a1da962f89f24c167d616bdd85",
+   "block": 14479605,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x7f06e6412b5b710954cf09b71ac100ef03be2e4fbb3b9a5e92dc2ce78981c9a6"
+  },
+  {
+   "address": "0xe49bc80b0ee8c35bd5acd4d66c0ec9c6b61e4168",
+   "block": 14487912,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    4,
+    false
+   ],
+   "tx": "0x9a386aabb89d3e9d47914bbfc98cc98967dbbb2c5b4879987374f9727a0525ce"
+  },
+  {
+   "address": "0x9da781fc78eb9073ea0e1a4690e1fab68421edf9",
+   "block": 14501033,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2020,
+    3,
+    false
+   ],
+   "tx": "0x3e9f5577bca2db2a4aa3cf2a35e4bc243728885f2d73c9895153f6d274df6d89"
+  },
+  {
+   "address": "0x5b73f81eec7dbe2ebe5547784dd6b7352f625c50",
+   "block": 14503813,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x8f24fe3ae0d1a5e0526ced4740772b4409188a9f1369fb81ae7f5fdfa5b4c018"
+  },
+  {
+   "address": "0x60a20496d39c4f32086266bb02b86615b82087f1",
+   "block": 14530293,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xffd2a68a45cb0f4871c1a86a7eff8b05e2c4a7843170990d28ff05ee78067602"
+  },
+  {
+   "address": "0x53cad811a38c09ca71b153e6b832724dc4cc8f1a",
+   "block": 14538542,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    0,
+    true
+   ],
+   "tx": "0xa4a5220b4bf6d8cd70f5fb6c8be77be8dbb88357979b93c62eafacf2127b7b7c"
+  },
+  {
+   "address": "0x255e518b5e7868cf1b5b36d2a4095a753982e453",
+   "block": 14566185,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x692d37b896fc0bf22afd13e5f16b3ee1c284b1b004f1f64fda062fd4fb3c4c79"
+  },
+  {
+   "address": "0xe1f6e4026ea4c644bfbf2d91eb825e5589a98f0a",
+   "block": 14590119,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    4,
+    false
+   ],
+   "tx": "0x6da82af42f5a138b41623fda378ec7614366e87b5b8090d98dba55679726d552"
+  },
+  {
+   "address": "0x6728bee7cd14b371d8df523c5b6e2823012ba62b",
+   "block": 14721451,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2021,
+    3,
+    false
+   ],
+   "tx": "0x9d40d90dfd7f52c78ec5155d409ba7acf0afb55c0de7b4d592f8e70c7df29ebc"
+  },
+  {
+   "address": "0x4b9b4da8f29615a58b48f288436ceaec6ca1d19d",
+   "block": 14756125,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    3,
+    false
+   ],
+   "tx": "0x551cd3a90e5813c7859df381391bd198d6e0147b1420011569d14306b0cede1e"
+  },
+  {
+   "address": "0x2ab5de7bde416c8d6578d100e239febdf0f23b0e",
+   "block": 14762947,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x549e30e28927d015f82ab18cff72437fe8383e5fb11c16784be64fbaad53f047"
+  },
+  {
+   "address": "0x0956d6a17cde63985f60bfd82f6c09969489bf40",
+   "block": 14779072,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    4,
+    false
+   ],
+   "tx": "0x88c54da7dabb55398af5f6b4ce1146b4297e3c1fc6ed70ac1ddf221605c4cce2"
+  },
+  {
+   "address": "0xe14f4b5fda00b02f78ffb6e26bdf96661ee77c56",
+   "block": 14794084,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0xa1d240a33f1e35f4bf1ac879adbab56a31bf1dabafb289bf07ddde5c78a0dfff"
+  },
+  {
+   "address": "0xe3f70ab7e4fe51a2cc0c5023a63af77364bcaff6",
+   "block": 14816789,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x38778faeb496983f37e3a05410bde6edceafc7ae41326bf8e4686ee0ee3c9f0e"
+  },
+  {
+   "address": "0x3fc8e835e83e7e208e7b2e80bdcc690c434d525c",
+   "block": 14837373,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xf7b05ccd5d04f486c3ee2ffe2fd358a13b0bf6d4531a61e76ecafa928f48ef64"
+  },
+  {
+   "address": "0x092c07af70ff8121edec1a43d5fa43f6de36308f",
+   "block": 14854869,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x8f88f47a87c92d99a96daf9e77a2f163b302bc433d44bdb23659b50f4c3e4d91"
+  },
+  {
+   "address": "0x705f9bc119f3b950f710b0d79388fca25307c005",
+   "block": 14890089,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xb1c136a0bcc87f2d5da4460db74dbca5b0bd59fc329f710f066d6428184437bb"
+  },
+  {
+   "address": "0x6a30edd852d90bb5ca7de0f064f1b20efdd15f84",
+   "block": 14893284,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x520ac19bd71d2e1ba46e7e394b5f59e0cf6200ac105d255bdb65b51e4d2fc585"
+  },
+  {
+   "address": "0xcb2f7816c85a7bd7e5b4be11dddf8e8a3c3c0ad3",
+   "block": 14899580,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    1,
+    true
+   ],
+   "tx": "0xf5e2c9fe3d72639bfe978b1dd6817ad664f46eca630644b20f28d918aafa42a6"
+  },
+  {
+   "address": "0x9166ff53f1c1e630f0f96c25e85f0112948b041a",
+   "block": 14908962,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xfa6e613f49af9f72e65cd8009764c0dc3a66fce77924348817aec2ff89a60755"
+  },
+  {
+   "address": "0xcfc249bc43c5bd4280346e87947200a0da94c2fd",
+   "block": 14909493,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x7820c02a5088923270edc3a5b9090104b6fb01d245546cd8f6c5a67b634ebf55"
+  },
+  {
+   "address": "0xc3d6418934ad657e86e45f824912c7e97403669e",
+   "block": 14915526,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xa39b15682ed65b815a06549d78f6313a046565baaf57b695df82543917490a85"
+  },
+  {
+   "address": "0x19d2e77f2bfed95af246272462c203193d329fdf",
+   "block": 14917105,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    0,
+    true
+   ],
+   "tx": "0xc913c2a26b01f11dfa6b0f63566f5d14f83b7991e3a0d3937c9b2c81384ff2fd"
+  },
+  {
+   "address": "0x0f423707d77b1bc9f16921b18ef63cd88f1e0ef0",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 14942539,
+   "tx": "0x83ad9f4f0397309213ebe7d04ca17aa21c075a2726f81da50d285d43a4927e24",
+   "stratum": [
+    2022,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0x395d5ddf5d8e0d8765c91893ce147324cbce6725",
+   "block": 14961942,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xc3549a439f7c555b7a15501bfa76d46d7d3e698a70c8349219adcba88a15d58f"
+  },
+  {
+   "address": "0xb97d4326dc9a232aec1dc616e5a98cbc8d7e0979",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 14962636,
+   "tx": "0xe42bd3c1fa0baa91470e25ffd855c667171f40c7e4ee86bd542da8077a235764",
+   "stratum": [
+    2022,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0x02a9dd58a18a8e1aa8b79dfa44b53836097d59b0",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 14966057,
+   "tx": "0xadc5cb95710bff4b9993bdfa5172f04959c2f46934f416e1f7c8c2b0363a343f",
+   "stratum": [
+    2021,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0xb026e6528c3880c31b15503d9547628c18e21a88",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 14969154,
+   "tx": "0x247beb07964176ae8d962781e08d6872e3ae684bf969b09c5bf833476c3b2b34",
+   "stratum": [
+    2021,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0xeed5b336b7e53fa18a3e895a6345436167a4699c",
+   "block": 14969942,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x7177a5f5326558124117ad1b25583b0ad694210c82e3b57a930dfdca5f89fd66"
+  },
+  {
+   "address": "0xc7625461f9c22a46a7fa6e2abb7f46fcbbc4ddea",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 14990114,
+   "tx": "0xdab93e5ee2ae003509ee559c9fc008fe51b07a51fafc2ec2694b1aa89d379090",
+   "stratum": [
+    2022,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x2933e92121b21b002b03bf5434a9bb8b986a6642",
+   "block": 15011915,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x10dc8ed3bf367157b4c33121726940b8f48b933eabd7ebd2ea4b1e03127fc5f9"
+  },
+  {
+   "address": "0xaf2902ab92ef94a80fec40afa422a7572be0d80d",
+   "block": 15036755,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x509ec00a7ab63cb025e7b2ab0367b02a9a0ddeb73b0d941ec886c9bedf088145"
+  },
+  {
+   "address": "0x637ca332a7e6e31c435e44345522d274e814e7ea",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 15036956,
+   "tx": "0xd326d61c737d3f7ea6a1d1a6e5937cee2b685c1d63a90bb263e1ed774e28d52b",
+   "stratum": [
+    2022,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x32b8f46db1b3b47b8982279d231650c041b7483f",
+   "block": 15072821,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    4,
+    false
+   ],
+   "tx": "0x4eae9fd32832ce66ea639a1e78b822be4893f0900d0f0be4521923d783ac0a24"
+  },
+  {
+   "address": "0x423dcf1cad12b5a3e69847f10a9e34c0b0b67c4d",
+   "block": 15086561,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xededb15c5100ce875e0af8985530ae3fc172814f265c8e917319a6db026fc547"
+  },
+  {
+   "address": "0x5046b2d72e678cd22639c99caeff7caeb80834fd",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 15103350,
+   "tx": "0xb46ff897f4231b62eb08d902245bef3a5b2fc3c9fb06dbe7a51d4dc9ec3969d2",
+   "stratum": [
+    2022,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0xba7dbc66ab0f8f5153f7f7ad0f9e1e7593035641",
+   "block": 15111154,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x8cd0d6fce9f1f3147d53566bc2e04c9cd8b720f3bc2b15d0be7277e3c76fc63a"
+  },
+  {
+   "address": "0xde41d5e7cc93e2f77f3974267dabc8312a42c95d",
+   "block": 15154322,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x634cf745ca55e9c1e41a7129a3791822e3deb5d9d308585051ea26ab394c19e7"
+  },
+  {
+   "address": "0x8d1fc87b3fd52a52c115786bf9d3858a7595b81c",
+   "block": 15199658,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    4,
+    false
+   ],
+   "tx": "0x80587439977f1c0ca775848c9c177c609d684f9914dbad9e7df2fd0f47317e67"
+  },
+  {
+   "address": "0x89c7106a18bcd8b9891ac932ab167c6b5fdb65b7",
+   "block": 15235469,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xb0a18a77172fed9ec336901ab7f05e15f06e75ba7a589c14e97c2ad952a60946"
+  },
+  {
+   "address": "0xe3dcdb0505d607907a31872df848cb3945c0ef57",
+   "block": 15250261,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x5a6deecee3d3c3e3aff1619d9995cbcad7844a76b06b46d72fd08fa8ff4ef620"
+  },
+  {
+   "address": "0x722799eef18dae9085988c92b8f06be448fa9f27",
+   "block": 15255442,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x154fac9abe93d5d2e8fde5edbfbb8aadb7705c79b0ea051c36016dfbc1256d5a"
+  },
+  {
+   "address": "0x086de8278c8b615987147bab9b475e863f09d43b",
+   "block": 15259306,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x2caf32cbf7e2fca19d720beb61693c93416b1a47e2150702ce9167d5a943ce9e"
+  },
+  {
+   "address": "0xb1eaa093e0316a356f59d108421c053bfa39e9a5",
+   "block": 15298315,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0xd5c1c725ec13ea604f9448074ead461d9af0d5f388a3cc78e295309fc840651f"
+  },
+  {
+   "address": "0x1c7b770a08ba6e8fb94306eb63e2ab1e6a0b94fa",
+   "block": 15299651,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x166535e25284a070ede6e7190bdba87b4ec55f39c584945e140c442a01f87f03"
+  },
+  {
+   "address": "0x0b987fa99e639e28e1820cf85d32ae87f2e03250",
+   "block": 15357528,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x5e2d19f1daab81746c63f99b397e52a974594d70f696e9920b53b98d395e35b9"
+  },
+  {
+   "address": "0xbb7186eefabf617cf2be0f392799fa603fef1081",
+   "block": 15371183,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2019,
+    4,
+    false
+   ],
+   "tx": "0x9cb24d0da8e30fcd68af9c3fb282198b71cfb56edabe9e4cb314046c218c490e"
+  },
+  {
+   "address": "0x0eaa398c22ddcb1081eeecc28406e58c53282ec3",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 15405837,
+   "tx": "0xd9b50127df359069e2fe5ca79b0ae0fc72749ce7f353d1eea2f651993eb599fc",
+   "stratum": [
+    2022,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0xde62f4f723725bbaa31db3719784bfc9158c6595",
+   "block": 15413249,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xec6bdf0b179a95ec19497b6ebd3b54990077231c7d1dd017c72eac6a54b1edb8"
+  },
+  {
+   "address": "0x49dad3850e0e0abcc936e19f9cd5af8f6f9c3ca8",
+   "block": 15439812,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x575dd360195c6b937592d0f4b37c433e5e598bc3fa49732a7b25fea02e3d7fe7"
+  },
+  {
+   "address": "0x410c7432d523dfb70a8130769989ebb5daa4e0c2",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 15440562,
+   "tx": "0xf27d346e094724f803e6dd801993fe5f89cafdeb70bf84d1808e60fad39f7ee5",
+   "stratum": [
+    2022,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0x1c198763e98d1e65ee1a89d6fb9665798628e979",
+   "block": 15453430,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x4dae1579d035c8a26ede22125384357e61b63c855296d64b16a380e87b215083"
+  },
+  {
+   "address": "0x77403584dc132a0bc40bddb8aeb9d5b1a3741705",
+   "block": 15506199,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xd69183244462171f00b38b1e71d0913dd0968a8dc1281b32306edaf22c0ec04e"
+  },
+  {
+   "address": "0x0a7eb7d827f69662b7b5c4195ea2c366726bf795",
+   "block": 15516103,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    4,
+    false
+   ],
+   "tx": "0xde6f777dfea17ba1721114212c136aee2b8f83e04e12aaf2cc0ad490647dcc5f"
+  },
+  {
+   "address": "0x22212677451381a2b5958873e8397de00d37767f",
+   "block": 15517801,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    4,
+    false
+   ],
+   "tx": "0x830bdafb410b192e0bedb9d00bed6972ae1ade0000c5d9b66798fbc04b41d692"
+  },
+  {
+   "address": "0x52098d9f0f1b58a49880da0ce82ee144c158b7d8",
+   "block": 15523242,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x943f4bb216d4814113fb3f8c9c42c8a3c4e8e663006959c7eacfc7200409c6e1"
+  },
+  {
+   "address": "0xfc03d3a922623db2213f97da33b276461d8eaaea",
+   "block": 15528181,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xe6bf759255b1849b7eeeb024bc84931e7da0a3dab37b29d768fd89c224b86a89"
+  },
+  {
+   "address": "0x06fcc5f1e7af00f53e9ec513a1c114a3549add0d",
+   "block": 15547109,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    3,
+    false
+   ],
+   "tx": "0xc0551a479cc704cdd83e9bb25c90b217ad254c06a41e19917f3790bbfd8f328b"
+  },
+  {
+   "address": "0xaf9a0b99daec0a4b0910ff6dc843f90b87baacec",
+   "block": 15575678,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x9541259994e8c10ea3f20f115b01105d1ba6f9b5031c26df334ea419bc3862d3"
+  },
+  {
+   "address": "0x1d468fcc75255deaac1617f7f53478df550f6d2d",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 15597051,
+   "tx": "0xa6544cbd6bee188327841b6230affc1a4f6f91ead159197ad7f573aa7d17023d",
+   "stratum": [
+    2022,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0x13519ba66ca8c7d5138e6d1af1398e2f9dc69fca",
+   "block": 15610691,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xa9ed5925491e8302651f8a2dd8512c99775eeb1c581b41dfd65cfcc014ffa977"
+  },
+  {
+   "address": "0xebad4366aec7f91fca3456e5782b53b9f5b4f5e4",
+   "block": 15618292,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    4,
+    false
+   ],
+   "tx": "0x015cfffcc9de6cf759f0e113925bc1f80b106f53775d131431a641a41f69d31d"
+  },
+  {
+   "address": "0xba71851e6c980225afd433eec1c246090aae6f9b",
+   "block": 15641829,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xfa471a9282168b7ba1c9adcb24fa895de835c05a0031338405ff123f5621e4d7"
+  },
+  {
+   "address": "0x8d1799eebfa6835d72c0fa8a7b8c1cad3d2d719a",
+   "block": 15642674,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2021,
+    4,
+    false
+   ],
+   "tx": "0x28ad42a2421e17584f089dd37ed6ab9f4d5ca74f0b9224899e4549a41f059b00"
+  },
+  {
+   "address": "0xd6bc9c5fa45d11b037fc76fc9d64f78c14ac3419",
+   "block": 15650090,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0xd517fa99a7b7b85889e9f855783b4c888ec318d7f49229423f4d38e5695a25ae"
+  },
+  {
+   "address": "0xe8c9eac1d5ef7920a673101ef586d79fa8d13c27",
+   "block": 15678322,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x2087e4e02c58abc7f1915a4f1640231b3ffdff42950e90d69ec8cecfa0ac13ff"
+  },
+  {
+   "address": "0x5f40040048b14800547d7b932ec8206dbd5487f8",
+   "block": 15681270,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xbdea9cb042c541997860fbbd161df48bda50112cc19b548f2e5c1f782af41773"
+  },
+  {
+   "address": "0x73d2ad1f8d889c0168c0107d784c45b78a97dfe9",
+   "block": 15719336,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    1,
+    false
+   ],
+   "tx": "0x28d3660ef04abb3bf675e12ea9727c8cb1a0866dbc50d1b554d61d2996879e65"
+  },
+  {
+   "address": "0x965f527d9159dce6288a2219db51fc6eef120dd1",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 15844956,
+   "tx": "0xb9e45decfd016ca0966ce187196db586b7d0815b338442273528242554ef0716",
+   "stratum": [
+    2021,
+    3,
+    true
+   ]
+  },
+  {
+   "address": "0x5f0983341576068aabd04840fd0090718938cdec",
+   "block": 15878565,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2021,
+    4,
+    false
+   ],
+   "tx": "0x4299e847964a66add8704bf98af63c24725e27cdb732d79db162bd0d28fb1e60"
+  },
+  {
+   "address": "0x117c140b8ab139ecf6aa339838981e6f4c7bf022",
+   "block": 15918070,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xda64cf3c27390d57ec42eb0b98835babc897f3fd8abcdd8ef5c3a8497930ecac"
+  },
+  {
+   "address": "0x9deea564c967fc8bf9edb17e84549a2a7705c96d",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 15957427,
+   "tx": "0xcb8404bf02c97fdc2e7586ba49aaae2c94de686505e5b43df072a22380266710",
+   "stratum": [
+    2022,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0x9845b80b5c0e1a3c0d301c2ce05f3b143f5fcb9f",
+   "block": 15979948,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xdbbe402b12c0c4de5182ab8bd7e45fd4c6d884d9d84a6d1782a61ef04adf5ba6"
+  },
+  {
+   "address": "0x3691605f62472e87e278d5e3f1aa1e1a6ced9466",
+   "block": 16007532,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x0a94a0964d4585c0b7617f09e76992f1d82a1213d9729fb43b44cf5c4944639c"
+  },
+  {
+   "address": "0x0c87ce47c2e76ce18f57d8e16b95ae1f7ad7c811",
+   "block": 16025583,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x3319fdb129285ecaaf876eed32a7a7df4099f0e8ed08a68e87829a9f1e091838"
+  },
+  {
+   "address": "0xe49468cd311f3235f4279ecb49dcca75ed36316a",
+   "block": 16037323,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xddb4f81ffbfad90af74bec1c4f90fe682ad73a93208e42a014b6121a5ff8d20d"
+  },
+  {
+   "address": "0x037291ef72de578c0260bc9ac51e296d6da17869",
+   "block": 16066167,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x15582d06bf9ef8711025015f853f7542287175e8076ad0098e640817b7c7cbe1"
+  },
+  {
+   "address": "0x82d4556735754b4b87ac2bd49a4624e90e7fb136",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 16067567,
+   "tx": "0x8a2e49275809fd0fd75f9a39f50d3dd3a67db0408ea7e5e418b79313ebeeea8e",
+   "stratum": [
+    2022,
+    1,
+    true
+   ]
+  },
+  {
+   "address": "0x524df267286ea1d4e7cb6f202367e7eedf101e0d",
+   "block": 16085404,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xf584b9f9b40af9f939048f39317976311a9b2624a395bbd9617eef116ac09b4e"
+  },
+  {
+   "address": "0xd48eb4d8c694ccae8a07180d4b9a5b7ff6e3fbcd",
+   "block": 16103817,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xf5ea4eed45aca30f5d2383f5150e9ea2f8235845f47ff6c4b363c6029b594bd5"
+  },
+  {
+   "address": "0xb3308db658ea7d7c915108866b1af9a409e5e6f1",
+   "block": 16110077,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x61842ced5c62051f17eb96a6eea5ebf89b61c5c05443250afcb6c75ce120fd1b"
+  },
+  {
+   "address": "0xc6deb0009e32aa9e0660887cb5a8e7d47d5104ed",
+   "block": 16137767,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0x21a49228dae6249d37286587eb100ce796516d53e5cd3976016f891a0c123807"
+  },
+  {
+   "address": "0x7f9f61f5ccd313ba77959f394fb4ef03a9b7ca7f",
+   "block": 16140736,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    4,
+    false
+   ],
+   "tx": "0x0681941ac4534b99c0d0c2684fb7fefe7a8b9cc6ed8e2ecf7441441170ec7cb6"
+  },
+  {
+   "address": "0x75b366089198d0866eb974ee99ddb84caf7a5b99",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 16141393,
+   "tx": "0x3c29e9f0620f4a0663b532a5f5ac8cefb936e0ffac1fa0a1f8a7f2aa76bf4ea7",
+   "stratum": [
+    2022,
+    0,
+    true
+   ]
+  },
+  {
+   "address": "0x2a336be0f6f6c152c7ddaea12591ea0da3072c49",
+   "block": 16162757,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    1,
+    false
+   ],
+   "tx": "0x54d6342420aa61657c3816889e5a308e540bc6e49a740a30de0023d2a96da351"
+  },
+  {
+   "address": "0x4442d8d700a585234aa325b43e739f24b493b05c",
+   "block": 16193308,
+   "kind": "matched",
+   "side": "recipient",
+   "stratum": [
+    2020,
+    1,
+    false
+   ],
+   "tx": "0xf7ac2a1644369e4bebfa6c83d427164e71321f38bacf1ec8b8323bc72c6d287c"
+  },
+  {
+   "address": "0x45b336bf5cd110bc8209301981f08fc5693b548a",
+   "block": 16219682,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xf7a682aec8da9d2323ab87e51b06652fecea09cb28b9dcbd14e48dbc1defe680"
+  },
+  {
+   "address": "0x4156fd5262211e5c4576e7f46143fcd9253f0346",
+   "block": 16220411,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0x5a9aa1b2026b5d35649106976be615dff3a2043032dba211655317d74bfc6d0e"
+  },
+  {
+   "address": "0x13817957ddc9b0249464b7a0d36c3e395e6a1216",
+   "kind": "matched",
+   "side": "recipient",
+   "block": 16221792,
+   "tx": "0x8be945765ee76ae7ba695f98f4dd3d5ef439d38c7eefb693f45989c28e253c7d",
+   "stratum": [
+    2022,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0x6ba93d87d893a64896f40a7429f1cd993efa253f",
+   "block": 16232111,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2018,
+    3,
+    false
+   ],
+   "tx": "0xc5eea21066d4636abc8809fded543e1703d5d5b581c10870ac59a0004a61b1ed"
+  },
+  {
+   "address": "0x1c6e86fef6e35abecb844b830d218ea7d996a508",
+   "block": 16237882,
+   "kind": "matched",
+   "side": "token recipient",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xfe6b3f9df0c63da80509a724b342ab13f4e95dad5de9b293533f19d4b83e00ac"
+  },
+  {
+   "address": "0xf72b7c35d47a90fa6a10a17e0d7e20405bf8e471",
+   "block": 16270394,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    2,
+    false
+   ],
+   "tx": "0xa5f284aa489dd0321d75f783cde9a027ab14cf66613412c576167bacdc0b5f19"
+  },
+  {
+   "address": "0xc15427be07597c0d39c6e0877b02d3c38ff1937f",
+   "kind": "matched",
+   "side": "token recipient",
+   "block": 16287428,
+   "tx": "0xe40d7625a6316da2a92e1fab172d7db556711479d717ed97b4a22bc5cb9be076",
+   "stratum": [
+    2022,
+    2,
+    true
+   ]
+  },
+  {
+   "address": "0xb211041fc017835b38f7755b2aa84ff4fa43a580",
+   "block": 16307213,
+   "kind": "matched",
+   "side": "sender",
+   "stratum": [
+    2022,
+    3,
+    false
+   ],
+   "tx": "0xaa4315ab43ddd7de3a33257a02327c239a6984c501d219ba737c66bc9b3ad633"
+  }
+ ]
+}

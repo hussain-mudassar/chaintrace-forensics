@@ -260,8 +260,8 @@ def test_cli_reads_internal_and_says_when_it_could_not(tmp_path) -> None:
 # ---- Request rate ------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("raw,expected", [
-    (None, 4.0), ("", 4.0), ("3", 3.0), (" 2.5 ", 2.5), ("0.1", 0.5), ("999", 20.0),
-    ("0", 4.0), ("-1", 4.0), ("nan", 4.0), ("inf", 4.0), ("abc", 4.0),
+    (None, 2.8), ("", 2.8), ("3", 3.0), (" 2.5 ", 2.5), ("0.1", 0.5), ("999", 20.0),
+    ("0", 2.8), ("-1", 2.8), ("nan", 2.8), ("inf", 2.8), ("abc", 2.8),
 ])
 def test_rate_env(monkeypatch: pytest.MonkeyPatch, raw: str | None, expected: float) -> None:
     if raw is None:

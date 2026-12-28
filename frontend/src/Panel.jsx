@@ -11,6 +11,7 @@ const plural = (n, one, many) => `${count(n)} ${n === 1 ? one : many}`;
 const ROLE_WORDS = {
   seed_inflow: "Money in", inflow: "Money in", exit: "Money out", split_out: "Split out",
   forward: "Passed on", peel: "Split off", entity_inflow: "Paid to it", collected: "Collected", sweep: "Swept out",
+  paid_out: "Paid out", service_sign: "Another payer of that address",
 };
 const roleWord = (r) => ROLE_WORDS[r] || String(r).replace(/_/g, " ");
 const flagWords = (flag) => {
@@ -194,7 +195,7 @@ function Notes({ report }) {
   const own = profile.entity;
   return (
     <div className="notes">
-      <p>The score rates how money left this wallet, not the wallet&apos;s reputation.
+      <p>The score rates how money moved through this wallet, not the wallet&apos;s reputation.
         {report.findings.length > 0 && " A low score is not a clean bill of health."}</p>
       {label && (
         <p>This wallet is on the {label.flagged_by}, as “<bdi>{label.list_label}</bdi>”{Number.isFinite(listed) ? ` (${fmtDay(listed / 1000)})` : ""}.

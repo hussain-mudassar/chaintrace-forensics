@@ -1,13 +1,13 @@
 {
   "classification": {
-    "accuracy": 0.8,
-    "f1": 0.75,
-    "fn": 12,
+    "accuracy": 0.8667,
+    "f1": 0.8462,
+    "fn": 8,
     "fp": 0,
     "precision": 1.0,
-    "recall": 0.6,
+    "recall": 0.7333,
     "tn": 30,
-    "tp": 18
+    "tp": 22
   },
   "groups": {
     "control": {
@@ -51,7 +51,7 @@
       }
     },
     "drainer": {
-      "detection_rate": 0.6,
+      "detection_rate": 0.7333,
       "entity_hit_type": {
         "bridge": 0,
         "cex": 6,
@@ -76,8 +76,8 @@
       },
       "n": 30,
       "risk_score": {
-        "max": 67,
-        "mean": 33.0,
+        "max": 80,
+        "mean": 40.1,
         "median": 40.0,
         "min": 0,
         "n": 30
@@ -113,7 +113,7 @@
       "CEX-only exit (medium weight stays below the threshold)": 4,
       "Exit beyond traced depth (bridge past hop 2)": 2,
       "Mules reach no mixer within traced depth": 1,
-      "Slow drainer (waits days; no heuristic fires)": 5
+      "Slow drainer (waits days; no heuristic fires)": 1
     },
     "mode": "synthetic",
     "n_wallets": 60,

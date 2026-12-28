@@ -315,7 +315,8 @@ LIVE_CSV = "live_metrics.csv"
 LIVE_TIME_BUDGET_S = 35.0  # same budget as the deployed API
 LIVE_MAX_NODES = 150
 LABEL_MODES: tuple[str, ...] = ("clean", "with-darklists")
-HEURISTIC_IDS: tuple[str, ...] = ("FANOUT", "PEELING_CHAIN", "RAPID_EXIT", "COLLECT_SWEEP", "ENTITY_MATCH")
+HEURISTIC_IDS: tuple[str, ...] = ("FANOUT", "PEELING_CHAIN", "RAPID_EXIT", "COLLECT_SWEEP", "SPLIT_SWEEP",
+                                  "CROWD_COLLECTOR", "WALLET_PROFILE", "ENTITY_MATCH")
 
 
 def sample_positives(registry: EntityRegistry, n: int, seed: int = DEFAULT_SEED) -> list[str]:
@@ -348,7 +349,7 @@ async def run_live(controls_file: Path, n: int = N_PER_GROUP, hops: int = 2,
 
     ``labels``: which labels the detector sees (see the module docstring). The
     command line defaults to ``clean``; this function keeps the historical mode.
-    ``rate_per_sec``: None means ``CHAINTRACE_RATE_PER_SEC`` or 4.0.
+    ``rate_per_sec``: None means ``CHAINTRACE_RATE_PER_SEC`` or 2.8.
     ``read_internal``: read the seed's internal transactions, as the API and CLI do.
     A full internal list counts as a full history, so it can also exclude a control.
     """
@@ -504,7 +505,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--threshold", type=int, default=DETECTION_THRESHOLD, help="(live) detection threshold")
     parser.add_argument("--rate", type=float, default=None,
                         help="(live) max Etherscan requests per second (match your API plan, e.g. 2.5 for 3/s); "
-                             "default CHAINTRACE_RATE_PER_SEC or 4")
+                             "default CHAINTRACE_RATE_PER_SEC or 2.8")
     parser.add_argument("--labels", choices=LABEL_MODES, default="clean",
                         help="(live) labels the detector sees: known_entities.json only, or also the darklists")
     args = parser.parse_args(argv)

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
-from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal, Rounded, localcontext
 from typing import Any
@@ -17,6 +16,16 @@ from typing import Any
 import networkx as nx
 
 from backend.entities import EntityRegistry
+from backend.rule_receive_only import detect_receive_only
+from backend.rule_service_destination import SERVICE_SIGN, downgrade_service_sweep
+from backend.rule_split_sweep import detect_collect_sweep, detect_split_sweep
+from backend.transfers import (HUB_CONFIDENCE, HUB_MIN_OUT_TRANSFERS, Edge, Finding, _node_hop, clean_edges,
+                               edges_of, is_hub, out_counts)
+from backend.wallet_profile import detect_wallet_profile
+
+__all__ = ["HUB_CONFIDENCE", "HUB_MIN_OUT_TRANSFERS", "RISK_THRESHOLD", "RISK_WEIGHTS", "AnalysisReport", "Edge",
+           "EntityRegistry", "Finding", "analyze", "compute_risk_score", "detect_collect_sweep",
+           "edges_of", "is_hub", "out_counts"]
 
 FANOUT_WINDOW_S = 15 * 60
 FANOUT_MIN_COUNTERPARTIES = 4
@@ -47,19 +56,6 @@ RAPID_EXIT_MIN_SHARE = Decimal("0.5")
 # forwards are also what exchange deposit addresses do), so on its own it is a lead: medium at most.
 RAPID_EXIT_MAX_SEVERITY = "medium"
 RAPID_EXIT_MAX_RATIO = Decimal("1.5")
-# Hubs: a non-seed address with at least this many outgoing transfers in its traced history (or
-# one that filled its page cap) is high-volume infrastructure: it is not expanded, and findings
-# about it are kept as low-severity, low-confidence leads (score effect <= 0.05 x 0.3 each).
-HUB_MIN_OUT_TRANSFERS = 300
-HUB_CONFIDENCE = 0.3
-
-# COLLECT_SWEEP: the traced wallet gathers ETH from several senders and passes nearly all of it to one
-# ordinary address: how a phishing or drainer collection wallet is emptied. Added after most tune-split
-# misses showed it (research/TUNING_V3.md). ETH only: on the tune controls, tokens that came from many
-# senders also left to one place, through ordinary swaps.
-SWEEP_MIN_SENDERS = 3
-SWEEP_MIN_SHARE = Decimal("0.95")  # of the ETH received, sent on to the one address
-SWEEP_MAX_RATIO = Decimal("1.05")  # more out than in means the history read is incomplete: do not judge
 
 # ---- Risk scoring: the single source of truth for weights ----------------------------------
 # A finding contributes probability-like evidence p = weight[severity] * confidence, and
@@ -95,39 +91,11 @@ RISK_THRESHOLD = 40
 # Reason and tune-split counts: research/TUNING_V3.md.
 LEAD_RULES: frozenset[str] = frozenset({"FANOUT", "PEELING_CHAIN", "RAPID_EXIT"})
 
+# Four rules look at the same thing from different sides: the traced wallet collects money from many people.
+# All that fire are reported, but only the strongest enters the score: they are one sign, not four.
+COLLECTION_RULES: frozenset[str] = frozenset({"COLLECT_SWEEP", "SPLIT_SWEEP", "CROWD_COLLECTOR", "WALLET_PROFILE"})
+
 ENTITY_SEVERITY: dict[str, str] = {"darklist": "critical", "mixer": "critical", "bridge": "high", "cex": "medium"}
-
-
-@dataclass(frozen=True)
-class Edge:
-    tx_hash: str
-    timestamp: int
-    from_addr: str
-    to_addr: str
-    value: Decimal
-    asset: str
-    hop: int
-    to_contract: bool = False
-
-    def evidence(self, role: str = "transfer") -> dict[str, Any]:
-        return {"role": role, "tx_hash": self.tx_hash, "timestamp": self.timestamp,
-                "from": self.from_addr, "to": self.to_addr, "value": str(self.value),
-                "asset": self.asset, "hop": self.hop}
-
-
-@dataclass
-class Finding:
-    heuristic_id: str
-    severity: str
-    confidence: float
-    description: str
-    hop_depth: int
-    evidence: list[dict[str, Any]] = field(default_factory=list)
-    subject: str = ""
-    continues_beyond_depth: bool = False  # PEELING_CHAIN: last forward lands on an unexpanded boundary address
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
 
 
 @dataclass
@@ -147,38 +115,10 @@ class AnalysisReport:
                 "seed_profile": self.seed_profile}
 
 
-def edges_of(graph: nx.MultiDiGraph) -> list[Edge]:
-    """Successful transfers in ascending time order; every detector relies on that order."""
-    out = [
-        Edge(str(d["tx_hash"]), int(d["timestamp"]), str(u), str(v), Decimal(str(d["value"])),
-             str(d.get("asset", "ETH")), int(d.get("hop", 0)), bool(d.get("to_contract", False)))
-        for u, v, d in graph.edges(data=True)
-        if not d.get("is_error", False)  # reverted txs moved no value
-    ]
-    return sorted(out, key=lambda e: (e.timestamp, e.tx_hash, e.from_addr, e.to_addr, e.asset))
-
-
-def _node_hop(graph: nx.MultiDiGraph, node: str, fallback: int) -> int:
-    h = graph.nodes[node].get("hop") if node in graph else None
-    return int(h) if h is not None else fallback
-
-
 def _median(ordered: list[int]) -> float:
     """Median of an already sorted, non-empty list."""
     n = len(ordered)
     return float(ordered[n // 2]) if n % 2 else (ordered[n // 2 - 1] + ordered[n // 2]) / 2.0
-
-
-def out_counts(edges: list[Edge]) -> Counter[str]:
-    """Outgoing value transfers per address, for ``is_hub``."""
-    return Counter(e.from_addr for e in edges if e.value > 0)
-
-
-def is_hub(graph: nx.MultiDiGraph, node: str, sent: Mapping[str, int] | None = None) -> bool:
-    """Page-capped or high-volume address (see HUB_MIN_OUT_TRANSFERS); ``sent`` is ``out_counts(edges)``."""
-    if node in graph and graph.nodes[node].get("hub"):
-        return True
-    return sent is not None and sent.get(node, 0) >= HUB_MIN_OUT_TRANSFERS
 
 
 def _fan_out_bursts(outs: list[Edge]) -> list[tuple[list[Edge], float]]:
@@ -532,48 +472,6 @@ def detect_rapid_exit(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
     return findings
 
 
-def detect_collect_sweep(graph: nx.MultiDiGraph, edges: list[Edge], root: str,
-                         registry: EntityRegistry | None = None) -> list[Finding]:
-    """The traced wallet collects ETH from >= 3 others and sends >= 95% of it on to one ordinary address.
-
-    Only the traced wallet is judged, and only if its history was read in full. Money that arrived after
-    the last payment to that address is not counted, and the address itself is not counted as a sender.
-    The address must not be a contract, a hub or a known entity: a deposit address forwarding to its
-    exchange looks the same up to that point. In a live trace it must have been looked at (``checked``),
-    which needs at least 2 hops; an address nobody looked at is never assumed to be ordinary.
-    """
-    root = root.lower()
-    if graph.graph.get("root_incomplete"):
-        return []
-    eth = [e for e in edges if e.asset == "ETH" and e.value > 0 and e.from_addr != e.to_addr and e.to_addr]
-    paid: dict[str, Decimal] = defaultdict(Decimal)
-    for e in eth:
-        if e.from_addr == root:
-            paid[e.to_addr] += e.value
-    if not paid:
-        return []
-    dest = min(paid, key=lambda a: (-paid[a], a))
-    seen = graph.nodes[dest] if dest in graph else {}
-    if (is_hub(graph, dest, out_counts(edges)) or seen.get("contract") or seen.get("checked") is False
-            or any(e.to_contract for e in edges if e.to_addr == dest)
-            or (registry is not None and registry.lookup(dest) is not None)):
-        return []
-    sweeps = [e for e in eth if (e.from_addr, e.to_addr) == (root, dest)]
-    last = max(e.timestamp for e in sweeps)
-    ins = [e for e in eth if e.to_addr == root and e.timestamp <= last]
-    total_in = sum((e.value for e in ins), Decimal(0))
-    total_out = sum((e.value for e in eth if e.from_addr == root and e.timestamp <= last), Decimal(0))
-    senders = len({e.from_addr for e in ins} - {dest})
-    if (senders < SWEEP_MIN_SENDERS or total_out > SWEEP_MAX_RATIO * total_in
-            or paid[dest] < SWEEP_MIN_SHARE * total_in):
-        return []
-    return [Finding(
-        "COLLECT_SWEEP", "critical", 0.99,
-        f"{root} collected {total_in} ETH from {senders} senders and sent {paid[dest]} ETH "
-        f"in {len(sweeps)} transfer(s) to one address, {dest}",
-        0, [e.evidence("sweep") for e in sweeps] + [e.evidence("collected") for e in ins], root)]
-
-
 def _totals(edges: list[Edge]) -> dict[str, Decimal]:
     out: dict[str, Decimal] = defaultdict(Decimal)
     for e in edges:
@@ -668,7 +566,7 @@ def profile_seed(edges: list[Edge], root: str, registry: EntityRegistry | None) 
 
 
 def compute_risk_score(findings: list[Finding], weights: dict[str, float] | None = None) -> int:
-    """Diminishing-returns combination of findings (each of LEAD_RULES once), bounded 0..100, order-independent."""
+    """Diminishing-returns combination of findings (each of LEAD_RULES once, COLLECTION_RULES once together), bounded 0..100, order-independent."""
     w = RISK_WEIGHTS if weights is None else weights
     findings = list(findings)
     split = {(e["tx_hash"], e["from"], e["to"]) for f in findings
@@ -685,6 +583,8 @@ def compute_risk_score(findings: list[Finding], weights: dict[str, float] | None
         rule = getattr(f, "heuristic_id", "")
         if rule in LEAD_RULES and not (rule == "RAPID_EXIT" and split and in_split(f)):
             strongest[rule] = max(p, strongest.get(rule, 0.0))
+        elif rule in COLLECTION_RULES:
+            strongest["collection"] = max(p, strongest.get("collection", 0.0))
         else:
             parts.append(p)
     keep = 1.0
@@ -699,6 +599,8 @@ def build_timeline(findings: list[Finding]) -> list[dict[str, Any]]:
     events: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     for f in findings:
         for ev in f.evidence:
+            if ev["role"] == SERVICE_SIGN:
+                continue  # payments of strangers to a busy service: they explain a finding but are not this case's story
             key = (ev["tx_hash"], ev["from"], ev["to"], ev["asset"])
             entry = events.setdefault(key, {**{k: ev[k] for k in ("timestamp", "tx_hash", "from", "to",
                                                                    "value", "asset", "hop")},
@@ -727,13 +629,18 @@ def analyze(graph: nx.MultiDiGraph, root: str, registry: EntityRegistry | None =
     root = root.lower()
     if edges is None:
         edges = edges_of(graph)
+    edges = clean_edges(graph, edges)
     findings = detect_fan_out(graph, edges, registry)
     findings += detect_peeling_chain(graph, edges, max_hops, registry)
     findings += detect_rapid_exit(graph, edges, root, registry)
     findings += detect_collect_sweep(graph, edges, root, registry)
+    findings += detect_split_sweep(graph, edges, root, registry)
+    findings += detect_receive_only(graph, edges, root, registry)
+    findings += detect_wallet_profile(graph, edges, root, registry)
     sent = out_counts(edges)
     findings = [_downgrade_hub(f) if f.subject != root and is_hub(graph, f.subject, sent) else f
                 for f in findings]
+    findings = downgrade_service_sweep(findings, graph, edges)
     findings = [f for f in findings if f.evidence]  # every finding must cite a transfer
     hits: list[dict[str, Any]] = []
     if registry is not None:

@@ -139,30 +139,30 @@ function Wallets({ parts, label }) {
 
 function Results() {
   const c = COUNTS;
-  const previous = RESULT_COLUMNS.find((x) => x.key === "old").recall;
   return (
     <section className="ivory results" id="results" tabIndex={-1} aria-labelledby="results-h">
       <div className="page">
         <h2 id="results-h" className="dots">It misses most darklisted wallets</h2>
         <div className="results-words">
-          <p className="ov-lead">ChainTrace was run live on {c.darklisted + c.controls} real addresses: {c.darklisted} from public darklists
-            and {c.controls} controls, the senders of the first transaction in randomly chosen blocks. It missed {c.missed} of the
-            darklisted wallets and wrongly flagged {c.falseAlarms} of the controls. A low score is not a clean bill of health.</p>
-          <p className="ov-how">These wallets were set aside before the rules were tuned, and scored once. The rules and the threshold were chosen on
-            other wallets. The tool was not given the darklists, because they are the answer key. An earlier run did give it
-            them, so its recall of 0.16 was too high; without them, the previous version finds {previous}. The likely range for
-            recall is {percent(c.recallRange[0])} to {percent(c.recallRange[1])}. Controls leave out contracts, very busy wallets and anything on the darklists.</p>
+          <p className="ov-lead">ChainTrace was run live on {c.wallets.toLocaleString("en-US")} real addresses: {c.darklisted} from the MEW and Forta
+            darklists, {c.sniffer.listed} from the ScamSniffer list and {c.controls} ordinary wallets. It missed {c.missed} of the first
+            group and {c.sniffer.missed} of the second, and wrongly flagged {c.falseAlarms} of the ordinary ones. A low score is not a clean bill of health.</p>
+          <p className="ov-how">These wallets were locked away before the rules were tuned, and scored once. The goal was a recall
+            of {GOAL_RECALL}; it was not reached. The rules were chosen on other wallets, and the tool was not given the scam lists, because they are the answer key.
+            The likely range for recall on MEW and Forta wallets is {percent(c.recallRange[0])} to {percent(c.recallRange[1])}. The ordinary wallets
+            come from random blocks, chosen to resemble listed wallets in first year and activity. They leave out contracts and anything on a scam list.</p>
         </div>
         <div className="measures">
           <div>
             <p className="measure-rate"><span>Recall</span> <strong className="dots">{rate(c.recall)}</strong></p>
-            <h3>Of {c.darklisted} darklisted wallets, it flagged {c.caught}</h3>
+            <h3>Of {c.darklisted} wallets on the MEW and Forta lists, it flagged {c.caught}</h3>
             <Wallets label={`${c.caught} flagged, ${c.sentButMissed} sent money but were missed, ${c.neverSent} sent nothing we could read`} parts={[
               { n: c.caught, cls: "w-hit", text: "flagged" },
               { n: c.sentButMissed, cls: "w-miss", text: "sent money, missed" },
               { n: c.neverSent, cls: "w-none", text: "sent nothing we could read" },
             ]} />
-            <p>A wallet with no outgoing transfers we can read leaves no trail to follow, so these rules cannot flag it.</p>
+            <p>On the ScamSniffer list it flagged only {c.sniffer.caught} of {c.sniffer.listed}. {c.sniffer.neverMoved} of those never moved anything of value, so
+              there is no behaviour to judge.</p>
           </div>
           <div>
             <p className="measure-rate"><span>Precision</span> <strong className="dots">{rate(c.precision)}</strong></p>
@@ -171,8 +171,9 @@ function Results() {
               { n: c.caught, cls: "w-hit", text: "darklisted" },
               { n: c.falseAlarms, cls: "w-miss", text: "controls, counted as false alarms" },
             ]} />
-            <p>One rule, collect and sweep, fired on {c.caughtBySweep} of the {c.caught}. Only {c.flagged} wallets stand behind this number, and
-              half the sample was darklisted. Among everyday wallets far fewer are, so expect a larger share of false alarms.</p>
+            <p>Among everyday wallets scams are far rarer than in this test. If 1 wallet in 100 were a scam, only about {percent(c.rarePrecision)} of
+              flags would be right. No single rule carries the result: without the most important one it would still
+              have caught {c.caughtWithoutBestRule} of the {c.caught}.</p>
           </div>
         </div>
         <ResultsTable />
@@ -186,15 +187,17 @@ function Results() {
 // Limits no frontend file exports. Copied by hand for display only; each line names its source.
 const PIPE = {
   addressHex: 40,        // backend/fetcher.py:57   ADDRESS_RE
-  requestsPerSecond: 4,  // backend/fetcher.py:119  DEFAULT_RATE_PER_SEC
+  requestsPerSecond: 2.8, // backend/fetcher.py     DEFAULT_RATE_PER_SEC; the free tier allows 3
   attempts: 5,           // backend/fetcher.py:377  max_retries
   responseMb: 20,        // backend/fetcher.py:63   MAX_RESPONSE_BYTES
   tracesPerMinute: 10,   // backend/api.py:51       RATE_LIMIT
   tracesAtOnce: 2,       // backend/api.py:50       MAX_CONCURRENT_TRACES
 };
-const TESTS = { all: 271, security: 65 };  // pytest --collect-only; tests/test_security.py
+const GOAL_RECALL = "50%";                 // set before the work began
+const TESTS = { all: 425, security: 65 };  // pytest --collect-only; tests/test_security.py
+const LIVE_REQUESTS = 29787;               // research/results/final_v4_result.json, sum of api_calls over wallets and versions
 const REVIEW_FINDINGS = 13;                // SECURITY_AUDIT.md, F-01 to F-13
-const PAPER_PAGES = 6;                     // paper/ChainTrace_Study.pdf
+const PAPER_PAGES = 7;                     // paper/ChainTrace_Study.pdf
 
 const times = (n, draw) => Array.from({ length: n }, (_, i) => draw(i));
 const Box = ({ x, y, w = 8, h = w, c = "g-fill" }) => <rect className={c} x={x} y={y} width={w} height={h} />;
@@ -216,11 +219,11 @@ const DRAW = {
     <Line d="M30 36c0 8 22 14 50 14s50-6 50-14" />
     <ellipse className="g-open" cx="80" cy="20" rx="50" ry="14" />
   </>,
-  // A crowd on the left, one narrow gate, four evenly spaced requests a second on the right.
+  // A crowd on the left, one narrow gate, about three evenly spaced requests a second on the right.
   limiter: () => <>
     {times(35, (i) => <Box key={i} x={2 + (i % 5) * 10} y={32 + Math.floor(i / 5) * 10} w={6} />)}
     <Box x={62} y={4} w={12} h={52} c="g-panel" /><Box x={62} y={74} w={12} h={52} c="g-panel" />
-    {times(PIPE.requestsPerSecond, (i) => <Box key={i} x={84 + i * 20} y={60} w={10} c="g-lit" />)}
+    {times(Math.round(PIPE.requestsPerSecond), (i) => <Box key={i} x={84 + i * 26} y={60} w={10} c="g-lit" />)}
   </>,
   // Four kinds of question, four sheets.
   etherscan: () => times(4, (s) => (
@@ -259,7 +262,8 @@ const DRAW = {
     <Dot x={22} y={65} r={11} c="g-lit" /><Dot x={104} y={26} r={8} /><Dot x={98} y={108} r={8} />
     <Box x={134} y={57} w={16} c="g-open is-lit" />
   </>,
-  // Fan-out, peeling chain, rapid exit, collect and sweep, entity match. Each is drawn on 76 by 60.
+  // Fan-out, peeling chain, rapid exit, collect and sweep, split sweep, crowd collector, wallet profile, entity match.
+  // Each is drawn on 76 by 60.
   rules: () => <>
     <Box x={14} y={0} w={132} h={130} c="g-page" />
     {[
@@ -270,9 +274,13 @@ const DRAW = {
       <><Line d="M11 29H65" /><Box x={23} y={15} w={5} h={28} c="g-lit" /><Box x={33} y={15} w={5} h={28} c="g-lit" /></>,
       <>{times(RULES.sweepMinSenders, (i) => <g key={i}><Line d={`M13 ${12 + i * 18}L38 30`} c="g-ink" /><Dot x={13} y={12 + i * 18} r={3.5} /></g>)}
         <Line d="M38 30H64" c="g-ink" /><Box x={33} y={25} w={10} c="g-lit" /><Dot x={64} y={30} r={5} c="g-open is-lit" /></>,
+      <>{times(3, (i) => <g key={i}><Line d={`M11 ${12 + i * 18}L36 30`} c="g-ink" /><Dot x={11} y={12 + i * 18} r={3.5} /></g>)}
+        <Line d="M36 30L64 15M36 30L64 45" c="g-ink" /><Box x={31} y={25} w={10} c="g-lit" /><Dot x={64} y={15} r={5} c="g-open is-lit" /><Dot x={64} y={45} r={5} c="g-open is-lit" /></>,
+      <>{times(RULES.crowdMinSenders, (i) => <Box key={i} x={8 + (i % 4) * 9} y={9 + Math.floor(i / 4) * 9} w={5} />)}<Line d="M44 30H57" c="g-ink" /><Box x={56} y={25} w={10} c="g-lit" /></>,
+      <><Line d="M38 8V52" />{[[1, 24], [1, 17], [-1, 26], [-1, 22]].map(([side, w], i) => <Box key={i} x={side > 0 ? 38 : 38 - w} y={11 + i * 10} w={w} h={6} c={side > 0 ? "g-lit" : "g-fill"} />)}</>,
       <><Line d="M12 29H44" c="g-ink" /><Dot x={12} y={29} c="g-lit" /><Box x={40} y={18} w={22} c="g-open is-lit" /><Box x={46} y={24} w={10} c="g-lit" /></>,
     ].map((art, i) => (
-      <g key={i} transform={`translate(${i === 4 ? 54 : 25 + (i % 2) * 58} ${2 + Math.floor(i / 2) * 43}) scale(0.68)`}>
+      <g key={i} transform={`translate(${(i > 5 ? 38.5 : 17.5) + (i % 3) * 42} ${7 + Math.floor(i / 3) * 42}) scale(0.54)`}>
         <Box x={0} y={0} w={76} h={60} c="g-panel" />{art}
       </g>
     ))}
@@ -320,7 +328,7 @@ function Built({ threshold }) {
   const work = [
     [TESTS.all, "automated tests", `${TESTS.security} of them are on security. They run without an Etherscan key.`, "Read the security tests", file("tests/test_security.py")],
     [REVIEW_FINDINGS, "security issues found in an internal review", "Each has a recorded fix, and the review lists what is still open. It was not a penetration test.", "Read the review", file("SECURITY_AUDIT.md")],
-    [COUNTS.requests.toLocaleString("en-US"), "Etherscan requests in the live test", "Real addresses. Every trace is in the results file.", "Open the live results", file("research/results/heldout_v3_result.json")],
+    [LIVE_REQUESTS.toLocaleString("en-US"), "Etherscan requests in the live test", `${COUNTS.traces.toLocaleString("en-US")} traces of real addresses, by the old and the new version.`, "Read the live results", file("research/FINAL_RESULT_V4.md")],
     [simulated, "simulated wallets in the synthetic benchmark", "Never mixed with the live test. One fixed seed, so every run gives the same results.", "Open the synthetic results", file("research/results/summary_stats.json"), true],
     [PAPER_PAGES, "pages in the paper", "The method, its limits and both evaluations.", "Read the paper (PDF)", PAPER_URL],
   ];
@@ -346,7 +354,7 @@ function Built({ threshold }) {
         <div className="pipe-run pipe-judge">
           <ol role="list" start={7}>
             <Stage id="graph" name="Graph">Each transfer keeps its <strong>hash</strong>, time, amount, asset and hop.</Stage>
-            <Stage id="rules" name={`${RULE_COUNT === 5 ? "Five" : RULE_COUNT} rules`}>A finding that cites <strong>no transfer</strong> is dropped.</Stage>
+            <Stage id="rules" name={`${RULE_COUNT === 8 ? "Eight" : RULE_COUNT} rules`}>A finding that cites <strong>no transfer</strong> is dropped.</Stage>
             <Stage id="score" name="Score" threshold={threshold}>From 0 to 100. Each further finding <strong>adds less</strong>, and most repeats add nothing.</Stage>
             <Stage id="report" name="Report"><strong>One format</strong> for the command line, the API and the saved cases.</Stage>
             <Stage id="api" name="API">Checked before a trace starts: <strong>{PIPE.tracesPerMinute} a minute</strong> per client and {PIPE.tracesAtOnce} at once, on each server.</Stage>
@@ -370,9 +378,10 @@ function Built({ threshold }) {
 
 function Limits({ threshold }) {
   const rows = [
-    ["Slow, plain transfers score 0", "If the money waits, then moves on whole to addresses nobody has listed, no rule fires."],
-    ["Collecting money can be innocent", `A group gift or a small shop also gathers ETH from ${RULES.sweepMinSenders} or more people and sends it to one address. That pattern alone reaches ${threshold}.`],
-    ["Money that only arrives is not scored", "The score is about how money leaves. A wallet that collects from many senders and sends almost nothing gets a note, not points."],
+    ["Slow, plain transfers score 0", "If one payment comes in, waits, then moves on whole to an address nobody has listed, no rule fires."],
+    ["Collecting money can be innocent", `A crowdfunding, a group trip or a shop’s first month also gathers ETH from several people and passes it on. That pattern alone reaches ${threshold}.`],
+    ["Money that only arrives is hard to judge", `A wallet that sends nothing on is scored only if ${RULES.crowdMinSenders} or more people paid it close together. In the live test it caught ${COUNTS.receiveOnly.caught || "none"} of ${COUNTS.receiveOnly.n} listed wallets that only received.`],
+    ["The rules can be dodged", "They are public. A new address for each victim, or a history padded with cheap payments and app calls, can keep a scam wallet below the line."],
     ["It cannot say whose money it was", "An address on the trail can hold other people’s money too. A payment from it to a mixer may not be the stolen money."],
     ["A flag is not an accusation", "It can fall on a victim’s own wallet. It describes where money went, not who is guilty."],
     ["Exchanges are not named", `The list that ships with ChainTrace has no exchange addresses. If you add one, a deposit there scores ${hitAlone("medium")} on its own, still below ${threshold}.`],
@@ -476,7 +485,7 @@ export default function Landing({ form, cases, realCase, onSample, onView }) {
       <section className="page trace" ref={trace} aria-labelledby="trace-h">
         <div className="trace-words">
           <h2 id="trace-h" className="dots">Trace</h2>
-          <p className="ov-lead">ChainTrace reads a wallet’s outgoing transfers up to {form.hopChoices.length} hops, checks them
+          <p className="ov-lead">ChainTrace reads a wallet’s transfers, follows the money out for up to {form.hopChoices.length} hops, checks it
             against {RULE_COUNT} written rules, and cites the transaction behind every flag.</p>
         </div>
         <div className="trace-side">

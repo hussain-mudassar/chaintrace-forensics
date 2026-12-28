@@ -3,7 +3,7 @@ import EvidencePath from "./EvidencePath.jsx";
 import { BUNDLED_SAMPLES } from "./api.js";
 import { buildPath, describeFinding, quickestExit } from "./evidence.js";
 import { humanDuration } from "./format.js";
-import { combineScore, countedFindings, pointsAlone, RULE_NAMES, RULES, WEIGHTS } from "./rules.js";
+import { combineScore, countedFindings, pointsAlone, PROFILE_POINTS, RULE_NAMES, RULES, WEIGHTS } from "./rules.js";
 import { COUNTS, thresholdFor } from "./stats.js";
 
 // Every threshold, weight and point value on this page comes from rules.js, stats.js or a saved case.
@@ -11,6 +11,7 @@ const REAL = "real_2_008f3db1";
 const CASE_NAMES = {
   [REAL]: ["Real case 2, cached", "real case 2"],
   real_1_0059b14e: ["Real case 1, cached", "real case 1"],
+  real_3_00e01a64: ["Real case 3, cached", "real case 3"],
   case1_approval_drain_tornado: ["Synthetic example, not on chain", "the synthetic case that ends at a mixer"],
   case2_peeling_chain_bridge: ["Synthetic example, not on chain", "the synthetic peeling chain"],
 };
@@ -28,6 +29,7 @@ const R = RULES;
 const ENTITY = R.entityConfidence;
 const LINE = thresholdFor({ kind: "real" });
 const listed = alone("critical", ENTITY);
+const COLLECTING = alone("critical", R.collectConfidence);
 const listedExact = (100 * WEIGHTS.critical * ENTITY).toFixed(1);
 
 // ---- Drawings of the rules ---------------------------------------------------------------------------
@@ -301,6 +303,133 @@ function drawSweep(W) {
   ) };
 }
 
+// Many payers, one wallet, two or more ways out. Bands are drawn at the least the rule accepts.
+function drawSplit(W) {
+  const wide = W >= 560;
+  const n = R.splitMinSenders;
+  const tall = wide ? 88 : 76;
+  const kept = tall * R.splitMinShare;
+  const each = kept / R.splitMinRecipients;
+  const senders = Array.from({ length: n }, (_, i) => i);
+  const ways = Array.from({ length: R.splitMinRecipients }, (_, i) => i);
+  if (wide) {
+    const [mid, wx, dx] = [128, Math.max(200, W * 0.32), W - 178];
+    const y = (i) => mid + (i - (n - 1) / 2) * 32;
+    const [top, low] = [mid - tall / 2, mid + tall / 2];
+    const from = (j) => top + j * each;
+    const to = (j) => mid - each / 2 + (j ? 48 : -48);
+    return { H: 222, body: (
+      <>
+        <T x={0} y={24} n={`${n}+`}>different senders of ETH</T>
+        {senders.map((i) => <g key={i}><Path cls="is-on" d={`M10 ${y(i)}H${wx * 0.42}L${wx} ${mid + (i - (n - 1) / 2) * (tall / n)}`} /><Dot x={10} y={y(i)} /></g>)}
+        <rect className="dg-slice" x={wx} y={top + kept} width={(dx - wx) * 0.2} height={tall - kept} />
+        {ways.map((j) => (
+          <g key={j}>
+            <path className="dg-band" d={`M${wx} ${from(j)}L${dx} ${to(j)}V${to(j) + each}L${wx} ${from(j) + each}Z`} />
+            <Path cls="is-on" d={`M${wx} ${from(j)}L${dx} ${to(j)}V${to(j) + each}L${wx} ${from(j) + each}`} />
+            <Dot x={dx} y={to(j) + each / 2} on r={8} />
+          </g>
+        ))}
+        <rect className="dg-solid" x={wx - 7} y={top} width="14" height={tall} />
+        <T x={wx} y={top - 14} mid cls="dg-ink">Traced wallet</T>
+        <T x={wx} y={low + 34} n={`${pct(R.splitMinShare)}+`}>of it goes to them, all together</T>
+        <T x={dx + 20} y={mid - 8} n={`${R.splitMinRecipients}+`}>ordinary wallets</T>
+        <T x={dx + 20} y={mid + 12}>not contracts, not busy</T><T x={dx + 20} y={mid + 30}>services, not on the list</T>
+      </>
+    ) };
+  }
+  const [cx, wy, dy] = [tall / 2 + 1, 116, 262];
+  const x = (i) => 8 + (i * (W - 16)) / (n - 1);
+  const out = (j) => 1 + j * (each + 34);
+  return { H: dy + 74, body: (
+    <>
+      <T x={0} y={20} n={`${n}+`}>different senders of ETH</T>
+      {senders.map((i) => <g key={i}><Path cls="is-on" d={`M${x(i)} 44V62L${cx + (i - (n - 1) / 2) * (tall / n)} ${wy}`} /><Dot x={x(i)} y={44} /></g>)}
+      <rect className="dg-slice" x={1 + kept} y={wy} width={tall - kept} height="34" />
+      {ways.map((j) => (
+        <g key={j}>
+          <path className="dg-band" d={`M${1 + j * each} ${wy}L${out(j)} ${dy}H${out(j) + each}L${1 + (j + 1) * each} ${wy}Z`} />
+          <Path cls="is-on" d={`M${1 + j * each} ${wy}L${out(j)} ${dy}H${out(j) + each}L${1 + (j + 1) * each} ${wy}`} />
+          <Dot x={out(j) + each / 2} y={dy} on r={8} />
+        </g>
+      ))}
+      <rect className="dg-solid" x="1" y={wy - 7} width={tall} height="14" />
+      <T x={tall + 14} y={wy + 5} cls="dg-ink">Traced wallet</T>
+      <T x={tall + 44} y={wy + 62} n={`${pct(R.splitMinShare)}+`} /><T x={tall + 44} y={wy + 82} cls="dg-ink">of it goes to them</T>
+      <T x={0} y={dy + 42} n={`${R.splitMinRecipients}+`}>ordinary wallets, not contracts,</T><T x={0} y={dy + 62}>not busy services and not on the list</T>
+    </>
+  ) };
+}
+
+// Payments in stand above the line, payments out hang below it. The counts are the least and the most the rule accepts.
+function drawCrowd(W, dots) {
+  const wide = W >= 560;
+  const n = R.crowdMinSenders;
+  const close = Math.round(n * R.crowdMinTogether);
+  const outs = Math.round(n * R.crowdMaxPayouts);
+  const [x0, x1, base, up] = [6, W - 6, wide ? 134 : 148, 54];
+  const box = [W * 0.3, W * 0.3 + (W - 12) * (wide ? 0.16 : 0.3)];
+  // An example: one week holds the least that counts as close together, and the other payers come before and after it.
+  const rest = n - close;
+  const before = Math.round(rest * 0.3);
+  const spread = (k, a, b, m) => a + ((b - a) * (k + 0.5)) / m;
+  const xs = Array.from({ length: n }, (_, i) => (i < before ? spread(i, x0, box[0], before)
+    : i < before + close ? spread(i - before, box[0], box[1], close) : spread(i - before - close, box[1], x1, rest - before)));
+  const paid = Array.from({ length: outs }, (_, i) => spread(i, W * 0.5, x1, outs));
+  return { H: base + (wide ? 84 : 90), body: (
+    <>
+      <T x={0} y={22} n={`${n}+`}>{wide ? `different payers of ETH, and at least ${pct(R.crowdMinOneTime)} of them pay only once` : "different payers of ETH,"}</T>
+      {!wide && <T x={0} y={42}>{`at least ${pct(R.crowdMinOneTime)} of them only once`}</T>}
+      <rect x={box[0]} y={base - up - 10} width={box[1] - box[0]} height={up + 10} fill={dots} />
+      <Path cls="is-on" d={`M${box[0]} ${base - up - 2}V${base - up - 10}H${box[1]}V${base - up - 2}`} />
+      <T x={box[0]} y={base - up - 18} cls="dg-ink">{`${pct(R.crowdMinTogether)}+ within ${R.crowdDays} days`}</T>
+      <Path cls="is-on" d={`M0 ${base}H${W}`} />
+      {xs.map((x, i) => <g key={i}><Path d={`M${x} ${base}V${base - up + 14}`} /><Dot x={x} y={base - up + 14} r={wide ? 6 : 4.5} on={i >= before && i < before + close} /></g>)}
+      {paid.map((x, i) => <Path key={i} cls="is-on" d={`M${x} ${base}V${base + 34}m-5 -7l5 7l5 -7`} />)}
+      <T x={0} y={base + 24}>{wide ? "Payments in stand above the line, payments out hang below" : "In above, out below"}</T>
+      <T x={0} y={base + (wide ? 72 : 76)} n={`1 in ${Math.round(1 / R.crowdMaxPayouts)}`}>{wide ? "at most: one payment out for every five in" : "at most, out against in"}</T>
+    </>
+  ) };
+}
+
+const PROFILE_FACTS = [
+  ["senders", "Many payers", `full at ${R.profileFullSenders}`],
+  ["round_amounts", "Round amounts", "share of the ETH"],
+  ["gone_in_a_day", "Money gone within a day", "share of the ETH"],
+  ["long_life", "Payments over a long time", `full at ${num(R.profileFullDays)} days`],
+  ["contract_calls", "Uses apps", "share of its transactions"],
+  ["repeat_payers", "The same people pay again", `full at ${R.profileFullRepeats} each`],
+];
+function drawProfile(W) {
+  const wide = W >= 560;
+  const row = wide ? 38 : 58;
+  const top = 34;
+  const left = wide ? 330 : 0;
+  const most = Math.max(...Object.values(PROFILE_POINTS).map(Math.abs));
+  const zero = left + (W - left) / 2;
+  const unit = ((W - left) / 2 - (wide ? 44 : 60)) / most;
+  const end = top + row * PROFILE_FACTS.length;
+  return { H: end + 38, body: (
+    <>
+      <T x={zero - 10} y={18} end>Takes points off</T><T x={zero + 10} y={18}>Adds points</T>
+      {PROFILE_FACTS.map(([id, name, full], i) => {
+        const p = PROFILE_POINTS[id];
+        const y = top + i * row + (wide ? 0 : 24);
+        return (
+          <g key={id}>
+            <T x={0} y={wide ? y + 20 : y - 6} cls="dg-ink">{name}</T>
+            <T x={wide ? 192 : W - 1} y={wide ? y + 20 : y - 6} end={!wide}>{full}</T>
+            <rect className={p > 0 ? "dg-solid" : "dg-other"} x={p > 0 ? zero : zero + p * unit} y={y + 6} width={Math.abs(p) * unit} height="16" />
+            <T x={zero + p * unit + (p > 0 ? 8 : -8)} y={y + 24} end={p < 0} n={p > 0 ? `+${p}` : `−${-p}`} />
+          </g>
+        );
+      })}
+      {PROFILE_FACTS.map((_, i) => <Path key={i} cls="is-on" d={`M${zero} ${top + i * row + (wide ? 0 : 26)}v${wide ? row : 24}`} />)}
+      <T x={0} y={end + 28} n={`${R.profileThreshold}+`}>{wide ? "points in total: the wallet is reported" : "in total: reported"}</T>
+    </>
+  ) };
+}
+
 const LISTED = [["Mixer", "critical"], ["Darklisted", "critical"], ["Bridge", "high"], ["Exchange", "medium"], ["DEX router", null]];
 function drawEntity(W) {
   const wide = W >= 560;
@@ -472,17 +601,79 @@ const RULE_ROWS = [
     looks: "The traced wallet gathers ETH from several senders and empties it into one address.",
     needs: [
       `ETH from at least ${R.sweepMinSenders} different senders. The address that gets the money at the end is not counted as one of them.`,
-      `At least ${pct(R.sweepMinShare)} of the ETH collected goes to one address. Money that arrived after the last payment to it is not counted.`,
-      "That address was read in this trace and is not a contract, a very busy address or a known one. Exchange deposit addresses pass money to busy exchange wallets, so they are left out this way.",
+      `At least ${pct(R.sweepMinShare)} of the ETH collected goes to one address. Money that arrived after the last payment to it is not counted, nor are payments in below ${R.dustEth} ETH.`,
+      `${pct(R.campaignShare)} of the money came in within some ${R.campaignDays} days. A person or an established shop is paid all year.`,
+      "That address was read in this trace and is not a contract, a very busy address or a known one.",
     ],
     except: [
+      `If ${R.serviceMinPayers} or more addresses paid that address within ${R.serviceDays} days, it looks like an exchange or another service. The finding is then lowered to low, and says why.`,
       `If much more ETH went out than came in, over ${R.sweepMaxRatio} times, or the wallet's history could not be read in full, nothing is reported.`,
       "Only the traced wallet is checked, and only for ETH. Tokens from many senders often leave through ordinary swaps.",
       "A trace of 1 hop never reads the receiving address, so the rule needs at least 2.",
     ],
     adds: () => (
-      <><Sev level="critical" />, {alone("critical", R.sweepConfidence)} points alone, enough to flag a wallet. A group gift or a small shop can look the same,
+      <><Sev level="critical" />, {COLLECTING} points alone, enough to flag a wallet. A group gift or a new shop can look the same,
         so check who the senders are.</>
+    ),
+  },
+  {
+    id: "SPLIT_SWEEP",
+    draw: drawSplit,
+    label: `Drawing of the rule. At least ${R.splitMinSenders} different senders pay ETH to the traced wallet. At least ${pct(R.splitMinShare)} of it goes on to ${R.splitMinRecipients} or more ordinary wallets, which are not contracts, not busy services and not on the entity list.`,
+    caption: "The width of a band is the amount of ETH, drawn at the least the rule accepts and split in two equal parts.",
+    caseId: "real_3_00e01a64",
+    pick: first("SPLIT_SWEEP"),
+    looks: "The traced wallet gathers ETH from several people and empties it into a few addresses instead of one.",
+    needs: [
+      `ETH from at least ${R.splitMinSenders} different senders, and at least ${pct(R.firstPaymentShare)} of it from their first payment.`,
+      `At least ${pct(R.splitMinShare)} of it goes on to ${R.splitMinRecipients} or more ordinary addresses, all together.`,
+      `${pct(R.campaignShare)} of the money came in within some ${R.campaignDays} days.`,
+    ],
+    except: [
+      `Addresses that ${R.serviceMinPayers} or more others paid within ${R.serviceDays} days are taken for services, and money sent there does not count.`,
+      `If more than ${pct(R.maxRefundShare)} of the money went back to people who had paid in, it is a refund, and nothing is reported.`,
+      "Only the traced wallet is checked, and only for ETH. A wallet that already shows a collect and sweep is not reported twice.",
+    ],
+    adds: () => (
+      <><Sev level="critical" />, {COLLECTING} points alone. A group that collects for a trip and pays two suppliers can look the same.</>
+    ),
+  },
+  {
+    id: "CROWD_COLLECTOR",
+    draw: drawCrowd,
+    label: `Drawing of the rule. At least ${R.crowdMinSenders} different addresses pay the traced wallet, at least ${pct(R.crowdMinOneTime)} of them once. At least ${pct(R.crowdMinTogether)} of them pay within ${R.crowdDays} days. The wallet makes at most one payment out for every ${Math.round(1 / R.crowdMaxPayouts)} it receives.`,
+    caption: "Each stem is one payer. The dates are an example; the counts are the limits of the rule.",
+    looks: "Many strangers pay the traced wallet once, and it hardly pays anyone.",
+    needs: [
+      `At least ${R.crowdMinSenders} different senders, ${pct(R.crowdMinOneTime)} or more of them paying exactly once, and at least ${R.crowdMinEth} ETH in total.`,
+      `At least ${pct(R.crowdMinTogether)} of the senders paid within the same ${R.crowdDays} days.`,
+      `At most one payment out for every ${Math.round(1 / R.crowdMaxPayouts)} payments in. This counts payments, not amounts.`,
+    ],
+    except: [
+      `Payments below ${R.dustEth} ETH and all tokens are ignored, because anyone can send them to any wallet.`,
+      "A known address, or a wallet whose history could not be read in full, is not judged.",
+    ],
+    adds: () => (
+      <><Sev level="critical" />, {COLLECTING} points alone. A public collection that fills up within days looks the same.</>
+    ),
+  },
+  {
+    id: "WALLET_PROFILE",
+    draw: drawProfile,
+    label: `Drawing of the rule. Six facts about the wallet's own history each add or take off points. ${PROFILE_FACTS.map(([id, name]) => `${name}: ${PROFILE_POINTS[id] > 0 ? "up to plus" : "up to minus"} ${Math.abs(PROFILE_POINTS[id])}`).join(". ")}. ${R.profileThreshold} point or more is reported.`,
+    caption: "Bars show the most each fact can add or take off. A fact that is half present counts for half.",
+    looks: "No single pattern stands out, but the wallet’s whole history adds up to one that collects from victims.",
+    needs: [
+      `Six facts that add up to ${R.profileThreshold} point or more. The report lists each fact and its points.`,
+      `ETH from at least ${R.profileMinSenders} senders, at least ${R.profileMinEth} ETH in total, and ${pct(R.profileCampaignShare)} of it within some ${R.campaignDays} days.`,
+      "Something was sent on.",
+    ],
+    except: [
+      `Not judged: a wallet that sent most of its ETH to a busy service such as an exchange, gave more than ${pct(R.maxRefundShare)} back to its payers, or could not be read in full.`,
+      "The points were fitted once on labelled wallets that are not part of the final test. Dates, addresses and tokens are never used.",
+    ],
+    adds: () => (
+      <><Sev level="critical" />, {COLLECTING} points alone. This is the least specific rule: it describes a pattern, and a fundraiser can fit it.</>
     ),
   },
   {
@@ -522,7 +713,7 @@ function reduceTo(caseId, pick) {
 
 function RuleRow({ rule, onSample, busy }) {
   const shown = useMemo(() => reduceTo(rule.caseId, rule.pick), [rule]);
-  const [aside, spoken] = CASE_NAMES[rule.caseId];
+  const [aside, spoken] = CASE_NAMES[rule.caseId] || [];
   const name = RULE_NAMES[rule.id];
   return (
     <section className="rule-row" aria-labelledby={`rule-${rule.id}`}>
@@ -537,10 +728,11 @@ function RuleRow({ rule, onSample, busy }) {
         <h3>When it holds back</h3>
         <ul>{rule.except.map((t) => <li key={t}>{t}</li>)}</ul>
         <h3>What it adds</h3>
-        {shown && <p>{rule.adds(shown.finding)}</p>}
+        {(shown || !rule.caseId) && <p>{rule.adds(shown?.finding)}</p>}
         <p className="rule-id">Appears in reports as <code>{rule.id}</code></p>
       </div>
       <div className="rule-proof">
+        {!rule.caseId && <p className="method-small">None of the saved cases shows this rule, so there is no example to open here.</p>}
         {shown && <EvidencePath path={shown.path} report={shown.report} selected={0} showKey={false} title={aside}
           label={`${name}, ${aside}`} note={`${describeFinding(shown.finding, shown.report).summary}.${shown.path.hiddenCited.stops > 0 ? " Only some of the addresses are drawn." : ""}`}
           controls={(
@@ -553,10 +745,10 @@ function RuleRow({ rule, onSample, busy }) {
 }
 
 const WEIGHT_USES = {
-  critical: "A payment to a mixer or a darklisted address, a collect and sweep",
+  critical: "A payment to a mixer or a darklisted address, or one of the four collecting rules",
   high: `A payment to a bridge, a fan-out to ${R.fanoutHighAt} or more, a peeling chain of ${R.peelHighAt} or more steps`,
   medium: "Rapid exit, a smaller fan-out, a shorter peeling chain, an exchange",
-  low: "A single peeling step at the end of the trace, or a pattern from a very busy address",
+  low: "A single peeling step at the end of the trace, a pattern from a very busy address, or a collect and sweep into a busy service",
 };
 
 // Findings that weigh the same share one line, in report order.
@@ -623,7 +815,7 @@ export default function Methodology({ onSample, onView, busy }) {
     <div className="page method">
       <header className="method-head">
         <h1 className="dots">How a flag is made</h1>
-        <p>Five rules read how money moved through a wallet. Every finding cites the transactions behind it, and the findings
+        <p>Eight rules read how money moved through a wallet. Every finding cites the transactions behind it, and the findings
           combine into one score. The overview shows{" "}
           <button type="button" className="text-btn" onClick={() => onView("landing", "results")}>how often they are right</button>.</p>
       </header>
@@ -645,6 +837,8 @@ export default function Methodology({ onSample, onView, busy }) {
               of whatever is still left below 100. Each further finding adds less than it would alone.</p>
             <p>Several fan-outs, peeling chains or rapid exits are usually one habit seen many times, so only the strongest of each rule counts.
               The exception is a rapid exit by someone the wallet paid as part of a reported fan-out: that is a coordinated split, so each one counts.</p>
+            <p>Collect and sweep, split sweep, crowd collector and wallet profile look at one sign from four sides: money collected from many people.
+              Each is reported, but together they count once.</p>
             <p className="method-formula"><code>score = 100 × (1 − <span>(1 − w₁c₁)</span><wbr /><span>(1 − w₂c₂)…)</span></code></p>
             <table>
               <thead><tr><th scope="col">Severity</th><th scope="col" className="num">Weight</th><th scope="col">Given to</th></tr></thead>
@@ -663,11 +857,11 @@ export default function Methodology({ onSample, onView, busy }) {
             <h3>Why {LINE} is the line</h3>
             <p>A wallet is flagged from {LINE}. That number was chosen on a separate set of labelled wallets: the best balance of precision
               and recall among thresholds that flagged at most {pct(R.thresholdMaxFpr)} of the ordinary wallets, a limit fixed in advance. The results
-              come from {num(COUNTS.darklisted + COUNTS.controls)} other wallets that were scored once.</p>
+              come from {num(COUNTS.wallets)} other wallets that were scored once.</p>
           </div>
           <div>
             <h3>Why it is fragile</h3>
-            <p>One mixer or darklist match, or one collect and sweep, is worth {listedExact}, which rounds to exactly {listed}. A slightly lower weight or confidence
+            <p>One mixer or darklist match, or one collecting rule, is worth {listedExact}, which rounds to exactly {listed}. A slightly lower weight or confidence
               and that finding alone would no longer flag a wallet. Read a score of {LINE} as one strong lead.</p>
           </div>
         </div>
@@ -708,7 +902,7 @@ export default function Methodology({ onSample, onView, busy }) {
         <h2 id="method-unscored" className="dots">What is noted but not scored</h2>
         <dl>
           {[
-            ["The traced wallet is itself on a list", "SEED_ENTITY_MATCH", "The report says so. The score still measures only how money left."],
+            ["The traced wallet is itself on a list", "SEED_ENTITY_MATCH", "The report says so. The score is about how money moved, not about names."],
             ["The wallet mostly collects", "INBOUND_COLLECTOR", `At least ${R.collectorMinSenders} different senders, and outgoing transfers at most ${pct(R.collectorMaxOutRatio)} of incoming ones. `
               + "This can fit an address that collects stolen money. A low score does not clear it."],
           ].map(([title, id, text]) => (
