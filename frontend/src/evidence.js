@@ -6,7 +6,7 @@
 // wallet, and when it can't, the link is marked as a gap. Nothing is invented.
 import { fmtAmount, humanDuration, plainDecimal, readableText } from "./format.js";
 import { assetLabel, textUnits } from "./sanitize.js";
-import { RULES, RULE_NAMES } from "./rules.js";
+import { COLLECTION_RULES, RULES, RULE_NAMES } from "./rules.js";
 
 export const PER_HOP_LIMIT = 10;
 
@@ -421,8 +421,21 @@ export function describeFinding(f, report) {
   const rule = RULE_NAMES[f.heuristic_id] || String(f.heuristic_id);
   const base = { rule, address: f.subject || null, summary: readableText(f.description), durationS: null };
   if (f.heuristic_id === "COLLECT_SWEEP") { // its sentence has the full totals, also when the evidence was capped
-    const m = /collected ([\d.]+) ETH from (\d+) senders and sent ([\d.]+) ETH/.exec(f.description);
-    return m ? { ...base, summary: `${fmtAmount(m[1])} ETH came in from ${plural(Number(m[2]), "sender", "senders")}, ${fmtAmount(m[3])} ETH went on to one address` } : base;
+    const m = /collected ([\d.]+) ETH from (\d+) senders(?:, most of it within \d+ days,)? and sent ([\d.]+) ETH/.exec(f.description);
+    const service = /Lowered to a weak lead/.test(f.description) ? ". That address looks like a busy service, such as an exchange, so this counts for little" : "";
+    return m ? { ...base, summary: `${fmtAmount(m[1])} ETH came in from ${plural(Number(m[2]), "sender", "senders")}, ${fmtAmount(m[3])} ETH went on to one address${service}` } : base;
+  }
+  if (f.heuristic_id === "SPLIT_SWEEP") {
+    const m = /collected ([\d.]+) ETH from (\d+) senders.* sent ([\d.]+) ETH in \d+ transfer\(s\) to (\d+) addresses/.exec(f.description);
+    return m ? { ...base, summary: `${fmtAmount(m[1])} ETH came in from ${plural(Number(m[2]), "sender", "senders")}, ${fmtAmount(m[3])} ETH went on to ${m[4]} addresses` } : base;
+  }
+  if (f.heuristic_id === "CROWD_COLLECTOR") {
+    const m = /was paid ([\d.]+) ETH by (\d+) senders, (\d+) of them only once and (\d+) of them within (\d+) days, and made (\d+) payment/.exec(f.description);
+    return m ? { ...base, summary: `${m[2]} addresses paid it ${fmtAmount(m[1])} ETH, ${m[3]} of them only once and ${m[4]} of them within ${m[5]} days. It made ${plural(Number(m[6]), "payment", "payments")} out` } : base;
+  }
+  if (f.heuristic_id === "WALLET_PROFILE") {
+    const m = /: ([\d.]+) points, and (\d+) or more is a warning\. Added points: (.*)\. Removed points: (.*)\. This is a pattern/.exec(f.description);
+    return m ? { ...base, summary: `Its own history adds up to ${m[1]} points, and ${m[2]} or more is a warning. Added: ${m[3]}. Taken off: ${m[4]}` } : base;
   }
   if (f.evidence_total > f.evidence.length) return base;
   // The detector lowers findings about hubs and says so at the end of its own sentence.
@@ -476,7 +489,10 @@ export function verdict(report, threshold) {
   const count = report.case?.total_findings > fs.length ? null : (id) => fs.filter((f) => f.heuristic_id === id).length;
   const some = (id) => fs.some((f) => f.heuristic_id === id);
   const n = (id, one, many) => (count ? plural(count(id), one, many) : `At least ${plural(fs.filter((f) => f.heuristic_id === id).length, one, many)}`);
-  const rule = ["ENTITY_MATCH", "COLLECT_SWEEP", "RAPID_EXIT", "PEELING_CHAIN", "FANOUT"].find(some) || fs[0].heuristic_id;
+  // A sweep into a busy service is only a weak lead, so any other finding speaks first.
+  const strong = (id) => fs.some((f) => f.heuristic_id === id && f.severity !== "low");
+  const rule = COLLECTION_RULES.find(strong) && !some("ENTITY_MATCH") ? COLLECTION_RULES.find(strong)
+    : ["ENTITY_MATCH", "RAPID_EXIT", "PEELING_CHAIN", "FANOUT", "COLLECT_SWEEP"].find(some) || fs[0].heuristic_id;
   const same = fs.filter((f) => f.heuristic_id === rule);
   let lead;
   if (rule === "ENTITY_MATCH") {
@@ -497,6 +513,12 @@ export function verdict(report, threshold) {
         : `This wallet paid ${first}, and ${who} on its trail paid ${then === first && !/\d/.test(then) ? "another" : then}.`;
   } else if (rule === "COLLECT_SWEEP") {
     lead = "This wallet collected ETH from several senders and sent nearly all of it to one address.";
+  } else if (rule === "SPLIT_SWEEP") {
+    lead = "This wallet collected ETH from several senders and split nearly all of it between a few addresses.";
+  } else if (rule === "CROWD_COLLECTOR") {
+    lead = "Many addresses paid this wallet, most of them once, and it paid out only rarely.";
+  } else if (rule === "WALLET_PROFILE") {
+    lead = "This wallet’s own history looks like a wallet that collects money from victims.";
   } else if (rule === "RAPID_EXIT") {
     lead = `${n(rule, "address", "addresses")} paid by this wallet sent at least half of the money on within ${RULES.rapidWindowS / 60} minutes.`;
   } else if (rule === "PEELING_CHAIN") {
@@ -510,6 +532,7 @@ export function verdict(report, threshold) {
     lead = "";
   }
   return flagged
-    ? { flagged, rule, headline: `Flagged. ${lead}`.trim(), detail: "" }
+    ? { flagged, rule, headline: `Flagged. ${lead}`.trim(),
+      detail: COLLECTION_RULES.includes(rule) ? "A fundraiser, a group purchase or a new shop can look the same, so check who paid it." : "" }
     : { flagged, rule, headline: `Not flagged, but worth checking. ${lead}`.trim(), detail: "The findings below are leads to check, not a verdict." };
 }

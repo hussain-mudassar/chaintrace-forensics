@@ -11,8 +11,9 @@ Read this first when continuing the work. Newest decisions are at the end of eac
 | 3 Improve | done: A, B, C, E kept; D, token sweep dropped; F offline only |
 | 4 Final test, once | **done, never run again.** Recall 45.8% (MEW and Forta), 14.0% (ScamSniffer), false alarms 2.6%; see `FINAL_RESULT_V4.md` |
 
-**Next step: wait for approval.** Then update the website, README, CLAUDE.md, SECURITY_AUDIT.md and paper (new results, new rules, 2.8 requests/s,
-regenerated synthetic numbers and figures). All 1,740 final-test wallets are now development data.
+**Approved and done on 28 December:** website, README, CLAUDE.md, SECURITY_AUDIT.md and paper describe the new rules and the final result.
+Real cases 1 and 3 were rebuilt with the frozen rules (case 3: 57 -> 74, it now shows a split sweep). No rule changed after the test.
+**Next step:** push, merge and deploy only when the owner says so. All 1,740 final-test wallets are now development data.
 
 Rules that never change: no push, merge, deploy, deletion of data or weakening of a test. Never open or print
 `research/locked/` or `data/locked/`; only the scoring script reads them, in Phase 4.

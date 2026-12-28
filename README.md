@@ -9,11 +9,11 @@ peeling chains, mixers, bridges and exchanges within minutes. ChainTrace reconst
 seed address and explains every flag with evidence an investigator can check on-chain: exact transaction
 hashes, timestamps, amounts and hop depth.
 
-📄 **Technical report:** [`paper/ChainTrace_Study.pdf`](paper/ChainTrace_Study.pdf) (IEEE two-column, 6 pages) · [LaTeX source](paper/ChainTrace_Study.tex)
+📄 **Technical report:** [`paper/ChainTrace_Study.pdf`](paper/ChainTrace_Study.pdf) (IEEE two-column, 7 pages) · [LaTeX source](paper/ChainTrace_Study.tex)
 
 ## Why ChainTrace
 
-- **Source public, method published.** Every heuristic is specified in the paper and readable in `backend/heuristics.py`.
+- **Source public, method published.** Every heuristic is specified in the paper and readable in `backend/heuristics.py`, `backend/rule_*.py` and `backend/wallet_profile.py`.
 - **Deterministic.** The same input data (e.g. the SQLite cache) gives the same findings, score and timeline.
 - **Every flag is checkable.** Findings and the timeline cite exact tx hashes and addresses that open on Etherscan.
 - **Free to run** with a free Etherscan API key, for victims and small exchanges that can't buy an enterprise licence.
@@ -30,23 +30,23 @@ Ethereum mainnet with ~6,500 public labels and is meant to complement them.
 
 ## Highlights
 
-- **Ingestion:** async Etherscan API V2 client (ETH + ERC-20), 4 req/s with back-off, and every response cached in SQLite, so repeat investigations cost no API calls.
-- **Five formally specified heuristics:** rapid fan-out, peeling chain, rapid exit, collect and sweep, and known-entity match, combined into a bounded 0–100 risk score and a chronological timeline.
+- **Ingestion:** async Etherscan API V2 client (ETH + ERC-20), 2.8 req/s with back-off (the free tier allows 3), and every response cached in SQLite, so repeat investigations cost no API calls.
+- **Eight explainable rules:** rapid fan-out, peeling chain, rapid exit, collect and sweep, split sweep, crowd collector, wallet profile and known-entity match, combined into a bounded 0–100 risk score and a chronological timeline.
 - **Attribution:** loads public darklists (MyEtherWallet, Forta; 6,500+ addresses) plus mixer, privacy-tool and bridge contracts, each with a public source.
 - **Interfaces:** CLI with JSON case export, a FastAPI service, and a React + Cytoscape.js command-center dashboard (Overview, Workspace and Methodology views).
-- **Reproducible research:** benchmark runner, 300-DPI figures and the paper, all regenerable from one seed; a held-out live test scored once; 271 tests, no API key needed.
+- **Reproducible research:** benchmark runner, 300-DPI figures and the paper, all regenerable from one seed; a locked live test on 1,740 real wallets, scored once; 425 tests, no API key needed.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     subgraph Ingestion
-        ES[(Etherscan API V2<br/>txlist · tokentx · txlistinternal)] -->|4 req/s + back-off| F[fetcher.py<br/>async BFS trace, 1–2 hops]
+        ES[(Etherscan API V2<br/>txlist · tokentx · txlistinternal)] -->|2.8 req/s + back-off| F[fetcher.py<br/>async BFS trace, 1–2 hops]
         F <--> C[(cache.py<br/>SQLite response cache)]
     end
     F --> G[NetworkX<br/>directed multigraph]
     E[(entities.py<br/>darklists · mixers · bridges)] --> H
-    G --> H[heuristics.py<br/>fan-out · peeling chain<br/>rapid exit · collect and sweep<br/>entity match]
+    G --> H[heuristics.py, rule_*.py, wallet_profile.py<br/>fan-out · peeling chain · rapid exit<br/>collect and sweep · split sweep<br/>crowd collector · wallet profile · entity match]
     H --> R[report.py<br/>risk score · timeline · evidence]
     R --> CLI[cli.py<br/>terminal + JSON report]
     R --> API[api.py<br/>FastAPI /api/trace /api/samples]
@@ -58,58 +58,62 @@ flowchart LR
 
 ### Live test on wallets nobody had looked at (real addresses)
 
-400 real addresses: 200 darklisted (a seeded sample of the MEW + forta lists) and 200 controls (senders of the first
-transaction in random blocks, 100 from blocks 4-16M and 100 from 19-21M). They were set aside before any tuning and
-**scored once**. The previous and the current version traced the same wallets, 2 hops, flagged from 40.
+1,740 real addresses: 400 from the MEW and Forta darklists, 400 from the ScamSniffer list, and 940 ordinary wallets drawn
+from random blocks to match listed wallets in first year and activity (100 of them behave like exchange deposit
+addresses). They were locked, with their hashes committed, before the new rules were tuned, and **scored once**. The
+previous and the current version traced the same wallets, 2 hops, flagged from 40. Neither version saw a scam list.
 
 | Metric | Previous version | **Current version** |
 |---|---:|---:|
-| Recall (darklisted wallets flagged) | 0.055 (11/200) | **0.285 (57/200)** |
-| 95% interval | 0.031-0.096 | 0.227-0.351 |
-| Precision | 0.379 (11/29) | **0.905 (57/63)** |
-| 95% interval | 0.227-0.560 | 0.807-0.956 |
-| False-positive rate (controls flagged) | 0.090 (18/200) | **0.030 (6/200)** |
-| 95% interval | 0.058-0.138 | 0.014-0.064 |
-| F1 | 0.096 | **0.433** |
-| Recall among the 147 with outgoing transfers | 0.075 | **0.388** |
+| Recall, MEW and Forta | 0.293 (117/400) | **0.458 (183/400)** |
+| 95% interval | 0.250-0.339 | 0.409-0.507 |
+| Recall, ScamSniffer | 0.050 (20/400) | **0.140 (56/400)** |
+| 95% interval | 0.033-0.076 | 0.109-0.177 |
+| False alarms (ordinary wallets flagged) | 0.032 (30/940) | **0.026 (24/940)** |
+| 95% interval | 0.022-0.045 | 0.017-0.038 |
+| Precision, MEW and Forta | 0.796 | **0.884** |
+| Precision, ScamSniffer | 0.400 | **0.700** |
+| F1, MEW and Forta | 0.428 | **0.603** |
+| Recall among wallets that sent money, MEW and Forta / ScamSniffer | 0.377 / 0.103 | **0.590 / 0.287** |
+| Precision if 1 wallet in 100 were a scam, MEW and Forta / ScamSniffer | 0.085 / 0.016 | **0.153 / 0.053** |
 
-Recall rose by 0.230 (95% bootstrap 0.160 to 0.305) and the false-positive rate fell by 0.060 (0.020 to 0.100).
-Protocol: [`research/HELDOUT.md`](research/HELDOUT.md). Result: `research/results/heldout_v3_result.json`.
-
-**The earlier recall of 0.16 was too high.** That test gave the detector the darklists as labels, and those lists are
-also the answer key: 5 of its 8 catches had a listed-address match. In this test neither version sees them.
+Exact McNemar tests: recall p < 0.000001 on both lists; false alarms p = 0.33, so the drop in false alarms may be chance.
+Full tables (by year, with each rule removed, after evasion): [`research/FINAL_RESULT_V4.md`](research/FINAL_RESULT_V4.md).
+Protocol, written in advance: [`research/FINAL_TEST.md`](research/FINAL_TEST.md). Raw result: `research/results/final_v4_result.json`.
 
 **What the result says.**
-- **It still misses about 7 of 10 darklisted wallets.** 53 of the 200 never sent anything that can be read, so a score
-  for outgoing money cannot find them. The other 90 misses did send money.
-- **It rests on one new rule.** Collect and sweep fired on 53 of the 57 wallets caught, and on 3 of the 6 false alarms.
-- **Labels helped little.** The old code with the new mixer labels reaches a recall of 0.075; the rest of the gain is code.
-- **It lost some catches.** 55 wallets are newly caught, and 9 that the previous version caught are now missed.
-- **The seven RAILGUN and Privacy Pools labels** caught no darklisted wallet and caused 1 false alarm. These are privacy
-  tools with many honest users.
-- **Precision would be lower in real use.** Half of this sample was darklisted; among everyday wallets far fewer are.
+- **The goal was a recall of 0.50, and it was missed.** It still misses more than half of the MEW and Forta wallets and 6 in 7
+  ScamSniffer wallets. A low score does not clear a wallet.
+- **Some wallets cannot be judged.** 64 of the MEW and Forta wallets and 193 of the ScamSniffer wallets never moved anything of
+  value. None of the 37 listed wallets that only received was caught.
+- **It no longer rests on one rule.** Without its most important rule the new version still catches 162 of 183. The previous
+  version fell from 117 to 21.
+- **In everyday use most flags would be wrong.** Scams are rare among ordinary wallets: at 1 in 100, about 15% of flags would
+  be right. A flag is a reason to look, not a verdict.
+- **It lost 5 catches and flagged 10 new ordinary wallets**, while 71 listed wallets are newly caught and 16 false alarms are gone (MEW and Forta test).
 
-**What changed and why** (decided on other wallets, log in [`research/TUNING_V3.md`](research/TUNING_V3.md)):
+**What changed and why** (decided on other wallets, log in [`research/PROGRESS.md`](research/PROGRESS.md)):
 
 | Change | Why |
 |---|---|
-| New rule, collect and sweep: ETH from ≥ 3 senders, ≥ 95% of it sent on to one ordinary address | 17 of 50 darklisted tuning wallets did this, against 0 of 45 active and 1 of 100 quiet ordinary wallets |
-| Repeated fan-outs, peeling chains and rapid exits count once per rule, except rapid exits within one reported fan-out | a wallet that pays exchange deposit addresses collected many "rapid exits" that added up to a flag; the old rules flagged 7 of 100 quiet wallets |
-| Internal transactions are read for the traced wallet | ETH that a contract sends was invisible |
-| 38 more mixer and privacy-tool contracts, each with a public source | only four Tornado Cash pools were listed |
+| Split sweep: ETH from ≥ 5 senders within weeks, ≥ 90% of it sent on to 2 or more ordinary addresses | the largest cause of misses that a rule can reach |
+| Crowd collector: ≥ 20 senders, most of them once, hardly any payment out | finds collecting wallets that are emptied in a few large payments |
+| Wallet profile: six facts about the wallet's own history, fixed points, each one shown | wallets that fit no single pattern |
+| Collect and sweep is stricter: 75% of the money within 30 days, dust ignored | people and shops are paid all year |
+| A sweep into a busy service, such as an exchange, is only a weak lead | that is what a shop's exchange deposits look like |
+| The four collecting rules count once together | they are one sign seen from four sides |
 
-A looser version of the new rule (≥ 2 senders, up to 2 recipients) would have caught 23 of the 50 tuning wallets, but it
-flagged 10 of 100 quiet ordinary wallets, so it was not used.
+Tried and dropped because they did not help: fixed payout splits such as 20/80, and token sweeps.
 
 ![Precision, recall and F1 vs. threshold on the live tune split](paper/figures/fig4_threshold_sweep.png)
 
-The threshold, **40**, was picked on the tune split only (`research/results/live_tune_v3.json`) by a rule fixed in
-advance: the highest F1 among thresholds with a false-positive rate ≤ 10%. F1 is the same (0.500) from 25 to 40, and a
-tie goes to the higher value.
+The threshold, **40**, was picked earlier on a separate tune split (`research/results/live_tune_v3.json`, rules of that time)
+by a rule fixed in advance: the highest F1 among thresholds with a false-positive rate ≤ 10%. It was not changed for this test.
 
-**Earlier live runs** are kept in `research/results/`: `live_metrics.json` (first 30 + 30 run), and
-`live_v1heur_test.json` and `live_metrics_v2.json` (precision 0.800, recall 0.160, F1 0.267 on 50 + 49 addresses). All
-three used the darklists as labels, so their recall is not comparable with the table above.
+**Earlier live runs** are kept in `research/results/`. `heldout_v3_result.json` is the previous held-out test (200 + 200
+wallets, scored once: recall 0.285, precision 0.905, false-positive rate 0.030 for what is now the previous version).
+`live_metrics.json`, `live_v1heur_test.json` and `live_metrics_v2.json` used the darklists as labels, so their recall is
+inflated and not comparable.
 
 ### Synthetic benchmark (assumed behaviour model)
 
@@ -119,50 +123,50 @@ three used the darklists as labels, so their recall is not comparable with the t
 
 | Metric (risk ≥ 40 = detected) | Drainer | Control |
 |---|---:|---:|
-| Detected | 18 / 30 (60.0%) | 0 / 30 (0.0%) |
-| Mean risk score | 33.0 | 5.5 |
+| Detected | 22 / 30 (73.3%) | 0 / 30 (0.0%) |
+| Mean risk score | 40.1 | 5.5 |
 | Median time to first mixer / bridge / CEX | 14.1 min | ≈ 19 days |
 | Peeling chain · Rapid exit · Collect and sweep fired | 16.7% · 16.7% · 16.7% | 0% · 0% · 0% |
-| **Precision / Recall / F1** | **1.000 / 0.600 / 0.750** | |
+| **Precision / Recall / F1** | **1.000 / 0.733 / 0.846** | |
 
-Recall was 0.433 before the new rule, which fires on 5 of the simulated drainers.
+Recall was 0.600 before the new rules. The wallet profile adds 4 slow drainers; split sweep also fires on 4, which were caught already.
 
-**Why the 12 synthetic drainers were missed** (`misses_by_reason` in `research/results/summary_stats.json`):
+**Why the 8 synthetic drainers were missed** (`misses_by_reason` in `research/results/summary_stats.json`):
 
 | Reason | Misses |
 |---|---:|
-| Slow drainer (waits days; no heuristic fires) | 5 |
 | CEX-only exit (medium weight stays below the threshold) | 4 |
 | Exit beyond traced depth (bridge past hop 2) | 2 |
 | Mules reach no mixer within traced depth | 1 |
+| Slow drainer (waits days; no heuristic fires) | 1 |
 
 **Risk score.** Each finding contributes `p = weight[severity] × confidence` and
 `score = round(100 × (1 − Π(1 − p)))`, so findings add up with diminishing returns and the score stays in 0–100
 (two confident mixer hits give 64, not 100). Of several fan-outs, peeling chains or rapid exits, only the strongest of
-each rule counts, except rapid exits within one reported fan-out. The weights live in one place, `RISK_WEIGHTS` in
+each rule counts, except rapid exits within one reported fan-out, and the four collecting rules count once together. The weights live in one place, `RISK_WEIGHTS` in
 `backend/heuristics.py`:
 
 | Severity | Weight | Why |
 |---|---:|---|
-| critical (mixer, darklist exit, collect and sweep) | 0.40 | Decisive on its own: one confident hit scores 40, exactly the threshold |
+| critical (mixer, darklist exit, the four collecting rules) | 0.40 | Decisive on its own: one confident hit scores 40, exactly the threshold |
 | high (bridge, unusual ≥8-way fan-out, ≥3-step peel) | 0.25 | One hit scores 25: needs one more signal |
 | medium (CEX deposit, rapid exit, weaker structure) | 0.12 | A lead that needs corroboration: one hit scores 12 |
-| low (peel continuing beyond traced depth, findings about hubs) | 0.05 | A lead for the analyst; never decisive |
+| low (peel continuing beyond traced depth, findings about hubs, sweep into a busy service) | 0.05 | A lead for the analyst; never decisive |
 
 **Sensitivity** (`research/results/sensitivity.json`, same findings rescored, synthetic):
 
 | Setting | Precision | Recall | F1 |
 |---|---:|---:|---:|
-| threshold 25 | 0.900 | 0.600 | 0.720 |
-| threshold 40 (default) | 1.000 | 0.600 | 0.750 |
+| threshold 25 | 0.917 | 0.733 | 0.815 |
+| threshold 40 (default) | 1.000 | 0.733 | 0.846 |
 | threshold 55 | 1.000 | 0.200 | 0.333 |
 | critical weight ×0.8 (threshold 40) | 1.000 | 0.300 | 0.462 |
 | all weights ×0.8 (threshold 40) | 1.000 | 0.267 | 0.421 |
-| all weights ×1.2 (threshold 40) | 1.000 | 0.600 | 0.750 |
+| all weights ×1.2 (threshold 40) | 1.000 | 0.733 | 0.846 |
 
-**The threshold is fragile.** A lone mixer, darklist or collect-and-sweep finding scores 39.6 and rounds to exactly 40,
-so lowering the critical weight by 20% drops 9 synthetic drainers below the line (F1 0.750 → 0.462). Changing the high,
-medium or low weight alone by ±20% leaves F1 at 0.750. The weights are hand-set, not fitted.
+**The threshold is fragile.** A lone mixer, darklist or collecting finding scores 39.6 and rounds to exactly 40,
+so lowering the critical weight by 20% drops 13 synthetic drainers below the line (F1 0.846 → 0.462). Changing the high,
+medium or low weight alone by ±20% leaves F1 at 0.846. The weights are hand-set, not fitted.
 
 ![Heuristic firing rate and detection metrics](paper/figures/fig3_motif_detection.png)
 
@@ -170,9 +174,10 @@ Every finding cites at least one transaction hash.
 
 ## Limitations
 
-- **Collecting money can be innocent.** A group gift, a small shop or an exchange deposit address whose exchange was not
-  recognised can look like collect and sweep, and that finding alone flags a wallet. A scammer who knows the rule can
-  split the money over several addresses.
+- **Collecting money can be innocent.** A crowdfunding, a group trip or a shop's first month can look like one of the four
+  collecting rules, and one such finding alone flags a wallet.
+- **The rules can be dodged.** A new address for each victim, a history flooded with fake tokens, or a crowd of cheap payers
+  defeats them. On the MEW and Forta catches, ten app calls or one late payment each hide about 18 of 183.
 - **The synthetic generator shares assumptions with the heuristics.** The behaviour model was written by the same
   author as the detectors (fan-out windows, peel ratios, exit timing), so synthetic scores partly measure agreement
   with those assumptions and overstate real-world performance.
@@ -183,16 +188,16 @@ Every finding cites at least one transaction hash.
   4 hops under the same time and node budgets. Exits deeper than the traced depth (long peel chains, mules that move
   later) are not attributed; peeling chains still peeling at the last hop are flagged "continues beyond traced depth"
   (low severity) rather than silently dropped.
-- **The live control set leans toward active wallets.** Controls are first-in-block transaction senders (seeded,
-  reproducible), which over-represents bots and heavy users. The false-positive rate for quiet everyday wallets was
-  checked only during tuning (1 of 100), not in the held-out test.
+- **The false-alarm rate holds for wallets sampled from blocks.** They were matched to listed wallets by first year and
+  activity; other kinds of wallet may be flagged more often. 940 were locked instead of the planned 1,000, for lack of API
+  requests. Listed and ordinary wallets are sampled differently, so part of the gap may come from the sampling.
 - **No Etherscan name tags.** Name tags are not available through the free API, so controls were screened only by the
   darklists and label file, a nonce cap, a code check and a history-size limit. A control could still be a known service.
-- **Receive-only addresses.** 53 of the 200 darklisted test addresses never sent anything that can be read. ChainTrace
-  scores how funds *left* an address, so these can only be surfaced by the unscored seed profile (SEED_ENTITY_MATCH,
-  INBOUND_COLLECTOR), never by the risk score.
+- **Receive-only addresses.** Only the crowd collector rule can score a wallet that never sent anything, and it needs 20 or
+  more payers. The unscored seed profile (SEED_ENTITY_MATCH, INBOUND_COLLECTOR) can still surface others.
+- **Unread history is not judged.** If the wallet's history is too long to read in full, the collecting rules stay silent.
 - **Internal transactions are read only for the traced wallet**, not for later addresses.
-- **Exit weights are hand-set**, CEX deposit attribution needs curated labels, and only Ethereum mainnet is covered.
+- **Severity weights are hand-set** (only the wallet profile points were fitted, on development wallets), CEX deposit attribution needs curated labels, and only Ethereum mainnet is covered.
 
 ## Quickstart
 

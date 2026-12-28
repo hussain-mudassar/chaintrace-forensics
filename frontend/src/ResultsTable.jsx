@@ -7,9 +7,13 @@ const RATES = [
   ["f1", "F1, both combined"],
 ];
 const LIVE_ROWS = [
-  RATES[0],
-  ["recallWithOutflows", "Recall among wallets that sent money"],
-  ...RATES.slice(1),
+  ["recall", "Recall, MEW and Forta lists"],
+  ["recallB", "Recall, ScamSniffer list"],
+  ["recallWithOutflows", "Recall among wallets that sent money, MEW and Forta"],
+  ["recallWithOutflowsB", "Recall among wallets that sent money, ScamSniffer"],
+  ["precision", "Precision, MEW and Forta"],
+  ["precisionB", "Precision, ScamSniffer"],
+  ["fpr", "Ordinary wallets flagged"],
 ];
 const byKey = (k) => RESULT_COLUMNS.find((c) => c.key === k);
 
@@ -22,7 +26,7 @@ export default function ResultsTable() {
       {live.length > 0 && (
         <div>
         <table className="runs-live">
-          <caption>Live runs on the same {live[0][1].n} addresses</caption>
+          <caption>Live runs on the same {live[0][1].n.toLocaleString("en-US")} addresses</caption>
           <thead>
             <tr>
               <td />
@@ -38,7 +42,7 @@ export default function ResultsTable() {
             ))}
           </tbody>
         </table>
-        {live.length > 1 && <p className="runs-traded">The same unseen wallets, run once. Neither version was given the darklists as labels.</p>}
+        {live.length > 1 && <p className="runs-traded">The same unseen wallets, run once. Neither version was given a scam list as labels.</p>}
         </div>
       )}
       {synth && (

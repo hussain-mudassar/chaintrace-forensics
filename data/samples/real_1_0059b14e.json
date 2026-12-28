@@ -16,7 +16,7 @@
     "description": "Address flagged by MyEtherWallet ethereum-lists darklist. Traced live from Etherscan to 2 hop(s) and cached for offline use.",
     "display_truncated": true,
     "dropped_by_node_budget": 0,
-    "elapsed_s": 7.7,
+    "elapsed_s": 0.5,
     "hub_addresses": [],
     "hubs_not_expanded": 0,
     "internal_status": "ok",
@@ -37,7 +37,7 @@
     "total_edges_traced": 318,
     "total_findings": 3,
     "total_nodes_traced": 175,
-    "total_timeline_events": 121,
+    "total_timeline_events": 119,
     "truncated": false,
     "unexpanded_by_time": 0
   },
@@ -147,7 +147,7 @@
     {
       "confidence": 0.99,
       "continues_beyond_depth": false,
-      "description": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747 collected 38.155222058568149596 ETH from 90 senders and sent 36.7 ETH in 1 transfer(s) to one address, 0x17eb2b714fbcf486b72dae876c40b0776296162d",
+      "description": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747 collected 38.153597151982957596 ETH from 88 senders, most of it within 30 days, and sent 36.7 ETH in 1 transfer(s) to one address, 0x17eb2b714fbcf486b72dae876c40b0776296162d",
       "evidence": [
         {
           "asset": "ETH",
@@ -281,16 +281,6 @@
         },
         {
           "asset": "ETH",
-          "from": "0x62f23211f09b9e439b4ab514e4142ead4991faea",
-          "hop": 0,
-          "role": "collected",
-          "timestamp": 1517067331,
-          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
-          "tx_hash": "0x3d1878db5ac72eada5e9c624b5b0f4d8639723403aa0e89f0783e2a3b460c25d",
-          "value": "0.000840829585192"
-        },
-        {
-          "asset": "ETH",
           "from": "0xdf6566692e597ceb8f401d721e287b1a62651b38",
           "hop": 0,
           "role": "collected",
@@ -388,16 +378,6 @@
           "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
           "tx_hash": "0x6bf844f130b4e48db81496d08f4d8cac953f76e68177617faf6e05be5509fc18",
           "value": "0.00328325"
-        },
-        {
-          "asset": "ETH",
-          "from": "0x5fa902ccfea8ee6a29d1cdb32e01d49369666060",
-          "hop": 0,
-          "role": "collected",
-          "timestamp": 1517071050,
-          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
-          "tx_hash": "0x9129ece5f5381537778d3cdd54d84baba714f1217d85606f0020fdefd5c67571",
-          "value": "0.000784077"
         },
         {
           "asset": "ETH",
@@ -648,9 +628,29 @@
           "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
           "tx_hash": "0x5c33716a1c0998f5bd9ab37fb99097cc359b8962113f2e119e5de3c07505bc87",
           "value": "0.004890823900590092"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xf75f63cea5913369bce7c6f32210c078871e2058",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517149453,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x8904306c2c22bb5fe2673ba966ae812d0e3505314b86702ef61207f6b1ad5592",
+          "value": "0.007361965"
+        },
+        {
+          "asset": "ETH",
+          "from": "0xf7e0b587f1676d05a181342e82a957b218be5e47",
+          "hop": 0,
+          "role": "collected",
+          "timestamp": 1517151229,
+          "to": "0x0059b14e35dab1b4eee1e2926c7a5660da66f747",
+          "tx_hash": "0x8136fb62102d5e32b109b00242f7797f72dbeab780119097dae3d2b1121ce617",
+          "value": "0.00800857"
         }
       ],
-      "evidence_total": 100,
+      "evidence_total": 98,
       "heuristic_id": "COLLECT_SWEEP",
       "hop_depth": 0,
       "severity": "critical",
