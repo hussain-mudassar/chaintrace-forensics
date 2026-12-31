@@ -51,6 +51,14 @@ export const COUNTS = {
   threshold: THRESHOLD,
 };
 
+// The same counts beside those of the previous version, for the overview.
+export const GAINS = {
+  listed: { of: testA.listed, now: NEW.tp, before: OLD.tp, more: NEW.tp / OLD.tp - 1 },
+  sniffer: { of: testB.listed, now: NEW_B.tp, before: OLD_B.tp, times: NEW_B.tp / OLD_B.tp },
+  right: { of: NEW.tp + NEW.fp, k: NEW.tp, rate: NEW.precision.rate },
+  passed: { of: testA.controls, k: NEW.tn, rate: NEW.tn / testA.controls },
+};
+
 const liveColumn = (a, b) => ({
   n: wallets,
   threshold: THRESHOLD,

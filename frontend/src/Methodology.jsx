@@ -1,10 +1,13 @@
 import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import EvidencePath from "./EvidencePath.jsx";
+import ResultsTable from "./ResultsTable.jsx";
 import { BUNDLED_SAMPLES } from "./api.js";
 import { buildPath, describeFinding, quickestExit } from "./evidence.js";
 import { humanDuration } from "./format.js";
 import { combineScore, countedFindings, pointsAlone, PROFILE_POINTS, RULE_NAMES, RULES, WEIGHTS } from "./rules.js";
 import { COUNTS, thresholdFor } from "./stats.js";
+import { safeHttpUrl } from "./sanitize.js";
+import { PAPER_URL, REPO_URL } from "./links.js";
 
 // Every threshold, weight and point value on this page comes from rules.js, stats.js or a saved case.
 const REAL = "real_2_008f3db1";
@@ -718,7 +721,7 @@ function RuleRow({ rule, onSample, busy }) {
   return (
     <section className="rule-row" aria-labelledby={`rule-${rule.id}`}>
       <div className="rule-head">
-        <h2 id={`rule-${rule.id}`} className="dots" tabIndex={-1}>{name}</h2>
+        <h2 id={`rule-${rule.id}`} className="display" tabIndex={-1}>{name}</h2>
         <p>{rule.looks}</p>
       </div>
       <Drawing draw={rule.draw} label={rule.label}><strong>The rule, not a case.</strong> {rule.caption}</Drawing>
@@ -810,27 +813,84 @@ const READS = [
   [`Hop ${deepest} and beyond`, "The same window. The last hop of a trace is listed, not read", R.pagesByHop[deepest], R.fanoutByHop[R.fanoutByHop.length - 1]],
 ];
 
+const GOAL_RECALL = "50%"; // research/PROGRESS.md, set before the work began
+const Outside = ({ href, children }) => <a href={safeHttpUrl(href)} target="_blank" rel="noopener noreferrer">{children}<span className="sr-only"> (opens in a new tab)</span></a>;
+
+// Everything the overview summarises: both scam lists, the counts, the synthetic run and what a score does not cover.
+function FullResults() {
+  const c = COUNTS;
+  const threshold = c.threshold;
+  const alone_ = (severity) => alone(severity, ENTITY);
+  const rows = [
+    ["Slow, plain transfers score 0", "If one payment comes in, waits, then moves on whole to an address nobody has listed, no rule fires."],
+    ["Collecting money can be innocent", `A crowdfunding, a group trip or a shop’s first month also gathers ETH from several people and passes it on. That pattern alone reaches ${threshold}.`],
+    ["Money that only arrives is hard to judge", `A wallet that sends nothing on is scored only if ${R.crowdMinSenders} or more people paid it close together. In the live test it caught ${COUNTS.receiveOnly.caught || "none"} of ${COUNTS.receiveOnly.n} listed wallets that only received.`],
+    ["The rules can be dodged", "They are public. A new address for each victim, or a history padded with cheap payments and app calls, can keep a scam wallet below the line."],
+    ["It cannot say whose money it was", "An address on the trail can hold other people’s money too. A payment from it to a mixer may not be the stolen money."],
+    ["A flag is not an accusation", "It can fall on a victim’s own wallet. It describes where money went, not who is guilty."],
+    ["Exchanges are not named", `The list that ships with ChainTrace has no exchange addresses. If you add one, a deposit there scores ${alone_("medium")} on its own, still below ${threshold}.`],
+    [`One listed address can decide a case`, `A single transfer to a known mixer or darklisted address scores ${alone_("critical")}, right on the line at ${threshold}. One wrong label is enough for a wrong flag.`],
+    ["Some ETH moves are not read", "Etherscan lists ETH sent by a contract separately, as internal transactions. ChainTrace reads those for the traced wallet only, so later addresses can have money in or out that it misses."],
+    ["It reads Ethereum mainnet only", "A bridge to another chain ends the trail."],
+    ["The darklists are a separate download", "Without them, only the mixers and bridges on the shipped list can be matched and scored."],
+  ];
+  return (
+    <section className="method-results" id="full-results" tabIndex={-1} aria-labelledby="full-results-h">
+      <h2 id="full-results-h" className="display">Full results and scope</h2>
+      <div className="method-split">
+        <div>
+          <p>ChainTrace was run live on {num(c.wallets)} real addresses: {c.darklisted} from the MEW and Forta darklists, {c.sniffer.listed} from
+            the ScamSniffer list and {c.controls} ordinary wallets. They were locked away before the rules were tuned, and scored once. The tool was not
+            given the scam lists, because they are the answer key.</p>
+          <p>The ordinary wallets come from random blocks, chosen to resemble listed wallets in first year and activity. They leave out contracts
+            and anything on a scam list.</p>
+        </div>
+        <dl className="method-counts">
+          <div><dt>MEW and Forta lists</dt><dd><strong>{c.caught} of {c.darklisted}</strong> flagged. {c.missed} not flagged: {c.sentButMissed} sent money, {c.neverSent} sent nothing we could read.</dd></div>
+          <div><dt>ScamSniffer list</dt><dd><strong>{c.sniffer.caught} of {c.sniffer.listed}</strong> flagged. {c.sniffer.missed} not flagged, and {c.sniffer.neverMoved} on this list never moved anything of value.</dd></div>
+          <div><dt>Ordinary wallets</dt><dd><strong>{c.falseAlarms} of {c.controls}</strong> flagged.</dd></div>
+        </dl>
+      </div>
+      <ResultsTable />
+      <h3>Reading these numbers</h3>
+      <dl className="method-facts">
+        <div><dt>Recall</dt><dd>The share of listed wallets that were flagged. The likely range on MEW and Forta wallets is {pct(c.recallRange[0])} to {pct(c.recallRange[1])}. The
+          goal set beforehand was {GOAL_RECALL}, and it was not reached.</dd></div>
+        <div><dt>Precision</dt><dd>The share of flags that were listed wallets. Scams are far rarer among everyday wallets than in this test. If 1 wallet
+          in 100 were a scam, about {pct(c.rarePrecision)} of flags would be right.</dd></div>
+        <div><dt>No single rule carries it</dt><dd>Without the most important rule, {c.caughtWithoutBestRule} of the {c.caught} MEW and Forta wallets would still have been caught.</dd></div>
+      </dl>
+      <h3>What a score does not cover</h3>
+      <dl className="method-facts">
+        {rows.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}
+      </dl>
+      <p className="method-links">Check these numbers: <Outside href={PAPER_URL}>read the paper (PDF)</Outside> or <Outside href={REPO_URL}>the code and run files</Outside>.</p>
+    </section>
+  );
+}
+
 export default function Methodology({ onSample, onView, busy }) {
   return (
-    <div className="page method">
-      <header className="method-head">
-        <h1 className="dots">How a flag is made</h1>
+    <div className="method">
+      <header className="method-head dark"><div className="page">
+        <h1 className="display">How a flag is made</h1>
         <p>Eight rules read how money moved through a wallet. Every finding cites the transactions behind it, and the findings
-          combine into one score. The overview shows{" "}
-          <button type="button" className="text-btn" onClick={() => onView("landing", "results")}>how often they are right</button>.</p>
-      </header>
+          combine into one score. The test on real wallets is under{" "}
+          <button type="button" className="text-btn" onClick={() => onView("methodology", "full-results")}>Full results and scope</button>.</p>
+      </div></header>
+      <div className="page">
 
       {RULE_ROWS.map((rule) => <RuleRow key={rule.id} rule={rule} onSample={onSample} busy={busy} />)}
 
       <section className="method-split method-side" aria-labelledby="method-hub">
-        <h2 id="method-hub" className="dots">Hubs count for less</h2>
+        <h2 id="method-hub" className="display">Hubs count for less</h2>
         <p>An address with {num(R.hubMinOut)} or more outgoing transfers, or one whose history fills every page the trace reads, is treated as a hub.
           Fan-outs, peeling chains and rapid exits from a hub are lowered to <Sev level="low" />, with confidence of at
           most {R.hubConfidence}. Entity matches keep their weight, and the traced wallet itself is never lowered.</p>
       </section>
 
       <section className="method-score" aria-labelledby="method-score">
-        <h2 id="method-score" className="dots">From findings to a score</h2>
+        <h2 id="method-score" className="display">From findings to a score</h2>
         <div className="method-split">
           <div>
             <p>Each finding has a severity, which sets its weight, and a confidence. Weight times confidence is the share it takes
@@ -867,8 +927,10 @@ export default function Methodology({ onSample, onView, busy }) {
         </div>
       </section>
 
+      <FullResults />
+
       <section className="method-reach" aria-labelledby="method-reach">
-        <h2 id="method-reach" className="dots">How far a trace reads</h2>
+        <h2 id="method-reach" className="display">How far a trace reads</h2>
         <div className="method-split">
           <div>
             <table>
@@ -899,7 +961,7 @@ export default function Methodology({ onSample, onView, busy }) {
       </section>
 
       <section className="method-split method-side" aria-labelledby="method-unscored">
-        <h2 id="method-unscored" className="dots">What is noted but not scored</h2>
+        <h2 id="method-unscored" className="display">What is noted but not scored</h2>
         <dl>
           {[
             ["The traced wallet is itself on a list", "SEED_ENTITY_MATCH", "The report says so. The score is about how money moved, not about names."],
@@ -910,6 +972,7 @@ export default function Methodology({ onSample, onView, busy }) {
           ))}
         </dl>
       </section>
+      </div>
     </div>
   );
 }

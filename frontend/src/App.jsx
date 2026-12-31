@@ -14,7 +14,7 @@ import { thresholdFor } from "./stats.js";
 
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
 const REAL_CASE = BUNDLED_SAMPLES.find((s) => s.id === "real_2_008f3db1") || BUNDLED_SAMPLES.find((s) => s.real);
-const TITLES = { landing: "ChainTrace: follow stolen Ethereum", workspace: "Workspace, ChainTrace", methodology: "Methodology, ChainTrace" };
+const TITLES = { landing: "ChainTrace: follow the money, block by block", workspace: "Workspace, ChainTrace", methodology: "Methodology, ChainTrace" };
 
 function about(report) {
   const n = report.findings.length;
@@ -23,7 +23,7 @@ function about(report) {
 
 // Names used everywhere a case can be opened. Real cases are cached copies; synthetic ones are not on chain.
 const CASES = [...BUNDLED_SAMPLES].sort((a, b) => Number(b.real) - Number(a.real) || (a.id < b.id ? -1 : 1))
-  .map((s) => ({ id: s.id, real: s.real, about: about(s.data), name: s.real ? s.short : `Synthetic: ${s.short.replace(" → ", " to ")}` }));
+  .map((s) => ({ id: s.id, real: s.real, data: s.data, about: about(s.data), name: s.real ? s.short : `Synthetic: ${s.short.replace(" → ", " to ")}` }));
 
 // Choosing only selects: with the menu closed, the arrow keys step through it, and each step would open a case.
 function CasePicker({ value, seq, onOpen, busy }) {
@@ -69,13 +69,23 @@ export default function App() {
   }, []);
 
   const target = useRef(null); // a section to land on in the next view
+  const viewNow = useRef(view);
+  viewNow.current = view;
+  // Focus a section, or the address field inside it, and bring it to the top of the window.
+  const land = useCallback((id, smooth) => {
+    const section = id && document.getElementById(id);
+    if (!section) return;
+    (id === "trace" ? section.querySelector("input") : section).focus({ preventScroll: true });
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: smooth && !calm ? "smooth" : "auto" });
+  }, []);
   const setView = useCallback((v, section) => {
+    if (v === viewNow.current && section) { land(section, true); return; }
     target.current = section || null;
     setViewRaw(v);
     window.scrollTo(0, 0);
-  }, []);
-  const viewNow = useRef(view);
-  viewNow.current = view;
+  }, [land]);
+  const toTrace = useCallback(() => setView("landing", "trace"), [setView]);
   useEffect(() => {
     if (view === "workspace") setStatus((s) => (s.away ? { ...s, away: false } : s));
   }, [view]);
@@ -84,11 +94,9 @@ export default function App() {
     document.title = TITLES[view];
     if (firstView.current) { firstView.current = false; return; }
     main.current?.focus({ preventScroll: true });
-    const section = target.current && document.getElementById(target.current);
-    section?.focus({ preventScroll: true });
-    section?.scrollIntoView();
+    land(target.current);
     target.current = null;
-  }, [view]);
+  }, [view, land]);
   // A control that vanished while something loaded must not drop the keyboard back to the top of the page.
   useEffect(() => {
     if (status.kind !== "idle" && document.activeElement === document.body) main.current?.focus({ preventScroll: true });
@@ -181,21 +189,22 @@ export default function App() {
 
   return (
     <div className="app">
-      <BrandBar view={view} onView={setView} />
+      <a className="skip" href="#main">Skip to content</a>
+      <BrandBar view={view} onView={setView} onTrace={toTrace} />
       <p className="sr-only" role="status">{status.kind === "busy" || status.kind === "ok" ? status.text : ""}</p>
-      <main ref={main} tabIndex={-1} className={`view view-${view}`} aria-busy={busy}>
+      <main id="main" ref={main} tabIndex={-1} className={`view view-${view}`} aria-busy={busy}>
         {(status.away || (view !== "workspace" && busy && status.trace) || (view === "methodology" && (busy || status.kind === "error"))) && (
-          <div className="page away">
+          <div className="away">
             <p role={status.kind === "error" && view !== "landing" ? "alert" : undefined}>{status.text} <button type="button" className="text-btn" onClick={() => setView("workspace")}>Go to the workspace</button></p>
           </div>
         )}
         {view === "landing" && (
-          <Landing form={form} cases={CASES} realCase={REAL_CASE} onSample={onSample} onView={setView} />
+          <Landing form={form} cases={CASES} realCase={REAL_CASE} onSample={onSample} onView={setView} onTrace={toTrace} />
         )}
         {view === "methodology" && <Methodology onSample={onSample} onView={setView} busy={busy} />}
         {view === "workspace" && (
           <>
-            <div className="case-bar">
+            <div className="case-bar dark">
               <div className="page case-bar-row">
                 <TraceForm {...form} />
                 <CasePicker value={caseId} seq={loadSeq} onOpen={onSample} busy={busy} />
@@ -243,7 +252,7 @@ export default function App() {
           </>
         )}
       </main>
-      <Footer />
+      <Footer onView={setView} />
     </div>
   );
 }

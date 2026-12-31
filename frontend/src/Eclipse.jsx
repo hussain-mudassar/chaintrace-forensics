@@ -5,7 +5,6 @@ import { assetLabel } from "./sanitize.js";
 
 const CELL = 2; // CSS px per dither cell
 const SPREAD = 1.6; // the light reaches past the drawing, so its canvas is larger
-const ART_SPEED = 3; // the hero has no pause button, so its light must be over within five seconds
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-width: 767px)").matches;
 const amount = (e) => `${fmtAmount(e.value)} ${assetLabel(e.asset)}`;
 
@@ -23,10 +22,10 @@ function useSize(box) {
   return size;
 }
 
-/** Draws the light on a canvas. `auto` plays it once when it is ready; otherwise it is a finished picture until `press`. */
-function useLight({ eclipse, end, box, canvas, chosen = -1, auto = false, speed = 1 }) {
+/** Draws the light on a canvas: a finished picture until `press` replays it. */
+function useLight({ eclipse, end, box, canvas, chosen = -1 }) {
   const light = useRef(null);
-  const run = useRef({ t: Infinity, played: !auto });
+  const run = useRef({ t: Infinity });
   const [state, setState] = useState("done"); // playing | paused | done
   const [moves, setMoves] = useState(false);
   const chosenNow = useRef(chosen);
@@ -44,9 +43,7 @@ function useLight({ eclipse, end, box, canvas, chosen = -1, auto = false, speed 
       canvas.current.width = side / CELL;
       canvas.current.height = side / CELL;
       light.current = made.paint;
-      const can = !still();
-      setMoves(can);
-      if (can && !run.current.played) { run.current = { t: 0, played: true }; setState("playing"); }
+      setMoves(!still());
       made.paint(ctx, run.current.t, chosenNow.current);
       canvas.current.classList.add("is-lit");
     };
@@ -55,7 +52,7 @@ function useLight({ eclipse, end, box, canvas, chosen = -1, auto = false, speed 
       else timer = setTimeout(prepare, 200);
     };
     const io = typeof IntersectionObserver !== "undefined"
-      ? new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); begin(); } }, { rootMargin: "400px" }) : null;
+      ? new IntersectionObserver((list) => { if (list.some((e) => e.isIntersecting)) { io.disconnect(); begin(); } }, { rootMargin: "400px" }) : null;
     if (io) io.observe(box.current); else begin();
     return () => { io?.disconnect(); clearTimeout(timer); if (idle) window.cancelIdleCallback(idle); };
   }, [eclipse, end, box, canvas]);
@@ -74,19 +71,19 @@ function useLight({ eclipse, end, box, canvas, chosen = -1, auto = false, speed 
     const tick = (now) => {
       frame = 0;
       if (!seen || document.hidden) return;
-      if (last !== null) run.current.t += Math.min(0.1, (now - last) / 1000) * speed;
+      if (last !== null) run.current.t += Math.min(0.1, (now - last) / 1000);
       last = now;
       if (run.current.t >= finish) { run.current.t = Infinity; setState("done"); return; }
       light.current?.(ctx, run.current.t, chosenNow.current);
       frame = requestAnimationFrame(tick);
     };
     const wake = () => { last = null; if (!frame && seen && !document.hidden) frame = requestAnimationFrame(tick); };
-    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }) : null;
+    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((list) => { seen = list[list.length - 1].isIntersecting; wake(); }) : null;
     io?.observe(box.current);
     document.addEventListener("visibilitychange", wake);
     wake();
     return () => { cancelAnimationFrame(frame); io?.disconnect(); document.removeEventListener("visibilitychange", wake); };
-  }, [state, eclipse, speed, box, canvas]);
+  }, [state, eclipse, box, canvas]);
 
   // Reduced motion can be turned on at any moment: finish the picture and take the button away.
   useEffect(() => {
@@ -103,31 +100,6 @@ function useLight({ eclipse, end, box, canvas, chosen = -1, auto = false, speed 
     setState("playing");
   };
   return { state, moves, press };
-}
-
-/** The hero: the same real payments as artwork. No words, no controls, hidden from screen readers. */
-export function EclipseArt({ report }) {
-  const eclipse = useMemo(() => buildEclipse(report), [report]);
-  const box = useRef(null);
-  const canvas = useRef(null);
-  const { w, h } = useSize(box);
-  const end = w ? Math.floor(Math.min(w / 2 - 14, h / 2 - (w < 768 ? 28 : 56))) : 0;
-  useLight({ eclipse, end, box, canvas, auto: true, speed: ART_SPEED });
-  const m = measures(end);
-  return (
-    <div className="hero-art" ref={box} aria-hidden="true">
-      {eclipse && end > 0 && (
-        <svg className="eclipse-rays" width={w} height={h} viewBox={`${-w / 2} ${-h / 2} ${w} ${h}`} focusable="false">
-          <circle className="eclipse-disc" r={m.disc} />
-          {eclipse.rays.map((r) => {
-            const [x0, y0] = point(r.angle, m.disc), [x1, y1] = point(r.angle, m.disc + m.leg * (r.inShare + r.outShare));
-            return <path key={r.id} className="eclipse-line" d={`M${x0} ${y0}L${x1} ${y1}`} />;
-          })}
-        </svg>
-      )}
-      <canvas ref={canvas} className="eclipse-light" width="1" height="1" />
-    </div>
-  );
 }
 
 /**

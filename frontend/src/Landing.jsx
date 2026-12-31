@@ -1,449 +1,140 @@
 import { useMemo, useRef, useState } from "react";
 import TraceForm from "./TraceForm.jsx";
-import Eclipse, { EclipseArt } from "./Eclipse.jsx";
+import Hero from "./Hero.jsx";
+import Eclipse from "./Eclipse.jsx";
 import EvidencePath from "./EvidencePath.jsx";
-import ResultsTable from "./ResultsTable.jsx";
-import { buildPath, describeFinding, exitDelay, isOnChain, quickestExit } from "./evidence.js";
-import { UI_LIMITS, exactSeconds, fmtClock, fmtDay, short } from "./format.js";
-import { assetLabel, etherscanUrl, safeHttpUrl } from "./sanitize.js";
-import { RULES, RULE_NAMES, pointsAlone } from "./rules.js";
-import { COUNTS, RESULT_COLUMNS, rate, thresholdFor } from "./stats.js";
+import { Count, Spring, tilt } from "./motion.jsx";
+import { buildPath, describeFinding, quickestExit, verdict } from "./evidence.js";
+import { fmtDay, short } from "./format.js";
+import { safeHttpUrl } from "./sanitize.js";
+import { RULES, RULE_NAMES } from "./rules.js";
+import { COUNTS, GAINS, thresholdFor } from "./stats.js";
 import { GITHUB_URL, LINKEDIN_URL, PAPER_URL, REPO_URL } from "./links.js";
 
 const RULE_COUNT = Object.keys(RULE_NAMES).length;
-const minutes = (s) => `${s / 60} minutes`;
+const num = (n) => n.toLocaleString("en-US");
 const percent = (x) => `${Math.round(x * 100)}%`;
-// What one hit on a listed address scores with nothing else in the case.
-const hitAlone = (severity) => pointsAlone({ severity, confidence: RULES.entityConfidence });
+const file = (path) => `${REPO_URL}/blob/main/${path}`;
 
-function Outside({ href, children }) {
+// Facts that no frontend file exports. Copied by hand for display only; each line names its source.
+const TESTS = { all: 425, security: 65 }; // pytest --collect-only; tests/test_security.py
+const LIVE_REQUESTS = 29787;              // research/results/final_v4_result.json, sum of api_calls over wallets and versions
+const PAPER_PAGES = 7;                    // paper/ChainTrace_Study.pdf
+
+function Outside({ href, className, children }) {
   const url = safeHttpUrl(href);
-  return url ? <a href={url} target="_blank" rel="noopener noreferrer">{children}<span className="sr-only"> (opens in a new tab)</span></a> : children;
+  return url ? <a className={className} href={url} target="_blank" rel="noopener noreferrer">{children}<span className="sr-only"> (opens in a new tab)</span></a> : children;
 }
 
-function Transfer({ item, label, linked }) {
-  const url = linked ? etherscanUrl(item.tx_hash) : null;
-  const hash = <code className="cited-hash">{short(item.tx_hash, 8)}</code>;
+const Arrow = () => <svg className="arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11L11 3M5 3h6v6" /></svg>;
+const Icon = ({ children }) => <span className="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32">{children}</svg></span>;
+const Head = ({ id, kicker, title, children }) => (
+  <div className="ov-head">
+    <div><p className="kicker">{kicker}</p><Spring id={id}>{title}</Spring></div>
+    {children && <p>{children}</p>}
+  </div>
+);
+
+function Trace({ form, cases, onSample }) {
+  const groups = [["Real wallets, saved copies", cases.filter((c) => c.real)], ["Synthetic, not on chain", cases.filter((c) => !c.real)]];
   return (
-    <li>
-      <p className="proof-move"><strong>{label}</strong> <code>{item.value} {assetLabel(item.asset)}</code></p>
-      <dl>
-        <div><dt>From</dt><dd><code title={item.from}>{short(item.from, 4)}</code></dd></div>
-        <div><dt>To</dt><dd><code title={item.to}>{short(item.to, 4)}</code></dd></div>
-        <div><dt>Time</dt><dd>{fmtDay(item.timestamp)}, {fmtClock(item.timestamp)} UTC</dd></div>
-        <div>
-          <dt>Transaction</dt>
-          <dd>{url ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Transaction ${item.tx_hash} on Etherscan, opens in a new tab`}>{hash}</a> : hash}</dd>
+    <section className="ov-section is-white trace" id="trace" tabIndex={-1} aria-labelledby="trace-h">
+      <div className="page trace-grid">
+        <div className="trace-words">
+          <p className="kicker">Start here</p>
+          <Spring id="trace-h">Trace a wallet</Spring>
+          <p className="ov-lead">ChainTrace reads the wallet’s transfers, follows the money out for up to {form.hopChoices.length} hops and checks it
+            against {RULE_COUNT} written rules. No account needed.</p>
         </div>
-      </dl>
-    </li>
-  );
-}
-
-// 0 to 100, with the flag line drawn at the threshold. Widths are SVG attributes, so no inline style.
-function ScoreRow({ label, score, threshold }) {
-  return (
-    <div className="score-row">
-      <p><span>{label}</span> <strong className="dots">{score}</strong></p>
-      <svg width="100%" height="28" aria-hidden="true">
-        <rect className="score-track" x="0" y="8" width="100%" height="12" />
-        <rect className="score-fill" x="0" y="8" width={`${score}%`} height="12" />
-        <line className="score-line" x1={`${threshold}%`} x2={`${threshold}%`} y1="0" y2="28" />
-      </svg>
-    </div>
-  );
-}
-
-// Rule, then the two transactions, then the score, joined by one line. It follows the ray picked in The case.
-function Proof({ report, index, onView }) {
-  const f = report.findings[index];
-  const threshold = thresholdFor(report.case);
-  const alone = pointsAlone(f);
-  const others = report.findings.length - 1;
-  const arrived = f.evidence.find((e) => e.role === "seed_inflow");
-  const left = f.evidence.find((e) => e.role === "exit");
-  const linked = isOnChain(report.case);
-  const [gap, unit] = exactSeconds(exitDelay(f)).split(" ");
-  const used = `${Math.min(100, (100 * exitDelay(f)) / RULES.rapidWindowS)}%`;
-  return (
-    <section className="page ov-section" aria-labelledby="proof-h">
-      <div className="ov-head">
-        <h2 id="proof-h" className="dots">How one finding is checked</h2>
-        <p className="proof-which">The rapid exit by <code>{short(f.subject, 4)}</code>, from the case above.</p>
-      </div>
-      <div className="proof">
-        <div className="proof-rule">
-          <h3>The rule</h3>
-          <p className="proof-say">{RULE_NAMES[f.heuristic_id]}: an address paid directly by the traced wallet sends on at least {percent(RULES.rapidMinShare)} of
-            the amount within {minutes(RULES.rapidWindowS)}.</p>
-          <p className="quiet">To skip addresses that are only spending their own balance, what leaves may be at most {RULES.rapidMaxRatio} times
-            what came in, and at least {percent(RULES.rapidMinShare)} of what came in must be from the traced wallet or a darklisted address.</p>
-          <button type="button" className="text-btn proof-rules" onClick={() => onView("methodology")}>Read all {RULE_COUNT} rules</button>
+        <div className="trace-card">
+          <TraceForm {...form} hint="Paste the address the money was sent to. A hop is one payment onward." />
         </div>
-        <div className="proof-join" aria-hidden="true" />
-        <div className="proof-txs">
-          <h3>The two transactions</h3>
-          <div className="proof-gap">
-            <p><strong className="dots">{gap}</strong> <span>{unit} apart</span></p>
-            <div>
-              <svg width="100%" height="28" aria-hidden="true">
-                <rect className="score-track" x="0" y="8" width="100%" height="12" />
-                <rect className="score-fill" x="0" y="8" width={used} height="12" />
-              </svg>
-              <p className="quiet">Drawn on the {minutes(RULES.rapidWindowS)} the rule allows.</p>
+        <dl className="trace-cases">
+          {groups.map(([label, list]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
+                <ul>{list.map((c) => (
+                  <li key={c.id}><button type="button" className="case-chip" aria-disabled={form.busy || undefined} onClick={() => onSample(c.id)}><strong>{c.name}</strong><span>{c.about.split(", ").map((t, i) => <span key={t}>{i > 0 && <span className="sr-only">, </span>}{t}</span>)}</span></button></li>
+                ))}</ul>
+              </dd>
             </div>
-          </div>
-          <ol className="proof-moves">
-            <Transfer item={arrived} label="In" linked={linked} />
-            <Transfer item={left} label="Out" linked={linked} />
-          </ol>
-        </div>
-        <div className="proof-join proof-down" aria-hidden="true" />
-        <p className="proof-lead">A rapid exit is a lead, not proof of theft. Exchange deposit addresses also pass money on quickly.</p>
-        <div className="proof-score">
-          <h3>What it adds to the score</h3>
-          <div className="score-rows">
-            <ScoreRow label="This finding alone" score={alone} threshold={threshold} />
-            <ScoreRow label={`With the other ${others} in this case`} score={report.risk_score} threshold={threshold} />
-          </div>
-          <p>The upright line is {threshold} of 100, where ChainTrace flags a wallet. {alone < threshold
-            ? "This finding on its own stays below it. The case crosses it only because the others add up."
-            : "This finding is enough to cross it."}</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// One square per wallet. Both strips share one scale, so the smaller sample looks smaller.
-const PER_ROW = 25;
-function Wallets({ parts, label }) {
-  const cells = parts.flatMap((p) => Array.from({ length: p.n }, () => p.cls));
-  const pitch = 20;
-  const rows = Math.ceil(cells.length / PER_ROW);
-  return (
-    <>
-      <svg className="wallets" viewBox={`0 0 ${PER_ROW * pitch} ${rows * pitch}`} role="img" aria-label={label}>
-        {cells.map((cls, i) => (
-          <rect key={i} className={cls} x={(i % PER_ROW) * pitch + 1} y={Math.floor(i / PER_ROW) * pitch + 1} width="14" height="14" />
-        ))}
-      </svg>
-      <ul className="wallets-key">
-        {parts.map((p) => (
-          <li key={p.text}><svg width="16" height="16" aria-hidden="true"><rect className={p.cls} x="1" y="1" width="14" height="14" /></svg>{p.n} {p.text}</li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-function Results() {
-  const c = COUNTS;
-  return (
-    <section className="ivory results" id="results" tabIndex={-1} aria-labelledby="results-h">
-      <div className="page">
-        <h2 id="results-h" className="dots">It misses most darklisted wallets</h2>
-        <div className="results-words">
-          <p className="ov-lead">ChainTrace was run live on {c.wallets.toLocaleString("en-US")} real addresses: {c.darklisted} from the MEW and Forta
-            darklists, {c.sniffer.listed} from the ScamSniffer list and {c.controls} ordinary wallets. It missed {c.missed} of the first
-            group and {c.sniffer.missed} of the second, and wrongly flagged {c.falseAlarms} of the ordinary ones. A low score is not a clean bill of health.</p>
-          <p className="ov-how">These wallets were locked away before the rules were tuned, and scored once. The goal was a recall
-            of {GOAL_RECALL}; it was not reached. The rules were chosen on other wallets, and the tool was not given the scam lists, because they are the answer key.
-            The likely range for recall on MEW and Forta wallets is {percent(c.recallRange[0])} to {percent(c.recallRange[1])}. The ordinary wallets
-            come from random blocks, chosen to resemble listed wallets in first year and activity. They leave out contracts and anything on a scam list.</p>
-        </div>
-        <div className="measures">
-          <div>
-            <p className="measure-rate"><span>Recall</span> <strong className="dots">{rate(c.recall)}</strong></p>
-            <h3>Of {c.darklisted} wallets on the MEW and Forta lists, it flagged {c.caught}</h3>
-            <Wallets label={`${c.caught} flagged, ${c.sentButMissed} sent money but were missed, ${c.neverSent} sent nothing we could read`} parts={[
-              { n: c.caught, cls: "w-hit", text: "flagged" },
-              { n: c.sentButMissed, cls: "w-miss", text: "sent money, missed" },
-              { n: c.neverSent, cls: "w-none", text: "sent nothing we could read" },
-            ]} />
-            <p>On the ScamSniffer list it flagged only {c.sniffer.caught} of {c.sniffer.listed}. {c.sniffer.neverMoved} of those never moved anything of value, so
-              there is no behaviour to judge.</p>
-          </div>
-          <div>
-            <p className="measure-rate"><span>Precision</span> <strong className="dots">{rate(c.precision)}</strong></p>
-            <h3>Of {c.flagged} wallets it flagged, {c.caught} were darklisted</h3>
-            <Wallets label={`${c.caught} darklisted, ${c.falseAlarms} controls`} parts={[
-              { n: c.caught, cls: "w-hit", text: "darklisted" },
-              { n: c.falseAlarms, cls: "w-miss", text: "controls, counted as false alarms" },
-            ]} />
-            <p>Among everyday wallets scams are far rarer than in this test. If 1 wallet in 100 were a scam, only about {percent(c.rarePrecision)} of
-              flags would be right. No single rule carries the result: without the most important one it would still
-              have caught {c.caughtWithoutBestRule} of the {c.caught}.</p>
-          </div>
-        </div>
-        <ResultsTable />
-        <p className="ov-check">Check these numbers: <Outside href={PAPER_URL}>read the paper (PDF)</Outside> or{" "}
-          <Outside href={REPO_URL}>the code and run files</Outside>.</p>
-      </div>
-    </section>
-  );
-}
-
-// Limits no frontend file exports. Copied by hand for display only; each line names its source.
-const PIPE = {
-  addressHex: 40,        // backend/fetcher.py:57   ADDRESS_RE
-  requestsPerSecond: 2.8, // backend/fetcher.py     DEFAULT_RATE_PER_SEC; the free tier allows 3
-  attempts: 5,           // backend/fetcher.py:377  max_retries
-  responseMb: 20,        // backend/fetcher.py:63   MAX_RESPONSE_BYTES
-  tracesPerMinute: 10,   // backend/api.py:51       RATE_LIMIT
-  tracesAtOnce: 2,       // backend/api.py:50       MAX_CONCURRENT_TRACES
-};
-const GOAL_RECALL = "50%";                 // set before the work began
-const TESTS = { all: 425, security: 65 };  // pytest --collect-only; tests/test_security.py
-const LIVE_REQUESTS = 29787;               // research/results/final_v4_result.json, sum of api_calls over wallets and versions
-const REVIEW_FINDINGS = 13;                // SECURITY_AUDIT.md, F-01 to F-13
-const PAPER_PAGES = 7;                     // paper/ChainTrace_Study.pdf
-
-const times = (n, draw) => Array.from({ length: n }, (_, i) => draw(i));
-const Box = ({ x, y, w = 8, h = w, c = "g-fill" }) => <rect className={c} x={x} y={y} width={w} height={h} />;
-const Line = ({ d, c = "g-line" }) => <path className={c} d={d} />;
-const Dot = ({ x, y, r = 5, c = "g-open" }) => <circle className={c} cx={x} cy={y} r={r} />;
-
-// One drawing per stage on a 160 by 130 field, with the main line at y = 65. Counts in them are the real limits.
-const DRAW = {
-  // Two characters for 0x, then forty.
-  address: () => <>
-    <Box x={10} y={0} w={142} h={130} c="g-page" />
-    {times(2, (i) => <Box key={i} x={17 + i * 13} y={22} c="g-open" />)}
-    {times(PIPE.addressHex, (i) => <Box key={i} x={17 + (i % 10) * 13} y={42 + Math.floor(i / 10) * 15} c="g-lit" />)}
-  </>,
-  cache: () => <>
-    <path className="g-panel" d="M30 20v90c0 8 22 14 50 14s50-6 50-14V20" />
-    <path className="g-lit" d="M30 53c0 8 22 14 50 14s50-6 50-14v17c0 8-22 14-50 14s-50-6-50-14z" />
-    <Line d="M30 87c0 8 22 14 50 14s50-6 50-14" />
-    <Line d="M30 36c0 8 22 14 50 14s50-6 50-14" />
-    <ellipse className="g-open" cx="80" cy="20" rx="50" ry="14" />
-  </>,
-  // A crowd on the left, one narrow gate, about three evenly spaced requests a second on the right.
-  limiter: () => <>
-    {times(35, (i) => <Box key={i} x={2 + (i % 5) * 10} y={32 + Math.floor(i / 5) * 10} w={6} />)}
-    <Box x={62} y={4} w={12} h={52} c="g-panel" /><Box x={62} y={74} w={12} h={52} c="g-panel" />
-    {times(Math.round(PIPE.requestsPerSecond), (i) => <Box key={i} x={84 + i * 26} y={60} w={10} c="g-lit" />)}
-  </>,
-  // Four kinds of question, four sheets.
-  etherscan: () => times(4, (s) => (
-    <g key={s} transform={`translate(${62 - s * 18} ${2 + s * 13})`}>
-      <Box x={0} y={0} w={84} h={84} c={s === 3 ? "g-panel is-lit" : "g-panel"} />
-      {s === 3 && times(6, (i) => <Line key={i} d={`M10 ${18 + i * 11}h${i % 2 ? 46 : 64}`} c="g-ink" />)}
-    </g>
-  )),
-  validation: () => <>
-    <Box x={0} y={0} w={152} h={130} c="g-page" />
-    {times(8, (i) => <Box key={i} x={4} y={10 + i * 14} w={48} h={6} />)}
-    {times(24, (i) => <Box key={i} x={66 + (i % 2) * 10} y={7 + Math.floor(i / 2) * 10} w={6} c="g-open" />)}
-    {times(8, (i) => (i === 2 || i === 5
-      ? <Line key={i} d={`M100 ${13 + i * 14}h14m-10 -4l8 8m0 -8l-8 8`} />
-      : <Box key={i} x={100} y={10 + i * 14} w={48} h={6} c="g-lit" />))}
-  </>,
-  trace: () => {
-    const [first, later] = RULES.fanoutByHop;
-    const y1 = (i) => 5 + (i * 120) / (first - 1);
-    const y2 = (i) => 26 + (i * 78) / (later - 1);
-    return <>
-      <Box x={0} y={0} w={160} h={130} c="g-page" />
-      {times(first, (i) => <Line key={i} d={`M12 65L92 ${y1(i)}`} />)}
-      {times(later, (i) => <Line key={i} d={`M92 65L148 ${y2(i)}`} c="g-ink" />)}
-      <Line d="M12 65H92" c="g-ink" />
-      {times(first, (i) => <Box key={i} x={90.5} y={y1(i) - 1.5} w={3} />)}
-      {times(later, (i) => <Box key={i} x={146} y={y2(i) - 2.5} w={5} c="g-lit" />)}
-      <Dot x={92} y={65} r={5} c="g-open is-lit" /><Dot x={12} y={65} r={10} c="g-lit" />
-    </>;
-  },
-  graph: () => <>
-    <Box x={14} y={0} w={132} h={130} c="g-page" />
-    <Line d="M22 65C50 6 84 6 104 26M22 65C50 34 78 24 104 26M22 65C60 66 88 54 104 26" />
-    <Line d="M22 65C46 96 74 112 98 108M104 26C122 50 120 84 98 108" />
-    <Line d="M104 26C126 30 138 46 142 65M98 108C120 104 136 88 142 65" c="g-ink" />
-    <Dot x={22} y={65} r={11} c="g-lit" /><Dot x={104} y={26} r={8} /><Dot x={98} y={108} r={8} />
-    <Box x={134} y={57} w={16} c="g-open is-lit" />
-  </>,
-  // Fan-out, peeling chain, rapid exit, collect and sweep, split sweep, crowd collector, wallet profile, entity match.
-  // Each is drawn on 76 by 60.
-  rules: () => <>
-    <Box x={14} y={0} w={132} h={130} c="g-page" />
-    {[
-      <>{times(RULES.fanoutMinRecipients, (i) => <g key={i}><Line d={`M13 30L61 ${10 + i * 13.5}`} c="g-ink" /><Dot x={61} y={10 + i * 13.5} r={3.5} /></g>)}
-        <Dot x={13} y={30} r={5} c="g-lit" /></>,
-      <><Line d="M10 19H64M28 19V45M47 19V45" c="g-ink" /><Dot x={10} y={19} c="g-lit" />
-        <Dot x={28} y={19} r={4} /><Dot x={47} y={19} r={4} /><Dot x={64} y={19} r={4} /><Dot x={28} y={45} r={2.5} /><Dot x={47} y={45} r={2.5} /></>,
-      <><Line d="M11 29H65" /><Box x={23} y={15} w={5} h={28} c="g-lit" /><Box x={33} y={15} w={5} h={28} c="g-lit" /></>,
-      <>{times(RULES.sweepMinSenders, (i) => <g key={i}><Line d={`M13 ${12 + i * 18}L38 30`} c="g-ink" /><Dot x={13} y={12 + i * 18} r={3.5} /></g>)}
-        <Line d="M38 30H64" c="g-ink" /><Box x={33} y={25} w={10} c="g-lit" /><Dot x={64} y={30} r={5} c="g-open is-lit" /></>,
-      <>{times(3, (i) => <g key={i}><Line d={`M11 ${12 + i * 18}L36 30`} c="g-ink" /><Dot x={11} y={12 + i * 18} r={3.5} /></g>)}
-        <Line d="M36 30L64 15M36 30L64 45" c="g-ink" /><Box x={31} y={25} w={10} c="g-lit" /><Dot x={64} y={15} r={5} c="g-open is-lit" /><Dot x={64} y={45} r={5} c="g-open is-lit" /></>,
-      <>{times(RULES.crowdMinSenders, (i) => <Box key={i} x={8 + (i % 4) * 9} y={9 + Math.floor(i / 4) * 9} w={5} />)}<Line d="M44 30H57" c="g-ink" /><Box x={56} y={25} w={10} c="g-lit" /></>,
-      <><Line d="M38 8V52" />{[[1, 24], [1, 17], [-1, 26], [-1, 22]].map(([side, w], i) => <Box key={i} x={side > 0 ? 38 : 38 - w} y={11 + i * 10} w={w} h={6} c={side > 0 ? "g-lit" : "g-fill"} />)}</>,
-      <><Line d="M12 29H44" c="g-ink" /><Dot x={12} y={29} c="g-lit" /><Box x={40} y={18} w={22} c="g-open is-lit" /><Box x={46} y={24} w={10} c="g-lit" /></>,
-    ].map((art, i) => (
-      <g key={i} transform={`translate(${(i > 5 ? 38.5 : 17.5) + (i % 3) * 42} ${7 + Math.floor(i / 3) * 42}) scale(0.54)`}>
-        <Box x={0} y={0} w={76} h={60} c="g-panel" />{art}
-      </g>
-    ))}
-  </>,
-  // One hundred points; the flagged part is lit.
-  score: ({ threshold }) => <>
-    <Box x={22} y={7} w={116} h={116} c="g-page" />
-    {times(100, (i) => <Box key={i} x={26 + (i % 10) * 11} y={11 + Math.floor(i / 10) * 11} c={i < threshold ? "g-open" : "g-lit"} />)}
-    <Line d={`M14 ${11 + threshold * 1.1 - 1.5}H146`} c="g-ink" />
-  </>,
-  report: () => <>
-    <Box x={34} y={3} w={92} h={124} c="g-panel is-lit" />
-    <Box x={46} y={15} w={40} h={10} c="g-lit" />
-    {times(6, (i) => <g key={i}><Box x={46} y={36 + i * 14} w={28} h={8} c="g-mark" /><Line d={`M82 ${40 + i * 14}h${i % 2 ? 20 : 32}`} /></g>)}
-  </>,
-  // Ten a minute wait; two run at once.
-  api: () => <>
-    <Box x={24} y={8} w={112} h={114} c="g-panel" />
-    {times(PIPE.tracesPerMinute, (i) => <Box key={i} x={36 + i * 9.1} y={20} w={5} h={16} />)}
-    {times(PIPE.tracesAtOnce, (i) => <g key={i}><Line d={`M24 ${65 + i * 32}H136`} /><Box x={52 + i * 24} y={57 + i * 32} w={32} h={16} c="g-lit" /></g>)}
-  </>,
-  page: () => <>
-    <Box x={4} y={10} w={152} h={110} c="g-panel is-lit" />
-    <Line d="M4 26H156" /><Box x={12} y={15} w={6} c="g-lit" />
-    <Box x={14} y={56} w={44} h={7} c="g-lit" /><Box x={14} y={68} w={34} h={7} c="g-lit" /><Box x={14} y={84} w={20} h={9} />
-    {[0, 47, 80, 112, 145, 243, 271, 313].map((a) => <path key={a} className="g-lit" d="M-4 -18L0 -36L4 -18z" transform={`translate(110 73) rotate(${a})`} />)}
-    <Dot x={110} y={73} r={19} c="g-disc" />
-  </>,
-};
-
-function Stage({ id, name, threshold, children }) {
-  const Drawing = DRAW[id];
-  return (
-    <li className="stage">
-      <svg className="stage-art" viewBox="0 0 160 130" aria-hidden="true"><Drawing threshold={threshold} /></svg>
-      <div className="stage-words"><h3>{name}</h3><p>{children}</p></div>
-    </li>
-  );
-}
-
-function Built({ threshold }) {
-  const [first, later] = RULES.fanoutByHop;
-  const file = (path) => `${REPO_URL}/blob/main/${path}`;
-  const simulated = RESULT_COLUMNS.find((c) => c.key === "synth").sub.split(" ")[0];
-  const work = [
-    [TESTS.all, "automated tests", `${TESTS.security} of them are on security. They run without an Etherscan key.`, "Read the security tests", file("tests/test_security.py")],
-    [REVIEW_FINDINGS, "security issues found in an internal review", "Each has a recorded fix, and the review lists what is still open. It was not a penetration test.", "Read the review", file("SECURITY_AUDIT.md")],
-    [LIVE_REQUESTS.toLocaleString("en-US"), "Etherscan requests in the live test", `${COUNTS.traces.toLocaleString("en-US")} traces of real addresses, by the old and the new version.`, "Read the live results", file("research/FINAL_RESULT_V4.md")],
-    [simulated, "simulated wallets in the synthetic benchmark", "Never mixed with the live test. One fixed seed, so every run gives the same results.", "Open the synthetic results", file("research/results/summary_stats.json"), true],
-    [PAPER_PAGES, "pages in the paper", "The method, its limits and both evaluations.", "Read the paper (PDF)", PAPER_URL],
-  ];
-  return (
-    <section className="page ov-section" aria-labelledby="built-h">
-      <div className="ov-head">
-        <h2 id="built-h" className="dots">What was built</h2>
-        <p className="ov-lead">The whole path from one address to one report, with the limit that holds at each step.</p>
-      </div>
-      <div className="pipe">
-        <div className="pipe-run pipe-read">
-          <ol role="list">
-            <Stage id="address" name="Address">It must be 0x and <strong>{PIPE.addressHex} hex characters</strong>, or nothing is requested.</Stage>
-            <Stage id="cache" name="Cache">A page already in <strong>SQLite</strong> skips the next two steps.</Stage>
-            <Stage id="limiter" name="Rate limiter">At most <strong>{PIPE.requestsPerSecond} requests a second</strong>, and {PIPE.attempts} attempts with growing pauses.</Stage>
-            <Stage id="etherscan" name="Etherscan V2"><strong>Four questions</strong>: its transactions, its token transfers, ETH that contracts moved for the traced wallet, and whether a later address is a contract.</Stage>
-            <Stage id="validation" name="Validation">A reply over <strong>{PIPE.responseMb} MB</strong> is refused. Malformed rows are skipped and counted.</Stage>
-            <Stage id="trace" name="Breadth-first trace">Up to <strong>{first} recipients</strong>, then {later} from each. It follows at most {RULES.apiMaxNodes} addresses, for {RULES.timeBudgetS} seconds.</Stage>
-          </ol>
-          <div className="pipe-skip" aria-hidden="true"><span>already stored</span></div>
-          <div className="pipe-loop" aria-hidden="true"><span>next address</span></div>
-        </div>
-        <div className="pipe-run pipe-judge">
-          <ol role="list" start={7}>
-            <Stage id="graph" name="Graph">Each transfer keeps its <strong>hash</strong>, time, amount, asset and hop.</Stage>
-            <Stage id="rules" name={`${RULE_COUNT === 8 ? "Eight" : RULE_COUNT} rules`}>A finding that cites <strong>no transfer</strong> is dropped.</Stage>
-            <Stage id="score" name="Score" threshold={threshold}>From 0 to 100. Each further finding <strong>adds less</strong>, and most repeats add nothing.</Stage>
-            <Stage id="report" name="Report"><strong>One format</strong> for the command line, the API and the saved cases.</Stage>
-            <Stage id="api" name="API">Checked before a trace starts: <strong>{PIPE.tracesPerMinute} a minute</strong> per client and {PIPE.tracesAtOnce} at once, on each server.</Stage>
-            <Stage id="page" name="This page">Shows up to <strong>{UI_LIMITS.nodes} addresses</strong> and {UI_LIMITS.edges} transfers. The score uses every finding.</Stage>
-          </ol>
-        </div>
-      </div>
-      <h3 className="work-h">Evidence of the work</h3>
-      <ul className="work">
-        {work.map(([n, what, note, link, href, synthetic]) => (
-          <li key={what} className={synthetic ? "is-synthetic" : undefined}>
-            <p className="work-what"><strong className="dots">{n}</strong> <span>{what}</span></p>
-            <p className="work-note">{note}</p>
-            <p className="work-link"><Outside href={href}>{link}</Outside></p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function Limits({ threshold }) {
-  const rows = [
-    ["Slow, plain transfers score 0", "If one payment comes in, waits, then moves on whole to an address nobody has listed, no rule fires."],
-    ["Collecting money can be innocent", `A crowdfunding, a group trip or a shop’s first month also gathers ETH from several people and passes it on. That pattern alone reaches ${threshold}.`],
-    ["Money that only arrives is hard to judge", `A wallet that sends nothing on is scored only if ${RULES.crowdMinSenders} or more people paid it close together. In the live test it caught ${COUNTS.receiveOnly.caught || "none"} of ${COUNTS.receiveOnly.n} listed wallets that only received.`],
-    ["The rules can be dodged", "They are public. A new address for each victim, or a history padded with cheap payments and app calls, can keep a scam wallet below the line."],
-    ["It cannot say whose money it was", "An address on the trail can hold other people’s money too. A payment from it to a mixer may not be the stolen money."],
-    ["A flag is not an accusation", "It can fall on a victim’s own wallet. It describes where money went, not who is guilty."],
-    ["Exchanges are not named", `The list that ships with ChainTrace has no exchange addresses. If you add one, a deposit there scores ${hitAlone("medium")} on its own, still below ${threshold}.`],
-    [`One listed address can decide a case`, `A single transfer to a known mixer or darklisted address scores ${hitAlone("critical")}, right on the line at ${threshold}. One wrong label is enough for a wrong flag.`],
-    ["Some ETH moves are not read", "Etherscan lists ETH sent by a contract separately, as internal transactions. ChainTrace reads those for the traced wallet only, so later addresses can have money in or out that it misses."],
-    ["It reads Ethereum mainnet only", "A bridge to another chain ends the trail."],
-    ["The darklists are a separate download", "Without them, only the mixers and bridges on the shipped list can be matched and scored."],
-  ];
-  return (
-    <section className="limits-band" aria-labelledby="limits-h">
-      <div className="page">
-      <h2 id="limits-h" className="dots">What it cannot tell you</h2>
-      <dl className="limits">
-        {rows.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}
-      </dl>
-      </div>
-    </section>
-  );
-}
-
-function Compare() {
-  const rows = [
-    ["Can you read why a wallet was flagged?", `Yes. All ${RULE_COUNT} rules, the weights and the code are public.`,
-      "Only if the maker publishes its method. Otherwise you take the flag on trust."],
-    ["How many labelled addresses?", "Few: contracts of three mixers and privacy tools, two bridges and some DEX routers, plus public darklists if you download them.",
-      "Usually far more. To learn which exchange holds the money, start there."],
-    ["Can someone else get the same score?", "Yes, from the same transfers with the same address lists and the same version of the code.",
-      "Only if they can use the same tool."],
-  ];
-  return (
-    <section className="page ov-section" aria-labelledby="compare-h">
-      <h2 id="compare-h" className="dots">Next to closed tools</h2>
-      <table className="compare">
-        <thead><tr><th scope="col" id="cmp-ct">ChainTrace</th><th scope="col" id="cmp-cl">Closed tools</th></tr></thead>
-        {rows.map(([q, a, b], i) => (
-          <tbody key={q}>
-            <tr><th scope="rowgroup" id={`cmp-${i}`} colSpan={2}>{q}</th></tr>
-            <tr><td headers={`cmp-ct cmp-${i}`}>{a}</td><td headers={`cmp-cl cmp-${i}`}>{b}</td></tr>
-          </tbody>
-        ))}
-      </table>
-    </section>
-  );
-}
-
-function Maker() {
-  const links = [["GitHub", GITHUB_URL, true], ["LinkedIn", LINKEDIN_URL, true], ["Source code", REPO_URL], ["Paper (PDF)", PAPER_URL]];
-  return (
-    <section className="page ov-section ov-split maker" aria-labelledby="maker-h">
-      <h2 id="maker-h" className="dots">About the maker</h2>
-      <div>
-        <p className="maker-name">Mudassar Hussain</p>
-        <p className="ov-lead">BS Cybersecurity student at <span className="maker-school">PAF-IAST</span>, Pakistan.</p>
-        <dl className="maker-who">
-          <div><dt>What the maker did</dt><dd>Chose the problem and the scope, set the requirements, reviewed and merged every pull request, and is responsible
-            for the paper’s claims.</dd></div>
-          <div><dt>What Claude Code did</dt><dd>Claude Code, Anthropic’s coding agent, gave substantial help: most of the implementation, the tests, the security review write-up and the paper draft.</dd></div>
+          ))}
         </dl>
-        <ul className="maker-links">
-          {links.map(([label, href, main]) => (
-            <li key={label}><a className={main ? "btn btn-main" : "btn"} href={safeHttpUrl(href)} target="_blank" rel="noopener noreferrer"
-              aria-label={`${label} (opens in a new tab)`}>{label}</a></li>
+      </div>
+    </section>
+  );
+}
+
+function WhatItDoes({ report, name, hops, onOpen, busy }) {
+  const index = quickestExit(report);
+  const said = index === null ? null : describeFinding(report.findings[index], report);
+  const facts = [
+    [hops, "hops followed on this site"],
+    [RULES.apiMaxNodes, "addresses in one trace, at most"],
+    [RULES.timeBudgetS, "seconds of reading, at most"],
+  ];
+  return (
+    <section className="ov-section" aria-labelledby="what-h">
+      <div className="page what">
+        <div>
+          <p className="kicker">What it does</p>
+          <Spring id="what-h">One address in. The whole trail out.</Spring>
+          <p className="ov-lead">Stolen money rarely stays where it lands. ChainTrace follows each payment onward, spots the patterns
+            used to move it out of sight, and hands you a report where every claim links to a transaction you can check yourself.</p>
+          <dl className="statline">
+            {facts.map(([n, label]) => <div key={label}><dt>{label}</dt><dd className="display"><Count to={n} /></dd></div>)}
+          </dl>
+        </div>
+        <div className="what-visual">
+          <img src="/hero/links.webp" width="1200" height="900" loading="lazy" decoding="async" alt="" />
+          {said && (
+            <div className="float-note">
+              <p><strong>{said.rule}</strong> found in {name.toLowerCase()}</p>
+              <p><code>{short(said.address, 4)}</code> {said.summary}</p>
+              <button type="button" className="text-btn" aria-disabled={busy || undefined} onClick={() => onOpen(index)}>Open this finding</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const minutes = (s) => `${s / 60} minutes`;
+// One plain sentence per rule. The numbers come from rules.js, and Methodology has the full conditions.
+const CARDS = [
+  ["FANOUT", `One address suddenly pays ${RULES.fanoutMinRecipients} or more others within ${minutes(RULES.fanoutWindowS)}.`,
+    <><circle cx="7" cy="16" r="3" /><path d="M10 15L23 6M10 16h13M10 17l13 9" /><circle cx="25" cy="5.500" r="2" /><circle cx="25" cy="16" r="2" /><circle cx="25" cy="26.500" r="2" /></>],
+  ["PEELING_CHAIN", "Money hops through fresh addresses while a slice is split off each time.",
+    <><path d="M4 9h24M12 9v13M21 9v9" /><circle cx="12" cy="24" r="2" /><circle cx="21" cy="20" r="2" /><path d="M25 6l3 3-3 3" /></>],
+  ["RAPID_EXIT", `An address that was just paid sends most of it on within ${minutes(RULES.rapidWindowS)}.`,
+    <><circle cx="14" cy="17" r="10" /><path d="M14 11v6l4 3M22 5h6v6M28 5l-6 6" /></>],
+  ["COLLECT_SWEEP", "Many people pay in, and nearly everything leaves to one address.",
+    <><path d="M4 6l10 9M4 16h9M4 26l10-9" /><rect x="13" y="12.500" width="7" height="7" rx="2" /><path d="M20 16h8M25 13l3 3-3 3" /></>],
+  ["SPLIT_SWEEP", "Many people pay in, and nearly everything leaves to a few addresses.",
+    <><path d="M3 8l9 7M3 24l9-7" /><rect x="12" y="12.500" width="7" height="7" rx="2" /><path d="M19 15l9-7M19 17l9 7M24 7.500l4 .5-1 4M27 20l1 4-4 .5" /></>],
+  ["CROWD_COLLECTOR", `${RULES.crowdMinSenders} or more strangers pay the wallet, most of them once, and little leaves.`,
+    <><circle cx="16" cy="19" r="6" /><circle cx="6" cy="8" r="2" /><circle cx="16" cy="5" r="2" /><circle cx="26" cy="8" r="2" /><path d="M7.500 9.500L11.500 14M16 7.500V11M24.500 9.500L20.500 14M4 28h24" /></>],
+  ["WALLET_PROFILE", "Six facts about the wallet’s own history add up to a warning.",
+    <><rect x="5" y="4" width="22" height="24" rx="4" /><path d="M10 11h5M10 16h9M10 21h12" /><circle cx="21" cy="11" r="2" /></>],
+  ["ENTITY_MATCH", "Money reaches an address already on a list of mixers, bridges or scam wallets.",
+    <><path d="M16 4l10 4v7c0 7-4.500 11-10 13-5.500-2-10-6-10-13V8z" /><path d="M11.500 16l3.200 3.200 6-6.400" /></>],
+];
+
+function Rules({ onRule }) {
+  return (
+    <section className="ov-section is-mist" aria-labelledby="rules-h">
+      <div className="page">
+        <Head id="rules-h" kicker="The eight rules" title="Eight patterns. All in plain sight.">Each rule is written down with its exact limits. If a finding can’t cite a transfer, it is dropped.</Head>
+        <ul className="cards rules-grid">
+          {CARDS.map(([id, text, art]) => (
+            <li key={id} className="card is-tilting" {...tilt}>
+              <Icon>{art}</Icon>
+              <h3>{RULE_NAMES[id]}</h3>
+              <p>{text}</p>
+              <button type="button" className="card-link" aria-label={`${RULE_NAMES[id]}: how it works`} onClick={() => onRule(id)}>How it works <Arrow /></button>
+            </li>
           ))}
         </ul>
       </div>
@@ -451,84 +142,229 @@ function Maker() {
   );
 }
 
-export default function Landing({ form, cases, realCase, onSample, onView }) {
-  const report = realCase.data;
+function RealCase({ report, name, busy, onOpen }) {
   const [exact, setExact] = useState(false);
-  const trace = useRef(null);
-  const toTrace = () => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    trace.current.querySelector("input").focus({ preventScroll: true });
-    trace.current.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-  };
-  const start = useMemo(() => quickestExit(report), [report]);
-  const [selected, setSelected] = useState(start);
+  const [selected, setSelected] = useState(() => quickestExit(report));
   const path = useMemo(() => buildPath(report, { finding: selected }), [report, selected]);
-  const name = cases.find((c) => c.id === realCase.id)?.name;
   const finding = selected === null ? null : report.findings[selected];
-  // The worked example follows the path above whenever a rapid exit is marked there.
-  const proven = finding?.heuristic_id === "RAPID_EXIT" ? selected : start;
   const said = finding && describeFinding(finding, report);
   const days = [...new Set(report.timeline.map((e) => fmtDay(e.timestamp)))];
-  const groups = [["Real, cached:", cases.filter((c) => c.real)], ["Not on chain:", cases.filter((c) => !c.real)]];
-
   return (
-    <>
-      <section className="hero" aria-labelledby="hero-h">
-        <div className="page hero-words">
-          <h1 id="hero-h" className="dots"><span>Follow </span><span>the trail.</span></h1>
-          <p>Trace stolen Ethereum, transaction by transaction.</p>
-          <button type="button" className="btn btn-main" onClick={toTrace}>Trace a wallet</button>
-        </div>
-        <EclipseArt report={report} />
-      </section>
-
-      <section className="page trace" ref={trace} aria-labelledby="trace-h">
-        <div className="trace-words">
-          <h2 id="trace-h" className="dots">Trace</h2>
-          <p className="ov-lead">ChainTrace reads a wallet’s transfers, follows the money out for up to {form.hopChoices.length} hops, checks it
-            against {RULE_COUNT} written rules, and cites the transaction behind every flag.</p>
-        </div>
-        <div className="trace-side">
-          <TraceForm {...form} hint="Paste the address the money was sent to. A hop is one payment onward.">
-            <button type="button" className="text-btn trace-open" aria-disabled={form.busy || undefined} onClick={() => onSample(realCase.id)}>Open a real case</button>
-          </TraceForm>
-          <dl className="trace-cases">
-            {groups.map(([label, list]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>
-                  <ul>{list.map((c) => (
-                    <li key={c.id}><button type="button" className="text-btn" aria-disabled={form.busy || undefined} onClick={() => onSample(c.id)}>{c.name}</button><span>{c.about}</span></li>
-                  ))}</ul>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="page case" aria-labelledby="case-h">
-        <h2 id="case-h" className="dots">The case</h2>
-        <Eclipse report={report} name={name ?? "Real case"} selected={selected} onSelect={setSelected} busy={form.busy}
-          onOpen={(i) => onSample(realCase.id, i)}>
+    <section className="ov-section dark case" aria-labelledby="case-h">
+      <div className="page">
+        <Head id="case-h" kicker="A real case" title="Watch the money leave">Every ray is a real payment out of one wallet, and the payment that followed it. Select one to read it.</Head>
+        <Eclipse report={report} name={name} selected={selected} onSelect={setSelected} busy={busy} onOpen={onOpen}>
           <button type="button" className="text-btn" aria-expanded={exact} onClick={() => setExact(!exact)}>{exact ? "Hide the exact path" : "Show the exact path"}</button>
         </Eclipse>
         {report.case?.attribution && <p className="case-label">The traced wallet is on a public darklist. That label is the list’s, not a ChainTrace finding.</p>}
         {exact && (
-        <EvidencePath path={path} report={report} selected={selected} onSelect={setSelected}
-          title={`One wallet’s money, ${days.length === 1 ? days[0] : `${days[0]} to ${days[days.length - 1]}`}`}
-          aside={`${name ?? "Real case"}, cached copy`}
-          note={<>
-            {said && <>Marked: {said.rule.toLowerCase()} by <code>{short(said.address, 4)}</code>. {said.summary}. </>}
-          </>} />
+          <EvidencePath path={path} report={report} selected={selected} onSelect={setSelected}
+            title={`One wallet’s money, ${days.length === 1 ? days[0] : `${days[0]} to ${days[days.length - 1]}`}`}
+            aside={`${name}, cached copy`}
+            note={said && <>Marked: {said.rule.toLowerCase()} by <code>{short(said.address, 4)}</code>. {said.summary}.</>} />
         )}
-      </section>
-      {proven !== null && <Proof report={report} index={proven} onView={onView} />}
-      <Results />
-      <Built threshold={COUNTS?.threshold ?? thresholdFor(report.case)} />
-      <Limits threshold={COUNTS?.threshold ?? thresholdFor(report.case)} />
-      <Compare />
+      </div>
+    </section>
+  );
+}
+
+function Trust() {
+  const points = [
+    ["Every finding cites a transaction", "Open any hash on Etherscan and check it yourself. A finding without a transfer never reaches the report."],
+    ["All the rules are public", "The conditions, the limits and the weights are on the Methodology page, and in the code."],
+    ["The same data gives the same score", "No randomness and no hidden model. Run it again on the same transfers and you get the same report."],
+    ["Hardened and tested", `${TESTS.all} automated tests, ${TESTS.security} of them on security: spoofed tokens, malformed replies, leaked keys and more.`],
+  ];
+  return (
+    <section className="ov-section navy dark" aria-labelledby="trust-h">
+      <div className="page trust">
+        <div>
+          <p className="kicker">Why you can trust it</p>
+          <Spring id="trust-h">Evidence comes first</Spring>
+          <p className="ov-lead">A score is only worth something when you can see where it came from. ChainTrace shows its work, line by line.</p>
+          <p><Outside className="btn" href={file("SECURITY_AUDIT.md")}>Read the security review <Arrow /></Outside></p>
+        </div>
+        <ol className="trust-points">
+          {points.map(([t, d], i) => (
+            <li key={t}><b aria-hidden="true">0{i + 1}</b><div><h3>{t}</h3><p>{d}</p></div></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+// Both bars are drawn on the whole test, so their length is the share that was caught.
+function Bars({ of, now, before }) {
+  return (
+    <div className="bars">
+      {[["Now", now, "is-now"], ["Before", before, ""]].map(([label, n, cls]) => (
+        <p key={label}><span>{label}</span>
+          <svg width="100%" height="14" aria-hidden="true"><rect className="bar-track" width="100%" height="14" rx="7" /><rect className={`bar-fill ${cls}`} width={`${(100 * n) / of}%`} height="14" rx="7" /></svg>
+          <strong>{n} <span className="sr-only">of {of}</span></strong></p>
+      ))}
+    </div>
+  );
+}
+
+function Results({ onFull }) {
+  const { listed, sniffer, right, passed } = GAINS;
+  const facts = [[num(COUNTS.wallets), "real wallets"], [num(COUNTS.traces), "traces"], [num(LIVE_REQUESTS), "Etherscan requests"]];
+  return (
+    <section className="ov-section" id="results" tabIndex={-1} aria-labelledby="results-h">
+      <div className="page">
+        <Head id="results-h" kicker="Results" title={`Tested on ${num(COUNTS.wallets)} real wallets`}>They were locked away before the rules were tuned. The tool was given no scam list, and each wallet was scored once.</Head>
+        <div className="scores">
+          <article className="score-card is-lead">
+            <p className="score-big display"><Count to={Math.round(listed.more * 100)} suffix="%" /></p>
+            <h3>more wallets caught on the MEW and Forta lists</h3>
+            <p>{listed.now} of {listed.of} listed wallets caught, up from {listed.before} with the previous version.</p>
+            <Bars {...listed} />
+          </article>
+          <article className="score-card">
+            <p className="score-big display"><Count to={sniffer.times} digits={1} suffix="×" /></p>
+            <h3>as many caught on the ScamSniffer list</h3>
+            <p>{sniffer.now} of {sniffer.of} listed wallets caught, up from {sniffer.before} with the previous version.</p>
+            <Bars {...sniffer} />
+          </article>
+          <article className="score-card">
+            <p className="score-big display"><Count to={Math.round(right.rate * 100)} suffix="%" /></p>
+            <h3>of flags were listed wallets</h3>
+            <p>{right.k} of {right.of} flags in the MEW and Forta test landed on a wallet from those lists.</p>
+          </article>
+          <article className="score-card">
+            <p className="score-big display"><Count to={Math.round(passed.rate * 1000) / 10} digits={1} suffix="%" /></p>
+            <h3>of ordinary wallets passed</h3>
+            <p>{passed.k} of {passed.of} ordinary wallets came through without a flag.</p>
+          </article>
+        </div>
+        <ul className="run-facts">{facts.map(([n, what]) => <li key={what}><strong>{n}</strong> {what}</li>)}</ul>
+        <div className="results-foot">
+          <p>A flag is a lead to investigate, with the transactions to check it.</p>
+          <button type="button" className="btn" onClick={onFull}>Full results and scope <Arrow /></button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Cases({ cases, busy, onSample }) {
+  return (
+    <section className="ov-section is-white" aria-labelledby="cases-h">
+      <div className="page">
+        <Head id="cases-h" kicker="Three real cases" title="See it on real wallets">Three wallets from public scam lists, traced and saved. Each opens with its full evidence.</Head>
+        <ul className="cards cases-grid">
+          {cases.map(({ id, name, data }) => {
+            const line = thresholdFor(data.case);
+            const v = verdict(data, line);
+            return (
+              <li key={id} className="card case-card is-tilting" {...tilt}>
+                <p className="case-score"><strong className="display">{data.risk_score}</strong> <span>of 100<br />flagged from {line}</span></p>
+                <h3>{name}</h3>
+                <p className="case-addr"><code>{short(data.root, 6)}</code></p>
+                <p>{v.headline}</p>
+                <button type="button" className="card-link" aria-label={`Open ${name.toLowerCase()}`} aria-disabled={busy || undefined} onClick={() => onSample(id)}>Open the case <Arrow /></button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Built() {
+  const [first, later] = RULES.fanoutByHop;
+  const steps = [
+    ["Address", "Checked before anything is requested: 0x and 40 hex characters.", <><rect x="4" y="9" width="24" height="14" rx="4" /><path d="M9 16h.01M13 16h10" /></>],
+    ["Read", "Etherscan answers, at a polite rate, and every reply is checked and cached.", <><ellipse cx="16" cy="8" rx="10" ry="4" /><path d="M6 8v16c0 2.200 4.500 4 10 4s10-1.800 10-4V8M6 16c0 2.200 4.500 4 10 4s10-1.800 10-4" /></>],
+    ["Trace", `Up to ${first} recipients are followed, then ${later} from each of them.`, <><circle cx="6" cy="16" r="3" /><path d="M9 15l8-7M9 17l8 7M20 7h6M20 25h6" /><circle cx="18.500" cy="7" r="2" /><circle cx="18.500" cy="25" r="2" /></>],
+    ["Rules", `${RULE_COUNT} rules read the graph. Each finding keeps its transactions.`, <><path d="M12 8h15M12 16h15M12 24h15M4 8l2 2 3-4M4 16l2 2 3-4M4 24l2 2 3-4" /></>],
+    ["Score", "Findings combine into one number from 0 to 100.", <><path d="M5 22a11 11 0 1 1 22 0M16 22l5-7" /><circle cx="16" cy="22" r="2" /></>],
+    ["Report", "One case file for this page, the API and the command line.", <><path d="M8 4h11l6 6v18H8zM19 4v6h6M12 16h9M12 21h9" /></>],
+  ];
+  const work = [
+    [`${TESTS.all} automated tests`, "Read the security tests", file("tests/test_security.py")],
+    [`${num(LIVE_REQUESTS)} requests in the live test`, "Read the live results", file("research/FINAL_RESULT_V4.md")],
+    [`${PAPER_PAGES}-page research paper`, "Read the paper (PDF)", PAPER_URL],
+  ];
+  return (
+    <section className="ov-section is-mist" aria-labelledby="built-h">
+      <div className="page">
+        <Head id="built-h" kicker="How it was built" title="From one address to one report">Six steps, with firm limits on what is read, so a trace always ends.</Head>
+        <ol className="steps">
+          {steps.map(([t, d, art], i) => <li key={t}><Icon>{art}</Icon><h3><span className="sr-only">Step {i + 1}: </span>{t}</h3><p>{d}</p></li>)}
+        </ol>
+        <ul className="work">
+          {work.map(([what, link, href]) => <li key={what}><strong>{what}</strong><Outside href={href}>{link}</Outside></li>)}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Maker() {
+  const links = [["GitHub", GITHUB_URL, true], ["LinkedIn", LINKEDIN_URL, true], ["Source code", REPO_URL], ["Paper (PDF)", PAPER_URL]];
+  return (
+    <section className="ov-section is-white" aria-labelledby="maker-h">
+      <div className="page maker">
+      <div>
+        <p className="kicker">About the maker</p>
+        <Spring id="maker-h">Mudassar Hussain</Spring>
+        <p className="ov-lead">BS Cybersecurity student at <span className="maker-school">PAF-IAST</span>, Pakistan.</p>
+        <ul className="maker-links">
+          {links.map(([label, href, main]) => (
+            <li key={label}><a className={main ? "btn btn-dark" : "btn"} href={safeHttpUrl(href)} target="_blank" rel="noopener noreferrer"
+              aria-label={`${label} (opens in a new tab)`}>{label}</a></li>
+          ))}
+        </ul>
+      </div>
+        <dl className="maker-who">
+          <div><dt>What the maker did</dt><dd>Chose the problem and the scope, set the requirements, reviewed and merged every pull request, and is responsible
+            for the paper’s claims.</dd></div>
+          <div><dt>What Claude Code did</dt><dd>Claude Code, Anthropic’s coding agent, gave substantial help: most of the implementation, the tests, the security review write-up and the paper draft.</dd></div>
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function Closing({ onTrace }) {
+  return (
+    <section className="cta dark" aria-labelledby="cta-h">
+      <picture aria-hidden="true">
+        <source media="(max-width: 767px)" srcSet="/hero/blockchain-phone.webp" />
+        <img src="/hero/blockchain-1280.webp" width="1280" height="732" loading="lazy" decoding="async" alt="" />
+      </picture>
+      <div className="page">
+        <p className="kicker">Ready when you are</p>
+        <Spring id="cta-h">Have an address? Follow it.</Spring>
+        <p>Paste the wallet the money went to. You get a report you can check, transaction by transaction.</p>
+        <button type="button" className="btn btn-main btn-big" onClick={onTrace}>Trace a wallet</button>
+      </div>
+    </section>
+  );
+}
+
+export default function Landing({ form, cases, realCase, onSample, onView, onTrace }) {
+  const report = realCase.data;
+  const hashes = useMemo(() => [...new Set(report.findings.flatMap((f) => f.evidence.map((e) => e.tx_hash)))], [report]);
+  const name = cases.find((c) => c.id === realCase.id)?.name ?? "Real case";
+  const facts = [[RULE_COUNT, "public rules"], [COUNTS.wallets, "real wallets tested"], [TESTS.all, "automated tests"]];
+  const openFinding = (i) => onSample(realCase.id, i);
+  return (
+    <>
+      <Hero hashes={hashes} facts={facts} busy={form.busy} onTrace={onTrace} onOpenReal={() => onSample(realCase.id)} />
+      <Trace form={form} cases={cases} onSample={onSample} />
+      <WhatItDoes report={report} name={name} hops={form.hopChoices.length} busy={form.busy} onOpen={openFinding} />
+      <Rules onRule={(id) => onView("methodology", `rule-${id}`)} />
+      <RealCase report={report} name={name} busy={form.busy} onOpen={openFinding} />
+      <Trust />
+      <Results onFull={() => onView("methodology", "full-results")} />
+      <Cases cases={cases.filter((c) => c.real)} busy={form.busy} onSample={onSample} />
+      <Built />
       <Maker />
+      <Closing onTrace={onTrace} />
     </>
   );
 }
