@@ -76,7 +76,7 @@ fetched when the browser is idle, so the form never waits for it.
 - **Motion:** the rows travel in a seamless loop and linger with a block in the large position; blocks turn and bob; links sway with a delay; a pulse runs along each row and
   lights the block it reaches; the eye follows the pointer and the scroll.
 - **Cost:** pixel ratio at most 2. When most of 40 frames are late the next lighter setting is used, and past the lightest the photo returns. Phones start on a lighter setting.
-  It stops off screen, in hidden tabs and when paused, and frees its memory on leaving.
+  It stops off screen, in hidden tabs, and frees its memory on leaving.
 - **Fallback:** no WebGL 2, a software renderer, a lost context, data saver or reduced motion: the photo, without an error.
 
 The headline is one sentence for screen readers and loose letters for the eye. The page's gradient sits between the scene and the words.
@@ -87,7 +87,7 @@ The headline is one sentence for screen readers and loose letters for the eye. T
 The spring is the CSS `linear()` curve `--spring`. Everything is visible without it: elements are hidden only by a class that the script itself adds, and only below the window.
 
 - Paragraphs, forms, addresses, tables and evidence never keep moving.
-- "Pause motion" stops the scene and the floating headline. The headline words float; nothing else moves without end.
+- The hero scene and the floating headline words move without end; nothing else does. There is no pause button, by the owner's choice: the way to stop them is the system's reduced-motion setting.
 - With `prefers-reduced-motion` all of it is off, and the scene is not even downloaded.
 
 ## 7. EvidencePath rules (unchanged)

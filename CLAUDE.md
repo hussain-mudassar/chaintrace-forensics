@@ -137,7 +137,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
 - Three views only, switched by `view` state: Overview (`landing`), `workspace`, `methodology`
   (the eight rules with diagrams, scoring, BFS bounds, cache, unscored notes). `Footer.jsx` on every view:
   "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`). `BrandBar.jsx` is the shared header, with a menu button below 900px.
-  Motion (`motion.jsx`): heading words spring in once, numbers count up once, cards tilt under the mouse; the hero scene and floating headline have a "Pause motion" button.
+  Motion (`motion.jsx`): heading words spring in once, numbers count up once, cards tilt under the mouse; only the hero scene and floating headline keep moving (no pause button, the owner's choice).
   All off with prefers-reduced-motion. Paragraphs, forms, addresses, tables and evidence never keep moving. The headline and main button are above the fold from 320px up.
 - Workspace: the timeline, wallet and token cards (`.panel-rest`) stay outside `.workspace`, or the sticky evidence figure slides over them. From 1040px a connector line (`Graph.jsx` `Connector`) joins the open finding to the evidence figure.
 - Graph: parallel edges are merged per (source, target) with per-asset totals (`aggregateEdges`),

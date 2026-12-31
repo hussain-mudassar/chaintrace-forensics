@@ -4,13 +4,10 @@ import { Count, useCalm } from "./motion.jsx";
 const PHONE = "(max-width: 767px), (orientation: portrait)";
 
 /** The photo, and over it the same scene in real time once that is ready. If it never is, the photo stays. */
-function Scene({ hashes, paused }) {
+function Scene({ hashes }) {
   const box = useRef(null);
   const calm = useCalm();
   const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
-  const still = useRef(paused);
-  still.current = paused;
-  const sync = useRef(() => {});
 
   useEffect(() => {
     const m = window.matchMedia(PHONE);
@@ -32,10 +29,9 @@ function Scene({ hashes, paused }) {
       const [x, y] = getComputedStyle(img).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
       scene?.frame(el.clientWidth, el.clientHeight, x, y);
     };
-    sync.current = () => { if (seen && !document.hidden && !still.current) scene?.play(); else scene?.pause(); };
+    const wake = () => { if (seen && !document.hidden) scene?.play(); else scene?.pause(); };
     const point = (e) => { if (e.pointerType === "mouse") scene?.pointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1); };
     const scrolled = () => scene?.scroll(window.scrollY / section.offsetHeight);
-    const wake = () => sync.current();
     const io = new IntersectionObserver((list) => { seen = list[list.length - 1].isIntersecting; wake(); });
     const ro = new ResizeObserver(place);
 
@@ -71,8 +67,6 @@ function Scene({ hashes, paused }) {
       canvas.remove();
     };
   }, [calm, phone, hashes]);
-
-  useEffect(() => sync.current(), [paused]);
 
   return (
     <div className="hero-art" ref={box} aria-hidden="true">
@@ -113,11 +107,9 @@ function Headline() {
 }
 
 export default function Hero({ hashes, facts, onTrace, onOpenReal, busy }) {
-  const [paused, setPaused] = useState(false);
-  const calm = useCalm();
   return (
-    <section className={`hero dark${paused ? " is-paused" : ""}`} aria-labelledby="hero-h">
-      <Scene hashes={hashes} paused={paused} />
+    <section className="hero dark" aria-labelledby="hero-h">
+      <Scene hashes={hashes} />
       <div className="page hero-body">
         <div className="hero-words">
           <p className="eyebrow">Ethereum wallet forensics</p>
@@ -132,12 +124,6 @@ export default function Hero({ hashes, facts, onTrace, onOpenReal, busy }) {
           <dl className="hero-facts">
             {facts.map(([n, label]) => <div key={label}><dt>{label}</dt><dd className="display"><Count to={n} /></dd></div>)}
           </dl>
-          {!calm && (
-            <button type="button" className="motion-toggle" onClick={() => setPaused(!paused)}>
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d={paused ? "M3 1.5v11l9-5.500z" : "M3 1.500h3v11H3zM8 1.500h3v11H8z"} /></svg>
-              {paused ? "Play motion" : "Pause motion"}
-            </button>
-          )}
         </div>
       </div>
     </section>
