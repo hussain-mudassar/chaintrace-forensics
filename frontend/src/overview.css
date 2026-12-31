@@ -199,17 +199,6 @@
 .work li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; padding: 16px 24px; border-radius: 15px; background: #fff; }
 .work a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 600; }
 
-/* About the maker */
-.maker { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 48px 88px; align-items: center; }
-.maker .ov-lead { margin-top: var(--s3); }
-.maker-school { white-space: nowrap; }
-.maker-links { display: grid; grid-template-columns: repeat(2, max-content); gap: 12px; margin-top: 28px; }
-.maker-links .btn { width: 100%; }
-.maker-who { display: grid; gap: 18px; }
-.maker-who > div { padding: 26px 30px; border-radius: 18px; background: #F1F6F5; }
-.maker-who dt { font-family: var(--head); font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-.maker-who dd { margin-top: 6px; line-height: 1.65; color: var(--slate); }
-
 /* Closing call to action */
 .cta { position: relative; padding-block: 132px; background: var(--deep); overflow: clip; }
 .cta img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
@@ -221,7 +210,7 @@
 
 @media (max-width: 1100px) {
   .rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .what, .trust, .maker { gap: 48px; }
+  .what, .trust { gap: 48px; }
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 24px; }
   .steps::before { display: none; }
   .trace-cases { grid-template-columns: minmax(0, 1fr); }
@@ -233,7 +222,7 @@
 }
 @media (max-width: 860px) {
   .ov-section { padding-block: 84px; }
-  .ov-head, .trace-grid, .what, .trust, .maker { grid-template-columns: minmax(0, 1fr); }
+  .ov-head, .trace-grid, .what, .trust { grid-template-columns: minmax(0, 1fr); }
   .ov-head > p { justify-self: start; max-width: 40em; }
   .ov-head { margin-bottom: 36px; }
   .float-note { left: 16px; }
@@ -259,8 +248,6 @@
   .eclipse-foot .eclipse-readout { min-height: 128px; }
   .eclipse-readout code { font-size: 13px; }
   .eclipse-acts .text-btn { min-height: 44px; }
-  .maker-links { display: grid; grid-template-columns: 1fr 1fr; }
-  .maker-links .btn { width: 100%; padding-inline: var(--s2); }
   .results-foot .btn { width: 100%; }
   .cta .btn { width: 100%; }
 }
@@ -273,5 +260,5 @@
   .bar-track { stroke: CanvasText; }
   .eclipse-ray.is-on .eclipse-stop, .bar-fill { fill: CanvasText; }
   .eclipse-rays text, .eclipse-rays tspan[class] { fill: CanvasText !important; stroke: none; }
-  .card, .score-card, .case-chip, .trace-card, .work li, .maker-who > div { border: 1px solid CanvasText; }
+  .card, .score-card, .case-chip, .trace-card, .work li { border: 1px solid CanvasText; }
 }

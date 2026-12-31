@@ -234,8 +234,9 @@ export default function App() {
                   <div className="workspace" key={loadSeq}>
                     <Panel part="lead" report={report} threshold={thresholdFor(report.case)} selected={selected} onSelect={onSelect} onRule={(id) => setView("methodology", `rule-${id}`)} />
                     <Graph report={report} selected={selected} onSelect={onSelect} />
-                    <Panel part="rest" report={report} threshold={thresholdFor(report.case)} selected={selected} />
                   </div>
+                  {/* Outside the workspace: the sticky evidence figure stops where its container ends. */}
+                  <Panel key={`rest${loadSeq}`} part="rest" report={report} threshold={thresholdFor(report.case)} selected={selected} />
                 </>
               ) : (
                 <section className="case-state">
