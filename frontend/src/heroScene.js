@@ -213,7 +213,7 @@ export function createHero(canvas, { hashes, phone = false, adaptive = true, onR
   const trash = [renderer];
   const own = (x) => { trash.push(x); return x; };
 
-  let tier = phone ? 2 : 0;
+  let tier = phone ? 1 : 0;
   const rows = phone ? ROWS.slice(0, 3) : ROWS;
   const scene = new Scene();
   const env = own(room(renderer));
