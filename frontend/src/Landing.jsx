@@ -9,7 +9,7 @@ import { fmtDay, short } from "./format.js";
 import { safeHttpUrl } from "./sanitize.js";
 import { RULES, RULE_NAMES } from "./rules.js";
 import { COUNTS, GAINS, thresholdFor } from "./stats.js";
-import { GITHUB_URL, LINKEDIN_URL, PAPER_URL, REPO_URL } from "./links.js";
+import { PAPER_URL, REPO_URL } from "./links.js";
 
 const RULE_COUNT = Object.keys(RULE_NAMES).length;
 const num = (n) => n.toLocaleString("en-US");
@@ -303,32 +303,6 @@ function Built() {
   );
 }
 
-function Maker() {
-  const links = [["GitHub", GITHUB_URL, true], ["LinkedIn", LINKEDIN_URL, true], ["Source code", REPO_URL], ["Paper (PDF)", PAPER_URL]];
-  return (
-    <section className="ov-section is-white" aria-labelledby="maker-h">
-      <div className="page maker">
-      <div>
-        <p className="kicker">About the maker</p>
-        <Spring id="maker-h">Mudassar Hussain</Spring>
-        <p className="ov-lead">BS Cybersecurity student at <span className="maker-school">PAF-IAST</span>, Pakistan.</p>
-        <ul className="maker-links">
-          {links.map(([label, href, main]) => (
-            <li key={label}><a className={main ? "btn btn-dark" : "btn"} href={safeHttpUrl(href)} target="_blank" rel="noopener noreferrer"
-              aria-label={`${label} (opens in a new tab)`}>{label}</a></li>
-          ))}
-        </ul>
-      </div>
-        <dl className="maker-who">
-          <div><dt>What the maker did</dt><dd>Chose the problem and the scope, set the requirements, reviewed and merged every pull request, and is responsible
-            for the paper’s claims.</dd></div>
-          <div><dt>What Claude Code did</dt><dd>Claude Code, Anthropic’s coding agent, gave substantial help: most of the implementation, the tests, the security review write-up and the paper draft.</dd></div>
-        </dl>
-      </div>
-    </section>
-  );
-}
-
 function Closing({ onTrace }) {
   return (
     <section className="cta dark" aria-labelledby="cta-h">
@@ -363,7 +337,6 @@ export default function Landing({ form, cases, realCase, onSample, onView, onTra
       <Results onFull={() => onView("methodology", "full-results")} />
       <Cases cases={cases.filter((c) => c.real)} busy={form.busy} onSample={onSample} />
       <Built />
-      <Maker />
       <Closing onTrace={onTrace} />
     </>
   );

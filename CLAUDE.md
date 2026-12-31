@@ -129,7 +129,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   `../data/samples`, so they work offline.
 - Token assets display via `assetLabel()` (`USDT·0xdac1…1ec7`).
 - Opens on `Landing.jsx`: hero; trace form and saved cases; what it does; the eight rules; a real case (the labelled `Eclipse` of `real_2_008f3db1`, one ray per real payment,
-  angle = time, length = amount); why you can trust it; results (live only, always with their test size); three real cases; how it was built; about the maker; closing call to action.
+  angle = time, length = amount); why you can trust it; results (live only, always with their test size); three real cases; how it was built; closing call to action.
   The full results table, the synthetic run and the limits are in Methodology, "Full results and scope" (`#full-results`). A trace or sample switches to the workspace.
 - Hero (`Hero.jsx`): the photo `public/hero/blockchain.webp` shows at once, then `heroScene.js` (plain `three`, lazy chunk) fades in over it with a camera solved from the photo.
   The digits are the binary form of that case's transaction hashes. No WebGL, a lost context, a slow device, data saver or reduced motion: the photo stays, with no error.
@@ -139,7 +139,7 @@ Every finding has `heuristic_id, severity, confidence, description, hop_depth, e
   "Made by Mudassar Hussain" + GitHub / LinkedIn links (`target=_blank rel=noopener noreferrer`). `BrandBar.jsx` is the shared header, with a menu button below 900px.
   Motion (`motion.jsx`): heading words spring in once, numbers count up once, cards tilt under the mouse; the hero scene and floating headline have a "Pause motion" button.
   All off with prefers-reduced-motion. Paragraphs, forms, addresses, tables and evidence never keep moving. The headline and main button are above the fold from 320px up.
-- Workspace: from 1040px a connector line (`Graph.jsx` `Connector`) joins the open finding to the evidence figure.
+- Workspace: the timeline, wallet and token cards (`.panel-rest`) stay outside `.workspace`, or the sticky evidence figure slides over them. From 1040px a connector line (`Graph.jsx` `Connector`) joins the open finding to the evidence figure.
 - Graph: parallel edges are merged per (source, target) with per-asset totals (`aggregateEdges`),
   in columns by hop; uncited addresses are grouped per hop until opened. Path data comes from `evidence.js` and is matched on
   `tx_hash|from|to|asset`, never on the hash alone. Rule constants shown in the UI live in `rules.js`, with their backend lines.

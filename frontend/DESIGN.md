@@ -110,17 +110,17 @@ A report whose rapid exits span 30 minutes or more, or mix assets, draws no ecli
 
 ## 8. Views
 
-**Overview:** hero; trace; what it does; the eight rules; a real case; why you can trust it; results; three real cases; how it was built; about the maker; closing call to action; footer.
+**Overview:** hero; trace; what it does; the eight rules; a real case; why you can trust it; results; three real cases; how it was built; closing call to action; footer.
 
 - Lead with strengths, and keep everything true. Every result has its test size beside it. No invented reviews, users or partners, and no "best", "100%", "guaranteed", "AI-powered" or "open source"
   (the repository has no licence file, so say "public").
 - Never call the 88% "accuracy": it is the share of flags in the MEW and Forta test that were listed wallets.
 - Both scam lists are quoted, never the better one alone. The bars are drawn on the whole test, so their length is the share that was caught.
 - Beside the results stays: "A flag is a lead to investigate, with the transactions to check it." Synthetic results are not on this page.
-- The maker section follows the README's note on AI assistance and does not claim sole authorship of the code.
+- The footer names the maker. The note on AI assistance is in the README.
 
 **Workspace:** a dark bar with the form and the saved cases, then cards on cream: evidence on the left, verdict, score and findings on the right, joined by the connector.
-`.graph-col` stays a direct child of `.workspace`, no ancestor gets `overflow: hidden`, and the 1040px breakpoint stays the same in `workspace.css`,
+`.graph-col` stays a direct child of `.workspace`, and `.panel-rest` (timeline, wallet, tokens) stays outside it, or the sticky figure slides over the timeline; no ancestor gets `overflow: hidden`, and the 1040px breakpoint stays the same in `workspace.css`,
 `Graph.jsx` and `Panel.jsx`. Busy, invalid, failed, partial, empty, no-findings and no-activity states keep their words.
 
 **Methodology:** the eight rules, each with one accurate diagram checked against `rules.js`; score; **Full results and scope** (`#full-results`: both lists, the results table, the synthetic run,
