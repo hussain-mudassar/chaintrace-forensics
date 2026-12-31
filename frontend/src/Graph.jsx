@@ -8,8 +8,8 @@ import { assetLabel } from "./sanitize.js";
 
 const ROW = 52;
 const MIN_COLUMN = 112; // four columns fit beside the findings on a laptop
-const TEXT = 12.5; // px on screen at the default zoom of 1
-const INK = "#F6F3EA", SLATE = "#D7D1B8", LINE = "#8C876B", PAGE = "#0E100C", MARKER = "#575137"; // base.css tokens
+const TEXT = 13; // px on screen at the default zoom of 1
+const INK = "#183540", SLATE = "#4F646B", LINE = "#668089", PAGE = "#FFFFFF", MARKER = "#B5E6EE"; // base.css tokens
 const groupId = (hop) => `group:${hop}`;
 
 const STYLE = [
@@ -23,11 +23,11 @@ const STYLE = [
   { selector: "node[kind = 'known']", style: { shape: "rectangle" } },
   { selector: "node[kind = 'group']", style: {
     shape: "rectangle", width: 26, height: 14, "border-style": "dashed", "border-color": SLATE,
-    "font-family": '"Atkinson Hyperlegible Next", system-ui, sans-serif', "font-size": 13,
+    "font-family": '"DM Sans", system-ui, sans-serif', "font-size": 13,
   } },
   { selector: "node[kind = 'word']", style: { // its own node, because the category is not set in mono
     width: 1, height: 1, "background-opacity": 0, "border-width": 0, events: "no", "text-margin-y": 24,
-    "font-family": '"Atkinson Hyperlegible Next", system-ui, sans-serif', "font-size": 13, color: SLATE,
+    "font-family": '"DM Sans", system-ui, sans-serif', "font-size": 13, color: SLATE,
   } },
   { selector: "edge", style: {
     width: 1.25, "line-color": LINE, "curve-style": "straight", "target-arrow-shape": "triangle", "target-arrow-color": LINE,

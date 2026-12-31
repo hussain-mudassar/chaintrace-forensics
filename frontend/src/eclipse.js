@@ -1,4 +1,4 @@
-// The eclipse in the overview hero, as data and as light. Plain functions: no JSX, no JSON imports.
+// The eclipse of the real case, as data and as light. Plain functions: no JSX, no JSON imports.
 // Every ray is one payment out of the traced wallet, with the payment that followed it.
 import { exitDelay, sumDecimals } from "./evidence.js";
 
@@ -56,9 +56,9 @@ const BAYER = (() => {
   }
   return m.flat().map((v) => (v + 0.5) / 64);
 })();
-// From the page's own black to ivory.
-const TONES = [[14, 16, 12], [41, 40, 25], [88, 82, 54], [140, 135, 107], [185, 178, 138], [246, 243, 234]];
-const DISC = [5, 6, 4];
+// From the page's own navy through teal and cyan to ice.
+const TONES = [[7, 29, 41], [6, 56, 70], [8, 100, 119], [38, 150, 172], [110, 212, 228], [226, 250, 253]];
+const DISC = [4, 12, 14];
 
 // Fixed texture inside the glow. It carries no data and stays faint.
 function grain(a) {

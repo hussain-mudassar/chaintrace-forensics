@@ -5,10 +5,10 @@ import { textUnits } from "./sanitize.js";
 
 // The one path drawing shared by the overview, workspace and methodology. Text is laid out in real pixels
 // and never scales: wide columns when they fit, otherwise a vertical tree with the same facts.
-const MONO = 7.6; // widest advance of the 12.5px mono, used to decide where a label fits
+const MONO = 7.9; // widest advance of the 13px mono, used to decide where a label fits
 const SANS = 6.6;
-const HALF = 47; // half the width of a shortened address
-const END = 54; // room kept at each side for a centred address
+const HALF = 49; // half the width of a shortened address
+const END = 56; // room kept at each side for a centred address
 const ROOMY_GAP = 214; // from here an amount and its delay share one line
 const MIN_GAP = 172; // below this the tree reads better
 const MIN_WIDE = 480; // phones always get the tree
